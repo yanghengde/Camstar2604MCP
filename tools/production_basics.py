@@ -9,6 +9,7 @@ REASONS = {
     'quantity_adjust': 'QtyAdjustReasons', 'rework': 'ReworkReasons',
     'container_defect': 'ContainerDefectReasons',
     'component_defect': 'ComponentDefectReasons', 'local_rework': 'LocalReworkReasons',
+    'remove_difference': 'RemoveDifferenceReasons',
     'issue_condition': 'IssueConditions', 'issue': 'IssueReasons', 'issue_difference': 'IssueDifferenceReasons',
     'removal': 'RemovalReasons', 'replace': 'ReplaceReasons', 'pause': 'PauseReasons',
     'reprint': 'ReprintReasons', 'shipping': 'ShippingReasons',
@@ -16,6 +17,7 @@ REASONS = {
 ReasonKind = Literal[
     'hold', 'release', 'scrap', 'quantity_adjust', 'rework', 'container_defect', 'issue_condition', 'issue',
     'issue_difference', 'removal', 'replace', 'pause', 'reprint', 'shipping', 'component_defect', 'local_rework',
+    'remove_difference',
 ]
 
 
@@ -24,6 +26,7 @@ async def list_production_reasons(kind: ReasonKind,
                                   top: int = 30, skip: int = 0, filter_expr: str | None = None) -> str:
     """Read verified Modeling reason entities. Pagination is not a full list.
     component_defect 查询组件缺陷原因，local_rework 查询局部返工原因。原因组用 list_catalog_items。
+    remove_difference 查询移除差异原因，removal 查询移除原因，issue_difference 查询发料差异原因。
     Transaction eligibility is checked by each production plan. Use the quality reference tool for LossReasons.
     """
     if kind not in REASONS or not 1 <= top <= 100 or skip < 0:

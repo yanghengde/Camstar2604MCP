@@ -113,9 +113,10 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
                 assert repr(entity) not in str(listed_tools[name]['properties']['entity'])
         assert 'base' in listed_tools['list_data_collections']['properties']['kind']['enum']
         assert 'base' not in listed_tools['prepare_data_collection_definition']['properties']['kind']['enum']
-        for name in ('component_defect', 'local_rework'):
+        for name in ('component_defect', 'local_rework', 'remove_difference', 'rework', 'container_defect'):
             assert name in listed_tools['list_production_reasons']['properties']['kind']['enum']
-        for entity in ('ComponentDefectReasons', 'CompDefectReasonGroups', 'LocalReworkReasons', 'LocalReworkReasonGroups'):
+        for entity in ('ComponentDefectReasons', 'CompDefectReasonGroups', 'LocalReworkReasons', 'LocalReworkReasonGroups',
+                       'ContDefectReasonGroups', 'ReworkReasonGroups', 'RemoveDifferenceReasons'):
             for name in ('get_catalog_item', 'count_catalog_items', 'get_catalog_contract',
                          'request_catalog_selection_values', 'create_catalog_item', 'update_catalog_item'):
                 assert repr(entity) in str(listed_tools[name]['properties']['entity'])

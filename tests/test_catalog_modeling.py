@@ -53,12 +53,13 @@ def test_catalog_registration_and_routing():
             {'role': 'user', 'content': f'维护 {entity}'},
         ])}
         assert {'get_catalog_contract', 'update_catalog_item', 'get_quality_reference_details'} <= names
-    for entity in [*catalog.site_policy.SERVICES, '组件缺陷原因', '局部返工原因组']:
+    reason_prompts = ('组件缺陷原因', '局部返工原因组', '容器缺陷原因组', '返工原因组', '移除差异原因')
+    for entity in [*catalog.site_policy.SERVICES, *reason_prompts]:
         names = {item['function']['name'] for item in select_tools(tools, [
             {'role': 'user', 'content': f'维护 {entity}'},
         ])}
         assert {'get_catalog_contract', 'update_catalog_item'} <= names
-        if entity in ('组件缺陷原因', '局部返工原因组'):
+        if entity in reason_prompts:
             assert {'list_production_reasons', 'list_catalog_items', 'get_catalog_item'} <= names
     for entity in catalog.equipment_status.SERVICES:
         names = {item['function']['name'] for item in select_tools(tools, [

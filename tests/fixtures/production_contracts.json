@@ -1523,6 +1523,380 @@
           "additionalProperties": false
         }
       }
+    },
+    {
+      "name": "ContDefectReasonGroups",
+      "service": "Modeling",
+      "source_path": "/swagger/ContDefectReasonGroups/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "201453221190bf1955e88dc563710a8b3e7fd674b1985f48402fd9953b0d6c4c",
+      "paths": {
+        "/api/ContDefectReasonGroups": [
+          "get",
+          "post"
+        ],
+        "/api/ContDefectReasonGroups/$count": [
+          "get"
+        ],
+        "/api/ContDefectReasonGroups({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ContDefectReasonGroups/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ContDefectReasonGroups/RequestSelectionValues": [
+          "post"
+        ]
+      },
+      "request_schema": "ContDefectReasonGroupEntity",
+      "schemas": {
+        "ContDefectReasonGroupEntity": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string",
+              "nullable": true
+            },
+            "notes": {
+              "type": "string",
+              "nullable": true
+            },
+            "instanceID": {
+              "type": "string",
+              "nullable": true,
+              "readOnly": true
+            },
+            "objectToChange": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true
+            },
+            "entries-Expanded": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRefExpandedListItem"
+              },
+              "nullable": true
+            },
+            "groups-Expanded": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRefExpandedListItem"
+              },
+              "nullable": true
+            },
+            "resolvedEntries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true,
+              "readOnly": true
+            },
+            "entryType": {
+              "type": "string",
+              "nullable": true
+            },
+            "newEntry": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "isFrozen": {
+              "type": "boolean",
+              "nullable": true,
+              "readOnly": true
+            }
+          }
+        },
+        "NamedObjectRef": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "nullable": true
+            },
+            "cdoTypeName": {
+              "type": "string",
+              "nullable": true
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "NamedObjectRefExpandedListItem": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "listItemAction": {
+              "type": "string",
+              "nullable": true
+            },
+            "key": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "value": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "name": "ReworkReasonGroups",
+      "service": "Modeling",
+      "source_path": "/swagger/ReworkReasonGroups/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "1a8e20757ca742c9322c6e7a7a6a30df2e386598bcb851fa73a80ea4dcbfc87b",
+      "paths": {
+        "/api/ReworkReasonGroups": [
+          "get",
+          "post"
+        ],
+        "/api/ReworkReasonGroups/$count": [
+          "get"
+        ],
+        "/api/ReworkReasonGroups({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ReworkReasonGroups/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ReworkReasonGroups/RequestSelectionValues": [
+          "post"
+        ]
+      },
+      "request_schema": "ReworkReasonGroupEntity",
+      "schemas": {
+        "ReworkReasonGroupEntity": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string",
+              "nullable": true
+            },
+            "notes": {
+              "type": "string",
+              "nullable": true
+            },
+            "instanceID": {
+              "type": "string",
+              "nullable": true,
+              "readOnly": true
+            },
+            "objectToChange": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true
+            },
+            "entries-Expanded": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRefExpandedListItem"
+              },
+              "nullable": true
+            },
+            "groups-Expanded": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRefExpandedListItem"
+              },
+              "nullable": true
+            },
+            "resolvedEntries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true,
+              "readOnly": true
+            },
+            "entryType": {
+              "type": "string",
+              "nullable": true
+            },
+            "newEntry": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "isFrozen": {
+              "type": "boolean",
+              "nullable": true,
+              "readOnly": true
+            }
+          }
+        },
+        "NamedObjectRef": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "nullable": true
+            },
+            "cdoTypeName": {
+              "type": "string",
+              "nullable": true
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "NamedObjectRefExpandedListItem": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "listItemAction": {
+              "type": "string",
+              "nullable": true
+            },
+            "key": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "value": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "name": "RemoveDifferenceReasons",
+      "service": "Modeling",
+      "source_path": "/swagger/RemoveDifferenceReasons/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "4e9b80749309dbb848e101c10a692a1f58b3869e698e5c8ee45ad03d697c9a85",
+      "paths": {
+        "/api/RemoveDifferenceReasons": [
+          "get",
+          "post"
+        ],
+        "/api/RemoveDifferenceReasons/$count": [
+          "get"
+        ],
+        "/api/RemoveDifferenceReasons({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/RemoveDifferenceReasons/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/RemoveDifferenceReasons/RequestSelectionValues": [
+          "post"
+        ]
+      },
+      "request_schema": "RemoveDifferenceReasonEntity",
+      "schemas": {
+        "RemoveDifferenceReasonEntity": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string",
+              "nullable": true
+            },
+            "notes": {
+              "type": "string",
+              "nullable": true
+            },
+            "instanceID": {
+              "type": "string",
+              "nullable": true,
+              "readOnly": true
+            },
+            "objectToChange": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "isFrozen": {
+              "type": "boolean",
+              "nullable": true,
+              "readOnly": true
+            }
+          }
+        },
+        "NamedObjectRef": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "nullable": true
+            },
+            "cdoTypeName": {
+              "type": "string",
+              "nullable": true
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "additionalProperties": false
+        }
+      }
     }
   ]
 }

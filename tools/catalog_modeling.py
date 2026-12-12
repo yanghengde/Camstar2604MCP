@@ -645,7 +645,7 @@ def _managed_delta_verified(rows, delta, original):
 
 def _route(entity, operation):
     if entity in site_policy.DEFECT_CATALOG and operation in ('delete', 'revise'):
-        raise ValueError('组件缺陷和局部返工原因及组未开放删除或升版。')
+        raise ValueError('该原因或原因组未开放删除或升版。')
     if entity in FORM_QUERY_ENTITIES:
         if operation not in ('count', 'selection_values'):
             raise ValueError('此实体仅开放目录计数和普通表单选择值查询。')
@@ -2231,12 +2231,13 @@ def _readback_matches(key, actual, requested):
 async def list_catalog_items(
     entity: BrowsableEntity, name: str = '', revision: str | None = None, offset: int = 0, limit: int = 20,
 ) -> str:
-    """分页查询 Modeling 目录，包括业务流程、活动及规则。人员、权限、签名及现场设置仅返回名称和实例ID。"""
+    """分页查询 Modeling 目录。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。成员用 get_catalog_item(include_details=true) 读取。"""
     try:
         _route(entity, 'list')
         if revision is not None and entity not in REVISIONED:
             raise ValueError('该实体按名称管理，无版本筛选。')
-        if entity in IDENTITY_ENTITIES:
+        # Collection GET can return empty member arrays even for non-empty groups.
+        if entity in IDENTITY_ENTITIES or entity in ('ContDefectReasonGroups', 'ReworkReasonGroups'):
             return await _list_configuration(entity, 'rows', name, offset, limit, select=IDENTITY_FIELDS)
         if entity in ('SPCConnections', 'Sites'):
             page = await _list_configuration(entity, 'rows', name, offset, limit, select=IDENTITY_FIELDS)

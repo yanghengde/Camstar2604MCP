@@ -14,7 +14,9 @@ MEMBER = '00000000000000cd'
 ROOT = {'InstanceID': ID, 'Name': 'G'}
 ENTRY = {'Name': 'A', 'InstanceID': MEMBER}
 GROUPS = {'CompDefectReasonGroups': 'ComponentDefectReasons',
-          'LocalReworkReasonGroups': 'LocalReworkReasons'}
+          'LocalReworkReasonGroups': 'LocalReworkReasons',
+          'ContDefectReasonGroups': 'ContainerDefectReasons',
+          'ReworkReasonGroups': 'ReworkReasons'}
 
 
 def run(coro):
@@ -40,7 +42,7 @@ def write(monkeypatch):
     return submit
 
 
-@pytest.mark.parametrize('entity', GROUPS.values())
+@pytest.mark.parametrize('entity', ['ComponentDefectReasons', 'LocalReworkReasons', 'RemoveDifferenceReasons'])
 def test_reason_mutations(monkeypatch, write, entity):
     after = {**ENTRY, 'Description': 'checked'}
     monkeypatch.setattr(catalog.ReadContext, 'resolve', AsyncMock(return_value=after))
@@ -74,17 +76,40 @@ def test_group_creation_and_detail(monkeypatch, write, entity):
     assert 'Groups' in get.call_args.args[2]['$select']
 
 
+@pytest.mark.parametrize('entity', GROUPS)
 @pytest.mark.parametrize('action', ['add', 'delete'])
-def test_group_delta_and_readback(monkeypatch, write, action):
+def test_group_delta_and_readback(monkeypatch, write, entity, action):
     adding = action == 'add'
     before = {**ROOT, 'Entries': [] if adding else [ENTRY]}
     after = {**ROOT, 'Entries': [ENTRY] if adding else []}
     monkeypatch.setattr(catalog.ReadContext, 'resolve', AsyncMock(side_effect=[ROOT, ENTRY, ROOT] if adding else [ROOT, ROOT]))
     monkeypatch.setattr(catalog.ReadContext, 'get', AsyncMock(side_effect=[before, after]))
     delta = {'listItemAction': action, 'value' if adding else 'key': {'name': 'A'}}
-    result = run(catalog.update_catalog_item('LocalReworkReasonGroups', ID, 'G', {'entries-Expanded': [delta]}))
+    result = run(catalog.update_catalog_item(entity, ID, 'G', {'entries-Expanded': [delta]}))
     assert result['field_checks'] == {'Entries': True}
     assert write.await_count == 1
+
+
+@pytest.mark.parametrize('entity', ['ContDefectReasonGroups', 'ReworkReasonGroups'])
+def test_group_list_does_not_report_unexpanded_members(monkeypatch, entity):
+    get = AsyncMock(return_value={'value': [{**ROOT, 'Entries': [], 'Groups': [], 'ResolvedEntries': []}]})
+    monkeypatch.setattr(catalog.ReadContext, 'get', get)
+    result = run(catalog.list_catalog_items(entity, name='G'))
+    assert result['rows'] == [ROOT]
+    assert get.call_args.kwargs['params']['$select'] == 'InstanceID,Name'
+    assert get.call_args.kwargs['params']['$filter'] == "Name eq 'G'"
+
+
+@pytest.mark.parametrize('entity', ['ContDefectReasonGroups', 'ReworkReasonGroups'])
+def test_subgroup_stays_in_same_catalog(monkeypatch, write, entity):
+    child = {**ENTRY, 'Groups': []}
+    resolve = AsyncMock(side_effect=[child, child, ROOT])
+    monkeypatch.setattr(catalog.ReadContext, 'resolve', resolve)
+    monkeypatch.setattr(catalog.ReadContext, 'get', AsyncMock(return_value={**ROOT, 'Groups': [ENTRY]}))
+    result = run(catalog.create_catalog_item(entity, {'name': 'G', 'groups': [{'name': 'A'}]}))
+    assert all(call.args[0] == entity for call in resolve.await_args_list)
+    assert result['field_checks']['Groups']
+    assert write.call_args.kwargs['body']['groups'] == [{'name': 'A', 'instanceId': MEMBER}]
 
 
 @pytest.mark.parametrize('fields', [

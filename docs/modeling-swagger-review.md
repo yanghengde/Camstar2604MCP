@@ -2,6 +2,20 @@
 
 **P1-1 已完成。** 2026-12-12 在 3 个现有 MCP 工具中补齐 11 项只读操作，总注册数仍为 398。原[七阶段计划](modeling-mcp-development-plan.md)的入口保持兼容。
 
+## P1-2 生产原因第二批（2026-12-12）
+
+本批新增三个对象的目录查询、新建和修改，沿用首批的字段限制、引用校验和增量维护方式。保留容器缺陷、返工的原有原因查询与事务校验。未增加工具名，未开放删除原因或组。
+
+| 现场对象 | 列表入口 | 关联与用途 | 当前账号可见数量 |
+|---|---|---|---:|
+| ContDefectReasonGroups | `list_catalog_items(entity="ContDefectReasonGroups")` | 成员引用 ContainerDefectReasons，候选用 `list_production_reasons(kind="container_defect")` | 1 |
+| ReworkReasonGroups | `list_catalog_items(entity="ReworkReasonGroups")` | 成员引用 ReworkReasons，候选用 `list_production_reasons(kind="rework")` | 2 |
+| RemoveDifferenceReasons | `list_production_reasons(kind="remove_difference")` | 移除差异原因。普通移除原因沿用 removal，发料差异原因沿用 issue_difference | 0 |
+
+现场集合查询可能把已有成员的组返回为空数组。两个组列表只返回 Name、InstanceID，读取成员请用 `get_catalog_item(entity="ReworkReasonGroups", instance_id=实际组ID, include_details=true)`。Entries 为直接成员，Groups 为子组，ResolvedEntries 为解析后的成员。不能用组清单替代当前工序的返工适用性检查。
+
+**验证结果**。本地认证的 HTTP MCP 调用现场 Modeling，三个对象的列表、计数、ObjectToChange 选择值及详情、创建和修改契约均成功读取。每种组抽查一条实际记录，直接成员及解析后的成员各有一条，子组为空。移除差异原因没有非空样本。新增、修改、成员增删及回读均使用离线模拟，未在 MES 写入。见[现场契约摘录](../tests/fixtures/production_contracts.json)和[原因组测试](../tests/test_production_reason_catalog.py)。
+
 ## P1-2 生产原因首批（2026-12-12）
 
 已接入 4 类目录对象。复用现有 398 个工具中的生产原因列表、目录查询及增改工具。原 127 项操作表限定在先前有完整文件的 17 个对象，本批 4 类计入分组表，未混入该统计。
@@ -114,19 +128,18 @@
 
 | 分类 | 数量 | 判断 |
 |---|---:|---|
-| 非 Maint 后缀 | 293 | 196 组命中目录参数，19 组有专项或有限入口，19 组仅找到引用或内部使用线索，59 组未见直接映射。 |
-| Maint 后缀 | 293 | 14 组有原生动作入口，170 组有维护契约映射，5 组仅开放契约，FactoryMaint 有载具相关 WCF 实现，103 组未见直接映射。 |
+| 非 Maint 后缀 | 293 | 199 组命中目录参数，19 组有专项或有限入口，17 组仅找到引用或内部使用线索，58 组未见直接映射。 |
+| Maint 后缀 | 293 | 14 组有原生动作入口，173 组有维护契约映射，5 组仅开放契约，FactoryMaint 有载具相关 WCF 实现，100 组未见直接映射。 |
 
-在分组表筛选“未见直接映射”可查看全部 162 组。名称缺失可能来自动态路由、别名或其他协议。维护服务常与实体配套，契约查询不代表能提交维护事件。以下为按生产配置依赖建议的复核顺序。
+在分组表筛选“未见直接映射”可查看全部 158 组。名称缺失可能来自动态路由、别名或其他协议。维护服务常与实体配套，契约查询不代表能提交维护事件。以下为按生产配置依赖建议的复核顺序。
 
 | 批次 | 代表分组 | 处理建议 |
 |---|---|---|
-| 生产原因与质量 | ContDefectReasonGroups、ReworkReasonGroups、RemoveDifferenceReasons | [生产原因](../tools/production_basics.py)已能列出 ContainerDefectReasons、ReworkReasons，组件纠正会解析 RemoveDifferenceReasons。先核对组成员和适用工序，再扩展原因查询和目录维护。 |
 | 保养与现场配置 | MaintenanceReqs、MfgCalendarUpdateCalShiftMaint、PriorityCodes、Occupations | 先对照 DateReqs、RecurringDateReqs、ThruputReqs 和 MfgCalendars、Shifts，确认独立的父类查询或日历调整效果。 |
 | 日志、通知与报表 | LogEntryTypes、LogEntryTypeGroups、CommentTypes、EMailMessages、EMailDistributions、KPITypes、KPITimeframes、KPIMatrixs | 先分清关联解析和独立维护。按实际使用顺序补列表、详情、引用校验及受控修改。 |
 | 平台、文件和权限 | Upload、isImages、ModelingESigReqs、ExternalPermissions、V4_*、FTPTransports、MSMQTransports | 对照 CreateDocuments、Download 和既有签名配置。确认独立用途、敏感字段与权限边界后再决定是否开放。 |
 
-## 原始排期和验收（P0、P1-1、P1-2 首批已执行）
+## 原始排期和验收（P0、P1-1、P1-2 两批已执行）
 
 按一名熟悉项目的开发人员估算。现场等待、未知契约和正式写入验收另计。
 

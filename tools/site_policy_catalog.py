@@ -10,13 +10,16 @@ Reasons = Literal[
 ]
 ExistingQualityReasons = Literal['HoldReasons', 'LossReasons', 'LossReasonGroups']
 ReasonGroups = Literal['QtyAdjustReasonGroups', 'PauseReasonGroups', 'ShippingReasonGroups']
-DefectReasons = Literal['ComponentDefectReasons', 'LocalReworkReasons']
-DefectGroups = Literal['CompDefectReasonGroups', 'LocalReworkReasonGroups']
+DefectReasons = Literal['ComponentDefectReasons', 'LocalReworkReasons', 'RemoveDifferenceReasons']
+DefectGroups = Literal['CompDefectReasonGroups', 'LocalReworkReasonGroups', 'ContDefectReasonGroups', 'ReworkReasonGroups']
 DefectCatalog = DefectReasons | DefectGroups
 DEFECT_GROUPS = frozenset(get_args(DefectGroups))
 DEFECT_CATALOG = DEFECT_GROUPS.union(get_args(DefectReasons))
 
 SERVICES = {
+    'ContDefectReasonGroups': 'ContDefectReasonGroupMaint',
+    'ReworkReasonGroups': 'ReworkReasonGroupMaint',
+    'RemoveDifferenceReasons': 'RemoveDifferenceReasonMaint',
     'ComponentDefectReasons': 'ComponentDefectReasonMaint',
     'CompDefectReasonGroups': 'CompDefectReasonGroupMaint',
     'LocalReworkReasons': 'LocalReworkReasonMaint',
@@ -45,6 +48,8 @@ SERVICES = {
 }
 
 GROUP_MEMBERS = {
+    'ContDefectReasonGroups': 'ContainerDefectReasons',
+    'ReworkReasonGroups': 'ReworkReasons',
     'CompDefectReasonGroups': 'ComponentDefectReasons',
     'LocalReworkReasonGroups': 'LocalReworkReasons',
     'ContainerGroups': 'Containers',

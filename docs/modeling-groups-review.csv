@@ -90,8 +90,8 @@ ComponentDefectReasonMaint,Maint,目录维护契约映射,ComponentDefectReasons
 ComponentDefectReasons,其他,目录参数命中,,count_catalog_items create_catalog_item get_catalog_contract get_catalog_item list_production_reasons request_catalog_selection_values update_catalog_item,,production_basics site_policy_catalog
 ComputationMaint,Maint,未见直接映射,,,,
 Computations,其他,未见直接映射,,,,
-ContDefectReasonGroupMaint,Maint,未见直接映射,,,,
-ContDefectReasonGroups,其他,未见直接映射,,,,
+ContDefectReasonGroupMaint,Maint,目录维护契约映射,ContDefectReasonGroups,get_catalog_contract,,site_policy_catalog
+ContDefectReasonGroups,其他,目录参数命中,,count_catalog_items create_catalog_item get_catalog_contract get_catalog_item list_catalog_items request_catalog_selection_values update_catalog_item,,catalog_modeling site_policy_catalog
 ContainerAutoHoldReqMaint,Maint,目录维护契约映射,ContainerAutoHoldReqs,get_catalog_contract,,site_policy_catalog
 ContainerAutoHoldReqs,其他,目录参数命中,,count_catalog_items create_catalog_item delete_catalog_item get_catalog_contract request_catalog_selection_values update_catalog_item,,catalog_modeling quality site_policy_catalog
 ContainerDefectReasonMaint,Maint,未见直接映射,,,,
@@ -367,8 +367,8 @@ ReleaseReasonMaint,Maint,目录维护契约映射,ReleaseReasons,get_catalog_con
 ReleaseReasons,其他,目录参数命中,,count_catalog_items create_catalog_item delete_catalog_item get_catalog_contract get_catalog_item request_catalog_selection_values update_catalog_item,,catalog_modeling production_basics quality
 RemovalReasonMaint,Maint,目录维护契约映射,RemovalReasons,get_catalog_contract,,site_policy_catalog
 RemovalReasons,其他,目录参数命中,,count_catalog_items create_catalog_item delete_catalog_item get_catalog_contract get_catalog_item request_catalog_selection_values update_catalog_item,,component_corrections production_basics site_policy_catalog
-RemoveDifferenceReasonMaint,Maint,未见直接映射,,,,
-RemoveDifferenceReasons,其他,引用或内部使用待核对,,,,component_corrections
+RemoveDifferenceReasonMaint,Maint,目录维护契约映射,RemoveDifferenceReasons,get_catalog_contract,,site_policy_catalog
+RemoveDifferenceReasons,其他,目录参数命中,,count_catalog_items create_catalog_item get_catalog_contract get_catalog_item list_production_reasons request_catalog_selection_values update_catalog_item,,component_corrections production_basics site_policy_catalog
 ReplaceReasonMaint,Maint,目录维护契约映射,ReplaceReasons,get_catalog_contract,,site_policy_catalog
 ReplaceReasons,其他,目录参数命中,,count_catalog_items create_catalog_item delete_catalog_item get_catalog_contract get_catalog_item request_catalog_selection_values update_catalog_item,,component_corrections production_basics site_policy_catalog
 ReportMappingConfigMaint,Maint,目录维护契约映射,ReportMappingConfigs,get_catalog_contract,,query_report_catalog
@@ -410,8 +410,8 @@ RevisionedObjectEntitySubEntities,其他,未见直接映射,,,,
 RevisionedObjectGroupMaint,Maint,未见直接映射,,,,
 RevisionedObjectGroups,其他,未见直接映射,,,,
 RevisionedObjectMaint,Maint,未见直接映射,,,,
-ReworkReasonGroupMaint,Maint,未见直接映射,,,,
-ReworkReasonGroups,其他,引用或内部使用待核对,,,,quality_lot_rework
+ReworkReasonGroupMaint,Maint,目录维护契约映射,ReworkReasonGroups,get_catalog_contract,,site_policy_catalog
+ReworkReasonGroups,其他,目录参数命中,,count_catalog_items create_catalog_item get_catalog_contract get_catalog_item list_catalog_items request_catalog_selection_values update_catalog_item,,catalog_modeling quality_lot_rework site_policy_catalog
 ReworkReasonMaint,Maint,未见直接映射,,,,
 ReworkReasons,其他,专项或有限入口,,list_production_reasons,,production_basics quality quality_lot_rework
 RoleMaint,Maint,目录维护契约映射,Roles,get_catalog_contract,,catalog_modeling
