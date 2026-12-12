@@ -1,0 +1,128 @@
+﻿分组,归一化操作,评审,主入口,Swagger文件
+BOMs,DELETE /api/BOMs/{key},已有业务入口,prepare_bom_change execute_bom_change,Modeling-BOMs.json
+ContainerLevels,DELETE /api/ContainerLevels/{key},已有业务入口,delete_container_level,Modeling-ContainerLevels.json、modeling-containerlevels-swagger.json
+DataCollectionDefs,DELETE /api/DataCollectionDefs/{key},基类写入待验证,,Modeling-DataCollectionDefs.json
+DataPointCollectionDefs,DELETE /api/DataPointCollectionDefs/{key},已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-DataPointCollectionDefs.json
+DocumentSets,DELETE /api/DocumentSets/{key},已有业务入口,delete_catalog_item,Modeling-DocumentSets.json
+MfgLines,DELETE /api/MfgLines/{key},已有业务入口,delete_mfgline,modeling-mfglines-swagger.json
+MfgOrderTaskLists,DELETE /api/MfgOrderTaskLists/{key},已有业务入口,delete_catalog_item,Modeling-MfgOrderTaskLists.json
+MfgOrders,DELETE /api/MfgOrders/{key},已有业务入口,delete_mfgorder,modeling-mfgorders-swagger.json
+Operations,DELETE /api/Operations/{key},已有业务入口,delete_operation,modeling-operations-swagger.json
+ProductTypes,DELETE /api/ProductTypes/{key},已有业务入口,delete_producttype,modeling-producttypes-swagger.json
+Products,DELETE /api/Products/{key},已有业务入口,delete_product,modeling-product-swagger.json
+ResourceGroups,DELETE /api/ResourceGroups/{key},已有业务入口,delete_factory_modeling_object,Modeling-ResourceGroups.json
+Resources,DELETE /api/Resources/{key},P2 删除评估,,Modeling-Resources.json
+Specs,DELETE /api/Specs/{key},已有业务入口,delete_spec,modeling-specs-swagger.json
+UOMs,DELETE /api/UOMs/{key},已有业务入口,delete_uom,modeling-uoms-swagger.json
+UserDataCollectionDefs,DELETE /api/UserDataCollectionDefs/{key},已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-UserDataCollectionDefs.json
+Workflows,DELETE /api/Workflows/{key},已有业务入口,delete_workflow,modeling-workflows-live-swagger.json、modeling-workflows-swagger.json
+BOMs,GET /api/BOMs,已有业务入口,list_catalog_items,Modeling-BOMs.json
+BOMs,GET /api/BOMs/$count,已有业务入口,count_catalog_items,Modeling-BOMs.json
+BOMs,GET /api/BOMs/{key},已有业务入口,get_bom_details,Modeling-BOMs.json
+ContainerLevels,GET /api/ContainerLevels,已有业务入口,list_container_levels,Modeling-ContainerLevels.json、modeling-containerlevels-swagger.json
+ContainerLevels,GET /api/ContainerLevels/$count,已有业务入口,get_container_levels_count,Modeling-ContainerLevels.json、modeling-containerlevels-swagger.json
+ContainerLevels,GET /api/ContainerLevels/{key},已有业务入口,get_container_level,Modeling-ContainerLevels.json、modeling-containerlevels-swagger.json
+DataCollectionDefs,GET /api/DataCollectionDefs,已有业务入口,list_data_collections,Modeling-DataCollectionDefs.json
+DataCollectionDefs,GET /api/DataCollectionDefs/$count,已有业务入口,count_catalog_items,Modeling-DataCollectionDefs.json
+DataCollectionDefs,GET /api/DataCollectionDefs/{key},已有业务入口,get_data_collection_details,Modeling-DataCollectionDefs.json
+DataPointCollectionDefs,GET /api/DataPointCollectionDefs,已有业务入口,list_data_collections,Modeling-DataPointCollectionDefs.json
+DataPointCollectionDefs,GET /api/DataPointCollectionDefs/$count,已有业务入口,count_catalog_items,Modeling-DataPointCollectionDefs.json
+DataPointCollectionDefs,GET /api/DataPointCollectionDefs/{key},已有业务入口,get_data_collection_details,Modeling-DataPointCollectionDefs.json
+DocumentSets,GET /api/DocumentSets,已有业务入口,list_catalog_items,Modeling-DocumentSets.json
+DocumentSets,GET /api/DocumentSets/$count,已有业务入口,count_catalog_items,Modeling-DocumentSets.json
+DocumentSets,GET /api/DocumentSets/{key},已有业务入口,get_catalog_item,Modeling-DocumentSets.json
+MfgLines,GET /api/MfgLines,已有业务入口,list_mfglines,modeling-mfglines-swagger.json
+MfgLines,GET /api/MfgLines/$count,已有业务入口,get_mfglines_count,modeling-mfglines-swagger.json
+MfgLines,GET /api/MfgLines/{key},已有业务入口,get_mfgline,modeling-mfglines-swagger.json
+MfgOrderTaskLists,GET /api/MfgOrderTaskLists,已有业务入口,list_catalog_items,Modeling-MfgOrderTaskLists.json
+MfgOrderTaskLists,GET /api/MfgOrderTaskLists/$count,已有业务入口,count_catalog_items,Modeling-MfgOrderTaskLists.json
+MfgOrderTaskLists,GET /api/MfgOrderTaskLists/{key},已有业务入口,get_catalog_item,Modeling-MfgOrderTaskLists.json
+MfgOrders,GET /api/MfgOrders,已有业务入口,list_mfgorders,modeling-mfgorders-swagger.json
+MfgOrders,GET /api/MfgOrders/$count,已有业务入口,get_mfgorders_count,modeling-mfgorders-swagger.json
+MfgOrders,GET /api/MfgOrders/{key},已有业务入口,get_mfgorder,modeling-mfgorders-swagger.json
+Operations,GET /api/Operations,已有业务入口,list_operations,modeling-operations-swagger.json
+Operations,GET /api/Operations/$count,已有业务入口,get_operations_count,modeling-operations-swagger.json
+Operations,GET /api/Operations/{key},已有业务入口,get_operation,modeling-operations-swagger.json
+ProductTypes,GET /api/ProductTypes,已有业务入口,list_producttypes,modeling-producttypes-swagger.json
+ProductTypes,GET /api/ProductTypes/$count,已有业务入口,get_producttypes_count,modeling-producttypes-swagger.json
+ProductTypes,GET /api/ProductTypes/{key},已有业务入口,get_producttype,modeling-producttypes-swagger.json
+Products,GET /api/Products,已有业务入口,list_products,modeling-product-swagger.json
+Products,GET /api/Products/$count,已有业务入口,get_products_count,modeling-product-swagger.json
+Products,GET /api/Products/{key},已有业务入口,get_product,modeling-product-swagger.json
+ResourceGroups,GET /api/ResourceGroups,已有业务入口,list_factory_modeling_objects,Modeling-ResourceGroups.json
+ResourceGroups,GET /api/ResourceGroups/$count,已有业务入口,count_factory_modeling_objects,Modeling-ResourceGroups.json
+ResourceGroups,GET /api/ResourceGroups/{key},已有业务入口,get_factory_modeling_object,Modeling-ResourceGroups.json
+Resources,GET /api/Resources,已有业务入口,list_resources,Modeling-Resources.json
+Resources,GET /api/Resources/$count,已有业务入口,count_catalog_items,Modeling-Resources.json
+Resources,GET /api/Resources/{key},已有业务入口,get_resource_details,Modeling-Resources.json
+Specs,GET /api/Specs,已有业务入口,list_specs,modeling-specs-swagger.json
+Specs,GET /api/Specs/$count,已有业务入口,get_specs_count,modeling-specs-swagger.json
+Specs,GET /api/Specs/{key},已有业务入口,get_spec,modeling-specs-swagger.json
+UOMs,GET /api/UOMs,已有业务入口,list_uoms,modeling-uoms-swagger.json
+UOMs,GET /api/UOMs/$count,已有业务入口,count_catalog_items,modeling-uoms-swagger.json
+UOMs,GET /api/UOMs/{key},已有业务入口,get_uom,modeling-uoms-swagger.json
+UserDataCollectionDefs,GET /api/UserDataCollectionDefs,已有业务入口,list_data_collections,Modeling-UserDataCollectionDefs.json
+UserDataCollectionDefs,GET /api/UserDataCollectionDefs/$count,已有业务入口,count_catalog_items,Modeling-UserDataCollectionDefs.json
+UserDataCollectionDefs,GET /api/UserDataCollectionDefs/{key},已有业务入口,get_data_collection_details,Modeling-UserDataCollectionDefs.json
+Workflows,GET /api/Workflows,已有业务入口,list_workflows,modeling-workflows-live-swagger.json、modeling-workflows-swagger.json
+Workflows,GET /api/Workflows/$count,已有业务入口,get_workflows_count,modeling-workflows-live-swagger.json、modeling-workflows-swagger.json
+Workflows,GET /api/Workflows/{key},已有业务入口,get_workflow,modeling-workflows-live-swagger.json、modeling-workflows-swagger.json
+BOMs,PATCH /api/BOMs,已有业务入口,prepare_bom_change execute_bom_change,Modeling-BOMs.json
+DataCollectionDefs,PATCH /api/DataCollectionDefs,基类写入待验证,,Modeling-DataCollectionDefs.json
+DataPointCollectionDefs,PATCH /api/DataPointCollectionDefs,已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-DataPointCollectionDefs.json
+MfgOrderTaskLists,PATCH /api/MfgOrderTaskLists,已有业务入口,revise_catalog_item,Modeling-MfgOrderTaskLists.json
+Products,PATCH /api/Products,已有业务入口,revise_catalog_item,modeling-product-swagger.json
+Specs,PATCH /api/Specs,已有业务入口,prepare_spec_revision execute_spec_revision,modeling-specs-swagger.json
+UserDataCollectionDefs,PATCH /api/UserDataCollectionDefs,已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-UserDataCollectionDefs.json
+Workflows,PATCH /api/Workflows,已有业务入口,revise_catalog_item,modeling-workflows-live-swagger.json、modeling-workflows-swagger.json
+BOMs,POST /api/BOMs,已有业务入口,prepare_bom_change execute_bom_change,Modeling-BOMs.json
+BOMs,POST /api/BOMs/RequestSelectionValues,已有业务入口,request_catalog_selection_values,Modeling-BOMs.json
+ContainerLevels,POST /api/ContainerLevels,已有业务入口,create_container_level,Modeling-ContainerLevels.json、modeling-containerlevels-swagger.json
+ContainerLevels,POST /api/ContainerLevels/RequestSelectionValues,已有业务入口,request_container_level_selection_values,Modeling-ContainerLevels.json、modeling-containerlevels-swagger.json
+DataCollectionDefs,POST /api/DataCollectionDefs,基类写入待验证,,Modeling-DataCollectionDefs.json
+DataCollectionDefs,POST /api/DataCollectionDefs/RequestSelectionValues,已有业务入口,request_catalog_selection_values,Modeling-DataCollectionDefs.json
+DataPointCollectionDefs,POST /api/DataPointCollectionDefs,已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-DataPointCollectionDefs.json
+DataPointCollectionDefs,POST /api/DataPointCollectionDefs/RequestSelectionValues,已有业务入口,request_catalog_selection_values,Modeling-DataPointCollectionDefs.json
+DocumentSets,POST /api/DocumentSets,已有业务入口,create_catalog_item,Modeling-DocumentSets.json
+DocumentSets,POST /api/DocumentSets/RequestSelectionValues,已有业务入口,request_catalog_selection_values,Modeling-DocumentSets.json
+MfgLines,POST /api/MfgLines,已有业务入口,create_mfgline,modeling-mfglines-swagger.json
+MfgLines,POST /api/MfgLines/RequestSelectionValues,已有业务入口,request_mfgline_selection_values,modeling-mfglines-swagger.json
+MfgOrderTaskLists,POST /api/MfgOrderTaskLists,已有业务入口,create_catalog_item,Modeling-MfgOrderTaskLists.json
+MfgOrderTaskLists,POST /api/MfgOrderTaskLists/RequestSelectionValues,已有业务入口,request_catalog_selection_values,Modeling-MfgOrderTaskLists.json
+MfgOrders,POST /api/MfgOrders,已有业务入口,create_mfgorder,modeling-mfgorders-swagger.json
+MfgOrders,POST /api/MfgOrders/RequestSelectionValues,已有业务入口,request_mfgorder_selection_values,modeling-mfgorders-swagger.json
+Operations,POST /api/Operations,已有业务入口,create_operation,modeling-operations-swagger.json
+Operations,POST /api/Operations/RequestSelectionValues,已有业务入口,request_operation_selection_values,modeling-operations-swagger.json
+ProductTypes,POST /api/ProductTypes,已有业务入口,create_producttype,modeling-producttypes-swagger.json
+ProductTypes,POST /api/ProductTypes/RequestSelectionValues,已有业务入口,request_producttype_selection_values,modeling-producttypes-swagger.json
+Products,POST /api/Products,已有业务入口,create_product,modeling-product-swagger.json
+Products,POST /api/Products/RequestSelectionValues,已有业务入口,request_product_selection_values,modeling-product-swagger.json
+ResourceGroups,POST /api/ResourceGroups,已有业务入口,create_factory_modeling_object,Modeling-ResourceGroups.json
+ResourceGroups,POST /api/ResourceGroups/RequestSelectionValues,已有业务入口,request_factory_modeling_selection_values,Modeling-ResourceGroups.json
+Resources,POST /api/Resources,已有业务入口,prepare_resource_change execute_resource_change,Modeling-Resources.json
+Resources,POST /api/Resources/RequestSelectionValues,已有业务入口,request_catalog_selection_values,Modeling-Resources.json
+Specs,POST /api/Specs,已有业务入口,create_spec,modeling-specs-swagger.json
+Specs,POST /api/Specs/RequestSelectionValues,已有业务入口,request_selection_values,modeling-specs-swagger.json
+UOMs,POST /api/UOMs,已有业务入口,create_uom,modeling-uoms-swagger.json
+UOMs,POST /api/UOMs/RequestSelectionValues,已有业务入口,request_catalog_selection_values,modeling-uoms-swagger.json
+UserDataCollectionDefs,POST /api/UserDataCollectionDefs,已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-UserDataCollectionDefs.json
+UserDataCollectionDefs,POST /api/UserDataCollectionDefs/RequestSelectionValues,已有业务入口,request_catalog_selection_values,Modeling-UserDataCollectionDefs.json
+Workflows,POST /api/Workflows,已有业务入口,create_workflow,modeling-workflows-live-swagger.json、modeling-workflows-swagger.json
+Workflows,POST /api/Workflows/RequestSelectionValues,已有业务入口,request_workflow_selection_values,modeling-workflows-live-swagger.json、modeling-workflows-swagger.json
+BOMs,PUT /api/BOMs/{key},已有业务入口,prepare_bom_change execute_bom_change,Modeling-BOMs.json
+ContainerLevels,PUT /api/ContainerLevels/{key},已有业务入口,update_container_level,Modeling-ContainerLevels.json、modeling-containerlevels-swagger.json
+DataCollectionDefs,PUT /api/DataCollectionDefs/{key},基类写入待验证,,Modeling-DataCollectionDefs.json
+DataPointCollectionDefs,PUT /api/DataPointCollectionDefs/{key},已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-DataPointCollectionDefs.json
+DocumentSets,PUT /api/DocumentSets/{key},已有业务入口,update_catalog_item,Modeling-DocumentSets.json
+MfgLines,PUT /api/MfgLines/{key},已有业务入口,update_mfgline,modeling-mfglines-swagger.json
+MfgOrderTaskLists,PUT /api/MfgOrderTaskLists/{key},已有业务入口,update_catalog_item,Modeling-MfgOrderTaskLists.json
+MfgOrders,PUT /api/MfgOrders/{key},已有业务入口,update_mfgorder,modeling-mfgorders-swagger.json
+Operations,PUT /api/Operations/{key},已有业务入口,update_operation,modeling-operations-swagger.json
+ProductTypes,PUT /api/ProductTypes/{key},已有业务入口,update_producttype,modeling-producttypes-swagger.json
+Products,PUT /api/Products/{key},已有业务入口,update_product,modeling-product-swagger.json
+ResourceGroups,PUT /api/ResourceGroups/{key},已有业务入口,update_factory_modeling_object,Modeling-ResourceGroups.json
+Resources,PUT /api/Resources/{key},已有业务入口,prepare_resource_change execute_resource_change,Modeling-Resources.json
+Specs,PUT /api/Specs/{key},已有业务入口,update_spec,modeling-specs-swagger.json
+UOMs,PUT /api/UOMs/{key},已有业务入口,update_uom,modeling-uoms-swagger.json
+UserDataCollectionDefs,PUT /api/UserDataCollectionDefs/{key},已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-UserDataCollectionDefs.json
+Workflows,PUT /api/Workflows/{key},已有业务入口,update_workflow,modeling-workflows-live-swagger.json、modeling-workflows-swagger.json

@@ -106,6 +106,13 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
                     supported.discard("ProcessObjectTemplates")
             assert all(f"'{entity}'" in entity_schema for entity in supported)
         assert "'ReleaseReasons'" in str(listed_tools["count_catalog_items"]["properties"]["entity"])
+        for entity in ('Resources', 'UOMs', 'DataCollectionDefs', 'UserDataCollectionDefs', 'DataPointCollectionDefs'):
+            for name in ('count_catalog_items', 'request_catalog_selection_values'):
+                assert repr(entity) in str(listed_tools[name]['properties']['entity'])
+            for name in ('create_catalog_item', 'update_catalog_item', 'delete_catalog_item', 'revise_catalog_item'):
+                assert repr(entity) not in str(listed_tools[name]['properties']['entity'])
+        assert 'base' in listed_tools['list_data_collections']['properties']['kind']['enum']
+        assert 'base' not in listed_tools['prepare_data_collection_definition']['properties']['kind']['enum']
         for name in ("list_catalog_items", "count_catalog_items", "get_catalog_item", "get_catalog_contract",
                      "request_catalog_selection_values", "create_catalog_item", "update_catalog_item", "delete_catalog_item"):
             entity_schema = str(listed_tools[name]["properties"]["entity"])

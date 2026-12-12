@@ -58,9 +58,12 @@ CatalogEntity = (MaintenanceEntity | WritableCatalogEntity | quality_modeling.Ba
                  | equipment_status.AssignmentService | training_status.RecordService)
 DetailEntity = ExtendedEntity | IdentityCatalog | quality_modeling.BaseTemplate | site_policy.Reasons
 BrowsableEntity = ListedCatalogEntity | IdentityCatalog | Literal['BOMs'] | quality_modeling.BaseTemplate
+# These entities have dedicated business tools. Only the two form queries are shared.
+FormQueryEntity = Literal['UOMs', 'Resources', 'DataCollectionDefs', 'UserDataCollectionDefs', 'DataPointCollectionDefs']
+FORM_QUERY_ENTITIES = frozenset(get_args(FormQueryEntity))
 CountableEntity = (
     BrowsableEntity | Literal['ReleaseReasons', 'ContainerAutoHoldReqs'] | quality_modeling.Dictionary | spc.Chart
-    | site_policy.Reasons | site_policy.ExistingQualityReasons
+    | site_policy.Reasons | site_policy.ExistingQualityReasons | FormQueryEntity
 )
 RevisionEntity = Literal['Products', 'ResourceMaterialParts', 'ERPBOMs', 'ResourceBOMs', 'Workflows', 'Documents',
                          'ProcessTimers', 'MasterRecipes', 'Recipes', 'RecipeLists', 'TrainingRequirements',
@@ -640,7 +643,10 @@ def _managed_delta_verified(rows, delta, original):
 
 
 def _route(entity, operation):
-    if entity not in EntityService:
+    if entity in FORM_QUERY_ENTITIES:
+        if operation not in ('count', 'selection_values'):
+            raise ValueError('此实体仅开放目录计数和普通表单选择值查询。')
+    elif entity not in EntityService:
         raise ValueError('实体不在此目录工具范围。')
     method, suffix = ROUTES[operation]
     return method, f'/api/{entity}{suffix}'
@@ -2346,14 +2352,23 @@ async def get_catalog_contract(
 
 @mcp.tool
 async def count_catalog_items(entity: CountableEntity) -> str:
-    """读取 BOM 或目录实体的现场总数。用户查询和在线查询按实际持久化类型计数。"""
+    """读取 BOM、目录、计量单位、资源或采集定义的现场总数。采集定义按指定实体单独计数。"""
     try:
         if entity in query_report.QUERY_TYPES:
             return raw_json(await query_report.count_queries(entity))
         if entity in facility.NOTIFICATION_TYPES:
             return raw_json(await facility.count_notifications(entity))
         method, path, _, _ = await _contract(entity, 'count')
-        return await request(method, path, response_formatter=raw_json)
+        raw = await request(method, path, response_formatter=raw_json)
+        if entity not in FORM_QUERY_ENTITIES:
+            return raw
+        # The deployed $count returns an integer despite an array schema.
+        count = _query_result(raw, entity)
+        if isinstance(count, str) and count.isascii() and count.isdecimal():
+            count = int(count)
+        if type(count) is not int or count < 0:
+            raise ValueError(f'{entity} 计数响应不是非负整数。')
+        return raw_json(count)
     except (ValueError, KeyError, TypeError) as exc:
         return _error(exc)
 
@@ -2386,13 +2401,42 @@ async def get_employee_training_records(employee_name: str, requirement_name: st
         return raw_json({'error': str(exc), 'complete': False})
 
 
+def _query_result(raw, entity):
+    try:
+        return json.loads(raw)
+    except (ValueError, TypeError):
+        reason = str(raw).splitlines()[0] if raw and str(raw).startswith('❌ HTTP ') else '未取得有效 JSON 响应'
+        raise ValueError(f'{entity} 查询失败，{reason}') from None
+
+
+def _check_form_selection(raw, entity, expression):
+    data = _query_result(raw, entity)
+    if isinstance(data, dict) and not any(k in data for k in ('error', 'ErrorCode', 'errorCode')):
+        parent = data if expression.casefold() == 'objecttochange' else data.get('ObjectChanges')
+        field = _value(parent, expression) if isinstance(parent, dict) else None
+        if isinstance(field, dict) and isinstance(field.get('SelectionValuesEx'), list):
+            return raw
+    raise ValueError(f'{entity} 未返回 {expression} 的选择值列表。')
+
+
 @mcp.tool
 async def request_catalog_selection_values(
-    entity: CatalogEntity, selection_values_expression: str | None = None, fields: dict | None = None,
+    entity: CatalogEntity | FormQueryEntity, selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
 ) -> str:
-    """读取目录选择值。Products 和 ProductTypes 的普通表单沿用各自既有入口，maintenance=true 使用原生维护表单。"""
+    """读取目录选择值。计量单位、资源及三类采集定义只支持普通表单，必填单个字段表达式，例如 ObjectToChange、资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。fields 可提供表单上下文。产品及产品类型的普通表单沿用专用入口。"""
     try:
+        form_query = entity in FORM_QUERY_ENTITIES
+        if form_query:
+            if maintenance:
+                raise ValueError('此实体不支持目录原生维护查询。')
+            expression = _nonempty(selection_values_expression, 'selection_values_expression')
+            if not expression.isascii() or not expression.isidentifier():
+                raise ValueError('选择值表达式须为单个表单字段名。')
+            if fields is None:
+                fields = {}
+            elif not isinstance(fields, dict):
+                raise ValueError('fields 须为表单对象。')
         if entity in IDENTITY_ENTITIES:
             raise ValueError('管理目录的选择值请通过关联目录查询。')
         if entity in ('SPCControls', 'SPCConnections') or entity in READ_ONLY_NATIVE_CONTRACTS:
@@ -2407,7 +2451,11 @@ async def request_catalog_selection_values(
         if entity in existing:
             raise ValueError('请选择 ' + existing[entity] + '。')
         contract = await _contract(entity, 'selection_values')
-        method, path, op, _ = contract
+        method, path, op, schemas = contract
+        if form_query:
+            schema = native.request_body_schema(op, schemas, method, path)
+            if expression.casefold() not in {k.casefold() for k in schema.get('properties', {})}:
+                raise ValueError('现场契约未声明该表单字段。')
         body = _body(entity, fields, contract) if fields is not None else None
         params = None
         if selection_values_expression is not None:
@@ -2421,7 +2469,8 @@ async def request_catalog_selection_values(
             if result.startswith(('❌', 'Error')):
                 raise ValueError('未能读取站点选择值。')
             return result
-        return await request(method, path, body=body, params=params, response_formatter=raw_json)
+        raw = await request(method, path, body=body, params=params, response_formatter=raw_json)
+        return _check_form_selection(raw, entity, expression) if form_query else raw
     except (ValueError, KeyError, TypeError) as exc:
         return _error(exc)
 

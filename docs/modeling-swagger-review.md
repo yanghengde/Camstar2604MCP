@@ -1,0 +1,111 @@
+# Modeling Swagger 与 MCP 工具差距及开发计划
+
+**P1-1 已完成。** 2026-12-12 在 3 个现有 MCP 工具中补齐 11 项只读操作，总注册数仍为 398。原[七阶段计划](modeling-mcp-development-plan.md)的入口保持兼容。
+
+## P1-1 使用与验收
+
+| 入口 | 参数示例 | 结果 |
+|---|---|---|
+| `count_catalog_items` | `entity="UOMs"` | 非负整数。错误、空响应和数组均不当作零。 |
+| `request_catalog_selection_values` | `entity="Resources", selection_values_expression="Factory"` | 返回原始表单响应。表达式须为现场契约声明的单个字段，示例见下表。无上下文时发送空对象，禁止 maintenance=true。 |
+| `list_data_collections` | `kind="base", offset=0, limit=20` | 基础定义分页，按 next_offset 继续。默认仍为 user，point 仍可用。 |
+
+前两项均支持 UOMs、Resources、DataCollectionDefs、UserDataCollectionDefs、DataPointCollectionDefs。范围仅限普通查询，未扩展目录维护或基类写入权限。选择值沿用原始 RecordCount、RowCount、SelectionValuesEx，调用方需要检查是否截断。
+
+通过本地认证的 HTTP MCP 调用配置的现场 Modeling 服务，5 个计数均返回整数，5 组各两种选择值均返回列表，基础定义前两页取得不同实例。测试未保存业务数据，未执行 MES 写入。除空表单外，另用基础定义的实际名称与版本验证 SPCChartDefGroup 可返回列表，未比较过滤效果。相关离线回归共 242 项通过。代码见 [目录查询](../tools/catalog_modeling.py) 和 [采集列表](../tools/collection_modeling.py)，回归用例见 [只读查询测试](../tests/test_modeling_form_queries.py) 和 [认证传输测试](../tests/test_mcp_transport.py)。
+
+## P0 执行记录（2026-12-12）
+
+**现场已连通，5 组通过，MfgLines 在当前部署不可用。** [现场复核记录](modeling-p0-live-review.json)显示 Swagger 索引与 2026-11-01 的 586 组完全一致。除 MfgLines 外，其余 5 份契约归一化后与本地一致，均在 OData 元数据中列出。5 组列表按 `$top=1&$select=InstanceID` 均取得样本，计数均返回 HTTP 200 和整数。未提交任何业务写入。
+
+**MfgLines 部署差异**。索引和 OData EntitySet 均未列出该对象，直接访问 Swagger JSON、集合和计数均返回 HTTP 404。这也是审计脚本仍报 incomplete 的原因。建议保留兼容工具，当前环境不向 Agent 推荐，待部署提供契约后再验收。未修改工具注册或可见性。
+
+| 对象 | 现场索引 | 本地去重操作数 | 选择值请求引用的实体模型必填字段 | 处理意见 |
+|---|---|---:|---|---|
+| MfgLines | 未列出 | 7 | name | 保留 [现有工具](../tools/mfglines.py)。当前现场不可用。 |
+| UOMs | 有 | 7 | name | 计数及选择值已通过现场抽查，可进入 P1。 |
+| Resources | 有 | 7 | name | 同上。删除仍归 P2。 |
+| UserDataCollectionDefs | 有 | 8 | dataPointLayout、name、revision | 对应 kind=user，选择值须区分表单上下文和创建校验。 |
+| DataPointCollectionDefs | 有 | 8 | name、revision | 对应 kind=point，不套用 user 的布局要求。 |
+| DataCollectionDefs | 有 | 8 | name、revision | 已有 kind=base 详情，其他动作见下表。 |
+
+六份文件均为 OpenAPI 3.0.1。`info.version` 填的是实体类型名称，不能用它推断 MES 产品版本。脚本对去除示例和服务器位置的契约计算 SHA-256，并记录变动字段。无现场契约时 `changed_fields=null`，只有成功比较且相同时才是空数组。
+
+**P1 接口约束**。六份本地契约将 GET `$count` 描述为实体数组，现场可用的 5 组均实际返回整数。不得用数组长度或默认零替代失败结果。
+
+5 组的 POST `RequestSelectionValues` 均已做只读抽查。未传表达式时，空对象返回 400，省略请求体返回 500。明确 `selectionValuesExpression` 并发送 JSON `{}` 后，下列 10 次请求均返回 200。P1 应在本地拒绝空表达式，无上下文时发送空对象。仅在已验证范围采用这一默认值，带表单上下文的筛选效果仍待验证。
+
+| 表达式 | 适用对象 | 响应定位 |
+|---|---|---|
+| ObjectToChange | 全部 5 组 | ObjectToChange 下有 RecordCount、RowCount、SelectionValuesEx |
+| Factory | Resources | ObjectChanges.Factory |
+| WIPMsgDefMgr | UOMs | ObjectChanges.WIPMsgDefMgr |
+| SPCChartDefGroup | 3 个采集定义组 | ObjectChanges.SPCChartDefGroup |
+
+### DataCollectionDefs 七项判定
+
+| 操作 | 当前证据 | 决定 |
+|---|---|---|
+| GET 集合 | 现场列表 200，有样本 | 扩展 list_data_collections 的 base 读取。 |
+| GET $count | 现场 200，整数 | 直接查询基类，不合计两个子类的结果。 |
+| POST RequestSelectionValues | ObjectToChange、SPCChartDefGroup 均成功 | 可复用选择值只读入口。 |
+| POST 集合 | 声明 DataCollectionDefEntity，未证明可直接实例化 | 当前只走具体子类创建。独立创建需另验原生约束。 |
+| PATCH 集合 | 声明 PATCH，未证明基类升版效果 | 当前只走子类 revise。核对源 ROR、目标版本和明细继承。 |
+| PUT 单项 | 基类详情可读，未证明可写 | 当前只走子类 update。确认真实子类型及子类字段保留规则。 |
+| DELETE 单项 | 仅有契约，未证明删除语义 | 当前只走子类 delete。独立核对引用、版本及删除影响。 |
+
+现场存在 DataCollectionDefs 实体集，DataCollectionDefEntity 未标记为抽象类型。三种采集实体均未声明 OData BaseType，不能从名称推断继承或独立写入能力。建议在原 P1 的 8 项查询之外追加这 3 项读取，4 项写入继续待验证。
+
+### 复核方式
+
+在项目根目录运行 `venv\Scripts\python.exe scripts\audit_modeling_p0.py`。[脚本](../scripts/audit_modeling_p0.py)仅 GET 索引、目标 Swagger、元数据和计数，在本地生成 `docs/modeling-p0-evidence.json`（按仓库规则忽略），不保存令牌、主机名或业务行。退出码 1 表示取证不完整。退出码 0 仅说明成功取得对比所需信息，仍需检查索引增删、契约差异、类型和计数格式。选择值与写入均未纳入脚本。
+
+离线回归通过 108 项，覆盖 [审计脚本](../tests/test_audit_modeling_p0.py)、Modeling 更新、采集建模、采集读取及 UOM。另行执行的列表及选择值抽查见现场复核记录。
+
+## 评审依据与限制
+
+- 首次审查时连接超时，重连后已验证现场分组与历史记录一致。分组表依据为 [2026-11-01 保存的索引](core-capability-gaps.json) 中的 `catalogs.Modeling.groups`。只有 [Swagger 目录](../Swagger/) 中的 19 份 Modeling 文件做了逐操作比对。Workflows、ContainerLevels 各有两份，按方法和路径取并集。MfgLines 有文件和工具，现场缺失，详见 P0 记录。
+- 本地运行 [register_tools](../agent/llm_client.py) 校验显式策略和函数解析。使用 FastAPI TestClient 在本地启用认证，初始化 `/mcp/` 后调用 `tools/list`，两侧名称集合相同，共 398 个工具，包含非 Modeling 工具。本次连接的是 Modeling 服务，未验证现场 MCP 服务或 MES 写入。
+- [127 项操作明细](modeling-operations-review.csv) 中，普通路径键和 OData 括号键按同一动作合并。开发前 111 项找到入口，P1-1 后 17 组共 122 项找到入口，剩余 5 项均为写入。已映射项含现场不可用的 MfgLines 7 项。详情可由按名称或实例 ID 解析的工具承接。该口径不承诺所有参数、字段、权限或两种键写法均可用。不能外推为全部 586 组的覆盖率。
+- [586 组排查表](modeling-groups-review.csv) 根据注册参数、[目录维护映射](../tools/catalog_modeling.py)、专项实现和 tools、core 源码中的完整名称归类。工具列含参数命中，实际可执行范围受函数体限制。例如管理目录选择值会被拒绝，部分选择值转给专用入口。默认隐藏项依据 [ToolPolicy](../core/tool_catalog.py)，外部注册仍保留。空白表示未列出证据。
+
+## 有完整契约的原始缺口和进展
+
+| 优先级 | 分组 | 未找到入口的 Swagger 操作 | 现状与开发决定 |
+|---|---|---|---|
+| 已完成 | UOMs、Resources、UserDataCollectionDefs、DataPointCollectionDefs | 每组已补 GET /api/{实体}/$count 和 POST /api/{实体}/RequestSelectionValues，共 8 项 | 已扩展两个普通 REST 查询入口，保持写入范围不变。 |
+| P0 | DataCollectionDefs | GET 集合、GET $count、POST RequestSelectionValues、POST 集合、PATCH 集合、PUT 和 DELETE 单项，共 7 项 | [详情](../tools/data_collection.py)已有 `kind=base`。[列表及变更计划](../tools/collection_modeling.py)只支持 user、point。3 项读取已接入，4 项写入留待独立验证。 |
+| P2 | Resources | DELETE /api/Resources/{key}，共 1 项 | [prepare_resource_change](../tools/resource_operations.py)仅接受 create、update。先核实停用与删除的业务差异及历史引用保留规则。确需删除时扩展原计划、执行和核对流程。 |
+
+查询范围由 FormQueryEntity 和 _route 单独控制，未将这 5 个实体加入 EntityService。
+
+**避免重复开发。** `patch_spec`、`patch_product`、`patch_workflow` 是停用的兼容入口。Spec 升版走 `prepare_spec_revision` 和 `execute_spec_revision`，Products、Workflows 走 `revise_catalog_item`。BOMs 的写入走 `prepare_bom_change` 和 `execute_bom_change`。Spec 普通选择值已由 `request_selection_values` 承接。资源组已有工厂目录与专项读取，保留兼容入口。
+
+## 历史索引中值得继续核查的分组
+
+| 分类 | 数量 | 判断 |
+|---|---:|---|
+| 非 Maint 后缀 | 293 | 192 组命中目录参数，19 组有专项或有限入口，19 组仅找到引用或内部使用线索，63 组未见直接映射。 |
+| Maint 后缀 | 293 | 14 组有原生动作入口，166 组有维护契约映射，5 组仅开放契约，FactoryMaint 有载具相关 WCF 实现，107 组未见直接映射。 |
+
+在分组表筛选“未见直接映射”可查看全部 170 组。名称缺失可能来自动态路由、别名或其他协议。维护服务常与实体配套，契约查询不代表能提交维护事件。以下为按生产配置依赖建议的复核顺序。
+
+| 批次 | 代表分组 | 处理建议 |
+|---|---|---|
+| 生产原因与质量 | ComponentDefectReasons、CompDefectReasonGroups、ContDefectReasonGroups、LocalReworkReasons、LocalReworkReasonGroups、ReworkReasonGroups、RemoveDifferenceReasons | [生产原因](../tools/production_basics.py)已能列出 ContainerDefectReasons、ReworkReasons，组件纠正会解析 RemoveDifferenceReasons。先核对组成员和适用工序，再扩展原因查询和目录维护。 |
+| 保养与现场配置 | MaintenanceReqs、MfgCalendarUpdateCalShiftMaint、PriorityCodes、Occupations | 先对照 DateReqs、RecurringDateReqs、ThruputReqs 和 MfgCalendars、Shifts，确认独立的父类查询或日历调整效果。 |
+| 日志、通知与报表 | LogEntryTypes、LogEntryTypeGroups、CommentTypes、EMailMessages、EMailDistributions、KPITypes、KPITimeframes、KPIMatrixs | 先分清关联解析和独立维护。按实际使用顺序补列表、详情、引用校验及受控修改。 |
+| 平台、文件和权限 | Upload、isImages、ModelingESigReqs、ExternalPermissions、V4_*、FTPTransports、MSMQTransports | 对照 CreateDocuments、Download 和既有签名配置。确认独立用途、敏感字段与权限边界后再决定是否开放。 |
+
+## 原始排期和验收（P0、P1 查询已执行）
+
+按一名熟悉项目的开发人员估算。现场等待、未知契约和正式写入验收另计。
+
+| 顺序 | 工作量 | 交付及完成标准 |
+|---|---:|---|
+| P0 刷新证据 | 1–2 人日 | 对配置服务 GET 索引与目标分组 JSON，记录版本、摘要、失败项及索引差异。核实 MfgLines、DataCollectionDefs 和 4 个查询对象。每个基类动作标记可执行、仅子类适用或待验证。 |
+| P1 补齐查询 | 2–3 人日 | 实现已核实的 8 项查询。离线测试覆盖方法、路径、空结果、分页计数、上下文、非法表达式、无权限和超时。用非空样本核对返回值。验证新实体不能绕过写入白名单。 |
+| P1 生产原因首批 | 3–5 人日 | 先做组件缺陷原因与组、局部返工原因与组。核实现场契约后补查询、成员展开和必要的目录增改。测试重复名称、无效成员、引用保护和修改后回读。 |
+| P2 受控写入评估 | 1–2 人日 | 输出资源删除、采集基类写入和首批 Maint 事件的逐项决定。记录权限、签名、引用、事务效果以及失败取证方式。实现工期按确认后的动作另估。 |
+
+首轮 P0 与查询工作合计 **3–5 人日**。每批运行注册、函数解析、认证后工具列表和 Agent 可见性回归。写入须核对实例 ID、名称或版本，确认后单次提交并回读。超时或结果不明时先查原对象与事务记录，禁止换协议重发。

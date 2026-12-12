@@ -346,16 +346,19 @@ async def prepare_data_collection_binding(spec_name:str,spec_revision:str,kind:L
 
 
 @mcp.tool
-async def list_data_collections(kind: Literal['user','point']='user', name_contains: str='', offset:int=0,limit:int=20)->str:
-    """只读列出用户/分组数据采集定义的名称、版本、状态；limit=1..100，多取1条判断后续页，不把当前页当全量。"""
+async def list_data_collections(kind: Literal['user','point','base']='user', name_contains: str='', offset:int=0,limit:int=20)->str:
+    """只读列出采集定义的名称、版本、状态。user 用户定义，point 分组定义，base 基础定义。limit=1..100，多取1条判断后续页。"""
     try:
         if type(offset) is not int or offset<0 or type(limit) is not int or not 1<=limit<=100: raise ValueError('分页范围无效。')
         params={'$top':limit+1,'$skip':offset,'$orderby':'Name,Revision','$select':'InstanceID,Name,Revision,Description,IsRevOfRcd,IsFrozen,Status'}
         if name_contains: params['$filter']="contains(Name,'"+name_contains.replace("'","''")+"')"
-        data=await ReadContext(max_requests=1).get(ENTITIES[kind],params=params);rows=data.get('value')
+        entity = 'DataCollectionDefs' if kind == 'base' else ENTITIES[kind]
+        data=await ReadContext(max_requests=1).get(entity,params=params);rows=data.get('value')
         if not isinstance(rows,list): raise ValueError('定义列表响应无效。')
         more=len(rows)>limit or _has_next_link(data)
-        return encode({'rows':rows[:limit],'has_more':more,'next_offset':offset+limit if more else None,'complete':offset==0 and not more})
+        if more and not rows: raise ValueError('定义列表分页未返回记录，无法确定下一页。')
+        page = rows[:limit]
+        return encode({'rows':page,'has_more':more,'next_offset':offset+len(page) if more else None,'complete':offset==0 and not more})
     except (ValueError,TypeError,KeyError) as error:return encode({'complete':False,'error':str(error)})
 
 

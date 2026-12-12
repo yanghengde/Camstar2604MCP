@@ -1,0 +1,260 @@
+{
+  "checked_at": "2026-12-12T10:40:00+08:00",
+  "index": {
+    "path": "swagger/index.html",
+    "status": 200,
+    "count": 586,
+    "groups_sha256": "e051873d3e0a8366792f585c2cbb3a505cc2dcc87699aff52819e85ed9436137",
+    "added": [],
+    "removed": [],
+    "listed": {
+      "MfgLines": false,
+      "UOMs": true,
+      "Resources": true,
+      "DataCollectionDefs": true,
+      "UserDataCollectionDefs": true,
+      "DataPointCollectionDefs": true
+    }
+  },
+  "metadata": {
+    "path": "api/$metadata",
+    "status": 200,
+    "entity_sets": {
+      "DataCollectionDefs": {
+        "type": "DataCollectionDefEntity",
+        "base": null,
+        "abstract": false
+      },
+      "Resources": {
+        "type": "ResourceEntity",
+        "base": null,
+        "abstract": false
+      },
+      "UserDataCollectionDefs": {
+        "type": "UserDataCollectionDefEntity",
+        "base": null,
+        "abstract": false
+      },
+      "DataPointCollectionDefs": {
+        "type": "DataPointCollectionDefEntity",
+        "base": null,
+        "abstract": false
+      },
+      "UOMs": {
+        "type": "UOMEntity",
+        "base": null,
+        "abstract": false
+      }
+    }
+  },
+  "probes": {
+    "list": "GET api/{group}?$top=1&$select=InstanceID",
+    "empty": "POST api/{group}/RequestSelectionValues with {} and no expression",
+    "omit": "POST api/{group}/RequestSelectionValues without body or expression",
+    "named": "POST api/{group}/RequestSelectionValues?selectionValuesExpression={field} with {}"
+  },
+  "groups": {
+    "MfgLines": {
+      "swagger_status": 404,
+      "normalized_sha256": null,
+      "changed_fields": null,
+      "count_probe": {
+        "path": "api/MfgLines/$count",
+        "status": 404
+      },
+      "list": {
+        "status": 404
+      }
+    },
+    "DataCollectionDefs": {
+      "swagger_status": 200,
+      "normalized_sha256": "c23095f5b97d48755e871a9798357e102266787114832928e674244bf17a0a2d",
+      "changed_fields": [],
+      "count_probe": {
+        "path": "api/DataCollectionDefs/$count",
+        "status": 200,
+        "shape": "integer"
+      },
+      "list": {
+        "status": 200,
+        "shape": "dict",
+        "business_error": false,
+        "sample": true
+      },
+      "empty": {
+        "status": 400
+      },
+      "omit": {
+        "status": 500
+      },
+      "ObjectToChange": {
+        "status": 200,
+        "shape": "dict",
+        "fields": [
+          "ObjectToChange"
+        ],
+        "business_error": false
+      },
+      "SPCChartDefGroup": {
+        "status": 200,
+        "shape": "dict",
+        "fields": [
+          "ObjectChanges"
+        ],
+        "business_error": false
+      }
+    },
+    "UOMs": {
+      "swagger_status": 200,
+      "normalized_sha256": "7fef3af32e54fc93e8b44cbd684e42177e7cc3ff45ac1c5654376cd47dffca35",
+      "changed_fields": [],
+      "count_probe": {
+        "path": "api/UOMs/$count",
+        "status": 200,
+        "shape": "integer"
+      },
+      "list": {
+        "status": 200,
+        "shape": "dict",
+        "business_error": false,
+        "sample": true
+      },
+      "empty": {
+        "status": 400
+      },
+      "omit": {
+        "status": 500
+      },
+      "ObjectToChange": {
+        "status": 200,
+        "shape": "dict",
+        "fields": [
+          "ObjectToChange"
+        ],
+        "business_error": false
+      },
+      "WIPMsgDefMgr": {
+        "status": 200,
+        "shape": "dict",
+        "fields": [
+          "ObjectChanges"
+        ],
+        "business_error": false
+      }
+    },
+    "Resources": {
+      "swagger_status": 200,
+      "normalized_sha256": "0b3d96017c4ae2df8dbe04a637b8fcacaa1bbdcdbfa81409e5bb06c5d0da7197",
+      "changed_fields": [],
+      "count_probe": {
+        "path": "api/Resources/$count",
+        "status": 200,
+        "shape": "integer"
+      },
+      "list": {
+        "status": 200,
+        "shape": "dict",
+        "business_error": false,
+        "sample": true
+      },
+      "empty": {
+        "status": 400
+      },
+      "omit": {
+        "status": 500
+      },
+      "ObjectToChange": {
+        "status": 200,
+        "shape": "dict",
+        "fields": [
+          "ObjectToChange"
+        ],
+        "business_error": false
+      },
+      "Factory": {
+        "status": 200,
+        "shape": "dict",
+        "fields": [
+          "ObjectChanges"
+        ],
+        "business_error": false
+      }
+    },
+    "UserDataCollectionDefs": {
+      "swagger_status": 200,
+      "normalized_sha256": "7d787fbeea5df919e4654c2dab45f05eece28a733482167aeb48ee81904f9beb",
+      "changed_fields": [],
+      "count_probe": {
+        "path": "api/UserDataCollectionDefs/$count",
+        "status": 200,
+        "shape": "integer"
+      },
+      "list": {
+        "status": 200,
+        "shape": "dict",
+        "business_error": false,
+        "sample": true
+      },
+      "empty": {
+        "status": 400
+      },
+      "omit": {
+        "status": 500
+      },
+      "ObjectToChange": {
+        "status": 200,
+        "shape": "dict",
+        "fields": [
+          "ObjectToChange"
+        ],
+        "business_error": false
+      },
+      "SPCChartDefGroup": {
+        "status": 200,
+        "shape": "dict",
+        "fields": [
+          "ObjectChanges"
+        ],
+        "business_error": false
+      }
+    },
+    "DataPointCollectionDefs": {
+      "swagger_status": 200,
+      "normalized_sha256": "b97341c4e7bdae15d3a912cf242443372ce97978840356dd3613cd26c0df46bd",
+      "changed_fields": [],
+      "count_probe": {
+        "path": "api/DataPointCollectionDefs/$count",
+        "status": 200,
+        "shape": "integer"
+      },
+      "list": {
+        "status": 200,
+        "shape": "dict",
+        "business_error": false,
+        "sample": true
+      },
+      "empty": {
+        "status": 400
+      },
+      "omit": {
+        "status": 500
+      },
+      "ObjectToChange": {
+        "status": 200,
+        "shape": "dict",
+        "fields": [
+          "ObjectToChange"
+        ],
+        "business_error": false
+      },
+      "SPCChartDefGroup": {
+        "status": 200,
+        "shape": "dict",
+        "fields": [
+          "ObjectChanges"
+        ],
+        "business_error": false
+      }
+    }
+  }
+}
