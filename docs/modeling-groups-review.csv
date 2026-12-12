@@ -84,10 +84,10 @@ CollaboratorTemplateMaint,Maint,目录维护契约映射,CollaboratorTemplates,g
 CollaboratorTemplates,其他,目录参数命中,,count_catalog_items create_catalog_item delete_catalog_item get_catalog_contract get_catalog_item list_catalog_items request_catalog_selection_values update_catalog_item,,catalog_modeling change_management
 CommentTypeMaint,Maint,未见直接映射,,,,
 CommentTypes,其他,引用或内部使用待核对,,,,quality_event_logs quality_event_triage
-CompDefectReasonGroupMaint,Maint,未见直接映射,,,,
-CompDefectReasonGroups,其他,未见直接映射,,,,
-ComponentDefectReasonMaint,Maint,未见直接映射,,,,
-ComponentDefectReasons,其他,未见直接映射,,,,
+CompDefectReasonGroupMaint,Maint,目录维护契约映射,CompDefectReasonGroups,get_catalog_contract,,site_policy_catalog
+CompDefectReasonGroups,其他,目录参数命中,,count_catalog_items create_catalog_item get_catalog_contract get_catalog_item list_catalog_items request_catalog_selection_values update_catalog_item,,site_policy_catalog
+ComponentDefectReasonMaint,Maint,目录维护契约映射,ComponentDefectReasons,get_catalog_contract,,site_policy_catalog
+ComponentDefectReasons,其他,目录参数命中,,count_catalog_items create_catalog_item get_catalog_contract get_catalog_item list_production_reasons request_catalog_selection_values update_catalog_item,,production_basics site_policy_catalog
 ComputationMaint,Maint,未见直接映射,,,,
 Computations,其他,未见直接映射,,,,
 ContDefectReasonGroupMaint,Maint,未见直接映射,,,,
@@ -208,10 +208,10 @@ KPITimeframeMaint,Maint,未见直接映射,,,,
 KPITimeframes,其他,未见直接映射,,,,
 KPITypeMaint,Maint,未见直接映射,,,,
 KPITypes,其他,未见直接映射,,,,
-LocalReworkReasonGroupMaint,Maint,未见直接映射,,,,
-LocalReworkReasonGroups,其他,未见直接映射,,,,
-LocalReworkReasonMaint,Maint,未见直接映射,,,,
-LocalReworkReasons,其他,未见直接映射,,,,
+LocalReworkReasonGroupMaint,Maint,目录维护契约映射,LocalReworkReasonGroups,get_catalog_contract,,site_policy_catalog
+LocalReworkReasonGroups,其他,目录参数命中,,count_catalog_items create_catalog_item get_catalog_contract get_catalog_item list_catalog_items request_catalog_selection_values update_catalog_item,,site_policy_catalog
+LocalReworkReasonMaint,Maint,目录维护契约映射,LocalReworkReasons,get_catalog_contract,,site_policy_catalog
+LocalReworkReasons,其他,目录参数命中,,count_catalog_items create_catalog_item get_catalog_contract get_catalog_item list_production_reasons request_catalog_selection_values update_catalog_item,,production_basics site_policy_catalog
 LogEntryTypeGroupMaint,Maint,未见直接映射,,,,
 LogEntryTypeGroups,其他,引用或内部使用待核对,,,,catalog_modeling
 LogEntryTypeMaint,Maint,未见直接映射,,,,

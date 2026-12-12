@@ -835,6 +835,694 @@
           "additionalProperties": false
         }
       }
+    },
+    {
+      "name": "ComponentDefectReasons",
+      "service": "Modeling",
+      "source_path": "/swagger/ComponentDefectReasons/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "60547956566899151a79da3e3864d152c8d311dc1db24b77fc291952239eaf3b",
+      "paths": {
+        "/api/ComponentDefectReasons": [
+          "get",
+          "post"
+        ],
+        "/api/ComponentDefectReasons/$count": [
+          "get"
+        ],
+        "/api/ComponentDefectReasons({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ComponentDefectReasons/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ComponentDefectReasons/RequestSelectionValues": [
+          "post"
+        ]
+      },
+      "request_schema": "ComponentDefectReasonEntity",
+      "schemas": {
+        "ComponentDefectReasonEntity": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string",
+              "nullable": true
+            },
+            "notes": {
+              "type": "string",
+              "nullable": true
+            },
+            "instanceID": {
+              "type": "string",
+              "nullable": true,
+              "readOnly": true
+            },
+            "objectToChange": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "isFrozen": {
+              "type": "boolean",
+              "nullable": true,
+              "readOnly": true
+            }
+          }
+        },
+        "NamedObjectRef": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "nullable": true
+            },
+            "cdoTypeName": {
+              "type": "string",
+              "nullable": true
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "name": "LocalReworkReasons",
+      "service": "Modeling",
+      "source_path": "/swagger/LocalReworkReasons/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "573e0dea6cc44a3d7ed79a13f8cc9a531938f159fc327790a2629cd9f47178e7",
+      "paths": {
+        "/api/LocalReworkReasons": [
+          "get",
+          "post"
+        ],
+        "/api/LocalReworkReasons/$count": [
+          "get"
+        ],
+        "/api/LocalReworkReasons({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/LocalReworkReasons/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/LocalReworkReasons/RequestSelectionValues": [
+          "post"
+        ]
+      },
+      "request_schema": "LocalReworkReasonEntity",
+      "schemas": {
+        "LocalReworkReasonEntity": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string",
+              "nullable": true
+            },
+            "notes": {
+              "type": "string",
+              "nullable": true
+            },
+            "instanceID": {
+              "type": "string",
+              "nullable": true,
+              "readOnly": true
+            },
+            "objectToChange": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "isFrozen": {
+              "type": "boolean",
+              "nullable": true,
+              "readOnly": true
+            }
+          }
+        },
+        "NamedObjectRef": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "nullable": true
+            },
+            "cdoTypeName": {
+              "type": "string",
+              "nullable": true
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "name": "IssueConditions",
+      "service": "Modeling",
+      "source_path": "/swagger/IssueConditions/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "6ebc7cc3fd2576ac71eb27482752cc33bfd54c905863387f458302d3faadcb3d",
+      "paths": {
+        "/api/IssueConditions": [
+          "get",
+          "post"
+        ],
+        "/api/IssueConditions/$count": [
+          "get"
+        ],
+        "/api/IssueConditions({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/IssueConditions/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/IssueConditions/RequestSelectionValues": [
+          "post"
+        ]
+      }
+    },
+    {
+      "name": "IssueReasons",
+      "service": "Modeling",
+      "source_path": "/swagger/IssueReasons/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "9592900e5328a1781366fd0fca7e032cde5ed858352acbfbc1974191fc0e016b",
+      "paths": {
+        "/api/IssueReasons": [
+          "get",
+          "post"
+        ],
+        "/api/IssueReasons/$count": [
+          "get"
+        ],
+        "/api/IssueReasons({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/IssueReasons/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/IssueReasons/RequestSelectionValues": [
+          "post"
+        ]
+      }
+    },
+    {
+      "name": "IssueDifferenceReasons",
+      "service": "Modeling",
+      "source_path": "/swagger/IssueDifferenceReasons/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "2072ce928bd4501f7af28b7c05b46c24434a4ee82aaadf59624e1933abdd6fef",
+      "paths": {
+        "/api/IssueDifferenceReasons": [
+          "get",
+          "post"
+        ],
+        "/api/IssueDifferenceReasons/$count": [
+          "get"
+        ],
+        "/api/IssueDifferenceReasons({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/IssueDifferenceReasons/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/IssueDifferenceReasons/RequestSelectionValues": [
+          "post"
+        ]
+      }
+    },
+    {
+      "name": "RemovalReasons",
+      "service": "Modeling",
+      "source_path": "/swagger/RemovalReasons/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "e3d1dd73ed59ae0b756b231a1f6dd061261f7db60a82bd8c62ce9685496b2a4c",
+      "paths": {
+        "/api/RemovalReasons": [
+          "get",
+          "post"
+        ],
+        "/api/RemovalReasons/$count": [
+          "get"
+        ],
+        "/api/RemovalReasons({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/RemovalReasons/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/RemovalReasons/RequestSelectionValues": [
+          "post"
+        ]
+      }
+    },
+    {
+      "name": "ReplaceReasons",
+      "service": "Modeling",
+      "source_path": "/swagger/ReplaceReasons/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "830c3c270b61aec994501860352404a9b369d4e0b447c1d1d291af17bf34e827",
+      "paths": {
+        "/api/ReplaceReasons": [
+          "get",
+          "post"
+        ],
+        "/api/ReplaceReasons/$count": [
+          "get"
+        ],
+        "/api/ReplaceReasons({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ReplaceReasons/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ReplaceReasons/RequestSelectionValues": [
+          "post"
+        ]
+      }
+    },
+    {
+      "name": "PauseReasons",
+      "service": "Modeling",
+      "source_path": "/swagger/PauseReasons/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "a32fa823f2c584956a94314ad8b5648b028e5aeeb12f19280fce24b24dcd71ac",
+      "paths": {
+        "/api/PauseReasons": [
+          "get",
+          "post"
+        ],
+        "/api/PauseReasons/$count": [
+          "get"
+        ],
+        "/api/PauseReasons({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/PauseReasons/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/PauseReasons/RequestSelectionValues": [
+          "post"
+        ]
+      }
+    },
+    {
+      "name": "ReprintReasons",
+      "service": "Modeling",
+      "source_path": "/swagger/ReprintReasons/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "4e6ff4964fd3b4544887abded61db5828bbf8e6f9174e6d4216ce6bea81454f1",
+      "paths": {
+        "/api/ReprintReasons": [
+          "get",
+          "post"
+        ],
+        "/api/ReprintReasons/$count": [
+          "get"
+        ],
+        "/api/ReprintReasons({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ReprintReasons/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ReprintReasons/RequestSelectionValues": [
+          "post"
+        ]
+      }
+    },
+    {
+      "name": "ShippingReasons",
+      "service": "Modeling",
+      "source_path": "/swagger/ShippingReasons/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "1d1a45c9cd6d8079a61a8e8384d6f41351714cf5ef5d5397a275ddd126f891e6",
+      "paths": {
+        "/api/ShippingReasons": [
+          "get",
+          "post"
+        ],
+        "/api/ShippingReasons/$count": [
+          "get"
+        ],
+        "/api/ShippingReasons({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ShippingReasons/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/ShippingReasons/RequestSelectionValues": [
+          "post"
+        ]
+      }
+    },
+    {
+      "name": "CompDefectReasonGroups",
+      "service": "Modeling",
+      "source_path": "/swagger/CompDefectReasonGroups/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "61a8e209f4a4a093fba569a922cd0a693b4fb478d8d10243670cc55b5bbd71af",
+      "paths": {
+        "/api/CompDefectReasonGroups": [
+          "get",
+          "post"
+        ],
+        "/api/CompDefectReasonGroups/$count": [
+          "get"
+        ],
+        "/api/CompDefectReasonGroups({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/CompDefectReasonGroups/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/CompDefectReasonGroups/RequestSelectionValues": [
+          "post"
+        ]
+      },
+      "request_schema": "CompDefectReasonGroupEntity",
+      "schemas": {
+        "CompDefectReasonGroupEntity": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string",
+              "nullable": true
+            },
+            "notes": {
+              "type": "string",
+              "nullable": true
+            },
+            "instanceID": {
+              "type": "string",
+              "nullable": true,
+              "readOnly": true
+            },
+            "objectToChange": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true
+            },
+            "entries-Expanded": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRefExpandedListItem"
+              },
+              "nullable": true
+            },
+            "groups-Expanded": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRefExpandedListItem"
+              },
+              "nullable": true
+            },
+            "resolvedEntries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true,
+              "readOnly": true
+            },
+            "entryType": {
+              "type": "string",
+              "nullable": true
+            },
+            "newEntry": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "isFrozen": {
+              "type": "boolean",
+              "nullable": true,
+              "readOnly": true
+            }
+          }
+        },
+        "NamedObjectRef": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "nullable": true
+            },
+            "cdoTypeName": {
+              "type": "string",
+              "nullable": true
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "NamedObjectRefExpandedListItem": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "listItemAction": {
+              "type": "string",
+              "nullable": true
+            },
+            "key": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "value": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "name": "LocalReworkReasonGroups",
+      "service": "Modeling",
+      "source_path": "/swagger/LocalReworkReasonGroups/swagger.json",
+      "checked_at": "2026-12-12",
+      "sha256": "fe593d7e6da2bb3faff5e88467d0b4e80fc2580308fc5b1893c561d9b70abd8f",
+      "paths": {
+        "/api/LocalReworkReasonGroups": [
+          "get",
+          "post"
+        ],
+        "/api/LocalReworkReasonGroups/$count": [
+          "get"
+        ],
+        "/api/LocalReworkReasonGroups({key})": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/LocalReworkReasonGroups/{key}": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "/api/LocalReworkReasonGroups/RequestSelectionValues": [
+          "post"
+        ]
+      },
+      "request_schema": "LocalReworkReasonGroupEntity",
+      "schemas": {
+        "LocalReworkReasonGroupEntity": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string",
+              "nullable": true
+            },
+            "notes": {
+              "type": "string",
+              "nullable": true
+            },
+            "instanceID": {
+              "type": "string",
+              "nullable": true,
+              "readOnly": true
+            },
+            "objectToChange": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "entries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true
+            },
+            "groups": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true
+            },
+            "entries-Expanded": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRefExpandedListItem"
+              },
+              "nullable": true
+            },
+            "groups-Expanded": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRefExpandedListItem"
+              },
+              "nullable": true
+            },
+            "resolvedEntries": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/NamedObjectRef"
+              },
+              "nullable": true,
+              "readOnly": true
+            },
+            "entryType": {
+              "type": "string",
+              "nullable": true
+            },
+            "newEntry": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "isFrozen": {
+              "type": "boolean",
+              "nullable": true,
+              "readOnly": true
+            }
+          }
+        },
+        "NamedObjectRef": {
+          "type": "object",
+          "properties": {
+            "instanceId": {
+              "type": "string",
+              "nullable": true
+            },
+            "cdoTypeName": {
+              "type": "string",
+              "nullable": true
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "NamedObjectRefExpandedListItem": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "listItemAction": {
+              "type": "string",
+              "nullable": true
+            },
+            "key": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            },
+            "value": {
+              "$ref": "#/components/schemas/NamedObjectRef"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
     }
   ]
 }

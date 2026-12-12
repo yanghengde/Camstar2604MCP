@@ -32,6 +32,7 @@ SITE_POLICY_TERMS = (
     r"|containergroups?|containerautoholdreqs?|(?:dynamic)?numberingrules?|smartscanrules?"
 )
 PRODUCTION_REASON_TERMS = (
+    r"(?:组件|零部件)缺陷原因|局部返工原因|(?:comp(?:onent)?defect|localrework)reason(?:group)?s?|"
     r"生产原因|原因字典|原因(?:组|分组)|发料(?:条件|原因)|投料(?:条件|原因)|(?:投料|发料)?差异原因"
     r"|(?:退料|移除|替换|冻结|报废|损失|数量调整|暂停|补打|发运)原因"
     r"|issue(?:conditions?|reasons?|differencereasons?)|(?:removal|replace|hold|scrap|loss|qtyadjust|pause|reprint|shipping)reasons?"
@@ -155,6 +156,7 @@ ROUTING_SECTIONS = [
     (('material',), "变更应用、规范、工作流、协作者和变更包创建模板以及包类型、优先级、原因、状态原因使用现有目录工具。先用 get_catalog_contract 查看字段。ChangeMgtSpecs 和 ChangeMgtWorkflows 需要固定版本身份，升版或设为当前版本用 revise_catalog_item。实际变更包审批需独立事务契约。"),
     (('material', 'quality'), "正式 SPC 图定义、图类型、规则集、查询和连接用目录工具查看契约并维护。图定义读取用 get_quality_reference_details(kind=spc_chart, include_details=true)。SPC 连接创建或轮换使用服务端 password_secret 别名。原生参数和引擎验证使用现有 SPC 诊断。SPCControls 仅能核对契约，现场图参数保存在 SPCChartParams。隔离测试工具继续用于其固定测试对象。"),
     (('material', 'reference', 'quality'), "容器组、自动冻结要求、普通和动态编号规则、Smart Scan 规则及生产原因字典通过目录工具维护。普通编号规则沿用 list_numbering_rules/get_numbering_rule；新建明确流水初值，修改现有规则保留运行计数。自动冻结配置用 get_quality_reference_details(kind=auto_hold) 读取。生产原因列表用 list_production_reasons，损失原因及组沿用质量参考工具。正式发料的候选差异原因继续按原投料上下文查询。"),
+    (('material', 'reference'), "组件缺陷和局部返工原因列表用 list_production_reasons 的 component_defect、local_rework。目录实体分别为 ComponentDefectReasons、LocalReworkReasons，组为 CompDefectReasonGroups、LocalReworkReasonGroups。组详情用 get_catalog_item(include_details=true)。维护组成员用 entries-Expanded，子组用 groups-Expanded，新增用 add 和 value，移除用 delete 和 key。"),
     (('material', 'resource'), "资源状态码组、状态原因组、称重状态码与原因、退回设备动作定义使用目录工具。组详情可展开直接成员、子组和 ResolvedEntries。状态引用可用 cdoTypeName 区分普通资源、载具和称重子类型。"),
     (('material', 'resource'), "单设备直接分配并启用或停用并解绑已有保养要求，使用 prepare_resource_activation，指定要求版本。AssignedMaintReqMaint、ResourceMaintReqMaint、MaintClassMaintReqMaint 用 get_catalog_contract 核对契约。维护类或设备组分配的完整动作、关联键和级联范围待现场核实。"),
     (('material', 'resource', 'mfgorder'), "培训记录状态、订单状态及工单任务状态的定义使用目录工具。培训状态权限使用现场 Allow=1、Disallow=2、AllowWithESig=3。员工实际培训记录仍用 get_employee_training_records 查询，TrainingRecordMaint 通过 get_catalog_contract 核对。"),

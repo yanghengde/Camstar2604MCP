@@ -53,11 +53,13 @@ def test_catalog_registration_and_routing():
             {'role': 'user', 'content': f'维护 {entity}'},
         ])}
         assert {'get_catalog_contract', 'update_catalog_item', 'get_quality_reference_details'} <= names
-    for entity in catalog.site_policy.SERVICES:
+    for entity in [*catalog.site_policy.SERVICES, '组件缺陷原因', '局部返工原因组']:
         names = {item['function']['name'] for item in select_tools(tools, [
             {'role': 'user', 'content': f'维护 {entity}'},
         ])}
         assert {'get_catalog_contract', 'update_catalog_item'} <= names
+        if entity in ('组件缺陷原因', '局部返工原因组'):
+            assert {'list_production_reasons', 'list_catalog_items', 'get_catalog_item'} <= names
     for entity in catalog.equipment_status.SERVICES:
         names = {item['function']['name'] for item in select_tools(tools, [
             {'role': 'user', 'content': f'维护 {entity}'},

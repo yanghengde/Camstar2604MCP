@@ -1,5 +1,5 @@
 """Modeling catalogs for container policies and production reason definitions."""
-from typing import Literal
+from typing import Literal, get_args
 
 
 Policies = Literal['ContainerGroups', 'DynamicNumberingRules', 'SmartScanRules']
@@ -10,8 +10,17 @@ Reasons = Literal[
 ]
 ExistingQualityReasons = Literal['HoldReasons', 'LossReasons', 'LossReasonGroups']
 ReasonGroups = Literal['QtyAdjustReasonGroups', 'PauseReasonGroups', 'ShippingReasonGroups']
+DefectReasons = Literal['ComponentDefectReasons', 'LocalReworkReasons']
+DefectGroups = Literal['CompDefectReasonGroups', 'LocalReworkReasonGroups']
+DefectCatalog = DefectReasons | DefectGroups
+DEFECT_GROUPS = frozenset(get_args(DefectGroups))
+DEFECT_CATALOG = DEFECT_GROUPS.union(get_args(DefectReasons))
 
 SERVICES = {
+    'ComponentDefectReasons': 'ComponentDefectReasonMaint',
+    'CompDefectReasonGroups': 'CompDefectReasonGroupMaint',
+    'LocalReworkReasons': 'LocalReworkReasonMaint',
+    'LocalReworkReasonGroups': 'LocalReworkReasonGroupMaint',
     'ContainerGroups': 'ContainerGroupMaint',
     'ContainerAutoHoldReqs': 'ContainerAutoHoldReqMaint',
     'NumberingRules': 'NumberingRuleMaint',
@@ -36,12 +45,25 @@ SERVICES = {
 }
 
 GROUP_MEMBERS = {
+    'CompDefectReasonGroups': 'ComponentDefectReasons',
+    'LocalReworkReasonGroups': 'LocalReworkReasons',
     'ContainerGroups': 'Containers',
     'LossReasonGroups': 'LossReasons',
     'QtyAdjustReasonGroups': 'QtyAdjustReasons',
     'PauseReasonGroups': 'PauseReasons',
     'ShippingReasonGroups': 'ShippingReasons',
 }
+
+
+def defect_fields(entity, method):
+    fields = {'name', 'description', 'notes'}
+    if entity in DEFECT_GROUPS:
+        fields.update({'entries-Expanded', 'groups-Expanded'})
+        if method == 'POST':
+            fields.update({'entries', 'groups'})
+    return fields
+
+
 GROUP_COLLECTIONS = {'entries': 'Entries', 'groups': 'Groups', 'defaultForObjectTypes': 'DefaultForObjectTypes'}
 GROUP_DETAILS = {**GROUP_COLLECTIONS, 'resolvedEntries': 'ResolvedEntries'}
 NUMBERING = frozenset({'NumberingRules', 'DynamicNumberingRules'})

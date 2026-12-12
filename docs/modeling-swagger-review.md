@@ -2,6 +2,35 @@
 
 **P1-1 已完成。** 2026-12-12 在 3 个现有 MCP 工具中补齐 11 项只读操作，总注册数仍为 398。原[七阶段计划](modeling-mcp-development-plan.md)的入口保持兼容。
 
+## P1-2 生产原因首批（2026-12-12）
+
+已接入 4 类目录对象。复用现有 398 个工具中的生产原因列表、目录查询及增改工具。原 127 项操作表限定在先前有完整文件的 17 个对象，本批 4 类计入分组表，未混入该统计。
+
+| 对象 | 列表入口 | 成员类型 |
+|---|---|---|
+| ComponentDefectReasons | `list_production_reasons(kind="component_defect")` | 组件缺陷原因 |
+| CompDefectReasonGroups | `list_catalog_items(entity="CompDefectReasonGroups")` | 组件缺陷原因和同类型子组 |
+| LocalReworkReasons | `list_production_reasons(kind="local_rework")` | 局部返工原因 |
+| LocalReworkReasonGroups | `list_catalog_items(entity="LocalReworkReasonGroups")` | 局部返工原因和同类型子组 |
+
+- 详情使用 `get_catalog_item`。组可设 `include_details=true`，分别读取 Entries、Groups、ResolvedEntries、DefaultForObjectTypes。默认类型和解析结果只读。列表和计数仅反映当前账号的可见范围，不代表某个生产事务允许使用这些原因。
+- `get_catalog_contract` 可核对现场请求模型和 writable_fields。四类对象均支持 `count_catalog_items` 和 `request_catalog_selection_values`。普通表单使用 `selection_values_expression="ObjectToChange"`，未提供上下文时发送空对象。
+- 创建使用 `create_catalog_item`，可写 name、description、notes，组可附 entries、groups。更新使用 `update_catalog_item`，指定实际 instance_id 和 expected_name。检查同名、锁定、冻结、成员身份、重复和子组循环。读不全时拒绝修改成员。未开放删除原因、删除组或升版。
+- 修改组使用增量。以下示例为 `fields` 的格式，示例名称不代表现场已有数据。新增使用 value，移除使用能够唯一匹配的 key。移除成员保留原因对象。写入仍需确认，单次提交后回读。回执不明或字段不符需核查原对象，不能直接重发。
+
+```json
+{
+  "entries-Expanded": [
+    {"listItemAction": "add", "value": {"name": "ExampleReason"}}
+  ],
+  "groups-Expanded": [
+    {"listItemAction": "delete", "key": {"name": "ExampleSubgroup"}}
+  ]
+}
+```
+
+**验收范围**。通过本地认证的 MCP 调用现场 Modeling，四类列表、计数、ObjectToChange 选择值和详情、创建、修改的 Swagger 契约均读取成功。四个计数均为 0。非空详情、成员展开及真实增改仍待现场样本验证，未发起 MES 写入。离线测试使用[现场契约摘录](../tests/fixtures/production_contracts.json)和[模拟读写](../tests/test_production_reason_catalog.py)，同时补齐原生产原因列表测试缺少的 8 份路由记录。
+
 ## P1-1 使用与验收
 
 | 入口 | 参数示例 | 结果 |
@@ -85,19 +114,19 @@
 
 | 分类 | 数量 | 判断 |
 |---|---:|---|
-| 非 Maint 后缀 | 293 | 192 组命中目录参数，19 组有专项或有限入口，19 组仅找到引用或内部使用线索，63 组未见直接映射。 |
-| Maint 后缀 | 293 | 14 组有原生动作入口，166 组有维护契约映射，5 组仅开放契约，FactoryMaint 有载具相关 WCF 实现，107 组未见直接映射。 |
+| 非 Maint 后缀 | 293 | 196 组命中目录参数，19 组有专项或有限入口，19 组仅找到引用或内部使用线索，59 组未见直接映射。 |
+| Maint 后缀 | 293 | 14 组有原生动作入口，170 组有维护契约映射，5 组仅开放契约，FactoryMaint 有载具相关 WCF 实现，103 组未见直接映射。 |
 
-在分组表筛选“未见直接映射”可查看全部 170 组。名称缺失可能来自动态路由、别名或其他协议。维护服务常与实体配套，契约查询不代表能提交维护事件。以下为按生产配置依赖建议的复核顺序。
+在分组表筛选“未见直接映射”可查看全部 162 组。名称缺失可能来自动态路由、别名或其他协议。维护服务常与实体配套，契约查询不代表能提交维护事件。以下为按生产配置依赖建议的复核顺序。
 
 | 批次 | 代表分组 | 处理建议 |
 |---|---|---|
-| 生产原因与质量 | ComponentDefectReasons、CompDefectReasonGroups、ContDefectReasonGroups、LocalReworkReasons、LocalReworkReasonGroups、ReworkReasonGroups、RemoveDifferenceReasons | [生产原因](../tools/production_basics.py)已能列出 ContainerDefectReasons、ReworkReasons，组件纠正会解析 RemoveDifferenceReasons。先核对组成员和适用工序，再扩展原因查询和目录维护。 |
+| 生产原因与质量 | ContDefectReasonGroups、ReworkReasonGroups、RemoveDifferenceReasons | [生产原因](../tools/production_basics.py)已能列出 ContainerDefectReasons、ReworkReasons，组件纠正会解析 RemoveDifferenceReasons。先核对组成员和适用工序，再扩展原因查询和目录维护。 |
 | 保养与现场配置 | MaintenanceReqs、MfgCalendarUpdateCalShiftMaint、PriorityCodes、Occupations | 先对照 DateReqs、RecurringDateReqs、ThruputReqs 和 MfgCalendars、Shifts，确认独立的父类查询或日历调整效果。 |
 | 日志、通知与报表 | LogEntryTypes、LogEntryTypeGroups、CommentTypes、EMailMessages、EMailDistributions、KPITypes、KPITimeframes、KPIMatrixs | 先分清关联解析和独立维护。按实际使用顺序补列表、详情、引用校验及受控修改。 |
 | 平台、文件和权限 | Upload、isImages、ModelingESigReqs、ExternalPermissions、V4_*、FTPTransports、MSMQTransports | 对照 CreateDocuments、Download 和既有签名配置。确认独立用途、敏感字段与权限边界后再决定是否开放。 |
 
-## 原始排期和验收（P0、P1 查询已执行）
+## 原始排期和验收（P0、P1-1、P1-2 首批已执行）
 
 按一名熟悉项目的开发人员估算。现场等待、未知契约和正式写入验收另计。
 
@@ -105,7 +134,7 @@
 |---|---:|---|
 | P0 刷新证据 | 1–2 人日 | 对配置服务 GET 索引与目标分组 JSON，记录版本、摘要、失败项及索引差异。核实 MfgLines、DataCollectionDefs 和 4 个查询对象。每个基类动作标记可执行、仅子类适用或待验证。 |
 | P1 补齐查询 | 2–3 人日 | 实现已核实的 8 项查询。离线测试覆盖方法、路径、空结果、分页计数、上下文、非法表达式、无权限和超时。用非空样本核对返回值。验证新实体不能绕过写入白名单。 |
-| P1 生产原因首批 | 3–5 人日 | 先做组件缺陷原因与组、局部返工原因与组。核实现场契约后补查询、成员展开和必要的目录增改。测试重复名称、无效成员、引用保护和修改后回读。 |
+| P1-2 生产原因首批 | 3–5 人日 | 先做组件缺陷原因与组、局部返工原因与组。核实现场契约后补查询、成员展开和必要的目录增改。测试重复名称、无效成员、引用保护和修改后回读。 |
 | P2 受控写入评估 | 1–2 人日 | 输出资源删除、采集基类写入和首批 Maint 事件的逐项决定。记录权限、签名、引用、事务效果以及失败取证方式。实现工期按确认后的动作另估。 |
 
 首轮 P0 与查询工作合计 **3–5 人日**。每批运行注册、函数解析、认证后工具列表和 Agent 可见性回归。写入须核对实例 ID、名称或版本，确认后单次提交并回读。超时或结果不明时先查原对象与事务记录，禁止换协议重发。

@@ -49,21 +49,22 @@ ListedCatalogEntity = (MaterialEntity | ProductionDefinition | ProductionReferen
                   | Literal['Documents', 'DocumentSets'])
 ExtendedEntity = ListedCatalogEntity | Literal['ReleaseReasons']
 DelegationReasonEntity = Literal['DelegationReasonCodes']
-WritableCatalogEntity = (
+DeletableCatalogEntity = (
     ExtendedEntity | IdentityCatalog | DelegationReasonEntity | quality_modeling.Dictionary | spc.Chart
     | site_policy.ExistingPolicies | site_policy.Reasons | site_policy.ExistingQualityReasons
 )
+WritableCatalogEntity = DeletableCatalogEntity | site_policy.DefectCatalog
 MaintenanceEntity = MaterialEntity | Literal['Products', 'ProductTypes', 'BOMs', 'Workflows']
 CatalogEntity = (MaintenanceEntity | WritableCatalogEntity | quality_modeling.BaseTemplate | spc.Control
                  | equipment_status.AssignmentService | training_status.RecordService)
-DetailEntity = ExtendedEntity | IdentityCatalog | quality_modeling.BaseTemplate | site_policy.Reasons
-BrowsableEntity = ListedCatalogEntity | IdentityCatalog | Literal['BOMs'] | quality_modeling.BaseTemplate
+DetailEntity = ExtendedEntity | IdentityCatalog | quality_modeling.BaseTemplate | site_policy.Reasons | site_policy.DefectCatalog
+BrowsableEntity = ListedCatalogEntity | IdentityCatalog | Literal['BOMs'] | quality_modeling.BaseTemplate | site_policy.DefectGroups
 # These entities have dedicated business tools. Only the two form queries are shared.
 FormQueryEntity = Literal['UOMs', 'Resources', 'DataCollectionDefs', 'UserDataCollectionDefs', 'DataPointCollectionDefs']
 FORM_QUERY_ENTITIES = frozenset(get_args(FormQueryEntity))
 CountableEntity = (
     BrowsableEntity | Literal['ReleaseReasons', 'ContainerAutoHoldReqs'] | quality_modeling.Dictionary | spc.Chart
-    | site_policy.Reasons | site_policy.ExistingQualityReasons | FormQueryEntity
+    | site_policy.Reasons | site_policy.ExistingQualityReasons | FormQueryEntity | site_policy.DefectReasons
 )
 RevisionEntity = Literal['Products', 'ResourceMaterialParts', 'ERPBOMs', 'ResourceBOMs', 'Workflows', 'Documents',
                          'ProcessTimers', 'MasterRecipes', 'Recipes', 'RecipeLists', 'TrainingRequirements',
@@ -177,7 +178,7 @@ PERSONNEL_COLLECTION_SCHEMAS = {
 PERSONNEL_GROUP_MEMBERS = {'EmployeeGroups': 'Employees', 'ESigRoleGroups': 'Roles'}
 WRITABLE_CATALOG_ENTITIES = frozenset(
     value for group in get_args(
-        ExtendedEntity | DelegationReasonEntity | quality_modeling.Dictionary | spc.Chart
+        ExtendedEntity | DelegationReasonEntity | quality_modeling.Dictionary | spc.Chart | site_policy.DefectCatalog
         | site_policy.ExistingPolicies | site_policy.Reasons | site_policy.ExistingQualityReasons
     )
     for value in get_args(group)
@@ -643,6 +644,8 @@ def _managed_delta_verified(rows, delta, original):
 
 
 def _route(entity, operation):
+    if entity in site_policy.DEFECT_CATALOG and operation in ('delete', 'revise'):
+        raise ValueError('组件缺陷和局部返工原因及组未开放删除或升版。')
     if entity in FORM_QUERY_ENTITIES:
         if operation not in ('count', 'selection_values'):
             raise ValueError('此实体仅开放目录计数和普通表单选择值查询。')
@@ -870,6 +873,29 @@ def _catalog_detail_values(payload, field):
 
 
 def _validate_site_policy(entity, payload, method, schema, schemas):
+    if entity in site_policy.DEFECT_CATALOG:
+        if payload.keys() - site_policy.defect_fields(entity, method):
+            raise ValueError('原因及组可维护名称、描述、备注。组成员修改须使用 entries-Expanded 或 groups-Expanded。')
+        for key in ('entries', 'groups'):
+            if key in payload and not isinstance(payload[key], list):
+                raise ValueError(f'{key} 须为引用数组。')
+            if key + '-Expanded' in payload and not payload[key + '-Expanded']:
+                raise ValueError(f'{key}-Expanded 须提供非空成员增量。')
+            for row in payload.get(key + '-Expanded', []):
+                if not isinstance(row, dict) or row.get('listItemAction') not in ('add', 'delete'):
+                    raise ValueError('原因组成员仅支持 add 或按行键 delete。')
+                ref_key = 'key' if row['listItemAction'] == 'delete' else 'value'
+                if set(row) != {'listItemAction', ref_key} or not isinstance(row[ref_key], dict):
+                    raise ValueError('移除成员须使用 key，新增成员仅提供 value。')
+            refs = _catalog_detail_values(payload, key)
+            refs.extend(row['key'] for row in payload.get(key + '-Expanded', []) if 'key' in row)
+            for ref in refs:
+                if not isinstance(ref, dict) or not ref or ref.keys() - {'name', 'instanceId'}:
+                    raise ValueError('请仅使用名称或实例 ID 引用组成员。')
+                if 'name' in ref:
+                    _nonempty(ref['name'], '成员名称')
+                if 'instanceId' in ref:
+                    identifier(ref['instanceId'])
     if entity in site_policy.NUMBERING:
         runtime = set(site_policy.NUMBERING_RUNTIME)
         if method == 'PUT':
@@ -1364,6 +1390,9 @@ async def _check_catalog_references(entity, payload, target=None):
         return
     if entity in site_policy.GROUP_MEMBERS:
         await _check_group_references(ReadContext(), entity, site_policy.GROUP_MEMBERS[entity], payload, target)
+        if entity in site_policy.DEFECT_GROUPS and not target:
+            for key in ('entries', 'groups'):
+                _check_reason_additions(payload, key, [])
         return
     if entity in equipment_status.GROUP_MEMBERS:
         await _check_group_references(ReadContext(), entity, equipment_status.GROUP_MEMBERS[entity], payload, target)
@@ -1695,6 +1724,27 @@ async def _check_group_references(ctx, entity, member, payload, target):
         if entity == 'UserQueryGroups' and catalog == 'SPCQueries':
             spc.require_formal_target(catalog, checked['name'], checked['instanceId'])
         ref.update(checked)
+
+
+def _check_reason_additions(payload, key, existing):
+    """Compare resolved IDs and names, including references supplied in different forms."""
+    ids, names = set(), set()
+    for ref in [*existing, *_catalog_detail_values(payload, key)]:
+        if not isinstance(ref, dict):
+            raise ValueError('原因组成员引用无效。')
+        instance_id, name = _value(ref, 'instanceId'), _value(ref, 'name')
+        if not instance_id and not name:
+            raise ValueError('无法核实已有成员的身份。')
+        if instance_id:
+            value = identifier(instance_id).casefold()
+            if value in ids:
+                raise ValueError(f'{key} 成员重复。')
+            ids.add(value)
+        if name:
+            value = _nonempty(name, '成员名称').casefold()
+            if value in names:
+                raise ValueError(f'{key} 成员重复。')
+            names.add(value)
 
 
 async def _check_equipment_references(entity, payload, target):
@@ -2328,6 +2378,8 @@ async def get_catalog_contract(
             out['schema'] = schemas[schema_name]
         elif 'requestBody' in op:
             out['schema'] = native.request_body_schema(op, schemas, method, path)
+            if operation in ('create', 'update') and entity in site_policy.DEFECT_CATALOG:
+                out['writable_fields'] = sorted(site_policy.defect_fields(entity, method) & out['schema']['properties'].keys())
             if operation in ('create', 'update') and entity in IDENTITY_ENTITIES:
                 allowed = _managed_field_names(entity, creating=operation == 'create')
                 out['writable_fields'] = [
@@ -2360,7 +2412,7 @@ async def count_catalog_items(entity: CountableEntity) -> str:
             return raw_json(await facility.count_notifications(entity))
         method, path, _, _ = await _contract(entity, 'count')
         raw = await request(method, path, response_formatter=raw_json)
-        if entity not in FORM_QUERY_ENTITIES:
+        if entity not in FORM_QUERY_ENTITIES and entity not in site_policy.DEFECT_CATALOG:
             return raw
         # The deployed $count returns an integer despite an array schema.
         count = _query_result(raw, entity)
@@ -2426,7 +2478,7 @@ async def request_catalog_selection_values(
 ) -> str:
     """读取目录选择值。计量单位、资源及三类采集定义只支持普通表单，必填单个字段表达式，例如 ObjectToChange、资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。fields 可提供表单上下文。产品及产品类型的普通表单沿用专用入口。"""
     try:
-        form_query = entity in FORM_QUERY_ENTITIES
+        form_query = entity in FORM_QUERY_ENTITIES or (entity in site_policy.DEFECT_CATALOG and not maintenance)
         if form_query:
             if maintenance:
                 raise ValueError('此实体不支持目录原生维护查询。')
@@ -2535,12 +2587,17 @@ async def update_catalog_item(
             collections = DETAIL_COLLECTIONS.get(entity, {})
             edited = {
                 key: field for key, field in collections.items()
-                if any((row.get('listItemAction') or 'change') != 'add' for row in body.get(key + '-Expanded') or ())
+                if (entity in site_policy.DEFECT_GROUPS and key + '-Expanded' in body)
+                or any((row.get('listItemAction') or 'change') != 'add' for row in body.get(key + '-Expanded') or ())
             }
             originals = {}
             if edited:
                 before = await _expand_catalog_details(ReadContext(1), entity, target, tuple(edited.values()))
                 for key, field in edited.items():
+                    if entity in site_policy.DEFECT_GROUPS:
+                        if _has_next_link(before):
+                            raise ValueError('原因组成员未完整读取。')
+                        _check_reason_additions(body, key, before[field])
                     indexes = _catalog_delta_indexes(field, body[key + '-Expanded'], before)
                     originals[field] = {position: before[field][index] for position, index in indexes.items()}
                     if entity in APPROVAL_COLLECTIONS and any(
@@ -2557,7 +2614,7 @@ async def update_catalog_item(
 
 @mcp.tool
 async def delete_catalog_item(
-    entity: WritableCatalogEntity, instance_id: str, expected_name: str, expected_revision: str | None = None,
+    entity: DeletableCatalogEntity, instance_id: str, expected_name: str, expected_revision: str | None = None,
 ) -> str:
     """删除新增目录实体的明确实例。标准 BOM 整份删除使用 prepare_bom_change(action=delete)。"""
     try:
