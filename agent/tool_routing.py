@@ -4,6 +4,7 @@ import re
 
 from core.tool_catalog import TOOL_POLICIES
 from core.catalog_reads import PROJECTED, QUALITY_SELECTIONS
+from core.maintenance_catalog import REVIEW_SERVICES
 from agent.prompts import MODELING_UPDATE_RULE, MOVEMENT_RULE, CONTAINER_LEVEL_RULE
 
 BUSINESS_MODELING_TERMS = (
@@ -91,7 +92,7 @@ GROUP_TERMS['quality'] += r'|自动冻结|containerautoholdreqs?|损失原因|lo
 GROUP_TERMS['reference'] += r'|' + PRODUCTION_REASON_TERMS
 GROUP_TERMS['resource'] += r'|' + MAINTENANCE_ASSIGNMENT_TERMS
 GROUP_TERMS['material'] += (r'|评论类型|备注类型|文档查看器|邮件分发|邮件模板|日志类型组|门户菜单|联签原因|职业|优先级代码|优先级码|保养要求|用户代码|用户常量|用户标签|汇总表定义|过滤标签|操作员日志'
-                            r'|(?<![a-z0-9_])(?:' + '|'.join(sorted(g.lower() for g in PROJECTED)) + r')(?![a-z0-9_])')
+                            r'|(?<![a-z0-9_])(?:' + '|'.join(sorted(g.lower() for g in PROJECTED | REVIEW_SERVICES)) + r')(?![a-z0-9_])')
 WRITE_TERMS = re.compile(r"保存草稿|补齐|补充资料|正式提交|提交事件|提交草稿|转派|委托给|(?:角色替代|角色授权).{0,20}(?:批准|拒绝|签批)|(?:批准|拒绝|签批).{0,20}(?:角色替代|角色授权)|挂接审批|挂接检查表|挂审批|重提|重新提交审批|发起审批|路由|取消审批|撤回审批|开启|重开|重新分派|分派|reassign|reopen|损失|扣量|报废|scrap|loss|冻结|解冻|关闭|登记|创建|新建|新增|修改|更新|调整|调到|变更|改成|改为|删除|重建|绑定|解绑|升版|导入|启动|开工|移站|过站|进站|出站|返工|不良|投料|补投|确认|继续执行|(?:停止|暂停).{0,8}计时|stoptimer|pausetasktimer|挂起|释放|create|update|delete|patch|start|move|rework|import", re.I)
 # Exact original paragraphs, tagged by the domains whose tools need them.
 # Empty domains are global discovery/safety rules. Keep the full constant for

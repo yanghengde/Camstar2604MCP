@@ -1,19 +1,17 @@
 ﻿分组,类别,归一化操作,动作,判定,依据
-AIServerMaint,维护服务,POST /api/AIServerMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-AIServerMaint,维护服务,POST /api/AIServerMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-AIServerMaint,维护服务,POST /api/AIServerMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-AIServerMaint,维护服务,POST /api/AIServerMaint/PerformEvent,event,未见映射,未匹配当前规则
-AIServerMaint,维护服务,POST /api/AIServerMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-AIServerMaint,维护服务,PUT /api/AIServerMaint/{key},native_update,未见映射,未匹配当前规则
+AIServerMaint,维护服务,POST /api/AIServerMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=AIServerMaint,maintenance=true"
+AIServerMaint,维护服务,POST /api/AIServerMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=AIServerMaint,maintenance=true"
+AIServerMaint,维护服务,POST /api/AIServerMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=AIServerMaint,maintenance=true"
+AIServerMaint,维护服务,POST /api/AIServerMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=AIServerMaint,maintenance=true"
+AIServerMaint,维护服务,PUT /api/AIServerMaint/{key},native_update,仅契约,"get_catalog_contract entity=AIServerMaint,maintenance=true"
 AIServers,实体,DELETE /api/AIServers/{key},delete,受限,连接配置需要专用地址、凭据及脱敏回读校验。
 AIServers,实体,POST /api/AIServers,create,受限,连接配置需要专用地址、凭据及脱敏回读校验。
 AIServers,实体,PUT /api/AIServers/{key},update,受限,连接配置需要专用地址、凭据及脱敏回读校验。
-AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/PerformEvent,event,未见映射,未匹配当前规则
-AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-AQLLevelMaint,维护服务,PUT /api/AQLLevelMaint/{key},native_update,未见映射,未匹配当前规则
+AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=AQLLevelMaint,maintenance=true"
+AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=AQLLevelMaint,maintenance=true"
+AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=AQLLevelMaint,maintenance=true"
+AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=AQLLevelMaint,maintenance=true"
+AQLLevelMaint,维护服务,PUT /api/AQLLevelMaint/{key},native_update,仅契约,"get_catalog_contract entity=AQLLevelMaint,maintenance=true"
 AQLLevels,实体,DELETE /api/AQLLevels/{key},delete,受限,抽检定义关联检验批和执行历史，专用变更流程未开放删除
 ActionCategoryMaint,维护服务,POST /api/ActionCategoryMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ActionCategories
 ActionCategoryMaint,维护服务,POST /api/ActionCategoryMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ActionCategories
@@ -30,12 +28,11 @@ ActionRuleMaint,维护服务,POST /api/ActionRuleMaint/{key}/PerformEvent,event,
 ActionRuleMaint,维护服务,POST /api/ActionRuleMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ActionRules
 ActionRuleMaint,维护服务,POST /api/ActionRuleMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ActionRules
 ActionRuleMaint,维护服务,PUT /api/ActionRuleMaint/{key},native_update,仅契约,get_catalog_contract entity=ActionRules
-ActionsMenuMaint,维护服务,POST /api/ActionsMenuMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ActionsMenuMaint,维护服务,POST /api/ActionsMenuMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ActionsMenuMaint,维护服务,POST /api/ActionsMenuMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ActionsMenuMaint,维护服务,POST /api/ActionsMenuMaint/PerformEvent,event,未见映射,未匹配当前规则
-ActionsMenuMaint,维护服务,POST /api/ActionsMenuMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ActionsMenuMaint,维护服务,PUT /api/ActionsMenuMaint/{key},native_update,未见映射,未匹配当前规则
+ActionsMenuMaint,维护服务,POST /api/ActionsMenuMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ActionsMenuMaint,maintenance=true"
+ActionsMenuMaint,维护服务,POST /api/ActionsMenuMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ActionsMenuMaint,maintenance=true"
+ActionsMenuMaint,维护服务,POST /api/ActionsMenuMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ActionsMenuMaint,maintenance=true"
+ActionsMenuMaint,维护服务,POST /api/ActionsMenuMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ActionsMenuMaint,maintenance=true"
+ActionsMenuMaint,维护服务,PUT /api/ActionsMenuMaint/{key},native_update,仅契约,"get_catalog_contract entity=ActionsMenuMaint,maintenance=true"
 ActionsMenus,实体,DELETE /api/ActionsMenus/{key},delete,受限,未核实门户导航、菜单和个性化配置引用。
 ActivitySpecMaint,维护服务,POST /api/ActivitySpecMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ActivitySpecs
 ActivitySpecMaint,维护服务,POST /api/ActivitySpecMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ActivitySpecs
@@ -52,24 +49,23 @@ ActivityTemplateMaint,维护服务,POST /api/ActivityTemplateMaint/{key}/Perform
 ActivityTemplateMaint,维护服务,POST /api/ActivityTemplateMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ActivityTemplates
 ActivityTemplateMaint,维护服务,POST /api/ActivityTemplateMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ActivityTemplates
 ActivityTemplateMaint,维护服务,PUT /api/ActivityTemplateMaint/{key},native_update,仅契约,get_catalog_contract entity=ActivityTemplates
-ActivityTmpltDispMaint,维护服务,POST /api/ActivityTmpltDispMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ActivityTmpltDispMaint,维护服务,POST /api/ActivityTmpltDispMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ActivityTmpltDispMaint,维护服务,POST /api/ActivityTmpltDispMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ActivityTmpltDispMaint,维护服务,POST /api/ActivityTmpltDispMaint/PerformEvent,event,未见映射,未匹配当前规则
-ActivityTmpltDispMaint,维护服务,POST /api/ActivityTmpltDispMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ActivityTmpltDispMaint,维护服务,PUT /api/ActivityTmpltDispMaint/{key},native_update,未见映射,未匹配当前规则
+ActivityTmpltDispMaint,维护服务,POST /api/ActivityTmpltDispMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ActivityTmpltDispMaint,maintenance=true"
+ActivityTmpltDispMaint,维护服务,POST /api/ActivityTmpltDispMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ActivityTmpltDispMaint,maintenance=true"
+ActivityTmpltDispMaint,维护服务,POST /api/ActivityTmpltDispMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ActivityTmpltDispMaint,maintenance=true"
+ActivityTmpltDispMaint,维护服务,POST /api/ActivityTmpltDispMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ActivityTmpltDispMaint,maintenance=true"
+ActivityTmpltDispMaint,维护服务,PUT /api/ActivityTmpltDispMaint/{key},native_update,仅契约,"get_catalog_contract entity=ActivityTmpltDispMaint,maintenance=true"
 ActivityTmpltDisps,实体,DELETE /api/ActivityTmpltDisps/{key},delete,受限,未核实活动模板及执行历史引用。
 ActivityWorkflowMaint,维护服务,POST /api/ActivityWorkflowMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ActivityWorkflows
 ActivityWorkflowMaint,维护服务,POST /api/ActivityWorkflowMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ActivityWorkflows
 ActivityWorkflowMaint,维护服务,POST /api/ActivityWorkflowMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ActivityWorkflows
 ActivityWorkflowMaint,维护服务,POST /api/ActivityWorkflowMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ActivityWorkflows
 ActivityWorkflowMaint,维护服务,PUT /api/ActivityWorkflowMaint/{key},native_update,仅契约,get_catalog_contract entity=ActivityWorkflows
-ApplicationMaint,维护服务,POST /api/ApplicationMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ApplicationMaint,维护服务,POST /api/ApplicationMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ApplicationMaint,维护服务,POST /api/ApplicationMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ApplicationMaint,维护服务,POST /api/ApplicationMaint/PerformEvent,event,未见映射,未匹配当前规则
-ApplicationMaint,维护服务,POST /api/ApplicationMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ApplicationMaint,维护服务,PUT /api/ApplicationMaint/{key},native_update,未见映射,未匹配当前规则
+ApplicationMaint,维护服务,POST /api/ApplicationMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ApplicationMaint,maintenance=true"
+ApplicationMaint,维护服务,POST /api/ApplicationMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ApplicationMaint,maintenance=true"
+ApplicationMaint,维护服务,POST /api/ApplicationMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ApplicationMaint,maintenance=true"
+ApplicationMaint,维护服务,POST /api/ApplicationMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ApplicationMaint,maintenance=true"
+ApplicationMaint,维护服务,POST /api/ApplicationMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=ApplicationMaint,maintenance=true，现场 ObjectToChange 查询报非持久化字段错误 2424886。"
+ApplicationMaint,维护服务,PUT /api/ApplicationMaint/{key},native_update,仅契约,"get_catalog_contract entity=ApplicationMaint,maintenance=true"
 Applications,实体,DELETE /api/Applications/{key},delete,受限,现场查询返回 2424886，无法可靠查重及定位。
 Applications,实体,POST /api/Applications,create,受限,现场查询返回 2424886，无法可靠查重及定位。
 Applications,实体,PUT /api/Applications/{key},update,受限,现场查询返回 2424886，无法可靠查重及定位。
@@ -89,12 +85,12 @@ AssignedMaintReqMaint,维护服务,POST /api/AssignedMaintReqMaint/AdvancedPerfo
 AssignedMaintReqMaint,维护服务,POST /api/AssignedMaintReqMaint/PerformEvent,event,仅契约,get_catalog_contract entity=AssignedMaintReqMaint
 AssignedMaintReqMaint,维护服务,POST /api/AssignedMaintReqMaint/RequestSelectionValues,selection_values,仅契约,get_catalog_contract entity=AssignedMaintReqMaint
 AssignedMaintReqMaint,维护服务,PUT /api/AssignedMaintReqMaint/{key},native_update,仅契约,get_catalog_contract entity=AssignedMaintReqMaint
-BillMaint,维护服务,POST /api/BillMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-BillMaint,维护服务,POST /api/BillMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-BillMaint,维护服务,POST /api/BillMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-BillMaint,维护服务,POST /api/BillMaint/PerformEvent,event,未见映射,未匹配当前规则
-BillMaint,维护服务,POST /api/BillMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-BillMaint,维护服务,PUT /api/BillMaint/{key},native_update,未见映射,未匹配当前规则
+BillMaint,维护服务,POST /api/BillMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=BillMaint,maintenance=true"
+BillMaint,维护服务,POST /api/BillMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=BillMaint,maintenance=true"
+BillMaint,维护服务,POST /api/BillMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=BillMaint,maintenance=true"
+BillMaint,维护服务,POST /api/BillMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=BillMaint,maintenance=true"
+BillMaint,维护服务,POST /api/BillMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=BillMaint,maintenance=true，现场 ObjectToChange 查询报非持久化字段错误 2424886。"
+BillMaint,维护服务,PUT /api/BillMaint/{key},native_update,仅契约,"get_catalog_contract entity=BillMaint,maintenance=true"
 BillOfProcessMaint,维护服务,POST /api/BillOfProcessMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=BillOfProcesses
 BillOfProcessMaint,维护服务,POST /api/BillOfProcessMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=BillOfProcesses
 BillOfProcessMaint,维护服务,POST /api/BillOfProcessMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=BillOfProcesses
@@ -104,18 +100,16 @@ Bills,实体,DELETE /api/Bills/{key},delete,受限,现场查询返回 2424886，
 Bills,实体,PATCH /api/Bills,revise,受限,BillBase 名称查询失败，无法核实源 ROR、目标版本和物料行继承。标准 BOM 使用 prepare_bom_change。
 Bills,实体,POST /api/Bills,create,受限,现场查询返回 2424886，无法可靠查重及定位。
 Bills,实体,PUT /api/Bills/{key},update,受限,现场查询返回 2424886，无法可靠查重及定位。
-BonusReasonGroupMaint,维护服务,POST /api/BonusReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-BonusReasonGroupMaint,维护服务,POST /api/BonusReasonGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-BonusReasonGroupMaint,维护服务,POST /api/BonusReasonGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-BonusReasonGroupMaint,维护服务,POST /api/BonusReasonGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-BonusReasonGroupMaint,维护服务,POST /api/BonusReasonGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-BonusReasonGroupMaint,维护服务,PUT /api/BonusReasonGroupMaint/{key},native_update,未见映射,未匹配当前规则
-BonusReasonMaint,维护服务,POST /api/BonusReasonMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-BonusReasonMaint,维护服务,POST /api/BonusReasonMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-BonusReasonMaint,维护服务,POST /api/BonusReasonMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-BonusReasonMaint,维护服务,POST /api/BonusReasonMaint/PerformEvent,event,未见映射,未匹配当前规则
-BonusReasonMaint,维护服务,POST /api/BonusReasonMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-BonusReasonMaint,维护服务,PUT /api/BonusReasonMaint/{key},native_update,未见映射,未匹配当前规则
+BonusReasonGroupMaint,维护服务,POST /api/BonusReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=BonusReasonGroupMaint,maintenance=true"
+BonusReasonGroupMaint,维护服务,POST /api/BonusReasonGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=BonusReasonGroupMaint,maintenance=true"
+BonusReasonGroupMaint,维护服务,POST /api/BonusReasonGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=BonusReasonGroupMaint,maintenance=true"
+BonusReasonGroupMaint,维护服务,POST /api/BonusReasonGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=BonusReasonGroupMaint,maintenance=true"
+BonusReasonGroupMaint,维护服务,PUT /api/BonusReasonGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=BonusReasonGroupMaint,maintenance=true"
+BonusReasonMaint,维护服务,POST /api/BonusReasonMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=BonusReasonMaint,maintenance=true"
+BonusReasonMaint,维护服务,POST /api/BonusReasonMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=BonusReasonMaint,maintenance=true"
+BonusReasonMaint,维护服务,POST /api/BonusReasonMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=BonusReasonMaint,maintenance=true"
+BonusReasonMaint,维护服务,POST /api/BonusReasonMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=BonusReasonMaint,maintenance=true"
+BonusReasonMaint,维护服务,PUT /api/BonusReasonMaint/{key},native_update,仅契约,"get_catalog_contract entity=BonusReasonMaint,maintenance=true"
 BusinessProcessSpecMaint,维护服务,POST /api/BusinessProcessSpecMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=BusinessProcessSpecs
 BusinessProcessSpecMaint,维护服务,POST /api/BusinessProcessSpecMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=BusinessProcessSpecs
 BusinessProcessSpecMaint,维护服务,POST /api/BusinessProcessSpecMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=BusinessProcessSpecs
@@ -136,24 +130,21 @@ BusinessRuleMaint,维护服务,POST /api/BusinessRuleMaint/{key}/PerformEvent,ev
 BusinessRuleMaint,维护服务,POST /api/BusinessRuleMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=BusinessRules
 BusinessRuleMaint,维护服务,POST /api/BusinessRuleMaint/PerformEvent,event,仅契约,get_catalog_contract entity=BusinessRules
 BusinessRuleMaint,维护服务,PUT /api/BusinessRuleMaint/{key},native_update,仅契约,get_catalog_contract entity=BusinessRules
-BuyReasonGroupMaint,维护服务,POST /api/BuyReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-BuyReasonGroupMaint,维护服务,POST /api/BuyReasonGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-BuyReasonGroupMaint,维护服务,POST /api/BuyReasonGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-BuyReasonGroupMaint,维护服务,POST /api/BuyReasonGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-BuyReasonGroupMaint,维护服务,POST /api/BuyReasonGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-BuyReasonGroupMaint,维护服务,PUT /api/BuyReasonGroupMaint/{key},native_update,未见映射,未匹配当前规则
-BuyReasonMaint,维护服务,POST /api/BuyReasonMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-BuyReasonMaint,维护服务,POST /api/BuyReasonMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-BuyReasonMaint,维护服务,POST /api/BuyReasonMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-BuyReasonMaint,维护服务,POST /api/BuyReasonMaint/PerformEvent,event,未见映射,未匹配当前规则
-BuyReasonMaint,维护服务,POST /api/BuyReasonMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-BuyReasonMaint,维护服务,PUT /api/BuyReasonMaint/{key},native_update,未见映射,未匹配当前规则
-CARSeverityMaint,维护服务,POST /api/CARSeverityMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-CARSeverityMaint,维护服务,POST /api/CARSeverityMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-CARSeverityMaint,维护服务,POST /api/CARSeverityMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-CARSeverityMaint,维护服务,POST /api/CARSeverityMaint/PerformEvent,event,未见映射,未匹配当前规则
-CARSeverityMaint,维护服务,POST /api/CARSeverityMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-CARSeverityMaint,维护服务,PUT /api/CARSeverityMaint/{key},native_update,未见映射,未匹配当前规则
+BuyReasonGroupMaint,维护服务,POST /api/BuyReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=BuyReasonGroupMaint,maintenance=true"
+BuyReasonGroupMaint,维护服务,POST /api/BuyReasonGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=BuyReasonGroupMaint,maintenance=true"
+BuyReasonGroupMaint,维护服务,POST /api/BuyReasonGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=BuyReasonGroupMaint,maintenance=true"
+BuyReasonGroupMaint,维护服务,POST /api/BuyReasonGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=BuyReasonGroupMaint,maintenance=true"
+BuyReasonGroupMaint,维护服务,PUT /api/BuyReasonGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=BuyReasonGroupMaint,maintenance=true"
+BuyReasonMaint,维护服务,POST /api/BuyReasonMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=BuyReasonMaint,maintenance=true"
+BuyReasonMaint,维护服务,POST /api/BuyReasonMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=BuyReasonMaint,maintenance=true"
+BuyReasonMaint,维护服务,POST /api/BuyReasonMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=BuyReasonMaint,maintenance=true"
+BuyReasonMaint,维护服务,POST /api/BuyReasonMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=BuyReasonMaint,maintenance=true"
+BuyReasonMaint,维护服务,PUT /api/BuyReasonMaint/{key},native_update,仅契约,"get_catalog_contract entity=BuyReasonMaint,maintenance=true"
+CARSeverityMaint,维护服务,POST /api/CARSeverityMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=CARSeverityMaint,maintenance=true"
+CARSeverityMaint,维护服务,POST /api/CARSeverityMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=CARSeverityMaint,maintenance=true"
+CARSeverityMaint,维护服务,POST /api/CARSeverityMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=CARSeverityMaint,maintenance=true"
+CARSeverityMaint,维护服务,POST /api/CARSeverityMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=CARSeverityMaint,maintenance=true"
+CARSeverityMaint,维护服务,PUT /api/CARSeverityMaint/{key},native_update,仅契约,"get_catalog_contract entity=CARSeverityMaint,maintenance=true"
 CarrierFamilyMaint,维护服务,POST /api/CarrierFamilyMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=CarrierFamilies
 CarrierFamilyMaint,维护服务,POST /api/CarrierFamilyMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=CarrierFamilies
 CarrierFamilyMaint,维护服务,POST /api/CarrierFamilyMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=CarrierFamilies
@@ -224,12 +215,11 @@ CollaboratorTemplateMaint,维护服务,POST /api/CollaboratorTemplateMaint/{key}
 CollaboratorTemplateMaint,维护服务,POST /api/CollaboratorTemplateMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=CollaboratorTemplates
 CollaboratorTemplateMaint,维护服务,POST /api/CollaboratorTemplateMaint/PerformEvent,event,仅契约,get_catalog_contract entity=CollaboratorTemplates
 CollaboratorTemplateMaint,维护服务,PUT /api/CollaboratorTemplateMaint/{key},native_update,仅契约,get_catalog_contract entity=CollaboratorTemplates
-CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/PerformEvent,event,未见映射,未匹配当前规则
-CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-CommentTypeMaint,维护服务,PUT /api/CommentTypeMaint/{key},native_update,未见映射,未匹配当前规则
+CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=CommentTypeMaint,maintenance=true"
+CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=CommentTypeMaint,maintenance=true"
+CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=CommentTypeMaint,maintenance=true"
+CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=CommentTypeMaint,maintenance=true"
+CommentTypeMaint,维护服务,PUT /api/CommentTypeMaint/{key},native_update,仅契约,"get_catalog_contract entity=CommentTypeMaint,maintenance=true"
 CompDefectReasonGroupMaint,维护服务,POST /api/CompDefectReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=CompDefectReasonGroups
 CompDefectReasonGroupMaint,维护服务,POST /api/CompDefectReasonGroupMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=CompDefectReasonGroups
 CompDefectReasonGroupMaint,维护服务,POST /api/CompDefectReasonGroupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=CompDefectReasonGroups
@@ -242,12 +232,11 @@ ComponentDefectReasonMaint,维护服务,POST /api/ComponentDefectReasonMaint/Adv
 ComponentDefectReasonMaint,维护服务,POST /api/ComponentDefectReasonMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ComponentDefectReasons
 ComponentDefectReasonMaint,维护服务,PUT /api/ComponentDefectReasonMaint/{key},native_update,仅契约,get_catalog_contract entity=ComponentDefectReasons
 ComponentDefectReasons,实体,DELETE /api/ComponentDefectReasons/{key},delete,受限,原因及组不开放删除和升版
-ComputationMaint,维护服务,POST /api/ComputationMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ComputationMaint,维护服务,POST /api/ComputationMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ComputationMaint,维护服务,POST /api/ComputationMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ComputationMaint,维护服务,POST /api/ComputationMaint/PerformEvent,event,未见映射,未匹配当前规则
-ComputationMaint,维护服务,POST /api/ComputationMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ComputationMaint,维护服务,PUT /api/ComputationMaint/{key},native_update,未见映射,未匹配当前规则
+ComputationMaint,维护服务,POST /api/ComputationMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ComputationMaint,maintenance=true"
+ComputationMaint,维护服务,POST /api/ComputationMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ComputationMaint,maintenance=true"
+ComputationMaint,维护服务,POST /api/ComputationMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ComputationMaint,maintenance=true"
+ComputationMaint,维护服务,POST /api/ComputationMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ComputationMaint,maintenance=true"
+ComputationMaint,维护服务,PUT /api/ComputationMaint/{key},native_update,仅契约,"get_catalog_contract entity=ComputationMaint,maintenance=true"
 Computations,实体,DELETE /api/Computations/{key},delete,受限,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
 Computations,实体,POST /api/Computations,create,受限,需核实计算表达式、结果类型及参数。
 ContDefectReasonGroupMaint,维护服务,POST /api/ContDefectReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ContDefectReasonGroups
@@ -261,52 +250,47 @@ ContainerAutoHoldReqMaint,维护服务,POST /api/ContainerAutoHoldReqMaint/{key}
 ContainerAutoHoldReqMaint,维护服务,POST /api/ContainerAutoHoldReqMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ContainerAutoHoldReqs
 ContainerAutoHoldReqMaint,维护服务,POST /api/ContainerAutoHoldReqMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ContainerAutoHoldReqs
 ContainerAutoHoldReqMaint,维护服务,PUT /api/ContainerAutoHoldReqMaint/{key},native_update,仅契约,get_catalog_contract entity=ContainerAutoHoldReqs
-ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/PerformEvent,event,未见映射,未匹配当前规则
-ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ContainerDefectReasonMaint,维护服务,PUT /api/ContainerDefectReasonMaint/{key},native_update,未见映射,未匹配当前规则
+ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ContainerDefectReasonMaint,maintenance=true"
+ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ContainerDefectReasonMaint,maintenance=true"
+ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ContainerDefectReasonMaint,maintenance=true"
+ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ContainerDefectReasonMaint,maintenance=true"
+ContainerDefectReasonMaint,维护服务,PUT /api/ContainerDefectReasonMaint/{key},native_update,仅契约,"get_catalog_contract entity=ContainerDefectReasonMaint,maintenance=true"
 ContainerDefectReasons,实体,DELETE /api/ContainerDefectReasons/{key},delete,受限,工序、原因组和历史事务关联尚未完整核实。
 ContainerGroupMaint,维护服务,POST /api/ContainerGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ContainerGroups
 ContainerGroupMaint,维护服务,POST /api/ContainerGroupMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ContainerGroups
 ContainerGroupMaint,维护服务,POST /api/ContainerGroupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ContainerGroups
 ContainerGroupMaint,维护服务,POST /api/ContainerGroupMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ContainerGroups
 ContainerGroupMaint,维护服务,PUT /api/ContainerGroupMaint/{key},native_update,仅契约,get_catalog_contract entity=ContainerGroups
-ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/PerformEvent,event,未见映射,未匹配当前规则
-ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ContainerLevelMaint,维护服务,PUT /api/ContainerLevelMaint/{key},native_update,未见映射,未匹配当前规则
+ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ContainerLevelMaint,maintenance=true"
+ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ContainerLevelMaint,maintenance=true"
+ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ContainerLevelMaint,maintenance=true"
+ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ContainerLevelMaint,maintenance=true"
+ContainerLevelMaint,维护服务,PUT /api/ContainerLevelMaint/{key},native_update,仅契约,"get_catalog_contract entity=ContainerLevelMaint,maintenance=true"
 CreateDocuments,文件,POST /api/CreateDocuments/Service/{serviceName},service_create,受限,未核实 serviceName 范围、服务授权和文件归属
 CustomerMaint,维护服务,POST /api/CustomerMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Customers
 CustomerMaint,维护服务,POST /api/CustomerMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=Customers
 CustomerMaint,维护服务,POST /api/CustomerMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Customers
 CustomerMaint,维护服务,POST /api/CustomerMaint/PerformEvent,event,仅契约,get_catalog_contract entity=Customers
 CustomerMaint,维护服务,PUT /api/CustomerMaint/{key},native_update,仅契约,get_catalog_contract entity=Customers
-DataCollectionDefMaint,维护服务,POST /api/DataCollectionDefMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-DataCollectionDefMaint,维护服务,POST /api/DataCollectionDefMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-DataCollectionDefMaint,维护服务,POST /api/DataCollectionDefMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-DataCollectionDefMaint,维护服务,POST /api/DataCollectionDefMaint/PerformEvent,event,未见映射,未匹配当前规则
-DataCollectionDefMaint,维护服务,POST /api/DataCollectionDefMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-DataCollectionDefMaint,维护服务,PUT /api/DataCollectionDefMaint/{key},native_update,未见映射,未匹配当前规则
+DataCollectionDefMaint,维护服务,POST /api/DataCollectionDefMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=DataCollectionDefMaint,maintenance=true"
+DataCollectionDefMaint,维护服务,POST /api/DataCollectionDefMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=DataCollectionDefMaint,maintenance=true"
+DataCollectionDefMaint,维护服务,POST /api/DataCollectionDefMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=DataCollectionDefMaint,maintenance=true"
+DataCollectionDefMaint,维护服务,POST /api/DataCollectionDefMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=DataCollectionDefMaint,maintenance=true"
+DataCollectionDefMaint,维护服务,PUT /api/DataCollectionDefMaint/{key},native_update,仅契约,"get_catalog_contract entity=DataCollectionDefMaint,maintenance=true"
 DataCollectionDefs,实体,DELETE /api/DataCollectionDefs/{key},delete,受限,P2 不开放基类写入，沿用子类
 DataCollectionDefs,实体,PATCH /api/DataCollectionDefs,revise,受限,P2 不开放基类写入，沿用子类
 DataCollectionDefs,实体,POST /api/DataCollectionDefs,create,受限,P2 不开放基类写入，沿用子类
 DataCollectionDefs,实体,PUT /api/DataCollectionDefs/{key},update,受限,P2 不开放基类写入，沿用子类
-DataPointCollectionDefMaint,维护服务,POST /api/DataPointCollectionDefMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-DataPointCollectionDefMaint,维护服务,POST /api/DataPointCollectionDefMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-DataPointCollectionDefMaint,维护服务,POST /api/DataPointCollectionDefMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-DataPointCollectionDefMaint,维护服务,POST /api/DataPointCollectionDefMaint/PerformEvent,event,未见映射,未匹配当前规则
-DataPointCollectionDefMaint,维护服务,POST /api/DataPointCollectionDefMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-DataPointCollectionDefMaint,维护服务,PUT /api/DataPointCollectionDefMaint/{key},native_update,未见映射,未匹配当前规则
-DataTransportMaint,维护服务,POST /api/DataTransportMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-DataTransportMaint,维护服务,POST /api/DataTransportMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-DataTransportMaint,维护服务,POST /api/DataTransportMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-DataTransportMaint,维护服务,POST /api/DataTransportMaint/PerformEvent,event,未见映射,未匹配当前规则
-DataTransportMaint,维护服务,POST /api/DataTransportMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-DataTransportMaint,维护服务,PUT /api/DataTransportMaint/{key},native_update,未见映射,未匹配当前规则
+DataPointCollectionDefMaint,维护服务,POST /api/DataPointCollectionDefMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=DataPointCollectionDefMaint,maintenance=true"
+DataPointCollectionDefMaint,维护服务,POST /api/DataPointCollectionDefMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=DataPointCollectionDefMaint,maintenance=true"
+DataPointCollectionDefMaint,维护服务,POST /api/DataPointCollectionDefMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=DataPointCollectionDefMaint,maintenance=true"
+DataPointCollectionDefMaint,维护服务,POST /api/DataPointCollectionDefMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=DataPointCollectionDefMaint,maintenance=true"
+DataPointCollectionDefMaint,维护服务,PUT /api/DataPointCollectionDefMaint/{key},native_update,仅契约,"get_catalog_contract entity=DataPointCollectionDefMaint,maintenance=true"
+DataTransportMaint,维护服务,POST /api/DataTransportMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=DataTransportMaint,maintenance=true"
+DataTransportMaint,维护服务,POST /api/DataTransportMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=DataTransportMaint,maintenance=true"
+DataTransportMaint,维护服务,POST /api/DataTransportMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=DataTransportMaint,maintenance=true"
+DataTransportMaint,维护服务,POST /api/DataTransportMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=DataTransportMaint,maintenance=true"
+DataTransportMaint,维护服务,PUT /api/DataTransportMaint/{key},native_update,仅契约,"get_catalog_contract entity=DataTransportMaint,maintenance=true"
 DataTransports,实体,DELETE /api/DataTransports/{key},delete,受限,传输和目标系统配置需要独立的凭据与连接验证。
 DataTransports,实体,POST /api/DataTransports,create,受限,传输和目标系统配置需要独立的凭据与连接验证。
 DataTransports,实体,PUT /api/DataTransports/{key},update,受限,传输和目标系统配置需要独立的凭据与连接验证。
@@ -327,12 +311,11 @@ DelegationTaskMaint,维护服务,POST /api/DelegationTaskMaint/PerformEvent,even
 DelegationTaskMaint,维护服务,POST /api/DelegationTaskMaint/RequestSelectionValues,selection_values,仅契约,get_catalog_contract entity=DelegationTaskMaint
 DelegationTaskMaint,维护服务,PUT /api/DelegationTaskMaint/{key},native_update,仅契约,get_catalog_contract entity=DelegationTaskMaint
 Dictionaries,实体,DELETE /api/Dictionaries/{key},delete,受限,未核实语言、标签编号及界面引用。
-DictionaryMaint,维护服务,POST /api/DictionaryMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-DictionaryMaint,维护服务,POST /api/DictionaryMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-DictionaryMaint,维护服务,POST /api/DictionaryMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-DictionaryMaint,维护服务,POST /api/DictionaryMaint/PerformEvent,event,未见映射,未匹配当前规则
-DictionaryMaint,维护服务,POST /api/DictionaryMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-DictionaryMaint,维护服务,PUT /api/DictionaryMaint/{key},native_update,未见映射,未匹配当前规则
+DictionaryMaint,维护服务,POST /api/DictionaryMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=DictionaryMaint,maintenance=true"
+DictionaryMaint,维护服务,POST /api/DictionaryMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=DictionaryMaint,maintenance=true"
+DictionaryMaint,维护服务,POST /api/DictionaryMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=DictionaryMaint,maintenance=true"
+DictionaryMaint,维护服务,POST /api/DictionaryMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=DictionaryMaint,maintenance=true"
+DictionaryMaint,维护服务,PUT /api/DictionaryMaint/{key},native_update,仅契约,"get_catalog_contract entity=DictionaryMaint,maintenance=true"
 DispatchRuleMaint,维护服务,POST /api/DispatchRuleMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=DispatchRules
 DispatchRuleMaint,维护服务,POST /api/DispatchRuleMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=DispatchRules
 DispatchRuleMaint,维护服务,POST /api/DispatchRuleMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=DispatchRules
@@ -353,12 +336,11 @@ DocumentSetMaint,维护服务,POST /api/DocumentSetMaint/{key}/PerformEvent,even
 DocumentSetMaint,维护服务,POST /api/DocumentSetMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=DocumentSets
 DocumentSetMaint,维护服务,POST /api/DocumentSetMaint/PerformEvent,event,仅契约,get_catalog_contract entity=DocumentSets
 DocumentSetMaint,维护服务,PUT /api/DocumentSetMaint/{key},native_update,仅契约,get_catalog_contract entity=DocumentSets
-DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/PerformEvent,event,未见映射,未匹配当前规则
-DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-DocumentViewerMaint,维护服务,PUT /api/DocumentViewerMaint/{key},native_update,未见映射,未匹配当前规则
+DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=DocumentViewerMaint,maintenance=true"
+DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=DocumentViewerMaint,maintenance=true"
+DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=DocumentViewerMaint,maintenance=true"
+DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=DocumentViewerMaint,maintenance=true"
+DocumentViewerMaint,维护服务,PUT /api/DocumentViewerMaint/{key},native_update,仅契约,"get_catalog_contract entity=DocumentViewerMaint,maintenance=true"
 DocumentViewers,实体,DELETE /api/DocumentViewers/{key},delete,受限,未核实所有文档及查看器关联。
 DocumentViewers,实体,POST /api/DocumentViewers,create,受限,未核实查看器命令行与工作目录部署条件。
 Download,文件,GET /api/Download/Service/{serviceName}/{documentName},service_download,受限,未核实 serviceName 范围、服务授权和文件归属
@@ -368,20 +350,18 @@ DynamicNumberingRuleMaint,维护服务,POST /api/DynamicNumberingRuleMaint/{key}
 DynamicNumberingRuleMaint,维护服务,POST /api/DynamicNumberingRuleMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=DynamicNumberingRules
 DynamicNumberingRuleMaint,维护服务,POST /api/DynamicNumberingRuleMaint/PerformEvent,event,仅契约,get_catalog_contract entity=DynamicNumberingRules
 DynamicNumberingRuleMaint,维护服务,PUT /api/DynamicNumberingRuleMaint/{key},native_update,仅契约,get_catalog_contract entity=DynamicNumberingRules
-EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/PerformEvent,event,未见映射,未匹配当前规则
-EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-EMailDistributionMaint,维护服务,PUT /api/EMailDistributionMaint/{key},native_update,未见映射,未匹配当前规则
+EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=EMailDistributionMaint,maintenance=true"
+EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=EMailDistributionMaint,maintenance=true"
+EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=EMailDistributionMaint,maintenance=true"
+EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=EMailDistributionMaint,maintenance=true"
+EMailDistributionMaint,维护服务,PUT /api/EMailDistributionMaint/{key},native_update,仅契约,"get_catalog_contract entity=EMailDistributionMaint,maintenance=true"
 EMailDistributions,实体,DELETE /api/EMailDistributions/{key},delete,受限,未核实通知、变更管理及 SPC 引用。
 EMailDistributions,实体,POST /api/EMailDistributions,create,受限,员工、角色及外部收件人尚未完成组合校验。
-EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/PerformEvent,event,未见映射,未匹配当前规则
-EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-EMailMessageMaint,维护服务,PUT /api/EMailMessageMaint/{key},native_update,未见映射,未匹配当前规则
+EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=EMailMessageMaint,maintenance=true"
+EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=EMailMessageMaint,maintenance=true"
+EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=EMailMessageMaint,maintenance=true"
+EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=EMailMessageMaint,maintenance=true"
+EMailMessageMaint,维护服务,PUT /api/EMailMessageMaint/{key},native_update,仅契约,"get_catalog_contract entity=EMailMessageMaint,maintenance=true"
 EMailMessages,实体,DELETE /api/EMailMessages/{key},delete,受限,未核实通知、变更管理及 SPC 引用。
 EMailMessages,实体,POST /api/EMailMessages,create,受限,须单独核实发件人、主题与模板字段。
 EMailNotificationMaint,维护服务,POST /api/EMailNotificationMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=EMailNotifications
@@ -394,12 +374,11 @@ ERPRouteMaint,维护服务,POST /api/ERPRouteMaint/{key}/PerformEvent,event,仅�
 ERPRouteMaint,维护服务,POST /api/ERPRouteMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ERPRoutes
 ERPRouteMaint,维护服务,POST /api/ERPRouteMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ERPRoutes
 ERPRouteMaint,维护服务,PUT /api/ERPRouteMaint/{key},native_update,仅契约,get_catalog_contract entity=ERPRoutes
-ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/PerformEvent,event,未见映射,未匹配当前规则
-ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ESigCosignReasonMaint,维护服务,PUT /api/ESigCosignReasonMaint/{key},native_update,未见映射,未匹配当前规则
+ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ESigCosignReasonMaint,maintenance=true"
+ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ESigCosignReasonMaint,maintenance=true"
+ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ESigCosignReasonMaint,maintenance=true"
+ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ESigCosignReasonMaint,maintenance=true"
+ESigCosignReasonMaint,维护服务,PUT /api/ESigCosignReasonMaint/{key},native_update,仅契约,"get_catalog_contract entity=ESigCosignReasonMaint,maintenance=true"
 ESigCosignReasons,实体,DELETE /api/ESigCosignReasons/{key},delete,受限,未核实联签历史和签名要求的反向引用。
 ESigMeaningMaint,维护服务,POST /api/ESigMeaningMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ESigMeanings
 ESigMeaningMaint,维护服务,POST /api/ESigMeaningMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ESigMeanings
@@ -427,12 +406,11 @@ ElectronicProcedureMaint,维护服务,POST /api/ElectronicProcedureMaint/{key}/P
 ElectronicProcedureMaint,维护服务,POST /api/ElectronicProcedureMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ElectronicProcedures
 ElectronicProcedureMaint,维护服务,POST /api/ElectronicProcedureMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ElectronicProcedures
 ElectronicProcedureMaint,维护服务,PUT /api/ElectronicProcedureMaint/{key},native_update,仅契约,get_catalog_contract entity=ElectronicProcedures
-EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-EmailGroupMaint,维护服务,PUT /api/EmailGroupMaint/{key},native_update,未见映射,未匹配当前规则
+EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=EmailGroupMaint,maintenance=true"
+EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=EmailGroupMaint,maintenance=true"
+EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=EmailGroupMaint,maintenance=true"
+EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=EmailGroupMaint,maintenance=true"
+EmailGroupMaint,维护服务,PUT /api/EmailGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=EmailGroupMaint,maintenance=true"
 EmailGroups,实体,DELETE /api/EmailGroups/{key},delete,受限,收件人和邮件传输引用未完成身份与回读校验。
 EmailGroups,实体,POST /api/EmailGroups,create,受限,收件人和邮件传输引用未完成身份与回读校验。
 EmailGroups,实体,PUT /api/EmailGroups/{key},update,受限,收件人和邮件传输引用未完成身份与回读校验。
@@ -449,43 +427,39 @@ EmployeeMaint,维护服务,POST /api/EmployeeMaint/AdvancedPerformEvent,advanced
 EmployeeMaint,维护服务,POST /api/EmployeeMaint/PerformEvent,event,仅契约,get_catalog_contract entity=Employees
 EmployeeMaint,维护服务,POST /api/EmployeeMaint/RequestSelectionValues,selection_values,受限,维护选择值受限
 EmployeeMaint,维护服务,PUT /api/EmployeeMaint/{key},native_update,仅契约,get_catalog_contract entity=Employees
-EmployeeRoleMaint,维护服务,POST /api/EmployeeRoleMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-EmployeeRoleMaint,维护服务,POST /api/EmployeeRoleMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-EmployeeRoleMaint,维护服务,POST /api/EmployeeRoleMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-EmployeeRoleMaint,维护服务,POST /api/EmployeeRoleMaint/PerformEvent,event,未见映射,未匹配当前规则
-EmployeeRoleMaint,维护服务,POST /api/EmployeeRoleMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-EmployeeRoleMaint,维护服务,PUT /api/EmployeeRoleMaint/{key},native_update,未见映射,未匹配当前规则
+EmployeeRoleMaint,维护服务,POST /api/EmployeeRoleMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=EmployeeRoleMaint,maintenance=true"
+EmployeeRoleMaint,维护服务,POST /api/EmployeeRoleMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=EmployeeRoleMaint,maintenance=true"
+EmployeeRoleMaint,维护服务,POST /api/EmployeeRoleMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=EmployeeRoleMaint,maintenance=true"
+EmployeeRoleMaint,维护服务,POST /api/EmployeeRoleMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=EmployeeRoleMaint,maintenance=true"
+EmployeeRoleMaint,维护服务,POST /api/EmployeeRoleMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=EmployeeRoleMaint,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+EmployeeRoleMaint,维护服务,PUT /api/EmployeeRoleMaint/{key},native_update,仅契约,"get_catalog_contract entity=EmployeeRoleMaint,maintenance=true"
 Employees,实体,POST /api/Employees/RequestSelectionValues,selection_values,受限,目录选择值被显式拒绝
-EnterpriseMaint,维护服务,POST /api/EnterpriseMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-EnterpriseMaint,维护服务,POST /api/EnterpriseMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-EnterpriseMaint,维护服务,POST /api/EnterpriseMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-EnterpriseMaint,维护服务,POST /api/EnterpriseMaint/PerformEvent,event,未见映射,未匹配当前规则
-EnterpriseMaint,维护服务,POST /api/EnterpriseMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-EnterpriseMaint,维护服务,PUT /api/EnterpriseMaint/{key},native_update,未见映射,未匹配当前规则
-ExternalPermissionMaint,维护服务,POST /api/ExternalPermissionMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ExternalPermissionMaint,维护服务,POST /api/ExternalPermissionMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ExternalPermissionMaint,维护服务,POST /api/ExternalPermissionMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ExternalPermissionMaint,维护服务,POST /api/ExternalPermissionMaint/PerformEvent,event,未见映射,未匹配当前规则
-ExternalPermissionMaint,维护服务,POST /api/ExternalPermissionMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ExternalPermissionMaint,维护服务,PUT /api/ExternalPermissionMaint/{key},native_update,未见映射,未匹配当前规则
+EnterpriseMaint,维护服务,POST /api/EnterpriseMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=EnterpriseMaint,maintenance=true"
+EnterpriseMaint,维护服务,POST /api/EnterpriseMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=EnterpriseMaint,maintenance=true"
+EnterpriseMaint,维护服务,POST /api/EnterpriseMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=EnterpriseMaint,maintenance=true"
+EnterpriseMaint,维护服务,POST /api/EnterpriseMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=EnterpriseMaint,maintenance=true"
+EnterpriseMaint,维护服务,PUT /api/EnterpriseMaint/{key},native_update,仅契约,"get_catalog_contract entity=EnterpriseMaint,maintenance=true"
+ExternalPermissionMaint,维护服务,POST /api/ExternalPermissionMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ExternalPermissionMaint,maintenance=true"
+ExternalPermissionMaint,维护服务,POST /api/ExternalPermissionMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ExternalPermissionMaint,maintenance=true"
+ExternalPermissionMaint,维护服务,POST /api/ExternalPermissionMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ExternalPermissionMaint,maintenance=true"
+ExternalPermissionMaint,维护服务,POST /api/ExternalPermissionMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ExternalPermissionMaint,maintenance=true"
+ExternalPermissionMaint,维护服务,PUT /api/ExternalPermissionMaint/{key},native_update,仅契约,"get_catalog_contract entity=ExternalPermissionMaint,maintenance=true"
 ExternalPermissions,实体,DELETE /api/ExternalPermissions/{key},delete,受限,外部授权配置缺少权限变更及回读验证。
 ExternalPermissions,实体,POST /api/ExternalPermissions,create,受限,外部授权配置缺少权限变更及回读验证。
 ExternalPermissions,实体,PUT /api/ExternalPermissions/{key},update,受限,外部授权配置缺少权限变更及回读验证。
-FTPTransportMaint,维护服务,POST /api/FTPTransportMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-FTPTransportMaint,维护服务,POST /api/FTPTransportMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-FTPTransportMaint,维护服务,POST /api/FTPTransportMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-FTPTransportMaint,维护服务,POST /api/FTPTransportMaint/PerformEvent,event,未见映射,未匹配当前规则
-FTPTransportMaint,维护服务,POST /api/FTPTransportMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-FTPTransportMaint,维护服务,PUT /api/FTPTransportMaint/{key},native_update,未见映射,未匹配当前规则
+FTPTransportMaint,维护服务,POST /api/FTPTransportMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=FTPTransportMaint,maintenance=true"
+FTPTransportMaint,维护服务,POST /api/FTPTransportMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=FTPTransportMaint,maintenance=true"
+FTPTransportMaint,维护服务,POST /api/FTPTransportMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=FTPTransportMaint,maintenance=true"
+FTPTransportMaint,维护服务,POST /api/FTPTransportMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=FTPTransportMaint,maintenance=true"
+FTPTransportMaint,维护服务,PUT /api/FTPTransportMaint/{key},native_update,仅契约,"get_catalog_contract entity=FTPTransportMaint,maintenance=true"
 FTPTransports,实体,DELETE /api/FTPTransports/{key},delete,受限,连接配置需要专用地址、凭据及脱敏回读校验。
 FTPTransports,实体,POST /api/FTPTransports,create,受限,连接配置需要专用地址、凭据及脱敏回读校验。
 FTPTransports,实体,PUT /api/FTPTransports/{key},update,受限,连接配置需要专用地址、凭据及脱敏回读校验。
-FactoryMaint,维护服务,POST /api/FactoryMaint/{key}/AdvancedPerformEvent,advanced,待核实,分组线索仅供复核 WCF 实现待核对
-FactoryMaint,维护服务,POST /api/FactoryMaint/{key}/PerformEvent,event,待核实,分组线索仅供复核 WCF 实现待核对
-FactoryMaint,维护服务,POST /api/FactoryMaint/AdvancedPerformEvent,advanced,待核实,分组线索仅供复核 WCF 实现待核对
-FactoryMaint,维护服务,POST /api/FactoryMaint/PerformEvent,event,待核实,分组线索仅供复核 WCF 实现待核对
-FactoryMaint,维护服务,POST /api/FactoryMaint/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 WCF 实现待核对
-FactoryMaint,维护服务,PUT /api/FactoryMaint/{key},native_update,待核实,分组线索仅供复核 WCF 实现待核对
+FactoryMaint,维护服务,POST /api/FactoryMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=FactoryMaint,maintenance=true"
+FactoryMaint,维护服务,POST /api/FactoryMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=FactoryMaint,maintenance=true"
+FactoryMaint,维护服务,POST /api/FactoryMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=FactoryMaint,maintenance=true"
+FactoryMaint,维护服务,POST /api/FactoryMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=FactoryMaint,maintenance=true"
+FactoryMaint,维护服务,PUT /api/FactoryMaint/{key},native_update,仅契约,"get_catalog_contract entity=FactoryMaint,maintenance=true"
 FailureActionTypeGroupMaint,维护服务,POST /api/FailureActionTypeGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=FailureActionTypeGroups
 FailureActionTypeGroupMaint,维护服务,POST /api/FailureActionTypeGroupMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=FailureActionTypeGroups
 FailureActionTypeGroupMaint,维护服务,POST /api/FailureActionTypeGroupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=FailureActionTypeGroups
@@ -511,12 +485,11 @@ FailureSeverityMaint,维护服务,POST /api/FailureSeverityMaint/{key}/PerformEv
 FailureSeverityMaint,维护服务,POST /api/FailureSeverityMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=FailureSeverities
 FailureSeverityMaint,维护服务,POST /api/FailureSeverityMaint/PerformEvent,event,仅契约,get_catalog_contract entity=FailureSeverities
 FailureSeverityMaint,维护服务,PUT /api/FailureSeverityMaint/{key},native_update,仅契约,get_catalog_contract entity=FailureSeverities
-FilterTagMaint,维护服务,POST /api/FilterTagMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-FilterTagMaint,维护服务,POST /api/FilterTagMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-FilterTagMaint,维护服务,POST /api/FilterTagMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-FilterTagMaint,维护服务,POST /api/FilterTagMaint/PerformEvent,event,未见映射,未匹配当前规则
-FilterTagMaint,维护服务,POST /api/FilterTagMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-FilterTagMaint,维护服务,PUT /api/FilterTagMaint/{key},native_update,未见映射,未匹配当前规则
+FilterTagMaint,维护服务,POST /api/FilterTagMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=FilterTagMaint,maintenance=true"
+FilterTagMaint,维护服务,POST /api/FilterTagMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=FilterTagMaint,maintenance=true"
+FilterTagMaint,维护服务,POST /api/FilterTagMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=FilterTagMaint,maintenance=true"
+FilterTagMaint,维护服务,POST /api/FilterTagMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=FilterTagMaint,maintenance=true"
+FilterTagMaint,维护服务,PUT /api/FilterTagMaint/{key},native_update,仅契约,"get_catalog_contract entity=FilterTagMaint,maintenance=true"
 FilterTags,实体,DELETE /api/FilterTags/{key},delete,受限,标签可能按文本保存在多个实体中，未核实全部关联。
 HistoryViewMaint,维护服务,POST /api/HistoryViewMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=HistoryViews
 HistoryViewMaint,维护服务,POST /api/HistoryViewMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=HistoryViews
@@ -528,12 +501,11 @@ HoldReasonMaint,维护服务,POST /api/HoldReasonMaint/{key}/PerformEvent,event,
 HoldReasonMaint,维护服务,POST /api/HoldReasonMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=HoldReasons
 HoldReasonMaint,维护服务,POST /api/HoldReasonMaint/PerformEvent,event,仅契约,get_catalog_contract entity=HoldReasons
 HoldReasonMaint,维护服务,PUT /api/HoldReasonMaint/{key},native_update,仅契约,get_catalog_contract entity=HoldReasons
-InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/PerformEvent,event,未见映射,未匹配当前规则
-InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-InspectionLevelMaint,维护服务,PUT /api/InspectionLevelMaint/{key},native_update,未见映射,未匹配当前规则
+InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=InspectionLevelMaint,maintenance=true"
+InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=InspectionLevelMaint,maintenance=true"
+InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=InspectionLevelMaint,maintenance=true"
+InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=InspectionLevelMaint,maintenance=true"
+InspectionLevelMaint,维护服务,PUT /api/InspectionLevelMaint/{key},native_update,仅契约,"get_catalog_contract entity=InspectionLevelMaint,maintenance=true"
 InspectionLevels,实体,DELETE /api/InspectionLevels/{key},delete,受限,抽检定义关联检验批和执行历史，专用变更流程未开放删除
 IssueConditionMaint,维护服务,POST /api/IssueConditionMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=IssueConditions
 IssueConditionMaint,维护服务,POST /api/IssueConditionMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=IssueConditions
@@ -585,25 +557,22 @@ JobSymptomCodeMaint,维护服务,POST /api/JobSymptomCodeMaint/{key}/PerformEven
 JobSymptomCodeMaint,维护服务,POST /api/JobSymptomCodeMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=JobSymptomCodes
 JobSymptomCodeMaint,维护服务,POST /api/JobSymptomCodeMaint/PerformEvent,event,仅契约,get_catalog_contract entity=JobSymptomCodes
 JobSymptomCodeMaint,维护服务,PUT /api/JobSymptomCodeMaint/{key},native_update,仅契约,get_catalog_contract entity=JobSymptomCodes
-KPIMatrixMaint,维护服务,POST /api/KPIMatrixMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-KPIMatrixMaint,维护服务,POST /api/KPIMatrixMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-KPIMatrixMaint,维护服务,POST /api/KPIMatrixMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-KPIMatrixMaint,维护服务,POST /api/KPIMatrixMaint/PerformEvent,event,未见映射,未匹配当前规则
-KPIMatrixMaint,维护服务,POST /api/KPIMatrixMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-KPIMatrixMaint,维护服务,PUT /api/KPIMatrixMaint/{key},native_update,未见映射,未匹配当前规则
+KPIMatrixMaint,维护服务,POST /api/KPIMatrixMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=KPIMatrixMaint,maintenance=true"
+KPIMatrixMaint,维护服务,POST /api/KPIMatrixMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=KPIMatrixMaint,maintenance=true"
+KPIMatrixMaint,维护服务,POST /api/KPIMatrixMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=KPIMatrixMaint,maintenance=true"
+KPIMatrixMaint,维护服务,POST /api/KPIMatrixMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=KPIMatrixMaint,maintenance=true"
+KPIMatrixMaint,维护服务,PUT /api/KPIMatrixMaint/{key},native_update,仅契约,"get_catalog_contract entity=KPIMatrixMaint,maintenance=true"
 KPIMatrixs,实体,DELETE /api/KPIMatrixs/{key},delete,受限,未核实矩阵明细及其工艺配置引用。
-KPITimeframeMaint,维护服务,POST /api/KPITimeframeMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-KPITimeframeMaint,维护服务,POST /api/KPITimeframeMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-KPITimeframeMaint,维护服务,POST /api/KPITimeframeMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-KPITimeframeMaint,维护服务,POST /api/KPITimeframeMaint/PerformEvent,event,未见映射,未匹配当前规则
-KPITimeframeMaint,维护服务,POST /api/KPITimeframeMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-KPITimeframeMaint,维护服务,PUT /api/KPITimeframeMaint/{key},native_update,未见映射,未匹配当前规则
-KPITypeMaint,维护服务,POST /api/KPITypeMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-KPITypeMaint,维护服务,POST /api/KPITypeMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-KPITypeMaint,维护服务,POST /api/KPITypeMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-KPITypeMaint,维护服务,POST /api/KPITypeMaint/PerformEvent,event,未见映射,未匹配当前规则
-KPITypeMaint,维护服务,POST /api/KPITypeMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-KPITypeMaint,维护服务,PUT /api/KPITypeMaint/{key},native_update,未见映射,未匹配当前规则
+KPITimeframeMaint,维护服务,POST /api/KPITimeframeMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=KPITimeframeMaint,maintenance=true"
+KPITimeframeMaint,维护服务,POST /api/KPITimeframeMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=KPITimeframeMaint,maintenance=true"
+KPITimeframeMaint,维护服务,POST /api/KPITimeframeMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=KPITimeframeMaint,maintenance=true"
+KPITimeframeMaint,维护服务,POST /api/KPITimeframeMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=KPITimeframeMaint,maintenance=true"
+KPITimeframeMaint,维护服务,PUT /api/KPITimeframeMaint/{key},native_update,仅契约,"get_catalog_contract entity=KPITimeframeMaint,maintenance=true"
+KPITypeMaint,维护服务,POST /api/KPITypeMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=KPITypeMaint,maintenance=true"
+KPITypeMaint,维护服务,POST /api/KPITypeMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=KPITypeMaint,maintenance=true"
+KPITypeMaint,维护服务,POST /api/KPITypeMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=KPITypeMaint,maintenance=true"
+KPITypeMaint,维护服务,POST /api/KPITypeMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=KPITypeMaint,maintenance=true"
+KPITypeMaint,维护服务,PUT /api/KPITypeMaint/{key},native_update,仅契约,"get_catalog_contract entity=KPITypeMaint,maintenance=true"
 LocalReworkReasonGroupMaint,维护服务,POST /api/LocalReworkReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=LocalReworkReasonGroups
 LocalReworkReasonGroupMaint,维护服务,POST /api/LocalReworkReasonGroupMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=LocalReworkReasonGroups
 LocalReworkReasonGroupMaint,维护服务,POST /api/LocalReworkReasonGroupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=LocalReworkReasonGroups
@@ -616,18 +585,16 @@ LocalReworkReasonMaint,维护服务,POST /api/LocalReworkReasonMaint/AdvancedPer
 LocalReworkReasonMaint,维护服务,POST /api/LocalReworkReasonMaint/PerformEvent,event,仅契约,get_catalog_contract entity=LocalReworkReasons
 LocalReworkReasonMaint,维护服务,PUT /api/LocalReworkReasonMaint/{key},native_update,仅契约,get_catalog_contract entity=LocalReworkReasons
 LocalReworkReasons,实体,DELETE /api/LocalReworkReasons/{key},delete,受限,原因及组不开放删除和升版
-LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-LogEntryTypeGroupMaint,维护服务,PUT /api/LogEntryTypeGroupMaint/{key},native_update,未见映射,未匹配当前规则
-LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/PerformEvent,event,未见映射,未匹配当前规则
-LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-LogEntryTypeMaint,维护服务,PUT /api/LogEntryTypeMaint/{key},native_update,未见映射,未匹配当前规则
+LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=LogEntryTypeGroupMaint,maintenance=true"
+LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=LogEntryTypeGroupMaint,maintenance=true"
+LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=LogEntryTypeGroupMaint,maintenance=true"
+LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=LogEntryTypeGroupMaint,maintenance=true"
+LogEntryTypeGroupMaint,维护服务,PUT /api/LogEntryTypeGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=LogEntryTypeGroupMaint,maintenance=true"
+LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=LogEntryTypeMaint,maintenance=true"
+LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=LogEntryTypeMaint,maintenance=true"
+LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=LogEntryTypeMaint,maintenance=true"
+LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=LogEntryTypeMaint,maintenance=true"
+LogEntryTypeMaint,维护服务,PUT /api/LogEntryTypeMaint/{key},native_update,仅契约,"get_catalog_contract entity=LogEntryTypeMaint,maintenance=true"
 LossReasonGroupMaint,维护服务,POST /api/LossReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=LossReasonGroups
 LossReasonGroupMaint,维护服务,POST /api/LossReasonGroupMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=LossReasonGroups
 LossReasonGroupMaint,维护服务,POST /api/LossReasonGroupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=LossReasonGroups
@@ -638,12 +605,11 @@ LossReasonMaint,维护服务,POST /api/LossReasonMaint/{key}/PerformEvent,event,
 LossReasonMaint,维护服务,POST /api/LossReasonMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=LossReasons
 LossReasonMaint,维护服务,POST /api/LossReasonMaint/PerformEvent,event,仅契约,get_catalog_contract entity=LossReasons
 LossReasonMaint,维护服务,PUT /api/LossReasonMaint/{key},native_update,仅契约,get_catalog_contract entity=LossReasons
-MSMQTransportMaint,维护服务,POST /api/MSMQTransportMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MSMQTransportMaint,维护服务,POST /api/MSMQTransportMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-MSMQTransportMaint,维护服务,POST /api/MSMQTransportMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MSMQTransportMaint,维护服务,POST /api/MSMQTransportMaint/PerformEvent,event,未见映射,未匹配当前规则
-MSMQTransportMaint,维护服务,POST /api/MSMQTransportMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-MSMQTransportMaint,维护服务,PUT /api/MSMQTransportMaint/{key},native_update,未见映射,未匹配当前规则
+MSMQTransportMaint,维护服务,POST /api/MSMQTransportMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MSMQTransportMaint,maintenance=true"
+MSMQTransportMaint,维护服务,POST /api/MSMQTransportMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=MSMQTransportMaint,maintenance=true"
+MSMQTransportMaint,维护服务,POST /api/MSMQTransportMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MSMQTransportMaint,maintenance=true"
+MSMQTransportMaint,维护服务,POST /api/MSMQTransportMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=MSMQTransportMaint,maintenance=true"
+MSMQTransportMaint,维护服务,PUT /api/MSMQTransportMaint/{key},native_update,仅契约,"get_catalog_contract entity=MSMQTransportMaint,maintenance=true"
 MSMQTransports,实体,DELETE /api/MSMQTransports/{key},delete,受限,连接配置需要专用地址、凭据及脱敏回读校验。
 MSMQTransports,实体,POST /api/MSMQTransports,create,受限,连接配置需要专用地址、凭据及脱敏回读校验。
 MSMQTransports,实体,PUT /api/MSMQTransports/{key},update,受限,连接配置需要专用地址、凭据及脱敏回读校验。
@@ -653,12 +619,12 @@ MaintClassMaintReqMaint,维护服务,POST /api/MaintClassMaintReqMaint/AdvancedP
 MaintClassMaintReqMaint,维护服务,POST /api/MaintClassMaintReqMaint/PerformEvent,event,仅契约,get_catalog_contract entity=MaintClassMaintReqMaint
 MaintClassMaintReqMaint,维护服务,POST /api/MaintClassMaintReqMaint/RequestSelectionValues,selection_values,仅契约,get_catalog_contract entity=MaintClassMaintReqMaint
 MaintClassMaintReqMaint,维护服务,PUT /api/MaintClassMaintReqMaint/{key},native_update,仅契约,get_catalog_contract entity=MaintClassMaintReqMaint
-Maintenance,维护服务,POST /api/Maintenance/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-Maintenance,维护服务,POST /api/Maintenance/{key}/PerformEvent,event,未见映射,未匹配当前规则
-Maintenance,维护服务,POST /api/Maintenance/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-Maintenance,维护服务,POST /api/Maintenance/PerformEvent,event,未见映射,未匹配当前规则
-Maintenance,维护服务,POST /api/Maintenance/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-Maintenance,维护服务,PUT /api/Maintenance/{key},native_update,未见映射,未匹配当前规则
+Maintenance,维护服务,POST /api/Maintenance/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=Maintenance,maintenance=true"
+Maintenance,维护服务,POST /api/Maintenance/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=Maintenance,maintenance=true"
+Maintenance,维护服务,POST /api/Maintenance/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=Maintenance,maintenance=true"
+Maintenance,维护服务,POST /api/Maintenance/PerformEvent,event,仅契约,"get_catalog_contract entity=Maintenance,maintenance=true"
+Maintenance,维护服务,POST /api/Maintenance/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=Maintenance,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+Maintenance,维护服务,PUT /api/Maintenance/{key},native_update,仅契约,"get_catalog_contract entity=Maintenance,maintenance=true"
 MaintenanceClassMaint,维护服务,POST /api/MaintenanceClassMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=MaintenanceClasses
 MaintenanceClassMaint,维护服务,POST /api/MaintenanceClassMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=MaintenanceClasses
 MaintenanceClassMaint,维护服务,POST /api/MaintenanceClassMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=MaintenanceClasses
@@ -669,12 +635,11 @@ MaintenanceReasonMaint,维护服务,POST /api/MaintenanceReasonMaint/{key}/Perfo
 MaintenanceReasonMaint,维护服务,POST /api/MaintenanceReasonMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=MaintenanceReasons
 MaintenanceReasonMaint,维护服务,POST /api/MaintenanceReasonMaint/PerformEvent,event,仅契约,get_catalog_contract entity=MaintenanceReasons
 MaintenanceReasonMaint,维护服务,PUT /api/MaintenanceReasonMaint/{key},native_update,仅契约,get_catalog_contract entity=MaintenanceReasons
-MaintenanceReqMaint,维护服务,POST /api/MaintenanceReqMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MaintenanceReqMaint,维护服务,POST /api/MaintenanceReqMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-MaintenanceReqMaint,维护服务,POST /api/MaintenanceReqMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MaintenanceReqMaint,维护服务,POST /api/MaintenanceReqMaint/PerformEvent,event,未见映射,未匹配当前规则
-MaintenanceReqMaint,维护服务,POST /api/MaintenanceReqMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-MaintenanceReqMaint,维护服务,PUT /api/MaintenanceReqMaint/{key},native_update,未见映射,未匹配当前规则
+MaintenanceReqMaint,维护服务,POST /api/MaintenanceReqMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MaintenanceReqMaint,maintenance=true"
+MaintenanceReqMaint,维护服务,POST /api/MaintenanceReqMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=MaintenanceReqMaint,maintenance=true"
+MaintenanceReqMaint,维护服务,POST /api/MaintenanceReqMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MaintenanceReqMaint,maintenance=true"
+MaintenanceReqMaint,维护服务,POST /api/MaintenanceReqMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=MaintenanceReqMaint,maintenance=true"
+MaintenanceReqMaint,维护服务,PUT /api/MaintenanceReqMaint/{key},native_update,仅契约,"get_catalog_contract entity=MaintenanceReqMaint,maintenance=true"
 MaintenanceReqs,实体,DELETE /api/MaintenanceReqs/{key},delete,受限,基类详情被拒绝，请使用实际保养要求子类。
 MaintenanceReqs,实体,PATCH /api/MaintenanceReqs,revise,受限,基类详情拒绝授权，须先核实具体 DateReqs、RecurringDateReqs 或 ThruputReqs 子类。
 MaintenanceReqs,实体,POST /api/MaintenanceReqs,create,受限,基类详情被拒绝，请使用实际保养要求子类。
@@ -689,38 +654,34 @@ MasterRecipeMaint,维护服务,POST /api/MasterRecipeMaint/{key}/PerformEvent,ev
 MasterRecipeMaint,维护服务,POST /api/MasterRecipeMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=MasterRecipes
 MasterRecipeMaint,维护服务,POST /api/MasterRecipeMaint/PerformEvent,event,仅契约,get_catalog_contract entity=MasterRecipes
 MasterRecipeMaint,维护服务,PUT /api/MasterRecipeMaint/{key},native_update,仅契约,get_catalog_contract entity=MasterRecipes
-MenuDefinitionMaint,维护服务,POST /api/MenuDefinitionMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MenuDefinitionMaint,维护服务,POST /api/MenuDefinitionMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-MenuDefinitionMaint,维护服务,POST /api/MenuDefinitionMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MenuDefinitionMaint,维护服务,POST /api/MenuDefinitionMaint/PerformEvent,event,未见映射,未匹配当前规则
-MenuDefinitionMaint,维护服务,POST /api/MenuDefinitionMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-MenuDefinitionMaint,维护服务,PUT /api/MenuDefinitionMaint/{key},native_update,未见映射,未匹配当前规则
+MenuDefinitionMaint,维护服务,POST /api/MenuDefinitionMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MenuDefinitionMaint,maintenance=true"
+MenuDefinitionMaint,维护服务,POST /api/MenuDefinitionMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=MenuDefinitionMaint,maintenance=true"
+MenuDefinitionMaint,维护服务,POST /api/MenuDefinitionMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MenuDefinitionMaint,maintenance=true"
+MenuDefinitionMaint,维护服务,POST /api/MenuDefinitionMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=MenuDefinitionMaint,maintenance=true"
+MenuDefinitionMaint,维护服务,PUT /api/MenuDefinitionMaint/{key},native_update,仅契约,"get_catalog_contract entity=MenuDefinitionMaint,maintenance=true"
 MenuDefinitions,实体,DELETE /api/MenuDefinitions/{key},delete,受限,未核实门户导航、菜单和个性化配置引用。
-MessageCategoryLabelMaint,维护服务,POST /api/MessageCategoryLabelMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MessageCategoryLabelMaint,维护服务,POST /api/MessageCategoryLabelMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-MessageCategoryLabelMaint,维护服务,POST /api/MessageCategoryLabelMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MessageCategoryLabelMaint,维护服务,POST /api/MessageCategoryLabelMaint/PerformEvent,event,未见映射,未匹配当前规则
-MessageCategoryLabelMaint,维护服务,POST /api/MessageCategoryLabelMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-MessageCategoryLabelMaint,维护服务,PUT /api/MessageCategoryLabelMaint/{key},native_update,未见映射,未匹配当前规则
+MessageCategoryLabelMaint,维护服务,POST /api/MessageCategoryLabelMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MessageCategoryLabelMaint,maintenance=true"
+MessageCategoryLabelMaint,维护服务,POST /api/MessageCategoryLabelMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=MessageCategoryLabelMaint,maintenance=true"
+MessageCategoryLabelMaint,维护服务,POST /api/MessageCategoryLabelMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MessageCategoryLabelMaint,maintenance=true"
+MessageCategoryLabelMaint,维护服务,POST /api/MessageCategoryLabelMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=MessageCategoryLabelMaint,maintenance=true"
+MessageCategoryLabelMaint,维护服务,PUT /api/MessageCategoryLabelMaint/{key},native_update,仅契约,"get_catalog_contract entity=MessageCategoryLabelMaint,maintenance=true"
 MessageCategoryLabels,实体,DELETE /api/MessageCategoryLabels/{key},delete,受限,未核实语言、标签编号及界面引用。
-MfgCalendarMaint,维护服务,POST /api/MfgCalendarMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MfgCalendarMaint,维护服务,POST /api/MfgCalendarMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-MfgCalendarMaint,维护服务,POST /api/MfgCalendarMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MfgCalendarMaint,维护服务,POST /api/MfgCalendarMaint/PerformEvent,event,未见映射,未匹配当前规则
-MfgCalendarMaint,维护服务,POST /api/MfgCalendarMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-MfgCalendarMaint,维护服务,PUT /api/MfgCalendarMaint/{key},native_update,未见映射,未匹配当前规则
-MfgCalendarUpdateCalShiftMaint,维护服务,POST /api/MfgCalendarUpdateCalShiftMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MfgCalendarUpdateCalShiftMaint,维护服务,POST /api/MfgCalendarUpdateCalShiftMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-MfgCalendarUpdateCalShiftMaint,维护服务,POST /api/MfgCalendarUpdateCalShiftMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MfgCalendarUpdateCalShiftMaint,维护服务,POST /api/MfgCalendarUpdateCalShiftMaint/PerformEvent,event,未见映射,未匹配当前规则
-MfgCalendarUpdateCalShiftMaint,维护服务,POST /api/MfgCalendarUpdateCalShiftMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-MfgCalendarUpdateCalShiftMaint,维护服务,PUT /api/MfgCalendarUpdateCalShiftMaint/{key},native_update,未见映射,未匹配当前规则
-MfgOrderMaint,维护服务,POST /api/MfgOrderMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MfgOrderMaint,维护服务,POST /api/MfgOrderMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-MfgOrderMaint,维护服务,POST /api/MfgOrderMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-MfgOrderMaint,维护服务,POST /api/MfgOrderMaint/PerformEvent,event,未见映射,未匹配当前规则
-MfgOrderMaint,维护服务,POST /api/MfgOrderMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-MfgOrderMaint,维护服务,PUT /api/MfgOrderMaint/{key},native_update,未见映射,未匹配当前规则
+MfgCalendarMaint,维护服务,POST /api/MfgCalendarMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MfgCalendarMaint,maintenance=true"
+MfgCalendarMaint,维护服务,POST /api/MfgCalendarMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=MfgCalendarMaint,maintenance=true"
+MfgCalendarMaint,维护服务,POST /api/MfgCalendarMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MfgCalendarMaint,maintenance=true"
+MfgCalendarMaint,维护服务,POST /api/MfgCalendarMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=MfgCalendarMaint,maintenance=true"
+MfgCalendarMaint,维护服务,PUT /api/MfgCalendarMaint/{key},native_update,仅契约,"get_catalog_contract entity=MfgCalendarMaint,maintenance=true"
+MfgCalendarUpdateCalShiftMaint,维护服务,POST /api/MfgCalendarUpdateCalShiftMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MfgCalendarUpdateCalShiftMaint,maintenance=true"
+MfgCalendarUpdateCalShiftMaint,维护服务,POST /api/MfgCalendarUpdateCalShiftMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=MfgCalendarUpdateCalShiftMaint,maintenance=true"
+MfgCalendarUpdateCalShiftMaint,维护服务,POST /api/MfgCalendarUpdateCalShiftMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MfgCalendarUpdateCalShiftMaint,maintenance=true"
+MfgCalendarUpdateCalShiftMaint,维护服务,POST /api/MfgCalendarUpdateCalShiftMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=MfgCalendarUpdateCalShiftMaint,maintenance=true"
+MfgCalendarUpdateCalShiftMaint,维护服务,POST /api/MfgCalendarUpdateCalShiftMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=MfgCalendarUpdateCalShiftMaint,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+MfgCalendarUpdateCalShiftMaint,维护服务,PUT /api/MfgCalendarUpdateCalShiftMaint/{key},native_update,仅契约,"get_catalog_contract entity=MfgCalendarUpdateCalShiftMaint,maintenance=true"
+MfgOrderMaint,维护服务,POST /api/MfgOrderMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MfgOrderMaint,maintenance=true"
+MfgOrderMaint,维护服务,POST /api/MfgOrderMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=MfgOrderMaint,maintenance=true"
+MfgOrderMaint,维护服务,POST /api/MfgOrderMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=MfgOrderMaint,maintenance=true"
+MfgOrderMaint,维护服务,POST /api/MfgOrderMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=MfgOrderMaint,maintenance=true"
+MfgOrderMaint,维护服务,PUT /api/MfgOrderMaint/{key},native_update,仅契约,"get_catalog_contract entity=MfgOrderMaint,maintenance=true"
 MfgOrderProcedureMaint,维护服务,POST /api/MfgOrderProcedureMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=MfgOrderProcedures
 MfgOrderProcedureMaint,维护服务,POST /api/MfgOrderProcedureMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=MfgOrderProcedures
 MfgOrderProcedureMaint,维护服务,POST /api/MfgOrderProcedureMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=MfgOrderProcedures
@@ -736,12 +697,11 @@ MfgOrderTaskStatusMaint,维护服务,POST /api/MfgOrderTaskStatusMaint/{key}/Per
 MfgOrderTaskStatusMaint,维护服务,POST /api/MfgOrderTaskStatusMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=MfgOrderTaskStatuses
 MfgOrderTaskStatusMaint,维护服务,POST /api/MfgOrderTaskStatusMaint/PerformEvent,event,仅契约,get_catalog_contract entity=MfgOrderTaskStatuses
 MfgOrderTaskStatusMaint,维护服务,PUT /api/MfgOrderTaskStatusMaint/{key},native_update,仅契约,get_catalog_contract entity=MfgOrderTaskStatuses
-ModelingESigReqMaint,维护服务,POST /api/ModelingESigReqMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ModelingESigReqMaint,维护服务,POST /api/ModelingESigReqMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ModelingESigReqMaint,维护服务,POST /api/ModelingESigReqMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ModelingESigReqMaint,维护服务,POST /api/ModelingESigReqMaint/PerformEvent,event,未见映射,未匹配当前规则
-ModelingESigReqMaint,维护服务,POST /api/ModelingESigReqMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ModelingESigReqMaint,维护服务,PUT /api/ModelingESigReqMaint/{key},native_update,未见映射,未匹配当前规则
+ModelingESigReqMaint,维护服务,POST /api/ModelingESigReqMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ModelingESigReqMaint,maintenance=true"
+ModelingESigReqMaint,维护服务,POST /api/ModelingESigReqMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ModelingESigReqMaint,maintenance=true"
+ModelingESigReqMaint,维护服务,POST /api/ModelingESigReqMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ModelingESigReqMaint,maintenance=true"
+ModelingESigReqMaint,维护服务,POST /api/ModelingESigReqMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ModelingESigReqMaint,maintenance=true"
+ModelingESigReqMaint,维护服务,PUT /api/ModelingESigReqMaint/{key},native_update,仅契约,"get_catalog_contract entity=ModelingESigReqMaint,maintenance=true"
 ModelingESigReqs,实体,DELETE /api/ModelingESigReqs/{key},delete,受限,电子签名要求涉及继承及审批控制，未核实专用维护语义。
 ModelingESigReqs,实体,POST /api/ModelingESigReqs,create,受限,电子签名要求涉及继承及审批控制，未核实专用维护语义。
 ModelingESigReqs,实体,PUT /api/ModelingESigReqs/{key},update,受限,电子签名要求涉及继承及审批控制，未核实专用维护语义。
@@ -783,18 +743,17 @@ NCRResolutionCodeMaint,维护服务,PUT /api/NCRResolutionCodeMaint/{key},native
 NamedDataObjectEntitySubEntities,实体,DELETE /api/NamedDataObjectEntitySubEntities/{key},delete,受限,现场查询返回 2424886，无法可靠查重及定位。
 NamedDataObjectEntitySubEntities,实体,POST /api/NamedDataObjectEntitySubEntities,create,受限,现场查询返回 2424886，无法可靠查重及定位。
 NamedDataObjectEntitySubEntities,实体,PUT /api/NamedDataObjectEntitySubEntities/{key},update,受限,现场查询返回 2424886，无法可靠查重及定位。
-NamedDataObjectMaint,维护服务,POST /api/NamedDataObjectMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-NamedDataObjectMaint,维护服务,POST /api/NamedDataObjectMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-NamedDataObjectMaint,维护服务,POST /api/NamedDataObjectMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-NamedDataObjectMaint,维护服务,POST /api/NamedDataObjectMaint/PerformEvent,event,未见映射,未匹配当前规则
-NamedDataObjectMaint,维护服务,POST /api/NamedDataObjectMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-NamedDataObjectMaint,维护服务,PUT /api/NamedDataObjectMaint/{key},native_update,未见映射,未匹配当前规则
-NamedObjectGroupMaint,维护服务,POST /api/NamedObjectGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-NamedObjectGroupMaint,维护服务,POST /api/NamedObjectGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-NamedObjectGroupMaint,维护服务,POST /api/NamedObjectGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-NamedObjectGroupMaint,维护服务,POST /api/NamedObjectGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-NamedObjectGroupMaint,维护服务,POST /api/NamedObjectGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-NamedObjectGroupMaint,维护服务,PUT /api/NamedObjectGroupMaint/{key},native_update,未见映射,未匹配当前规则
+NamedDataObjectMaint,维护服务,POST /api/NamedDataObjectMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=NamedDataObjectMaint,maintenance=true"
+NamedDataObjectMaint,维护服务,POST /api/NamedDataObjectMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=NamedDataObjectMaint,maintenance=true"
+NamedDataObjectMaint,维护服务,POST /api/NamedDataObjectMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=NamedDataObjectMaint,maintenance=true"
+NamedDataObjectMaint,维护服务,POST /api/NamedDataObjectMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=NamedDataObjectMaint,maintenance=true"
+NamedDataObjectMaint,维护服务,POST /api/NamedDataObjectMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=NamedDataObjectMaint,maintenance=true，现场 ObjectToChange 查询报非持久化字段错误 2424886。"
+NamedDataObjectMaint,维护服务,PUT /api/NamedDataObjectMaint/{key},native_update,仅契约,"get_catalog_contract entity=NamedDataObjectMaint,maintenance=true"
+NamedObjectGroupMaint,维护服务,POST /api/NamedObjectGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=NamedObjectGroupMaint,maintenance=true"
+NamedObjectGroupMaint,维护服务,POST /api/NamedObjectGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=NamedObjectGroupMaint,maintenance=true"
+NamedObjectGroupMaint,维护服务,POST /api/NamedObjectGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=NamedObjectGroupMaint,maintenance=true"
+NamedObjectGroupMaint,维护服务,POST /api/NamedObjectGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=NamedObjectGroupMaint,maintenance=true"
+NamedObjectGroupMaint,维护服务,PUT /api/NamedObjectGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=NamedObjectGroupMaint,maintenance=true"
 NamedObjectGroups,实体,DELETE /api/NamedObjectGroups/{key},delete,受限,通用分组的成员类型、继承和反向引用尚未核实。
 NamedObjectGroups,实体,POST /api/NamedObjectGroups,create,受限,未确定成员的具体命名对象类型。
 NotificationTargetMaint,维护服务,POST /api/NotificationTargetMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=NotificationTargets
@@ -807,32 +766,30 @@ NumberingRuleMaint,维护服务,POST /api/NumberingRuleMaint/{key}/PerformEvent,
 NumberingRuleMaint,维护服务,POST /api/NumberingRuleMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=NumberingRules
 NumberingRuleMaint,维护服务,POST /api/NumberingRuleMaint/PerformEvent,event,仅契约,get_catalog_contract entity=NumberingRules
 NumberingRuleMaint,维护服务,PUT /api/NumberingRuleMaint/{key},native_update,仅契约,get_catalog_contract entity=NumberingRules
-ObjectGroupMaint,维护服务,POST /api/ObjectGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ObjectGroupMaint,维护服务,POST /api/ObjectGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ObjectGroupMaint,维护服务,POST /api/ObjectGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ObjectGroupMaint,维护服务,POST /api/ObjectGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-ObjectGroupMaint,维护服务,POST /api/ObjectGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ObjectGroupMaint,维护服务,PUT /api/ObjectGroupMaint/{key},native_update,未见映射,未匹配当前规则
+ObjectGroupMaint,维护服务,POST /api/ObjectGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ObjectGroupMaint,maintenance=true"
+ObjectGroupMaint,维护服务,POST /api/ObjectGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ObjectGroupMaint,maintenance=true"
+ObjectGroupMaint,维护服务,POST /api/ObjectGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ObjectGroupMaint,maintenance=true"
+ObjectGroupMaint,维护服务,POST /api/ObjectGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ObjectGroupMaint,maintenance=true"
+ObjectGroupMaint,维护服务,POST /api/ObjectGroupMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=ObjectGroupMaint,maintenance=true，现场 ObjectToChange 查询报非持久化字段错误 2424886。"
+ObjectGroupMaint,维护服务,PUT /api/ObjectGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=ObjectGroupMaint,maintenance=true"
 ObjectGroups,实体,DELETE /api/ObjectGroups/{key},delete,受限,现场查询返回 2424886，无法可靠查重及定位。
 ObjectGroups,实体,POST /api/ObjectGroups,create,受限,现场查询返回 2424886，无法可靠查重及定位。
 ObjectGroups,实体,PUT /api/ObjectGroups/{key},update,受限,现场查询返回 2424886，无法可靠查重及定位。
-OccupationMaint,维护服务,POST /api/OccupationMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-OccupationMaint,维护服务,POST /api/OccupationMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-OccupationMaint,维护服务,POST /api/OccupationMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-OccupationMaint,维护服务,POST /api/OccupationMaint/PerformEvent,event,未见映射,未匹配当前规则
-OccupationMaint,维护服务,POST /api/OccupationMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-OccupationMaint,维护服务,PUT /api/OccupationMaint/{key},native_update,未见映射,未匹配当前规则
+OccupationMaint,维护服务,POST /api/OccupationMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=OccupationMaint,maintenance=true"
+OccupationMaint,维护服务,POST /api/OccupationMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=OccupationMaint,maintenance=true"
+OccupationMaint,维护服务,POST /api/OccupationMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=OccupationMaint,maintenance=true"
+OccupationMaint,维护服务,POST /api/OccupationMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=OccupationMaint,maintenance=true"
+OccupationMaint,维护服务,PUT /api/OccupationMaint/{key},native_update,仅契约,"get_catalog_contract entity=OccupationMaint,maintenance=true"
 OnlineQuerySetupMaint,维护服务,POST /api/OnlineQuerySetupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=OnlineQuerySetups
 OnlineQuerySetupMaint,维护服务,POST /api/OnlineQuerySetupMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=OnlineQuerySetups
 OnlineQuerySetupMaint,维护服务,POST /api/OnlineQuerySetupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=OnlineQuerySetups
 OnlineQuerySetupMaint,维护服务,POST /api/OnlineQuerySetupMaint/PerformEvent,event,仅契约,get_catalog_contract entity=OnlineQuerySetups
 OnlineQuerySetupMaint,维护服务,PUT /api/OnlineQuerySetupMaint/{key},native_update,仅契约,get_catalog_contract entity=OnlineQuerySetups
-OperatorLogMaint,维护服务,POST /api/OperatorLogMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-OperatorLogMaint,维护服务,POST /api/OperatorLogMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-OperatorLogMaint,维护服务,POST /api/OperatorLogMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-OperatorLogMaint,维护服务,POST /api/OperatorLogMaint/PerformEvent,event,未见映射,未匹配当前规则
-OperatorLogMaint,维护服务,POST /api/OperatorLogMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-OperatorLogMaint,维护服务,PUT /api/OperatorLogMaint/{key},native_update,未见映射,未匹配当前规则
+OperatorLogMaint,维护服务,POST /api/OperatorLogMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=OperatorLogMaint,maintenance=true"
+OperatorLogMaint,维护服务,POST /api/OperatorLogMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=OperatorLogMaint,maintenance=true"
+OperatorLogMaint,维护服务,POST /api/OperatorLogMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=OperatorLogMaint,maintenance=true"
+OperatorLogMaint,维护服务,POST /api/OperatorLogMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=OperatorLogMaint,maintenance=true"
+OperatorLogMaint,维护服务,PUT /api/OperatorLogMaint/{key},native_update,仅契约,"get_catalog_contract entity=OperatorLogMaint,maintenance=true"
 OperatorLogs,实体,DELETE /api/OperatorLogs/{key},delete,受限,操作日志关联业务实例，未核实审计记录维护语义。
 OperatorLogs,实体,POST /api/OperatorLogs,create,受限,操作日志关联业务实例，未核实审计记录维护语义。
 OperatorLogs,实体,PUT /api/OperatorLogs/{key},update,受限,操作日志关联业务实例，未核实审计记录维护语义。
@@ -846,12 +803,11 @@ OrderTypeMaint,维护服务,POST /api/OrderTypeMaint/{key}/PerformEvent,event,�
 OrderTypeMaint,维护服务,POST /api/OrderTypeMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=OrderTypes
 OrderTypeMaint,维护服务,POST /api/OrderTypeMaint/PerformEvent,event,仅契约,get_catalog_contract entity=OrderTypes
 OrderTypeMaint,维护服务,PUT /api/OrderTypeMaint/{key},native_update,仅契约,get_catalog_contract entity=OrderTypes
-OrganizationMaint,维护服务,POST /api/OrganizationMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-OrganizationMaint,维护服务,POST /api/OrganizationMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-OrganizationMaint,维护服务,POST /api/OrganizationMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-OrganizationMaint,维护服务,POST /api/OrganizationMaint/PerformEvent,event,未见映射,未匹配当前规则
-OrganizationMaint,维护服务,POST /api/OrganizationMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-OrganizationMaint,维护服务,PUT /api/OrganizationMaint/{key},native_update,未见映射,未匹配当前规则
+OrganizationMaint,维护服务,POST /api/OrganizationMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=OrganizationMaint,maintenance=true"
+OrganizationMaint,维护服务,POST /api/OrganizationMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=OrganizationMaint,maintenance=true"
+OrganizationMaint,维护服务,POST /api/OrganizationMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=OrganizationMaint,maintenance=true"
+OrganizationMaint,维护服务,POST /api/OrganizationMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=OrganizationMaint,maintenance=true"
+OrganizationMaint,维护服务,PUT /api/OrganizationMaint/{key},native_update,仅契约,"get_catalog_contract entity=OrganizationMaint,maintenance=true"
 OwnerMaint,维护服务,POST /api/OwnerMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Owners
 OwnerMaint,维护服务,POST /api/OwnerMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=Owners
 OwnerMaint,维护服务,POST /api/OwnerMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Owners
@@ -887,12 +843,11 @@ PhaseTemplateMaint,维护服务,POST /api/PhaseTemplateMaint/{key}/PerformEvent,
 PhaseTemplateMaint,维护服务,POST /api/PhaseTemplateMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=PhaseTemplates
 PhaseTemplateMaint,维护服务,POST /api/PhaseTemplateMaint/PerformEvent,event,仅契约,get_catalog_contract entity=PhaseTemplates
 PhaseTemplateMaint,维护服务,PUT /api/PhaseTemplateMaint/{key},native_update,仅契约,get_catalog_contract entity=PhaseTemplates
-PhysicalLocationMaint,维护服务,POST /api/PhysicalLocationMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-PhysicalLocationMaint,维护服务,POST /api/PhysicalLocationMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-PhysicalLocationMaint,维护服务,POST /api/PhysicalLocationMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-PhysicalLocationMaint,维护服务,POST /api/PhysicalLocationMaint/PerformEvent,event,未见映射,未匹配当前规则
-PhysicalLocationMaint,维护服务,POST /api/PhysicalLocationMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-PhysicalLocationMaint,维护服务,PUT /api/PhysicalLocationMaint/{key},native_update,未见映射,未匹配当前规则
+PhysicalLocationMaint,维护服务,POST /api/PhysicalLocationMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=PhysicalLocationMaint,maintenance=true"
+PhysicalLocationMaint,维护服务,POST /api/PhysicalLocationMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=PhysicalLocationMaint,maintenance=true"
+PhysicalLocationMaint,维护服务,POST /api/PhysicalLocationMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=PhysicalLocationMaint,maintenance=true"
+PhysicalLocationMaint,维护服务,POST /api/PhysicalLocationMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=PhysicalLocationMaint,maintenance=true"
+PhysicalLocationMaint,维护服务,PUT /api/PhysicalLocationMaint/{key},native_update,仅契约,"get_catalog_contract entity=PhysicalLocationMaint,maintenance=true"
 PhysicalPositionMaint,维护服务,POST /api/PhysicalPositionMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=PhysicalPositions
 PhysicalPositionMaint,维护服务,POST /api/PhysicalPositionMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=PhysicalPositions
 PhysicalPositionMaint,维护服务,POST /api/PhysicalPositionMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=PhysicalPositions
@@ -908,27 +863,24 @@ PlanTemplateMaint,维护服务,POST /api/PlanTemplateMaint/{key}/PerformEvent,ev
 PlanTemplateMaint,维护服务,POST /api/PlanTemplateMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=PlanTemplates
 PlanTemplateMaint,维护服务,POST /api/PlanTemplateMaint/PerformEvent,event,仅契约,get_catalog_contract entity=PlanTemplates
 PlanTemplateMaint,维护服务,PUT /api/PlanTemplateMaint/{key},native_update,仅契约,get_catalog_contract entity=PlanTemplates
-PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/PerformEvent,event,未见映射,未匹配当前规则
-PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-PortalMenuDefinitionMaint,维护服务,PUT /api/PortalMenuDefinitionMaint/{key},native_update,未见映射,未匹配当前规则
+PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=PortalMenuDefinitionMaint,maintenance=true"
+PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=PortalMenuDefinitionMaint,maintenance=true"
+PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=PortalMenuDefinitionMaint,maintenance=true"
+PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=PortalMenuDefinitionMaint,maintenance=true"
+PortalMenuDefinitionMaint,维护服务,PUT /api/PortalMenuDefinitionMaint/{key},native_update,仅契约,"get_catalog_contract entity=PortalMenuDefinitionMaint,maintenance=true"
 PortalMenuDefinitions,实体,DELETE /api/PortalMenuDefinitions/{key},delete,受限,未核实终端、用户及门户菜单的引用。
 PortalMessageCategories,实体,DELETE /api/PortalMessageCategories/{key},delete,受限,未核实通知映射与消息历史。
 PortalMessageCategories,实体,POST /api/PortalMessageCategories,create,受限,创建需要通知映射及区间校验。
-PortalMessageCategoryMaint,维护服务,POST /api/PortalMessageCategoryMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-PortalMessageCategoryMaint,维护服务,POST /api/PortalMessageCategoryMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-PortalMessageCategoryMaint,维护服务,POST /api/PortalMessageCategoryMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-PortalMessageCategoryMaint,维护服务,POST /api/PortalMessageCategoryMaint/PerformEvent,event,未见映射,未匹配当前规则
-PortalMessageCategoryMaint,维护服务,POST /api/PortalMessageCategoryMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-PortalMessageCategoryMaint,维护服务,PUT /api/PortalMessageCategoryMaint/{key},native_update,未见映射,未匹配当前规则
-PortalTabMaint,维护服务,POST /api/PortalTabMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-PortalTabMaint,维护服务,POST /api/PortalTabMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-PortalTabMaint,维护服务,POST /api/PortalTabMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-PortalTabMaint,维护服务,POST /api/PortalTabMaint/PerformEvent,event,未见映射,未匹配当前规则
-PortalTabMaint,维护服务,POST /api/PortalTabMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-PortalTabMaint,维护服务,PUT /api/PortalTabMaint/{key},native_update,未见映射,未匹配当前规则
+PortalMessageCategoryMaint,维护服务,POST /api/PortalMessageCategoryMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=PortalMessageCategoryMaint,maintenance=true"
+PortalMessageCategoryMaint,维护服务,POST /api/PortalMessageCategoryMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=PortalMessageCategoryMaint,maintenance=true"
+PortalMessageCategoryMaint,维护服务,POST /api/PortalMessageCategoryMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=PortalMessageCategoryMaint,maintenance=true"
+PortalMessageCategoryMaint,维护服务,POST /api/PortalMessageCategoryMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=PortalMessageCategoryMaint,maintenance=true"
+PortalMessageCategoryMaint,维护服务,PUT /api/PortalMessageCategoryMaint/{key},native_update,仅契约,"get_catalog_contract entity=PortalMessageCategoryMaint,maintenance=true"
+PortalTabMaint,维护服务,POST /api/PortalTabMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=PortalTabMaint,maintenance=true"
+PortalTabMaint,维护服务,POST /api/PortalTabMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=PortalTabMaint,maintenance=true"
+PortalTabMaint,维护服务,POST /api/PortalTabMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=PortalTabMaint,maintenance=true"
+PortalTabMaint,维护服务,POST /api/PortalTabMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=PortalTabMaint,maintenance=true"
+PortalTabMaint,维护服务,PUT /api/PortalTabMaint/{key},native_update,仅契约,"get_catalog_contract entity=PortalTabMaint,maintenance=true"
 PortalTabs,实体,DELETE /api/PortalTabs/{key},delete,受限,未核实门户导航、菜单和个性化配置引用。
 PrintQueueMaint,维护服务,POST /api/PrintQueueMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=PrintQueues
 PrintQueueMaint,维护服务,POST /api/PrintQueueMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=PrintQueues
@@ -940,23 +892,22 @@ PrinterLabelDefinitionMaint,维护服务,POST /api/PrinterLabelDefinitionMaint/{
 PrinterLabelDefinitionMaint,维护服务,POST /api/PrinterLabelDefinitionMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=PrinterLabelDefinitions
 PrinterLabelDefinitionMaint,维护服务,POST /api/PrinterLabelDefinitionMaint/PerformEvent,event,仅契约,get_catalog_contract entity=PrinterLabelDefinitions
 PrinterLabelDefinitionMaint,维护服务,PUT /api/PrinterLabelDefinitionMaint/{key},native_update,仅契约,get_catalog_contract entity=PrinterLabelDefinitions
-PriorityCodeMaint,维护服务,POST /api/PriorityCodeMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-PriorityCodeMaint,维护服务,POST /api/PriorityCodeMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-PriorityCodeMaint,维护服务,POST /api/PriorityCodeMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-PriorityCodeMaint,维护服务,POST /api/PriorityCodeMaint/PerformEvent,event,未见映射,未匹配当前规则
-PriorityCodeMaint,维护服务,POST /api/PriorityCodeMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-PriorityCodeMaint,维护服务,PUT /api/PriorityCodeMaint/{key},native_update,未见映射,未匹配当前规则
+PriorityCodeMaint,维护服务,POST /api/PriorityCodeMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=PriorityCodeMaint,maintenance=true"
+PriorityCodeMaint,维护服务,POST /api/PriorityCodeMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=PriorityCodeMaint,maintenance=true"
+PriorityCodeMaint,维护服务,POST /api/PriorityCodeMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=PriorityCodeMaint,maintenance=true"
+PriorityCodeMaint,维护服务,POST /api/PriorityCodeMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=PriorityCodeMaint,maintenance=true"
+PriorityCodeMaint,维护服务,PUT /api/PriorityCodeMaint/{key},native_update,仅契约,"get_catalog_contract entity=PriorityCodeMaint,maintenance=true"
 PriorityLevelMaint,维护服务,POST /api/PriorityLevelMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=PriorityLevels
 PriorityLevelMaint,维护服务,POST /api/PriorityLevelMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=PriorityLevels
 PriorityLevelMaint,维护服务,POST /api/PriorityLevelMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=PriorityLevels
 PriorityLevelMaint,维护服务,POST /api/PriorityLevelMaint/PerformEvent,event,仅契约,get_catalog_contract entity=PriorityLevels
 PriorityLevelMaint,维护服务,PUT /api/PriorityLevelMaint/{key},native_update,仅契约,get_catalog_contract entity=PriorityLevels
-ProcessListMaint,维护服务,POST /api/ProcessListMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ProcessListMaint,维护服务,POST /api/ProcessListMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ProcessListMaint,维护服务,POST /api/ProcessListMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ProcessListMaint,维护服务,POST /api/ProcessListMaint/PerformEvent,event,未见映射,未匹配当前规则
-ProcessListMaint,维护服务,POST /api/ProcessListMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ProcessListMaint,维护服务,PUT /api/ProcessListMaint/{key},native_update,未见映射,未匹配当前规则
+ProcessListMaint,维护服务,POST /api/ProcessListMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ProcessListMaint,maintenance=true"
+ProcessListMaint,维护服务,POST /api/ProcessListMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ProcessListMaint,maintenance=true"
+ProcessListMaint,维护服务,POST /api/ProcessListMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ProcessListMaint,maintenance=true"
+ProcessListMaint,维护服务,POST /api/ProcessListMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ProcessListMaint,maintenance=true"
+ProcessListMaint,维护服务,POST /api/ProcessListMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=ProcessListMaint,maintenance=true，现场 ObjectToChange 查询报非持久化字段错误 2424886。"
+ProcessListMaint,维护服务,PUT /api/ProcessListMaint/{key},native_update,仅契约,"get_catalog_contract entity=ProcessListMaint,maintenance=true"
 ProcessLists,实体,DELETE /api/ProcessLists/{key},delete,受限,基类查询返回 2424886，按实际任务清单子类维护。
 ProcessLists,实体,PATCH /api/ProcessLists,revise,受限,通用任务清单无法核实源 ROR 与任务继承，请核对实际 TaskLists 或 MfgOrderTaskLists 子类。
 ProcessLists,实体,POST /api/ProcessLists,create,受限,基类查询返回 2424886，按实际任务清单子类维护。
@@ -1075,60 +1026,52 @@ ResStatusReasonGroupMaint,维护服务,POST /api/ResStatusReasonGroupMaint/{key}
 ResStatusReasonGroupMaint,维护服务,POST /api/ResStatusReasonGroupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ResStatusReasonGroups
 ResStatusReasonGroupMaint,维护服务,POST /api/ResStatusReasonGroupMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ResStatusReasonGroups
 ResStatusReasonGroupMaint,维护服务,PUT /api/ResStatusReasonGroupMaint/{key},native_update,仅契约,get_catalog_contract entity=ResStatusReasonGroups
-ResourceFamilyMaint,维护服务,POST /api/ResourceFamilyMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceFamilyMaint,维护服务,POST /api/ResourceFamilyMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ResourceFamilyMaint,维护服务,POST /api/ResourceFamilyMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceFamilyMaint,维护服务,POST /api/ResourceFamilyMaint/PerformEvent,event,未见映射,未匹配当前规则
-ResourceFamilyMaint,维护服务,POST /api/ResourceFamilyMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ResourceFamilyMaint,维护服务,PUT /api/ResourceFamilyMaint/{key},native_update,未见映射,未匹配当前规则
-ResourceGroupMaint,维护服务,POST /api/ResourceGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceGroupMaint,维护服务,POST /api/ResourceGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ResourceGroupMaint,维护服务,POST /api/ResourceGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceGroupMaint,维护服务,POST /api/ResourceGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-ResourceGroupMaint,维护服务,POST /api/ResourceGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ResourceGroupMaint,维护服务,PUT /api/ResourceGroupMaint/{key},native_update,未见映射,未匹配当前规则
-ResourceLayoutMaint,维护服务,POST /api/ResourceLayoutMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceLayoutMaint,维护服务,POST /api/ResourceLayoutMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ResourceLayoutMaint,维护服务,POST /api/ResourceLayoutMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceLayoutMaint,维护服务,POST /api/ResourceLayoutMaint/PerformEvent,event,未见映射,未匹配当前规则
-ResourceLayoutMaint,维护服务,POST /api/ResourceLayoutMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ResourceLayoutMaint,维护服务,PUT /api/ResourceLayoutMaint/{key},native_update,未见映射,未匹配当前规则
-ResourceMaint,维护服务,POST /api/ResourceMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceMaint,维护服务,POST /api/ResourceMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ResourceMaint,维护服务,POST /api/ResourceMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceMaint,维护服务,POST /api/ResourceMaint/PerformEvent,event,未见映射,未匹配当前规则
-ResourceMaint,维护服务,POST /api/ResourceMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ResourceMaint,维护服务,PUT /api/ResourceMaint/{key},native_update,未见映射,未匹配当前规则
+ResourceFamilyMaint,维护服务,POST /api/ResourceFamilyMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceFamilyMaint,maintenance=true"
+ResourceFamilyMaint,维护服务,POST /api/ResourceFamilyMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceFamilyMaint,maintenance=true"
+ResourceFamilyMaint,维护服务,POST /api/ResourceFamilyMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceFamilyMaint,maintenance=true"
+ResourceFamilyMaint,维护服务,POST /api/ResourceFamilyMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceFamilyMaint,maintenance=true"
+ResourceFamilyMaint,维护服务,PUT /api/ResourceFamilyMaint/{key},native_update,仅契约,"get_catalog_contract entity=ResourceFamilyMaint,maintenance=true"
+ResourceGroupMaint,维护服务,POST /api/ResourceGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceGroupMaint,maintenance=true"
+ResourceGroupMaint,维护服务,POST /api/ResourceGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceGroupMaint,maintenance=true"
+ResourceGroupMaint,维护服务,POST /api/ResourceGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceGroupMaint,maintenance=true"
+ResourceGroupMaint,维护服务,POST /api/ResourceGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceGroupMaint,maintenance=true"
+ResourceGroupMaint,维护服务,PUT /api/ResourceGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=ResourceGroupMaint,maintenance=true"
+ResourceLayoutMaint,维护服务,POST /api/ResourceLayoutMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceLayoutMaint,maintenance=true"
+ResourceLayoutMaint,维护服务,POST /api/ResourceLayoutMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceLayoutMaint,maintenance=true"
+ResourceLayoutMaint,维护服务,POST /api/ResourceLayoutMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceLayoutMaint,maintenance=true"
+ResourceLayoutMaint,维护服务,POST /api/ResourceLayoutMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceLayoutMaint,maintenance=true"
+ResourceLayoutMaint,维护服务,PUT /api/ResourceLayoutMaint/{key},native_update,仅契约,"get_catalog_contract entity=ResourceLayoutMaint,maintenance=true"
+ResourceMaint,维护服务,POST /api/ResourceMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceMaint,maintenance=true"
+ResourceMaint,维护服务,POST /api/ResourceMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceMaint,maintenance=true"
+ResourceMaint,维护服务,POST /api/ResourceMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceMaint,maintenance=true"
+ResourceMaint,维护服务,POST /api/ResourceMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceMaint,maintenance=true"
+ResourceMaint,维护服务,PUT /api/ResourceMaint/{key},native_update,仅契约,"get_catalog_contract entity=ResourceMaint,maintenance=true"
 ResourceMaintReqMaint,维护服务,POST /api/ResourceMaintReqMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ResourceMaintReqMaint
 ResourceMaintReqMaint,维护服务,POST /api/ResourceMaintReqMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ResourceMaintReqMaint
 ResourceMaintReqMaint,维护服务,POST /api/ResourceMaintReqMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ResourceMaintReqMaint
 ResourceMaintReqMaint,维护服务,POST /api/ResourceMaintReqMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ResourceMaintReqMaint
 ResourceMaintReqMaint,维护服务,POST /api/ResourceMaintReqMaint/RequestSelectionValues,selection_values,仅契约,get_catalog_contract entity=ResourceMaintReqMaint
 ResourceMaintReqMaint,维护服务,PUT /api/ResourceMaintReqMaint/{key},native_update,仅契约,get_catalog_contract entity=ResourceMaintReqMaint
-ResourceStatusCodeMaint,维护服务,POST /api/ResourceStatusCodeMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceStatusCodeMaint,维护服务,POST /api/ResourceStatusCodeMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ResourceStatusCodeMaint,维护服务,POST /api/ResourceStatusCodeMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceStatusCodeMaint,维护服务,POST /api/ResourceStatusCodeMaint/PerformEvent,event,未见映射,未匹配当前规则
-ResourceStatusCodeMaint,维护服务,POST /api/ResourceStatusCodeMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ResourceStatusCodeMaint,维护服务,PUT /api/ResourceStatusCodeMaint/{key},native_update,未见映射,未匹配当前规则
-ResourceStatusModelMaint,维护服务,POST /api/ResourceStatusModelMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceStatusModelMaint,维护服务,POST /api/ResourceStatusModelMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ResourceStatusModelMaint,维护服务,POST /api/ResourceStatusModelMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceStatusModelMaint,维护服务,POST /api/ResourceStatusModelMaint/PerformEvent,event,未见映射,未匹配当前规则
-ResourceStatusModelMaint,维护服务,POST /api/ResourceStatusModelMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ResourceStatusModelMaint,维护服务,PUT /api/ResourceStatusModelMaint/{key},native_update,未见映射,未匹配当前规则
-ResourceStatusReasonMaint,维护服务,POST /api/ResourceStatusReasonMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceStatusReasonMaint,维护服务,POST /api/ResourceStatusReasonMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ResourceStatusReasonMaint,维护服务,POST /api/ResourceStatusReasonMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceStatusReasonMaint,维护服务,POST /api/ResourceStatusReasonMaint/PerformEvent,event,未见映射,未匹配当前规则
-ResourceStatusReasonMaint,维护服务,POST /api/ResourceStatusReasonMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ResourceStatusReasonMaint,维护服务,PUT /api/ResourceStatusReasonMaint/{key},native_update,未见映射,未匹配当前规则
-ResourceTypeMaint,维护服务,POST /api/ResourceTypeMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceTypeMaint,维护服务,POST /api/ResourceTypeMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ResourceTypeMaint,维护服务,POST /api/ResourceTypeMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ResourceTypeMaint,维护服务,POST /api/ResourceTypeMaint/PerformEvent,event,未见映射,未匹配当前规则
-ResourceTypeMaint,维护服务,POST /api/ResourceTypeMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ResourceTypeMaint,维护服务,PUT /api/ResourceTypeMaint/{key},native_update,未见映射,未匹配当前规则
+ResourceStatusCodeMaint,维护服务,POST /api/ResourceStatusCodeMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceStatusCodeMaint,maintenance=true"
+ResourceStatusCodeMaint,维护服务,POST /api/ResourceStatusCodeMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceStatusCodeMaint,maintenance=true"
+ResourceStatusCodeMaint,维护服务,POST /api/ResourceStatusCodeMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceStatusCodeMaint,maintenance=true"
+ResourceStatusCodeMaint,维护服务,POST /api/ResourceStatusCodeMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceStatusCodeMaint,maintenance=true"
+ResourceStatusCodeMaint,维护服务,PUT /api/ResourceStatusCodeMaint/{key},native_update,仅契约,"get_catalog_contract entity=ResourceStatusCodeMaint,maintenance=true"
+ResourceStatusModelMaint,维护服务,POST /api/ResourceStatusModelMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceStatusModelMaint,maintenance=true"
+ResourceStatusModelMaint,维护服务,POST /api/ResourceStatusModelMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceStatusModelMaint,maintenance=true"
+ResourceStatusModelMaint,维护服务,POST /api/ResourceStatusModelMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceStatusModelMaint,maintenance=true"
+ResourceStatusModelMaint,维护服务,POST /api/ResourceStatusModelMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceStatusModelMaint,maintenance=true"
+ResourceStatusModelMaint,维护服务,PUT /api/ResourceStatusModelMaint/{key},native_update,仅契约,"get_catalog_contract entity=ResourceStatusModelMaint,maintenance=true"
+ResourceStatusReasonMaint,维护服务,POST /api/ResourceStatusReasonMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceStatusReasonMaint,maintenance=true"
+ResourceStatusReasonMaint,维护服务,POST /api/ResourceStatusReasonMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceStatusReasonMaint,maintenance=true"
+ResourceStatusReasonMaint,维护服务,POST /api/ResourceStatusReasonMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceStatusReasonMaint,maintenance=true"
+ResourceStatusReasonMaint,维护服务,POST /api/ResourceStatusReasonMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceStatusReasonMaint,maintenance=true"
+ResourceStatusReasonMaint,维护服务,PUT /api/ResourceStatusReasonMaint/{key},native_update,仅契约,"get_catalog_contract entity=ResourceStatusReasonMaint,maintenance=true"
+ResourceTypeMaint,维护服务,POST /api/ResourceTypeMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceTypeMaint,maintenance=true"
+ResourceTypeMaint,维护服务,POST /api/ResourceTypeMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceTypeMaint,maintenance=true"
+ResourceTypeMaint,维护服务,POST /api/ResourceTypeMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ResourceTypeMaint,maintenance=true"
+ResourceTypeMaint,维护服务,POST /api/ResourceTypeMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ResourceTypeMaint,maintenance=true"
+ResourceTypeMaint,维护服务,PUT /api/ResourceTypeMaint/{key},native_update,仅契约,"get_catalog_contract entity=ResourceTypeMaint,maintenance=true"
 Resources,实体,DELETE /api/Resources/{key},delete,受限,P2 暂缓设备删除
 ResponseSetMaint,维护服务,POST /api/ResponseSetMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ResponseSets
 ResponseSetMaint,维护服务,POST /api/ResponseSetMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ResponseSets
@@ -1144,32 +1087,30 @@ RevisionedObjectEntitySubEntities,实体,DELETE /api/RevisionedObjectEntitySubEn
 RevisionedObjectEntitySubEntities,实体,PATCH /api/RevisionedObjectEntitySubEntities,revise,受限,通用版本基类无法核实具体类型、源 ROR 及子表继承。
 RevisionedObjectEntitySubEntities,实体,POST /api/RevisionedObjectEntitySubEntities,create,受限,现场查询返回 2424886，无法可靠查重及定位。
 RevisionedObjectEntitySubEntities,实体,PUT /api/RevisionedObjectEntitySubEntities/{key},update,受限,现场查询返回 2424886，无法可靠查重及定位。
-RevisionedObjectGroupMaint,维护服务,POST /api/RevisionedObjectGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-RevisionedObjectGroupMaint,维护服务,POST /api/RevisionedObjectGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-RevisionedObjectGroupMaint,维护服务,POST /api/RevisionedObjectGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-RevisionedObjectGroupMaint,维护服务,POST /api/RevisionedObjectGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-RevisionedObjectGroupMaint,维护服务,POST /api/RevisionedObjectGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-RevisionedObjectGroupMaint,维护服务,PUT /api/RevisionedObjectGroupMaint/{key},native_update,未见映射,未匹配当前规则
+RevisionedObjectGroupMaint,维护服务,POST /api/RevisionedObjectGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=RevisionedObjectGroupMaint,maintenance=true"
+RevisionedObjectGroupMaint,维护服务,POST /api/RevisionedObjectGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=RevisionedObjectGroupMaint,maintenance=true"
+RevisionedObjectGroupMaint,维护服务,POST /api/RevisionedObjectGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=RevisionedObjectGroupMaint,maintenance=true"
+RevisionedObjectGroupMaint,维护服务,POST /api/RevisionedObjectGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=RevisionedObjectGroupMaint,maintenance=true"
+RevisionedObjectGroupMaint,维护服务,PUT /api/RevisionedObjectGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=RevisionedObjectGroupMaint,maintenance=true"
 RevisionedObjectGroups,实体,DELETE /api/RevisionedObjectGroups/{key},delete,受限,通用分组的成员类型、继承和反向引用尚未核实。
 RevisionedObjectGroups,实体,POST /api/RevisionedObjectGroups,create,受限,未确定版本化成员类型及 ROR 语义。
-RevisionedObjectMaint,维护服务,POST /api/RevisionedObjectMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-RevisionedObjectMaint,维护服务,POST /api/RevisionedObjectMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-RevisionedObjectMaint,维护服务,POST /api/RevisionedObjectMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-RevisionedObjectMaint,维护服务,POST /api/RevisionedObjectMaint/PerformEvent,event,未见映射,未匹配当前规则
-RevisionedObjectMaint,维护服务,POST /api/RevisionedObjectMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-RevisionedObjectMaint,维护服务,PUT /api/RevisionedObjectMaint/{key},native_update,未见映射,未匹配当前规则
+RevisionedObjectMaint,维护服务,POST /api/RevisionedObjectMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=RevisionedObjectMaint,maintenance=true"
+RevisionedObjectMaint,维护服务,POST /api/RevisionedObjectMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=RevisionedObjectMaint,maintenance=true"
+RevisionedObjectMaint,维护服务,POST /api/RevisionedObjectMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=RevisionedObjectMaint,maintenance=true"
+RevisionedObjectMaint,维护服务,POST /api/RevisionedObjectMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=RevisionedObjectMaint,maintenance=true"
+RevisionedObjectMaint,维护服务,POST /api/RevisionedObjectMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=RevisionedObjectMaint,maintenance=true，现场 ObjectToChange 查询报非持久化字段错误 2424886。"
+RevisionedObjectMaint,维护服务,PUT /api/RevisionedObjectMaint/{key},native_update,仅契约,"get_catalog_contract entity=RevisionedObjectMaint,maintenance=true"
 ReworkReasonGroupMaint,维护服务,POST /api/ReworkReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ReworkReasonGroups
 ReworkReasonGroupMaint,维护服务,POST /api/ReworkReasonGroupMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ReworkReasonGroups
 ReworkReasonGroupMaint,维护服务,POST /api/ReworkReasonGroupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ReworkReasonGroups
 ReworkReasonGroupMaint,维护服务,POST /api/ReworkReasonGroupMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ReworkReasonGroups
 ReworkReasonGroupMaint,维护服务,PUT /api/ReworkReasonGroupMaint/{key},native_update,仅契约,get_catalog_contract entity=ReworkReasonGroups
 ReworkReasonGroups,实体,DELETE /api/ReworkReasonGroups/{key},delete,受限,原因及组不开放删除和升版
-ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/PerformEvent,event,未见映射,未匹配当前规则
-ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ReworkReasonMaint,维护服务,PUT /api/ReworkReasonMaint/{key},native_update,未见映射,未匹配当前规则
+ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ReworkReasonMaint,maintenance=true"
+ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ReworkReasonMaint,maintenance=true"
+ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ReworkReasonMaint,maintenance=true"
+ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ReworkReasonMaint,maintenance=true"
+ReworkReasonMaint,维护服务,PUT /api/ReworkReasonMaint/{key},native_update,仅契约,"get_catalog_contract entity=ReworkReasonMaint,maintenance=true"
 ReworkReasons,实体,DELETE /api/ReworkReasons/{key},delete,受限,工序、原因组和历史事务关联尚未完整核实。
 RoleMaint,维护服务,POST /api/RoleMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Roles
 RoleMaint,维护服务,POST /api/RoleMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=Roles
@@ -1185,33 +1126,29 @@ RolePermissionsMaint,维护服务,POST /api/RolePermissionsMaint/RequestSelectio
 RolePermissionsMaint,维护服务,PUT /api/RolePermissionsMaint/{key},native_update,仅契约,get_catalog_contract entity=RolePermissionses
 RolePermissionses,实体,POST /api/RolePermissionses/RequestSelectionValues,selection_values,受限,目录选择值被显式拒绝
 Roles,实体,POST /api/Roles/RequestSelectionValues,selection_values,受限,目录选择值被显式拒绝
-RollupReasonGroupMaint,维护服务,POST /api/RollupReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-RollupReasonGroupMaint,维护服务,POST /api/RollupReasonGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-RollupReasonGroupMaint,维护服务,POST /api/RollupReasonGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-RollupReasonGroupMaint,维护服务,POST /api/RollupReasonGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-RollupReasonGroupMaint,维护服务,POST /api/RollupReasonGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-RollupReasonGroupMaint,维护服务,PUT /api/RollupReasonGroupMaint/{key},native_update,未见映射,未匹配当前规则
-RollupReasonMaint,维护服务,POST /api/RollupReasonMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-RollupReasonMaint,维护服务,POST /api/RollupReasonMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-RollupReasonMaint,维护服务,POST /api/RollupReasonMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-RollupReasonMaint,维护服务,POST /api/RollupReasonMaint/PerformEvent,event,未见映射,未匹配当前规则
-RollupReasonMaint,维护服务,POST /api/RollupReasonMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-RollupReasonMaint,维护服务,PUT /api/RollupReasonMaint/{key},native_update,未见映射,未匹配当前规则
-SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/PerformEvent,event,未见映射,未匹配当前规则
-SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SMTPTransportMaint,维护服务,PUT /api/SMTPTransportMaint/{key},native_update,未见映射,未匹配当前规则
+RollupReasonGroupMaint,维护服务,POST /api/RollupReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=RollupReasonGroupMaint,maintenance=true"
+RollupReasonGroupMaint,维护服务,POST /api/RollupReasonGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=RollupReasonGroupMaint,maintenance=true"
+RollupReasonGroupMaint,维护服务,POST /api/RollupReasonGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=RollupReasonGroupMaint,maintenance=true"
+RollupReasonGroupMaint,维护服务,POST /api/RollupReasonGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=RollupReasonGroupMaint,maintenance=true"
+RollupReasonGroupMaint,维护服务,PUT /api/RollupReasonGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=RollupReasonGroupMaint,maintenance=true"
+RollupReasonMaint,维护服务,POST /api/RollupReasonMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=RollupReasonMaint,maintenance=true"
+RollupReasonMaint,维护服务,POST /api/RollupReasonMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=RollupReasonMaint,maintenance=true"
+RollupReasonMaint,维护服务,POST /api/RollupReasonMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=RollupReasonMaint,maintenance=true"
+RollupReasonMaint,维护服务,POST /api/RollupReasonMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=RollupReasonMaint,maintenance=true"
+RollupReasonMaint,维护服务,PUT /api/RollupReasonMaint/{key},native_update,仅契约,"get_catalog_contract entity=RollupReasonMaint,maintenance=true"
+SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SMTPTransportMaint,maintenance=true"
+SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SMTPTransportMaint,maintenance=true"
+SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SMTPTransportMaint,maintenance=true"
+SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=SMTPTransportMaint,maintenance=true"
+SMTPTransportMaint,维护服务,PUT /api/SMTPTransportMaint/{key},native_update,仅契约,"get_catalog_contract entity=SMTPTransportMaint,maintenance=true"
 SMTPTransports,实体,DELETE /api/SMTPTransports/{key},delete,受限,传输和目标系统配置需要独立的凭据与连接验证。
 SMTPTransports,实体,POST /api/SMTPTransports,create,受限,传输和目标系统配置需要独立的凭据与连接验证。
 SMTPTransports,实体,PUT /api/SMTPTransports/{key},update,受限,传输和目标系统配置需要独立的凭据与连接验证。
-SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SPCChartDefGroupMaint,维护服务,PUT /api/SPCChartDefGroupMaint/{key},native_update,未见映射,未匹配当前规则
+SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SPCChartDefGroupMaint,maintenance=true"
+SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SPCChartDefGroupMaint,maintenance=true"
+SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SPCChartDefGroupMaint,maintenance=true"
+SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=SPCChartDefGroupMaint,maintenance=true"
+SPCChartDefGroupMaint,维护服务,PUT /api/SPCChartDefGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=SPCChartDefGroupMaint,maintenance=true"
 SPCChartDefGroups,实体,DELETE /api/SPCChartDefGroups/{key},delete,受限,尚未核实图分组变动对现有采集计划和隔离测试图的影响。
 SPCChartDefGroups,实体,POST /api/SPCChartDefGroups,create,受限,尚未核实图分组变动对现有采集计划和隔离测试图的影响。
 SPCChartDefGroups,实体,PUT /api/SPCChartDefGroups/{key},update,受限,尚未核实图分组变动对现有采集计划和隔离测试图的影响。
@@ -1255,12 +1192,11 @@ SPCRulesMaint,维护服务,POST /api/SPCRulesMaint/{key}/PerformEvent,event,仅�
 SPCRulesMaint,维护服务,POST /api/SPCRulesMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=SPCRules
 SPCRulesMaint,维护服务,POST /api/SPCRulesMaint/PerformEvent,event,仅契约,get_catalog_contract entity=SPCRules
 SPCRulesMaint,维护服务,PUT /api/SPCRulesMaint/{key},native_update,仅契约,get_catalog_contract entity=SPCRules
-SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/PerformEvent,event,未见映射,未匹配当前规则
-SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SPCViolationMaint,维护服务,PUT /api/SPCViolationMaint/{key},native_update,未见映射,未匹配当前规则
+SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SPCViolationMaint,maintenance=true"
+SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SPCViolationMaint,maintenance=true"
+SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SPCViolationMaint,maintenance=true"
+SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=SPCViolationMaint,maintenance=true"
+SPCViolationMaint,维护服务,PUT /api/SPCViolationMaint/{key},native_update,仅契约,"get_catalog_contract entity=SPCViolationMaint,maintenance=true"
 SPCViolations,实体,DELETE /api/SPCViolations/{key},delete,受限,未核实违例参数继承及规则关联，生产越限登记使用专用事务。
 SPCViolations,实体,POST /api/SPCViolations,create,受限,未核实违例参数继承及规则关联，生产越限登记使用专用事务。
 SPCViolations,实体,PUT /api/SPCViolations/{key},update,受限,未核实违例参数继承及规则关联，生产越限登记使用专用事务。
@@ -1269,26 +1205,23 @@ SalesOrderMaint,维护服务,POST /api/SalesOrderMaint/{key}/PerformEvent,event,
 SalesOrderMaint,维护服务,POST /api/SalesOrderMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=SalesOrders
 SalesOrderMaint,维护服务,POST /api/SalesOrderMaint/PerformEvent,event,仅契约,get_catalog_contract entity=SalesOrders
 SalesOrderMaint,维护服务,PUT /api/SalesOrderMaint/{key},native_update,仅契约,get_catalog_contract entity=SalesOrders
-SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/PerformEvent,event,未见映射,未匹配当前规则
-SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SampleDataPointMaint,维护服务,PUT /api/SampleDataPointMaint/{key},native_update,未见映射,未匹配当前规则
+SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SampleDataPointMaint,maintenance=true"
+SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SampleDataPointMaint,maintenance=true"
+SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SampleDataPointMaint,maintenance=true"
+SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=SampleDataPointMaint,maintenance=true"
+SampleDataPointMaint,维护服务,PUT /api/SampleDataPointMaint/{key},native_update,仅契约,"get_catalog_contract entity=SampleDataPointMaint,maintenance=true"
 SampleDataPoints,实体,DELETE /api/SampleDataPoints/{key},delete,受限,抽检定义关联检验批和执行历史，专用变更流程未开放删除
-SampleTestMaint,维护服务,POST /api/SampleTestMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SampleTestMaint,维护服务,POST /api/SampleTestMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SampleTestMaint,维护服务,POST /api/SampleTestMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SampleTestMaint,维护服务,POST /api/SampleTestMaint/PerformEvent,event,未见映射,未匹配当前规则
-SampleTestMaint,维护服务,POST /api/SampleTestMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SampleTestMaint,维护服务,PUT /api/SampleTestMaint/{key},native_update,未见映射,未匹配当前规则
+SampleTestMaint,维护服务,POST /api/SampleTestMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SampleTestMaint,maintenance=true"
+SampleTestMaint,维护服务,POST /api/SampleTestMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SampleTestMaint,maintenance=true"
+SampleTestMaint,维护服务,POST /api/SampleTestMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SampleTestMaint,maintenance=true"
+SampleTestMaint,维护服务,POST /api/SampleTestMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=SampleTestMaint,maintenance=true"
+SampleTestMaint,维护服务,PUT /api/SampleTestMaint/{key},native_update,仅契约,"get_catalog_contract entity=SampleTestMaint,maintenance=true"
 SampleTests,实体,DELETE /api/SampleTests/{key},delete,受限,抽检定义关联检验批和执行历史，专用变更流程未开放删除
-SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/PerformEvent,event,未见映射,未匹配当前规则
-SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SamplingPlanMaint,维护服务,PUT /api/SamplingPlanMaint/{key},native_update,未见映射,未匹配当前规则
+SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SamplingPlanMaint,maintenance=true"
+SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SamplingPlanMaint,maintenance=true"
+SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SamplingPlanMaint,maintenance=true"
+SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=SamplingPlanMaint,maintenance=true"
+SamplingPlanMaint,维护服务,PUT /api/SamplingPlanMaint/{key},native_update,仅契约,"get_catalog_contract entity=SamplingPlanMaint,maintenance=true"
 SamplingPlans,实体,DELETE /api/SamplingPlans/{key},delete,受限,抽检定义关联检验批和执行历史，专用变更流程未开放删除
 ScaleFamilyMaint,维护服务,POST /api/ScaleFamilyMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ScaleFamilies
 ScaleFamilyMaint,维护服务,POST /api/ScaleFamilyMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ScaleFamilies
@@ -1330,24 +1263,21 @@ ScrapReasonMaint,维护服务,POST /api/ScrapReasonMaint/{key}/PerformEvent,even
 ScrapReasonMaint,维护服务,POST /api/ScrapReasonMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ScrapReasons
 ScrapReasonMaint,维护服务,POST /api/ScrapReasonMaint/PerformEvent,event,仅契约,get_catalog_contract entity=ScrapReasons
 ScrapReasonMaint,维护服务,PUT /api/ScrapReasonMaint/{key},native_update,仅契约,get_catalog_contract entity=ScrapReasons
-SellReasonGroupMaint,维护服务,POST /api/SellReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SellReasonGroupMaint,维护服务,POST /api/SellReasonGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SellReasonGroupMaint,维护服务,POST /api/SellReasonGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SellReasonGroupMaint,维护服务,POST /api/SellReasonGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-SellReasonGroupMaint,维护服务,POST /api/SellReasonGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SellReasonGroupMaint,维护服务,PUT /api/SellReasonGroupMaint/{key},native_update,未见映射,未匹配当前规则
-SellReasonMaint,维护服务,POST /api/SellReasonMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SellReasonMaint,维护服务,POST /api/SellReasonMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SellReasonMaint,维护服务,POST /api/SellReasonMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SellReasonMaint,维护服务,POST /api/SellReasonMaint/PerformEvent,event,未见映射,未匹配当前规则
-SellReasonMaint,维护服务,POST /api/SellReasonMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SellReasonMaint,维护服务,PUT /api/SellReasonMaint/{key},native_update,未见映射,未匹配当前规则
-SetSessionFilterTagMaint,维护服务,POST /api/SetSessionFilterTagMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SetSessionFilterTagMaint,维护服务,POST /api/SetSessionFilterTagMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SetSessionFilterTagMaint,维护服务,POST /api/SetSessionFilterTagMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SetSessionFilterTagMaint,维护服务,POST /api/SetSessionFilterTagMaint/PerformEvent,event,未见映射,未匹配当前规则
-SetSessionFilterTagMaint,维护服务,POST /api/SetSessionFilterTagMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SetSessionFilterTagMaint,维护服务,PUT /api/SetSessionFilterTagMaint/{key},native_update,未见映射,未匹配当前规则
+SellReasonGroupMaint,维护服务,POST /api/SellReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SellReasonGroupMaint,maintenance=true"
+SellReasonGroupMaint,维护服务,POST /api/SellReasonGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SellReasonGroupMaint,maintenance=true"
+SellReasonGroupMaint,维护服务,POST /api/SellReasonGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SellReasonGroupMaint,maintenance=true"
+SellReasonGroupMaint,维护服务,POST /api/SellReasonGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=SellReasonGroupMaint,maintenance=true"
+SellReasonGroupMaint,维护服务,PUT /api/SellReasonGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=SellReasonGroupMaint,maintenance=true"
+SellReasonMaint,维护服务,POST /api/SellReasonMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SellReasonMaint,maintenance=true"
+SellReasonMaint,维护服务,POST /api/SellReasonMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SellReasonMaint,maintenance=true"
+SellReasonMaint,维护服务,POST /api/SellReasonMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SellReasonMaint,maintenance=true"
+SellReasonMaint,维护服务,POST /api/SellReasonMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=SellReasonMaint,maintenance=true"
+SellReasonMaint,维护服务,PUT /api/SellReasonMaint/{key},native_update,仅契约,"get_catalog_contract entity=SellReasonMaint,maintenance=true"
+SetSessionFilterTagMaint,维护服务,POST /api/SetSessionFilterTagMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SetSessionFilterTagMaint,maintenance=true"
+SetSessionFilterTagMaint,维护服务,POST /api/SetSessionFilterTagMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SetSessionFilterTagMaint,maintenance=true"
+SetSessionFilterTagMaint,维护服务,POST /api/SetSessionFilterTagMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SetSessionFilterTagMaint,maintenance=true"
+SetSessionFilterTagMaint,维护服务,POST /api/SetSessionFilterTagMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=SetSessionFilterTagMaint,maintenance=true"
+SetSessionFilterTagMaint,维护服务,PUT /api/SetSessionFilterTagMaint/{key},native_update,仅契约,"get_catalog_contract entity=SetSessionFilterTagMaint,maintenance=true"
 SetSessionFilterTags,实体,DELETE /api/SetSessionFilterTags/{key},delete,受限,契约将名称及描述标为只读，涉及会话状态。
 SetSessionFilterTags,实体,POST /api/SetSessionFilterTags,create,受限,契约将名称及描述标为只读，涉及会话状态。
 SetSessionFilterTags,实体,PUT /api/SetSessionFilterTags/{key},update,受限,契约将名称及描述标为只读，涉及会话状态。
@@ -1363,12 +1293,11 @@ SetupMaint,维护服务,POST /api/SetupMaint/{key}/PerformEvent,event,仅契约,
 SetupMaint,维护服务,POST /api/SetupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Setups
 SetupMaint,维护服务,POST /api/SetupMaint/PerformEvent,event,仅契约,get_catalog_contract entity=Setups
 SetupMaint,维护服务,PUT /api/SetupMaint/{key},native_update,仅契约,get_catalog_contract entity=Setups
-ShiftMaint,维护服务,POST /api/ShiftMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ShiftMaint,维护服务,POST /api/ShiftMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-ShiftMaint,维护服务,POST /api/ShiftMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-ShiftMaint,维护服务,POST /api/ShiftMaint/PerformEvent,event,未见映射,未匹配当前规则
-ShiftMaint,维护服务,POST /api/ShiftMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-ShiftMaint,维护服务,PUT /api/ShiftMaint/{key},native_update,未见映射,未匹配当前规则
+ShiftMaint,维护服务,POST /api/ShiftMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ShiftMaint,maintenance=true"
+ShiftMaint,维护服务,POST /api/ShiftMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=ShiftMaint,maintenance=true"
+ShiftMaint,维护服务,POST /api/ShiftMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=ShiftMaint,maintenance=true"
+ShiftMaint,维护服务,POST /api/ShiftMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=ShiftMaint,maintenance=true"
+ShiftMaint,维护服务,PUT /api/ShiftMaint/{key},native_update,仅契约,"get_catalog_contract entity=ShiftMaint,maintenance=true"
 ShipmentDestinationGrpMaint,维护服务,POST /api/ShipmentDestinationGrpMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ShipmentDestinationGrps
 ShipmentDestinationGrpMaint,维护服务,POST /api/ShipmentDestinationGrpMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ShipmentDestinationGrps
 ShipmentDestinationGrpMaint,维护服务,POST /api/ShipmentDestinationGrpMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ShipmentDestinationGrps
@@ -1396,12 +1325,11 @@ ShopFloorSettingsMaint,维护服务,POST /api/ShopFloorSettingsMaint/PerformEven
 ShopFloorSettingsMaint,维护服务,POST /api/ShopFloorSettingsMaint/RequestSelectionValues,selection_values,受限,维护选择值受限
 ShopFloorSettingsMaint,维护服务,PUT /api/ShopFloorSettingsMaint/{key},native_update,仅契约,get_catalog_contract entity=ShopFloorSettingses
 ShopFloorSettingses,实体,POST /api/ShopFloorSettingses/RequestSelectionValues,selection_values,受限,目录选择值被显式拒绝
-SignalRConfigurationMaint,维护服务,POST /api/SignalRConfigurationMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SignalRConfigurationMaint,维护服务,POST /api/SignalRConfigurationMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SignalRConfigurationMaint,维护服务,POST /api/SignalRConfigurationMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SignalRConfigurationMaint,维护服务,POST /api/SignalRConfigurationMaint/PerformEvent,event,未见映射,未匹配当前规则
-SignalRConfigurationMaint,维护服务,POST /api/SignalRConfigurationMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SignalRConfigurationMaint,维护服务,PUT /api/SignalRConfigurationMaint/{key},native_update,未见映射,未匹配当前规则
+SignalRConfigurationMaint,维护服务,POST /api/SignalRConfigurationMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SignalRConfigurationMaint,maintenance=true"
+SignalRConfigurationMaint,维护服务,POST /api/SignalRConfigurationMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SignalRConfigurationMaint,maintenance=true"
+SignalRConfigurationMaint,维护服务,POST /api/SignalRConfigurationMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SignalRConfigurationMaint,maintenance=true"
+SignalRConfigurationMaint,维护服务,POST /api/SignalRConfigurationMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=SignalRConfigurationMaint,maintenance=true"
+SignalRConfigurationMaint,维护服务,PUT /api/SignalRConfigurationMaint/{key},native_update,仅契约,"get_catalog_contract entity=SignalRConfigurationMaint,maintenance=true"
 SignalRConfigurations,实体,DELETE /api/SignalRConfigurations/{key},delete,受限,连接配置需要专用地址、凭据及脱敏回读校验。
 SignalRConfigurations,实体,POST /api/SignalRConfigurations,create,受限,连接配置需要专用地址、凭据及脱敏回读校验。
 SignalRConfigurations,实体,PUT /api/SignalRConfigurations/{key},update,受限,连接配置需要专用地址、凭据及脱敏回读校验。
@@ -1426,18 +1354,17 @@ SubClassificationMaint,维护服务,POST /api/SubClassificationMaint/{key}/Perfo
 SubClassificationMaint,维护服务,POST /api/SubClassificationMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=SubClassifications
 SubClassificationMaint,维护服务,POST /api/SubClassificationMaint/PerformEvent,event,仅契约,get_catalog_contract entity=SubClassifications
 SubClassificationMaint,维护服务,PUT /api/SubClassificationMaint/{key},native_update,仅契约,get_catalog_contract entity=SubClassifications
-SubentityMaintenance,维护服务,POST /api/SubentityMaintenance/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SubentityMaintenance,维护服务,POST /api/SubentityMaintenance/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SubentityMaintenance,维护服务,POST /api/SubentityMaintenance/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SubentityMaintenance,维护服务,POST /api/SubentityMaintenance/PerformEvent,event,未见映射,未匹配当前规则
-SubentityMaintenance,维护服务,POST /api/SubentityMaintenance/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SubentityMaintenance,维护服务,PUT /api/SubentityMaintenance/{key},native_update,未见映射,未匹配当前规则
-SummaryTableDefMaint,维护服务,POST /api/SummaryTableDefMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SummaryTableDefMaint,维护服务,POST /api/SummaryTableDefMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-SummaryTableDefMaint,维护服务,POST /api/SummaryTableDefMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-SummaryTableDefMaint,维护服务,POST /api/SummaryTableDefMaint/PerformEvent,event,未见映射,未匹配当前规则
-SummaryTableDefMaint,维护服务,POST /api/SummaryTableDefMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-SummaryTableDefMaint,维护服务,PUT /api/SummaryTableDefMaint/{key},native_update,未见映射,未匹配当前规则
+SubentityMaintenance,维护服务,POST /api/SubentityMaintenance/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SubentityMaintenance,maintenance=true"
+SubentityMaintenance,维护服务,POST /api/SubentityMaintenance/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SubentityMaintenance,maintenance=true"
+SubentityMaintenance,维护服务,POST /api/SubentityMaintenance/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SubentityMaintenance,maintenance=true"
+SubentityMaintenance,维护服务,POST /api/SubentityMaintenance/PerformEvent,event,仅契约,"get_catalog_contract entity=SubentityMaintenance,maintenance=true"
+SubentityMaintenance,维护服务,POST /api/SubentityMaintenance/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=SubentityMaintenance,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+SubentityMaintenance,维护服务,PUT /api/SubentityMaintenance/{key},native_update,仅契约,"get_catalog_contract entity=SubentityMaintenance,maintenance=true"
+SummaryTableDefMaint,维护服务,POST /api/SummaryTableDefMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SummaryTableDefMaint,maintenance=true"
+SummaryTableDefMaint,维护服务,POST /api/SummaryTableDefMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=SummaryTableDefMaint,maintenance=true"
+SummaryTableDefMaint,维护服务,POST /api/SummaryTableDefMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=SummaryTableDefMaint,maintenance=true"
+SummaryTableDefMaint,维护服务,POST /api/SummaryTableDefMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=SummaryTableDefMaint,maintenance=true"
+SummaryTableDefMaint,维护服务,PUT /api/SummaryTableDefMaint/{key},native_update,仅契约,"get_catalog_contract entity=SummaryTableDefMaint,maintenance=true"
 SummaryTableDefs,实体,DELETE /api/SummaryTableDefs/{key},delete,受限,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
 SummaryTableDefs,实体,POST /api/SummaryTableDefs,create,受限,创建需要 SQL 与目标表，当前仅支持修改描述和备注。
 SwitchingRuleMaint,维护服务,POST /api/SwitchingRuleMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=SwitchingRules
@@ -1445,12 +1372,11 @@ SwitchingRuleMaint,维护服务,POST /api/SwitchingRuleMaint/{key}/PerformEvent,
 SwitchingRuleMaint,维护服务,POST /api/SwitchingRuleMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=SwitchingRules
 SwitchingRuleMaint,维护服务,POST /api/SwitchingRuleMaint/PerformEvent,event,仅契约,get_catalog_contract entity=SwitchingRules
 SwitchingRuleMaint,维护服务,PUT /api/SwitchingRuleMaint/{key},native_update,仅契约,get_catalog_contract entity=SwitchingRules
-TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/PerformEvent,event,未见映射,未匹配当前规则
-TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-TargetSystemMaint,维护服务,PUT /api/TargetSystemMaint/{key},native_update,未见映射,未匹配当前规则
+TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=TargetSystemMaint,maintenance=true"
+TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=TargetSystemMaint,maintenance=true"
+TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=TargetSystemMaint,maintenance=true"
+TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=TargetSystemMaint,maintenance=true"
+TargetSystemMaint,维护服务,PUT /api/TargetSystemMaint/{key},native_update,仅契约,"get_catalog_contract entity=TargetSystemMaint,maintenance=true"
 TargetSystems,实体,DELETE /api/TargetSystems/{key},delete,受限,传输和目标系统配置需要独立的凭据与连接验证。
 TargetSystems,实体,POST /api/TargetSystems,create,受限,传输和目标系统配置需要独立的凭据与连接验证。
 TargetSystems,实体,PUT /api/TargetSystems/{key},update,受限,传输和目标系统配置需要独立的凭据与连接验证。
@@ -1469,12 +1395,11 @@ TerminalMaint,维护服务,POST /api/TerminalMaint/{key}/PerformEvent,event,仅�
 TerminalMaint,维护服务,POST /api/TerminalMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Terminals
 TerminalMaint,维护服务,POST /api/TerminalMaint/PerformEvent,event,仅契约,get_catalog_contract entity=Terminals
 TerminalMaint,维护服务,PUT /api/TerminalMaint/{key},native_update,仅契约,get_catalog_contract entity=Terminals
-TextVariableMaint,维护服务,POST /api/TextVariableMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-TextVariableMaint,维护服务,POST /api/TextVariableMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-TextVariableMaint,维护服务,POST /api/TextVariableMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-TextVariableMaint,维护服务,POST /api/TextVariableMaint/PerformEvent,event,未见映射,未匹配当前规则
-TextVariableMaint,维护服务,POST /api/TextVariableMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-TextVariableMaint,维护服务,PUT /api/TextVariableMaint/{key},native_update,未见映射,未匹配当前规则
+TextVariableMaint,维护服务,POST /api/TextVariableMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=TextVariableMaint,maintenance=true"
+TextVariableMaint,维护服务,POST /api/TextVariableMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=TextVariableMaint,maintenance=true"
+TextVariableMaint,维护服务,POST /api/TextVariableMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=TextVariableMaint,maintenance=true"
+TextVariableMaint,维护服务,POST /api/TextVariableMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=TextVariableMaint,maintenance=true"
+TextVariableMaint,维护服务,PUT /api/TextVariableMaint/{key},native_update,仅契约,"get_catalog_contract entity=TextVariableMaint,maintenance=true"
 TextVariables,实体,DELETE /api/TextVariables/{key},delete,受限,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
 ThruputReqMaint,维护服务,POST /api/ThruputReqMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ThruputReqs
 ThruputReqMaint,维护服务,POST /api/ThruputReqMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ThruputReqs
@@ -1532,98 +1457,90 @@ TriageSpecMaint,维护服务,POST /api/TriageSpecMaint/{key}/PerformEvent,event,
 TriageSpecMaint,维护服务,POST /api/TriageSpecMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=TriageSpecs
 TriageSpecMaint,维护服务,POST /api/TriageSpecMaint/PerformEvent,event,仅契约,get_catalog_contract entity=TriageSpecs
 TriageSpecMaint,维护服务,PUT /api/TriageSpecMaint/{key},native_update,仅契约,get_catalog_contract entity=TriageSpecs
-UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/PerformEvent,event,未见映射,未匹配当前规则
-UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UIPageFlowMaint,维护服务,PUT /api/UIPageFlowMaint/{key},native_update,未见映射,未匹配当前规则
+UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UIPageFlowMaint,maintenance=true"
+UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UIPageFlowMaint,maintenance=true"
+UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UIPageFlowMaint,maintenance=true"
+UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UIPageFlowMaint,maintenance=true"
+UIPageFlowMaint,维护服务,PUT /api/UIPageFlowMaint/{key},native_update,仅契约,"get_catalog_contract entity=UIPageFlowMaint,maintenance=true"
 UIPageFlows,实体,DELETE /api/UIPageFlows/{key},delete,受限,界面布局、规则与门户依赖未完全核实。
 UIPageFlows,实体,POST /api/UIPageFlows,create,受限,界面布局及子项配置未核实。
-UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/PerformEvent,event,未见映射,未匹配当前规则
-UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UIPersonalizationMaint,维护服务,PUT /api/UIPersonalizationMaint/{key},native_update,未见映射,未匹配当前规则
-UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/PerformEvent,event,未见映射,未匹配当前规则
-UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UIPreferenceMaint,维护服务,PUT /api/UIPreferenceMaint/{key},native_update,未见映射,未匹配当前规则
+UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UIPersonalizationMaint,maintenance=true"
+UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UIPersonalizationMaint,maintenance=true"
+UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UIPersonalizationMaint,maintenance=true"
+UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UIPersonalizationMaint,maintenance=true"
+UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=UIPersonalizationMaint,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+UIPersonalizationMaint,维护服务,PUT /api/UIPersonalizationMaint/{key},native_update,仅契约,"get_catalog_contract entity=UIPersonalizationMaint,maintenance=true"
+UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UIPreferenceMaint,maintenance=true"
+UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UIPreferenceMaint,maintenance=true"
+UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UIPreferenceMaint,maintenance=true"
+UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UIPreferenceMaint,maintenance=true"
+UIPreferenceMaint,维护服务,PUT /api/UIPreferenceMaint/{key},native_update,仅契约,"get_catalog_contract entity=UIPreferenceMaint,maintenance=true"
 UIPreferences,实体,DELETE /api/UIPreferences/{key},delete,受限,界面布局、规则与门户依赖未完全核实。
 UIPreferences,实体,POST /api/UIPreferences,create,受限,界面布局及子项配置未核实。
-UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/PerformEvent,event,未见映射,未匹配当前规则
-UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UIProviderComponentMaint,维护服务,PUT /api/UIProviderComponentMaint/{key},native_update,未见映射,未匹配当前规则
+UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UIProviderComponentMaint,maintenance=true"
+UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UIProviderComponentMaint,maintenance=true"
+UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UIProviderComponentMaint,maintenance=true"
+UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UIProviderComponentMaint,maintenance=true"
+UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=UIProviderComponentMaint,maintenance=true，现场 ObjectToChange 查询报非持久化字段错误 2424886。"
+UIProviderComponentMaint,维护服务,PUT /api/UIProviderComponentMaint/{key},native_update,仅契约,"get_catalog_contract entity=UIProviderComponentMaint,maintenance=true"
 UIProviderComponents,实体,DELETE /api/UIProviderComponents/{key},delete,受限,现场查询返回 2424886，无法可靠查重及定位。
 UIProviderComponents,实体,POST /api/UIProviderComponents,create,受限,现场查询返回 2424886，无法可靠查重及定位。
 UIProviderComponents,实体,PUT /api/UIProviderComponents/{key},update,受限,现场查询返回 2424886，无法可靠查重及定位。
-UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/PerformEvent,event,未见映射,未匹配当前规则
-UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UIVirtualPageMaint,维护服务,PUT /api/UIVirtualPageMaint/{key},native_update,未见映射,未匹配当前规则
+UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UIVirtualPageMaint,maintenance=true"
+UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UIVirtualPageMaint,maintenance=true"
+UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UIVirtualPageMaint,maintenance=true"
+UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UIVirtualPageMaint,maintenance=true"
+UIVirtualPageMaint,维护服务,PUT /api/UIVirtualPageMaint/{key},native_update,仅契约,"get_catalog_contract entity=UIVirtualPageMaint,maintenance=true"
 UIVirtualPages,实体,DELETE /api/UIVirtualPages/{key},delete,受限,界面布局、规则与门户依赖未完全核实。
 UIVirtualPages,实体,POST /api/UIVirtualPages,create,受限,界面布局及子项配置未核实。
-UOMMaint,维护服务,POST /api/UOMMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UOMMaint,维护服务,POST /api/UOMMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UOMMaint,维护服务,POST /api/UOMMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UOMMaint,维护服务,POST /api/UOMMaint/PerformEvent,event,未见映射,未匹配当前规则
-UOMMaint,维护服务,POST /api/UOMMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UOMMaint,维护服务,PUT /api/UOMMaint/{key},native_update,未见映射,未匹配当前规则
+UOMMaint,维护服务,POST /api/UOMMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UOMMaint,maintenance=true"
+UOMMaint,维护服务,POST /api/UOMMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UOMMaint,maintenance=true"
+UOMMaint,维护服务,POST /api/UOMMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UOMMaint,maintenance=true"
+UOMMaint,维护服务,POST /api/UOMMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UOMMaint,maintenance=true"
+UOMMaint,维护服务,PUT /api/UOMMaint/{key},native_update,仅契约,"get_catalog_contract entity=UOMMaint,maintenance=true"
 Upload,文件,POST /api/Upload,upload,未见映射,未匹配当前规则
-UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UserCodeGroupMaint,维护服务,PUT /api/UserCodeGroupMaint/{key},native_update,未见映射,未匹配当前规则
+UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserCodeGroupMaint,maintenance=true"
+UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UserCodeGroupMaint,maintenance=true"
+UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserCodeGroupMaint,maintenance=true"
+UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UserCodeGroupMaint,maintenance=true"
+UserCodeGroupMaint,维护服务,PUT /api/UserCodeGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=UserCodeGroupMaint,maintenance=true"
 UserCodeGroups,实体,DELETE /api/UserCodeGroups/{key},delete,受限,通用分组的成员类型、继承和反向引用尚未核实。
 UserCodeGroups,实体,POST /api/UserCodeGroups,create,受限,成员目录 UserCodes 现场查询不可用。
-UserCodeMaint,维护服务,POST /api/UserCodeMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserCodeMaint,维护服务,POST /api/UserCodeMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UserCodeMaint,维护服务,POST /api/UserCodeMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserCodeMaint,维护服务,POST /api/UserCodeMaint/PerformEvent,event,未见映射,未匹配当前规则
-UserCodeMaint,维护服务,POST /api/UserCodeMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UserCodeMaint,维护服务,PUT /api/UserCodeMaint/{key},native_update,未见映射,未匹配当前规则
-UserCodeWithWMMaint,维护服务,POST /api/UserCodeWithWMMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserCodeWithWMMaint,维护服务,POST /api/UserCodeWithWMMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UserCodeWithWMMaint,维护服务,POST /api/UserCodeWithWMMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserCodeWithWMMaint,维护服务,POST /api/UserCodeWithWMMaint/PerformEvent,event,未见映射,未匹配当前规则
-UserCodeWithWMMaint,维护服务,POST /api/UserCodeWithWMMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UserCodeWithWMMaint,维护服务,PUT /api/UserCodeWithWMMaint/{key},native_update,未见映射,未匹配当前规则
+UserCodeMaint,维护服务,POST /api/UserCodeMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserCodeMaint,maintenance=true"
+UserCodeMaint,维护服务,POST /api/UserCodeMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UserCodeMaint,maintenance=true"
+UserCodeMaint,维护服务,POST /api/UserCodeMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserCodeMaint,maintenance=true"
+UserCodeMaint,维护服务,POST /api/UserCodeMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UserCodeMaint,maintenance=true"
+UserCodeMaint,维护服务,POST /api/UserCodeMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=UserCodeMaint,maintenance=true，现场 ObjectToChange 查询报非持久化字段错误 2424886。"
+UserCodeMaint,维护服务,PUT /api/UserCodeMaint/{key},native_update,仅契约,"get_catalog_contract entity=UserCodeMaint,maintenance=true"
+UserCodeWithWMMaint,维护服务,POST /api/UserCodeWithWMMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserCodeWithWMMaint,maintenance=true"
+UserCodeWithWMMaint,维护服务,POST /api/UserCodeWithWMMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UserCodeWithWMMaint,maintenance=true"
+UserCodeWithWMMaint,维护服务,POST /api/UserCodeWithWMMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserCodeWithWMMaint,maintenance=true"
+UserCodeWithWMMaint,维护服务,POST /api/UserCodeWithWMMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UserCodeWithWMMaint,maintenance=true"
+UserCodeWithWMMaint,维护服务,POST /api/UserCodeWithWMMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=UserCodeWithWMMaint,maintenance=true，现场 ObjectToChange 查询报非持久化字段错误 2424886。"
+UserCodeWithWMMaint,维护服务,PUT /api/UserCodeWithWMMaint/{key},native_update,仅契约,"get_catalog_contract entity=UserCodeWithWMMaint,maintenance=true"
 UserCodeWithWMs,实体,DELETE /api/UserCodeWithWMs/{key},delete,受限,现场查询返回 2424886，无法可靠查重及定位。
 UserCodeWithWMs,实体,POST /api/UserCodeWithWMs,create,受限,现场查询返回 2424886，无法可靠查重及定位。
 UserCodeWithWMs,实体,PUT /api/UserCodeWithWMs/{key},update,受限,现场查询返回 2424886，无法可靠查重及定位。
 UserCodes,实体,DELETE /api/UserCodes/{key},delete,受限,现场查询返回 2424886，无法可靠查重及定位。
 UserCodes,实体,POST /api/UserCodes,create,受限,现场查询返回 2424886，无法可靠查重及定位。
 UserCodes,实体,PUT /api/UserCodes/{key},update,受限,现场查询返回 2424886，无法可靠查重及定位。
-UserConstantMaint,维护服务,POST /api/UserConstantMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserConstantMaint,维护服务,POST /api/UserConstantMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UserConstantMaint,维护服务,POST /api/UserConstantMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserConstantMaint,维护服务,POST /api/UserConstantMaint/PerformEvent,event,未见映射,未匹配当前规则
-UserConstantMaint,维护服务,POST /api/UserConstantMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UserConstantMaint,维护服务,PUT /api/UserConstantMaint/{key},native_update,未见映射,未匹配当前规则
+UserConstantMaint,维护服务,POST /api/UserConstantMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserConstantMaint,maintenance=true"
+UserConstantMaint,维护服务,POST /api/UserConstantMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UserConstantMaint,maintenance=true"
+UserConstantMaint,维护服务,POST /api/UserConstantMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserConstantMaint,maintenance=true"
+UserConstantMaint,维护服务,POST /api/UserConstantMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UserConstantMaint,maintenance=true"
+UserConstantMaint,维护服务,PUT /api/UserConstantMaint/{key},native_update,仅契约,"get_catalog_contract entity=UserConstantMaint,maintenance=true"
 UserConstants,实体,DELETE /api/UserConstants/{key},delete,受限,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
 UserConstants,实体,POST /api/UserConstants,create,受限,需核实变量表达式和数据类型。
-UserDataCollectionDefMaint,维护服务,POST /api/UserDataCollectionDefMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserDataCollectionDefMaint,维护服务,POST /api/UserDataCollectionDefMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UserDataCollectionDefMaint,维护服务,POST /api/UserDataCollectionDefMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserDataCollectionDefMaint,维护服务,POST /api/UserDataCollectionDefMaint/PerformEvent,event,未见映射,未匹配当前规则
-UserDataCollectionDefMaint,维护服务,POST /api/UserDataCollectionDefMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UserDataCollectionDefMaint,维护服务,PUT /api/UserDataCollectionDefMaint/{key},native_update,未见映射,未匹配当前规则
-UserLabelMaint,维护服务,POST /api/UserLabelMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserLabelMaint,维护服务,POST /api/UserLabelMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-UserLabelMaint,维护服务,POST /api/UserLabelMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-UserLabelMaint,维护服务,POST /api/UserLabelMaint/PerformEvent,event,未见映射,未匹配当前规则
-UserLabelMaint,维护服务,POST /api/UserLabelMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-UserLabelMaint,维护服务,PUT /api/UserLabelMaint/{key},native_update,未见映射,未匹配当前规则
+UserDataCollectionDefMaint,维护服务,POST /api/UserDataCollectionDefMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserDataCollectionDefMaint,maintenance=true"
+UserDataCollectionDefMaint,维护服务,POST /api/UserDataCollectionDefMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UserDataCollectionDefMaint,maintenance=true"
+UserDataCollectionDefMaint,维护服务,POST /api/UserDataCollectionDefMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserDataCollectionDefMaint,maintenance=true"
+UserDataCollectionDefMaint,维护服务,POST /api/UserDataCollectionDefMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UserDataCollectionDefMaint,maintenance=true"
+UserDataCollectionDefMaint,维护服务,PUT /api/UserDataCollectionDefMaint/{key},native_update,仅契约,"get_catalog_contract entity=UserDataCollectionDefMaint,maintenance=true"
+UserLabelMaint,维护服务,POST /api/UserLabelMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserLabelMaint,maintenance=true"
+UserLabelMaint,维护服务,POST /api/UserLabelMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UserLabelMaint,maintenance=true"
+UserLabelMaint,维护服务,POST /api/UserLabelMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserLabelMaint,maintenance=true"
+UserLabelMaint,维护服务,POST /api/UserLabelMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UserLabelMaint,maintenance=true"
+UserLabelMaint,维护服务,PUT /api/UserLabelMaint/{key},native_update,仅契约,"get_catalog_contract entity=UserLabelMaint,maintenance=true"
 UserLabels,实体,DELETE /api/UserLabels/{key},delete,受限,未核实语言、标签编号及界面引用。
 UserQueryGroupMaint,维护服务,POST /api/UserQueryGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=UserQueryGroups
 UserQueryGroupMaint,维护服务,POST /api/UserQueryGroupMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=UserQueryGroups
@@ -1635,36 +1552,35 @@ UserQueryMaint,维护服务,POST /api/UserQueryMaint/{key}/PerformEvent,event,�
 UserQueryMaint,维护服务,POST /api/UserQueryMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=UserQueries
 UserQueryMaint,维护服务,POST /api/UserQueryMaint/PerformEvent,event,仅契约,get_catalog_contract entity=UserQueries
 UserQueryMaint,维护服务,PUT /api/UserQueryMaint/{key},native_update,仅契约,get_catalog_contract entity=UserQueries
-V4_InstanceSecurity,维护服务,POST /api/V4_InstanceSecurity/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-V4_InstanceSecurity,维护服务,POST /api/V4_InstanceSecurity/{key}/PerformEvent,event,未见映射,未匹配当前规则
-V4_InstanceSecurity,维护服务,POST /api/V4_InstanceSecurity/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-V4_InstanceSecurity,维护服务,POST /api/V4_InstanceSecurity/PerformEvent,event,未见映射,未匹配当前规则
-V4_InstanceSecurity,维护服务,POST /api/V4_InstanceSecurity/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-V4_InstanceSecurity,维护服务,PUT /api/V4_InstanceSecurity/{key},native_update,未见映射,未匹配当前规则
-V4_ObjectTypeSecurity,维护服务,POST /api/V4_ObjectTypeSecurity/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-V4_ObjectTypeSecurity,维护服务,POST /api/V4_ObjectTypeSecurity/{key}/PerformEvent,event,未见映射,未匹配当前规则
-V4_ObjectTypeSecurity,维护服务,POST /api/V4_ObjectTypeSecurity/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-V4_ObjectTypeSecurity,维护服务,POST /api/V4_ObjectTypeSecurity/PerformEvent,event,未见映射,未匹配当前规则
-V4_ObjectTypeSecurity,维护服务,POST /api/V4_ObjectTypeSecurity/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-V4_ObjectTypeSecurity,维护服务,PUT /api/V4_ObjectTypeSecurity/{key},native_update,未见映射,未匹配当前规则
-V4_Security,维护服务,POST /api/V4_Security/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-V4_Security,维护服务,POST /api/V4_Security/{key}/PerformEvent,event,未见映射,未匹配当前规则
-V4_Security,维护服务,POST /api/V4_Security/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-V4_Security,维护服务,POST /api/V4_Security/PerformEvent,event,未见映射,未匹配当前规则
-V4_Security,维护服务,POST /api/V4_Security/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-V4_Security,维护服务,PUT /api/V4_Security/{key},native_update,未见映射,未匹配当前规则
-V4_ServiceSecurity,维护服务,POST /api/V4_ServiceSecurity/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-V4_ServiceSecurity,维护服务,POST /api/V4_ServiceSecurity/{key}/PerformEvent,event,未见映射,未匹配当前规则
-V4_ServiceSecurity,维护服务,POST /api/V4_ServiceSecurity/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-V4_ServiceSecurity,维护服务,POST /api/V4_ServiceSecurity/PerformEvent,event,未见映射,未匹配当前规则
-V4_ServiceSecurity,维护服务,POST /api/V4_ServiceSecurity/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-V4_ServiceSecurity,维护服务,PUT /api/V4_ServiceSecurity/{key},native_update,未见映射,未匹配当前规则
-V4_SystemSecurityGroupMaint,维护服务,POST /api/V4_SystemSecurityGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-V4_SystemSecurityGroupMaint,维护服务,POST /api/V4_SystemSecurityGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-V4_SystemSecurityGroupMaint,维护服务,POST /api/V4_SystemSecurityGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-V4_SystemSecurityGroupMaint,维护服务,POST /api/V4_SystemSecurityGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
-V4_SystemSecurityGroupMaint,维护服务,POST /api/V4_SystemSecurityGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-V4_SystemSecurityGroupMaint,维护服务,PUT /api/V4_SystemSecurityGroupMaint/{key},native_update,未见映射,未匹配当前规则
+V4_InstanceSecurity,维护服务,POST /api/V4_InstanceSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+V4_InstanceSecurity,维护服务,POST /api/V4_InstanceSecurity/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+V4_InstanceSecurity,维护服务,POST /api/V4_InstanceSecurity/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+V4_InstanceSecurity,维护服务,POST /api/V4_InstanceSecurity/PerformEvent,event,仅契约,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+V4_InstanceSecurity,维护服务,POST /api/V4_InstanceSecurity/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+V4_InstanceSecurity,维护服务,PUT /api/V4_InstanceSecurity/{key},native_update,仅契约,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+V4_ObjectTypeSecurity,维护服务,POST /api/V4_ObjectTypeSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+V4_ObjectTypeSecurity,维护服务,POST /api/V4_ObjectTypeSecurity/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+V4_ObjectTypeSecurity,维护服务,POST /api/V4_ObjectTypeSecurity/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+V4_ObjectTypeSecurity,维护服务,POST /api/V4_ObjectTypeSecurity/PerformEvent,event,仅契约,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+V4_ObjectTypeSecurity,维护服务,POST /api/V4_ObjectTypeSecurity/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+V4_ObjectTypeSecurity,维护服务,PUT /api/V4_ObjectTypeSecurity/{key},native_update,仅契约,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+V4_Security,维护服务,POST /api/V4_Security/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=V4_Security,maintenance=true"
+V4_Security,维护服务,POST /api/V4_Security/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=V4_Security,maintenance=true"
+V4_Security,维护服务,POST /api/V4_Security/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=V4_Security,maintenance=true"
+V4_Security,维护服务,POST /api/V4_Security/PerformEvent,event,仅契约,"get_catalog_contract entity=V4_Security,maintenance=true"
+V4_Security,维护服务,POST /api/V4_Security/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=V4_Security,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+V4_Security,维护服务,PUT /api/V4_Security/{key},native_update,仅契约,"get_catalog_contract entity=V4_Security,maintenance=true"
+V4_ServiceSecurity,维护服务,POST /api/V4_ServiceSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+V4_ServiceSecurity,维护服务,POST /api/V4_ServiceSecurity/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+V4_ServiceSecurity,维护服务,POST /api/V4_ServiceSecurity/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+V4_ServiceSecurity,维护服务,POST /api/V4_ServiceSecurity/PerformEvent,event,仅契约,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+V4_ServiceSecurity,维护服务,POST /api/V4_ServiceSecurity/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+V4_ServiceSecurity,维护服务,PUT /api/V4_ServiceSecurity/{key},native_update,仅契约,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+V4_SystemSecurityGroupMaint,维护服务,POST /api/V4_SystemSecurityGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=V4_SystemSecurityGroupMaint,maintenance=true"
+V4_SystemSecurityGroupMaint,维护服务,POST /api/V4_SystemSecurityGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=V4_SystemSecurityGroupMaint,maintenance=true"
+V4_SystemSecurityGroupMaint,维护服务,POST /api/V4_SystemSecurityGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=V4_SystemSecurityGroupMaint,maintenance=true"
+V4_SystemSecurityGroupMaint,维护服务,POST /api/V4_SystemSecurityGroupMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=V4_SystemSecurityGroupMaint,maintenance=true"
+V4_SystemSecurityGroupMaint,维护服务,PUT /api/V4_SystemSecurityGroupMaint/{key},native_update,仅契约,"get_catalog_contract entity=V4_SystemSecurityGroupMaint,maintenance=true"
 V4_SystemSecurityGroups,实体,DELETE /api/V4_SystemSecurityGroups/{key},delete,受限,安全组涉及域身份和权限映射，未核实变更效果。
 V4_SystemSecurityGroups,实体,POST /api/V4_SystemSecurityGroups,create,受限,安全组涉及域身份和权限映射，未核实变更效果。
 V4_SystemSecurityGroups,实体,PUT /api/V4_SystemSecurityGroups/{key},update,受限,安全组涉及域身份和权限映射，未核实变更效果。
@@ -1673,25 +1589,23 @@ VendorMaint,维护服务,POST /api/VendorMaint/{key}/PerformEvent,event,仅契�
 VendorMaint,维护服务,POST /api/VendorMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Vendors
 VendorMaint,维护服务,POST /api/VendorMaint/PerformEvent,event,仅契约,get_catalog_contract entity=Vendors
 VendorMaint,维护服务,PUT /api/VendorMaint/{key},native_update,仅契约,get_catalog_contract entity=Vendors
-WIPMsgMaint,维护服务,POST /api/WIPMsgMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-WIPMsgMaint,维护服务,POST /api/WIPMsgMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-WIPMsgMaint,维护服务,POST /api/WIPMsgMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-WIPMsgMaint,维护服务,POST /api/WIPMsgMaint/PerformEvent,event,未见映射,未匹配当前规则
-WIPMsgMaint,维护服务,POST /api/WIPMsgMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-WIPMsgMaint,维护服务,PUT /api/WIPMsgMaint/{key},native_update,未见映射,未匹配当前规则
-WebPartMaint,维护服务,POST /api/WebPartMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-WebPartMaint,维护服务,POST /api/WebPartMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-WebPartMaint,维护服务,POST /api/WebPartMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-WebPartMaint,维护服务,POST /api/WebPartMaint/PerformEvent,event,未见映射,未匹配当前规则
-WebPartMaint,维护服务,POST /api/WebPartMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-WebPartMaint,维护服务,PUT /api/WebPartMaint/{key},native_update,未见映射,未匹配当前规则
+WIPMsgMaint,维护服务,POST /api/WIPMsgMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=WIPMsgMaint,maintenance=true"
+WIPMsgMaint,维护服务,POST /api/WIPMsgMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=WIPMsgMaint,maintenance=true"
+WIPMsgMaint,维护服务,POST /api/WIPMsgMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=WIPMsgMaint,maintenance=true"
+WIPMsgMaint,维护服务,POST /api/WIPMsgMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=WIPMsgMaint,maintenance=true"
+WIPMsgMaint,维护服务,POST /api/WIPMsgMaint/RequestSelectionValues,selection_values,仅契约,"get_catalog_contract entity=WIPMsgMaint,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+WIPMsgMaint,维护服务,PUT /api/WIPMsgMaint/{key},native_update,仅契约,"get_catalog_contract entity=WIPMsgMaint,maintenance=true"
+WebPartMaint,维护服务,POST /api/WebPartMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=WebPartMaint,maintenance=true"
+WebPartMaint,维护服务,POST /api/WebPartMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=WebPartMaint,maintenance=true"
+WebPartMaint,维护服务,POST /api/WebPartMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=WebPartMaint,maintenance=true"
+WebPartMaint,维护服务,POST /api/WebPartMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=WebPartMaint,maintenance=true"
+WebPartMaint,维护服务,PUT /api/WebPartMaint/{key},native_update,仅契约,"get_catalog_contract entity=WebPartMaint,maintenance=true"
 WebParts,实体,DELETE /api/WebParts/{key},delete,受限,未核实门户导航、菜单和个性化配置引用。
-WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/PerformEvent,event,未见映射,未匹配当前规则
-WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-WebServiceTransportMaint,维护服务,PUT /api/WebServiceTransportMaint/{key},native_update,未见映射,未匹配当前规则
+WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=WebServiceTransportMaint,maintenance=true"
+WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=WebServiceTransportMaint,maintenance=true"
+WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=WebServiceTransportMaint,maintenance=true"
+WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=WebServiceTransportMaint,maintenance=true"
+WebServiceTransportMaint,维护服务,PUT /api/WebServiceTransportMaint/{key},native_update,仅契约,"get_catalog_contract entity=WebServiceTransportMaint,maintenance=true"
 WebServiceTransports,实体,DELETE /api/WebServiceTransports/{key},delete,受限,传输和目标系统配置需要独立的凭据与连接验证。
 WebServiceTransports,实体,POST /api/WebServiceTransports,create,受限,传输和目标系统配置需要独立的凭据与连接验证。
 WebServiceTransports,实体,PUT /api/WebServiceTransports/{key},update,受限,传输和目标系统配置需要独立的凭据与连接验证。
@@ -1700,18 +1614,16 @@ WhereUsedConfigMaint,维护服务,POST /api/WhereUsedConfigMaint/{key}/PerformEv
 WhereUsedConfigMaint,维护服务,POST /api/WhereUsedConfigMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=WhereUsedConfigs
 WhereUsedConfigMaint,维护服务,POST /api/WhereUsedConfigMaint/PerformEvent,event,仅契约,get_catalog_contract entity=WhereUsedConfigs
 WhereUsedConfigMaint,维护服务,PUT /api/WhereUsedConfigMaint/{key},native_update,仅契约,get_catalog_contract entity=WhereUsedConfigs
-WorkCenterMaint,维护服务,POST /api/WorkCenterMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-WorkCenterMaint,维护服务,POST /api/WorkCenterMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-WorkCenterMaint,维护服务,POST /api/WorkCenterMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-WorkCenterMaint,维护服务,POST /api/WorkCenterMaint/PerformEvent,event,未见映射,未匹配当前规则
-WorkCenterMaint,维护服务,POST /api/WorkCenterMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-WorkCenterMaint,维护服务,PUT /api/WorkCenterMaint/{key},native_update,未见映射,未匹配当前规则
-isImageMaint,维护服务,POST /api/isImageMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-isImageMaint,维护服务,POST /api/isImageMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
-isImageMaint,维护服务,POST /api/isImageMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
-isImageMaint,维护服务,POST /api/isImageMaint/PerformEvent,event,未见映射,未匹配当前规则
-isImageMaint,维护服务,POST /api/isImageMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
-isImageMaint,维护服务,PUT /api/isImageMaint/{key},native_update,未见映射,未匹配当前规则
+WorkCenterMaint,维护服务,POST /api/WorkCenterMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=WorkCenterMaint,maintenance=true"
+WorkCenterMaint,维护服务,POST /api/WorkCenterMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=WorkCenterMaint,maintenance=true"
+WorkCenterMaint,维护服务,POST /api/WorkCenterMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=WorkCenterMaint,maintenance=true"
+WorkCenterMaint,维护服务,POST /api/WorkCenterMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=WorkCenterMaint,maintenance=true"
+WorkCenterMaint,维护服务,PUT /api/WorkCenterMaint/{key},native_update,仅契约,"get_catalog_contract entity=WorkCenterMaint,maintenance=true"
+isImageMaint,维护服务,POST /api/isImageMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=isImageMaint,maintenance=true"
+isImageMaint,维护服务,POST /api/isImageMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=isImageMaint,maintenance=true"
+isImageMaint,维护服务,POST /api/isImageMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=isImageMaint,maintenance=true"
+isImageMaint,维护服务,POST /api/isImageMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=isImageMaint,maintenance=true"
+isImageMaint,维护服务,PUT /api/isImageMaint/{key},native_update,仅契约,"get_catalog_contract entity=isImageMaint,maintenance=true"
 isImages,实体,DELETE /api/isImages/{key},delete,受限,涉及文件与版本关联，未核实文件持久化及回读。
 isImages,实体,PATCH /api/isImages,revise,受限,现场无版本样本，尚未验证文件继承、存储引用和新版本回读。
 isImages,实体,POST /api/isImages,create,受限,涉及文件与版本关联，未核实文件持久化及回读。

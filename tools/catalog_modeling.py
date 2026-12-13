@@ -6,6 +6,7 @@ from typing import Literal, get_args
 from core.catalog_reads import (ReadEntity, PROJECTED, ReasonMaintenance, REASON_MAINTENANCE,
                                 QualitySelection, QUALITY_SELECTIONS, FORM_PROJECTIONS)
 from core.http_client import request
+from core import maintenance_catalog as review
 from core.modeling_payload import normalize_modeling_payload
 from tools import catalog_changes, catalog_deletion, catalog_reads, mcp, modeling_maintenance as native
 from tools import business_modeling as business
@@ -2386,11 +2387,11 @@ async def get_catalog_item(
 
 @mcp.tool
 async def get_catalog_contract(
-    entity: CatalogEntity | ReadEntity | ReasonMaintenance, operation: CatalogOperation | native.MaintenanceOperation,
+    entity: CatalogEntity | ReadEntity | ReasonMaintenance | review.ReviewService, operation: CatalogOperation | native.MaintenanceOperation,
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '',
 ) -> str:
-    """读取现场 Swagger。基础目录用 create、update、delete 或 revise 查询 write_enabled、support_note 和可写字段。maintenance=true 查看已接入的原生维护服务。"""
+    """读取现场 Swagger。基础目录用 create、update、delete 或 revise 查询 write_enabled、support_note 和可写字段。maintenance=true 查看原生维护服务。直接按服务名如 FactoryMaint 查询时仅供核对契约，keyed=false 查看集合事件。"""
     try:
         if entity in PROJECTED:
             if maintenance or operation not in ('create', 'update', 'delete', 'revise'):
@@ -2414,6 +2415,14 @@ async def get_catalog_contract(
             return raw_json({'method': method, 'path': path, 'parameters': op.get('parameters', []),
                              'schema': schemas[schema_name] if schema_name else schema,
                              **catalog_changes.scope(entity, method, schema)})
+        if entity in review.REVIEW_SERVICES:
+            if not maintenance or operation not in native.ROUTES:
+                raise ValueError('按维护服务名查询须使用 maintenance=true 并指定原生操作。')
+            service = native.MaintenanceService(entity, '', 'item')
+            contract = json.loads(await native.get_contract(service, operation, keyed, key_format, schema_name))
+            note = review.CONTRACT_ONLY.get(entity, '支持无上下文的 ObjectToChange 选择值。')
+            return raw_json({**contract, 'write_enabled': False, 'selection_enabled': entity in review.SELECTION_TYPES,
+                             'support_note': note + '维护更新与事件仅供查看契约。'})
         if entity in READ_ONLY_NATIVE_CONTRACTS:
             if operation not in native.ROUTES:
                 raise ValueError('该记录维护服务可核对 perform_event、advanced_event、update 或 selection_values 契约。')
@@ -2560,13 +2569,38 @@ def _check_form_selection(raw, entity, expression):
     raise ValueError(f'{entity} 未返回 {expression} 的选择值列表。')
 
 
+async def _maintenance_choices(entity):
+    method, suffix = native.ROUTES['selection_values']
+    path = f'/api/{entity}{suffix}'
+    op, schemas = await native.read_operation_contract(entity, method, path)
+    schema = native.request_body_schema(op, schemas, method, path)
+    target = schema.get('properties', {}).get('objectToChange', {})
+    params = {'selectionValuesExpression': 'ObjectToChange'}
+    if (schema.get('required') or target.get('$ref') != '#/components/schemas/' + review.SELECTION_TYPES[entity]
+            or not any(p.get('name') in params and p.get('in') == 'query' for p in op.get('parameters', []))):
+        raise ValueError('维护选择值契约已变化，请重新核对表单上下文。')
+    raw = await request(method, path, body={}, params=params, response_formatter=raw_json)
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError):
+        raise catalog_reads.read_error(entity, str(raw)) from None
+    return raw_json(catalog_reads.selection_result(data, 'ObjectToChange'))
+
+
 @mcp.tool
 async def request_catalog_selection_values(
-    entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection, selection_values_expression: str | None = None, fields: dict | None = None,
+    entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService,
+    selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
 ) -> str:
-    """读取目录选择值。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
+    """读取目录选择值。直接使用维护服务名时须 maintenance=true、表达式 ObjectToChange、空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
+        if entity in review.REVIEW_SERVICES:
+            if entity not in review.SELECTION_TYPES:
+                raise ValueError(review.CONTRACT_ONLY[entity])
+            if not maintenance or selection_values_expression != 'ObjectToChange' or fields not in (None, {}):
+                raise ValueError('服务名仅支持 maintenance=true、ObjectToChange 和空表单。')
+            return await _maintenance_choices(entity)
         form_query = (entity in FORM_QUERY_ENTITIES or entity in FORM_PROJECTIONS
                       or (entity in site_policy.DEFECT_CATALOG and not maintenance))
         if form_query:

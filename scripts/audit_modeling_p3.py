@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.audit_modeling_p0 import index_diff
 from config import CAMSTAR_BASE_URL, CAMSTAR_TRUST_ENV
 from core.http_client import get_headers
+from core import maintenance_catalog as scope
 
 DOCS = ROOT / 'docs'
 CACHE = ROOT / 'tmp/mreview/p3.json'
@@ -148,6 +149,13 @@ class Mapper:
         return value in choices(self.tools.get(name, {}).get(key, {}))
 
     def native(self, g, a):
+        if g in scope.REVIEW_SERVICES:
+            if (a == 'selection_values' and g in scope.SELECTION_TYPES
+                    and self.accepts('request_catalog_selection_values', g)):
+                return '原生入口', 'request_catalog_selection_values', f'entity={g},maintenance=true,ObjectToChange'
+            if self.accepts('get_catalog_contract', g):
+                note = scope.CONTRACT_ONLY.get(g, '') if a == 'selection_values' else ''
+                return '仅契约', '', f'get_catalog_contract entity={g},maintenance=true' + ('，' + note if note else '')
         if g in self.catalog.READ_ONLY_NATIVE_CONTRACTS and self.accepts('get_catalog_contract', g):
             return '仅契约', '', 'get_catalog_contract entity=' + g
         if g in ('OperationMaint', 'SpecMaint'):
@@ -188,7 +196,7 @@ class Mapper:
             if old['主入口']:
                 return '业务入口', old['主入口'], '原逐项评审'
             return '受限', '', old['评审']
-        if g.endswith('Maint') or a in ('event', 'advanced', 'native_update'):
+        if g in scope.REVIEW_SERVICES or g.endswith('Maint') or a in ('event', 'advanced', 'native_update'):
             return self.native(g, a)
         if g == 'NumberingRules' and a in ('get', 'list', 'count'):
             return '业务入口', {'get': 'get_numbering_rule', 'list': 'list_numbering_rules',
