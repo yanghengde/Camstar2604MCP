@@ -4,16 +4,20 @@ from typing import Literal, get_args
 from core.catalog_reads import PROJECTED, ReasonMaintenance
 from tools import site_policy_catalog as policy
 
-Create = ReasonMaintenance | Literal[
+BasicCreate = Literal['NamedObjectGroups', 'RevisionedObjectGroups', 'UserCodeGroups', 'DocumentViewers',
+                      'EMailDistributions', 'UIPageFlows', 'UIPreferences', 'UIVirtualPages']
+BASIC_CREATE = frozenset(get_args(BasicCreate))
+NEW_CREATE = BASIC_CREATE | {'EMailMessages'}
+MAIL_FIELDS = {'sender': 'Sender', 'subject': 'Subject', 'message': 'Message'}
+Create = ReasonMaintenance | BasicCreate | Literal[
+    'EMailMessages',
     'CommentTypes', 'ESigCosignReasons', 'LogEntryTypeGroups', 'PortalMenuDefinitions',
     'ActionsMenus', 'ActivityTmpltDisps', 'BonusReasonGroups', 'BonusReasons', 'BuyReasonGroups',
     'BuyReasons', 'CARSeverities', 'Dictionaries', 'FilterTags', 'KPIMatrixs', 'KPITimeframes', 'KPITypes',
     'LogEntryTypes', 'MenuDefinitions', 'MessageCategoryLabels', 'Occupations', 'PortalTabs', 'PriorityCodes',
     'RollupReasonGroups', 'RollupReasons', 'SellReasonGroups', 'SellReasons', 'TextVariables', 'UserLabels', 'WebParts',
 ]
-MetadataOnly = Literal['Computations', 'NamedObjectGroups', 'PortalMessageCategories', 'RevisionedObjectGroups',
-                       'SummaryTableDefs', 'UserCodeGroups', 'UserConstants', 'DocumentViewers',
-                       'EMailDistributions', 'EMailMessages', 'UIPageFlows', 'UIPreferences', 'UIVirtualPages']
+MetadataOnly = Literal['Computations', 'PortalMessageCategories', 'SummaryTableDefs', 'UserConstants']
 Update = Create | MetadataOnly
 CREATABLE = frozenset(value for part in get_args(Create) for value in get_args(part))
 UPDATABLE = CREATABLE.union(get_args(MetadataOnly))
@@ -39,17 +43,10 @@ BLOCKED = {
                     '连接配置需要专用地址、凭据及脱敏回读校验。'),
 }
 CREATE_LIMITS = {
-    'DocumentViewers': '未核实查看器命令行与工作目录部署条件。',
-    'EMailDistributions': '员工、角色及外部收件人尚未完成组合校验。',
-    'EMailMessages': '须单独核实发件人、主题与模板字段。',
-    **dict.fromkeys(('UIPageFlows', 'UIPreferences', 'UIVirtualPages'), '界面布局及子项配置未核实。'),
     'Computations': '需核实计算表达式、结果类型及参数。',
     'UserConstants': '需核实变量表达式和数据类型。',
     'SummaryTableDefs': '创建需要 SQL 与目标表，当前仅支持修改描述和备注。',
     'PortalMessageCategories': '创建需要通知映射及区间校验。',
-    'NamedObjectGroups': '未确定成员的具体命名对象类型。',
-    'RevisionedObjectGroups': '未确定版本化成员类型及 ROR 语义。',
-    'UserCodeGroups': '成员目录 UserCodes 现场查询不可用。',
 }
 
 
@@ -71,6 +68,8 @@ def writable(entity, method):
     allowed = {'description', 'notes'}
     if method == 'POST':
         allowed.add('name')
+        if entity == 'EMailMessages':
+            allowed.update(MAIL_FIELDS)
     if entity in policy.EXTRA_GROUPS:
         allowed |= policy.defect_fields(entity, method) - {'name'}
     if entity == 'PriorityCodes':
@@ -84,16 +83,30 @@ def scope(entity, method, schema):
     props = schema['properties']
     fields = sorted(k for k in writable(entity, method) if k in props and not props[k].get('readOnly'))
     note = reason(entity, method)
+    hint = '仅限所列字段，修改须核实实例 ID 与原名称。'
+    if method == 'POST' and entity in NEW_CREATE:
+        required = {'name'}
+        hint = '仅创建基础记录，不设置分组成员、收件人、查看器命令、页面布局或代码。'
+        if entity == 'EMailMessages':
+            required.update(('sender', 'subject'))
+            hint = '创建邮件模板须提供 name、sender、subject，可选 message。不会发送邮件。'
+        if not required.issubset(fields) or any(props[k].get('type') != 'string' for k in fields):
+            note = '现场创建契约缺少预期的文本字段。'
     if not note and method == 'POST' and set(schema.get('required', ())) - set(fields):
         note = '现场契约新增了尚未支持的必填字段。'
     return {'write_enabled': bool(fields) and not note, 'writable_fields': fields if not note else [],
-            'support_note': note or '仅限所列字段，修改须核实实例 ID 与原名称。'}
+            'support_note': note or hint}
 
 
 def validate(entity, method, body, schema):
     rule = scope(entity, method, schema)
     if not rule['write_enabled'] or body.keys() - set(rule['writable_fields']):
         raise ValueError('此操作仅开放 ' + ', '.join(rule['writable_fields']) + '。')
+    if method == 'POST' and entity == 'EMailMessages':
+        for key in ('sender', 'subject'):
+            value = body.get(key)
+            if not isinstance(value, str) or not value.strip() or any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+                raise ValueError(key + ' 须为非空单行文本。')
     if entity in LABELS and 'labelValue' in body and not (body['labelValue'] or '').strip():
         raise ValueError('标签内容不可为空。')
     if 'relativePriority' in body and type(body['relativePriority']) is not int:

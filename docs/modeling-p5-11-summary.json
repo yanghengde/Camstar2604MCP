@@ -1,0 +1,29 @@
+{
+  "groups": 43,
+  "operations": 87,
+  "tools": 398,
+  "categories": {
+    "准备与执行分离": 28,
+    "直接写入入口": 30,
+    "历史提交未核实，不重传": 1,
+    "受限，不调用": 4,
+    "新增创建": 9,
+    "显式 ROR 后固定版本下载": 1,
+    "固定版本下载，仅核契约": 1,
+    "须指定具体类型": 7,
+    "仅键删除，须补目标与回读保护": 6
+  },
+  "new_create": {
+    "checks_passed": 9
+  },
+  "children": {
+    "no_sample": 21,
+    "checks_passed": 9
+  },
+  "upload": {
+    "prior_submission": true,
+    "name_exists": false,
+    "state": "blocked",
+    "submission_state": "not_submitted"
+  }
+}

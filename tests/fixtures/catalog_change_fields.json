@@ -371,6 +371,9 @@
           "type": "string",
           "nullable": true
         },
+        "name": {
+          "type": "string"
+        },
         "notes": {
           "type": "string",
           "nullable": true
@@ -468,6 +471,9 @@
         "description": {
           "type": "string",
           "nullable": true
+        },
+        "name": {
+          "type": "string"
         },
         "notes": {
           "type": "string",
@@ -654,6 +660,9 @@
           "type": "string",
           "nullable": true
         },
+        "name": {
+          "type": "string"
+        },
         "notes": {
           "type": "string",
           "nullable": true
@@ -768,6 +777,9 @@
           "type": "string",
           "nullable": true
         },
+        "name": {
+          "type": "string"
+        },
         "notes": {
           "type": "string",
           "nullable": true
@@ -783,6 +795,9 @@
         "description": {
           "type": "string",
           "nullable": true
+        },
+        "name": {
+          "type": "string"
         },
         "notes": {
           "type": "string",
@@ -800,9 +815,22 @@
           "type": "string",
           "nullable": true
         },
+        "message": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
         "notes": {
           "type": "string",
           "nullable": true
+        },
+        "sender": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
         }
       },
       "required": [
@@ -922,6 +950,9 @@
           "type": "string",
           "nullable": true
         },
+        "name": {
+          "type": "string"
+        },
         "notes": {
           "type": "string",
           "nullable": true
@@ -938,6 +969,9 @@
           "type": "string",
           "nullable": true
         },
+        "name": {
+          "type": "string"
+        },
         "notes": {
           "type": "string",
           "nullable": true
@@ -953,6 +987,9 @@
         "description": {
           "type": "string",
           "nullable": true
+        },
+        "name": {
+          "type": "string"
         },
         "notes": {
           "type": "string",

@@ -1,5 +1,54 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-11 新增 9 条创建路径及写入与文件专项复核（2026-12-14）
+
+### 本轮实际开发
+
+`create_catalog_item` 新增 9 个 entity 选项，对应 9 条此前受限的 `POST /api/{entity}`。每次只处理一条记录。根据现场 Swagger 限制写入字段，查重后提交，按名称唯一定位后用实例 ID 回读。未知回执或回读不完整时保留 unknown，不自动重发。创建成功只证明提交字段已核对，后续业务配置仍需分别处理。
+
+| 实体 | 开放范围 | 未开放范围 |
+|---|---|---|
+| EMailMessages | 必填 name、sender、subject，可选 message、description、notes。发件人和主题限非空单行，邮件内容仅内部比对 | 发信、失败自动通知 |
+| EMailDistributions | name，可选 description、notes | 收件人、角色、外部地址 |
+| DocumentViewers | name，可选 description、notes | 命令行、工作目录 |
+| UIPageFlows、UIPreferences、UIVirtualPages | name，可选 description、notes | 页面布局、代码、子项配置 |
+| NamedObjectGroups、RevisionedObjectGroups、UserCodeGroups | name，可选 description、notes | 成员、嵌套组、版本引用 |
+
+例如，使用 `get_catalog_contract` 只读检查邮件模板。返回 preflight_input=fields 的目录允许传入完整创建字段，返回字段名、查重结果和未提交状态。checks_passed 不证明写权限。
+
+```json
+{
+  "entity": "EMailMessages",
+  "operation": "create",
+  "preflight": {
+    "name": "MaintenanceReminder",
+    "sender": "notifications@example.invalid",
+    "subject": "保养提醒",
+    "message": "请查看本班次的保养任务。"
+  }
+}
+```
+
+实际创建时使用 `create_catalog_item`，将同一组待提交字段放在 fields 内。下例只创建分组基础记录，调用会向 MES 写入。
+
+```json
+{"entity":"NamedObjectGroups","fields":{"name":"LineA_Equipment","description":"A 线设备组"}}
+```
+
+9 项通过现场只读预查及带认证的 MCP 模拟提交与回读。未向现场提交写入。基于 P5-6 快照重算，归一化映射由 2,234 增至 2,243 / 3,836（58.47%），仍有 1,593 项未映射。注册工具保持 398 个。按路径统计，不能据此推断所有字段和事件均可用。
+
+### 既有入口和文件复核
+
+本轮共 87 项，含原计划 72 项、另 6 项文件路径及新增的 9 项。核对 43 组现场 Swagger、认证 MCP 目录、Agent 注册、参数与策略。除明确列出的模拟测试外，既有入口仅核对映射与契约，未现场写入或下载。
+
+- 65 项业务入口中，28 项采用准备和执行分离流程，30 项直接写入，6 项删除仅收 key，1 项为固定版本下载。MfgOrders、Operations、ProductTypes、Products、Specs、Workflows 的删除仍需补充目标身份校验和删除后回读。
+- 7 项基类操作展开为 30 个具体类型预查。9 项创建查重通过，21 项修改、删除或升版缺少可见样本，未验证写权限。不能将子类结果计为基类写入通过。
+- 文件共 7 条路径，含上述固定版本下载。按名称下载仍使用显式 ROR 解析。4 个服务或暂存变体保持受限。原 P4 文件本地日志存在，当前未查到同名文档，重复提交保护仍在。未清除日志、上传、重试或切换服务。虚拟机可沿用[历史上传只读核查单](modeling-p5-6-vm-handoff.md)的 A 节。
+
+[87 项明细](modeling-p5-11-review.csv) · [39 项预查](modeling-p5-11-preflight.csv) · [汇总](modeling-p5-11-summary.json) · [只读复核脚本](../scripts/validate_modeling_p5_11.py) · [模拟测试](../tests/test_modeling_p5_11.py)
+
+后续开发优先补齐尚未覆盖的业务操作。建议 P5-12 从 UserConstants、Computations、PortalMessageCategories 的创建入口入手，分别核对数据类型、表达式和通知区间，补齐字段校验、只读预查、单次提交和回读。SummaryTableDefs 涉及 SQL 和目标表，单独评审。
+
 ## P5-10 上下文依赖型选择值适配（2026-12-14）
 
 核对 P5-9 剩余的 15 项上下文契约。复用 `request_catalog_selection_values`，通过认证的进程内 MCP 验证 8 条原生选择值路径，每条限下表一个字段。6 项有候选，2 项为空。另做 3 次带父对象的验证，同一路径仅统计一次。工具总数保持 398。
@@ -134,7 +183,7 @@ MfgOrders、Operations、Products、Specs、Workflows 的 ObjectToChange 候选�
 | P5-8 | 详情样本和权限 | 先按具体类型去重收集已有可见样本。对无样本项保留未验状态。角色权限的详情与三项写入预查沿用 [P5-4 第三轮交接](modeling-p5-4-vm-metadata.md)。 |
 | P5-9 | 受限查询与候选表单 | 24 项仅契约候选先区分非持久化基类和缺上下文。另 23 项敏感候选及 SPCControls 三项查询保留限制，核对最小字段和可用数据源。 |
 | P5-10 | 上下文依赖型选择值 | 核查 15 个服务，按可验证字段接入，父对象过滤规则另行核实。 |
-| P5-11（建议） | 写入与文件专项 | 优先复核 7 项基类写入前置风险及 65 项业务写入或下载证据。按实际场景核查 150 项受限实体写入和 4 项文件变体。写入须有独立授权、目标校验、回读及回退方案。 |
+| P5-11 | 写入与文件专项 | 已复核 7 项基类操作、65 项业务入口及文件路径。新增 9 项创建，原 150 项受限实体写入余 141 项。 |
 | 按业务需求 | 维护事件及更新 | 1,140 项仅契约事件加 285 项维护更新，先按业务效果去重。P0 的计时器事件在其中，不能再次相加。仅对有明确场景的动作开放。 |
 
 复验命令为 `python scripts/validate_modeling_p5_6.py`。脚本保留 P4-8 原始报告，在 P5-6 单独输出。分批计划按跟进类别和动作汇总，每条操作仅计一次。优先处理项与未开放清单分别按验收风险和映射状态筛选，存在交集。

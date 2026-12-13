@@ -314,8 +314,12 @@ async def page(ctx, entity, expected, offset, limit, *, identity_only=False):
             'complete': not more and offset == 0, 'warnings': []}
 
 
-async def detail(entity, name, revision, instance_id, *, identity_only=False):
+async def detail(entity, name, revision, instance_id, *, identity_only=False, mail_check=()):
     selected = identity_fields(entity) if identity_only else fields(entity, detail=True)
+    if mail_check:
+        if entity != 'EMailMessages' or identity_only or set(mail_check) - {'Sender', 'Subject', 'Message'}:
+            raise ValueError('不支持该回读字段。')
+        selected += tuple(mail_check)
     expected = filters(entity, name, revision)
     ctx = ReadContext(2)
     if instance_id is None:

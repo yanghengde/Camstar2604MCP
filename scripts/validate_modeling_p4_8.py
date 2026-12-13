@@ -109,6 +109,8 @@ def classify(g, op, entry, reads, native, previous, special):
             return '缺少样本', 'P4-8', result, '准备可见样本并按 ID 核实'
         return '查询待修复', 'P4-8', result, ('复核读取角色' if result == '权限不足' else '核对持久化类型、取样路径和表单上下文')
     if status == '参数匹配':
+        if action == 'create' and g in catalog.catalog_changes.NEW_CREATE:
+            return '写入契约通过', 'P5-11', '基础创建路径及模拟回读通过', '按明确目标另验写入效果'
         old = previous[g, op]
         if old['工具'] != names:
             raise ValueError(f'历史工具变更 {g} {op}')

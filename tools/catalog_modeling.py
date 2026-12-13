@@ -2304,6 +2304,12 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             if entity == 'SPCConnections':
                 connection = await _read_spc_connection(ref)
                 result['readback'] = spc.public_connection(connection)
+            elif entity == 'EMailMessages' and method == 'POST':
+                mail_fields = [v for k, v in catalog_changes.MAIL_FIELDS.items() if k in body]
+                mail = await catalog_reads.detail(entity, name, None, None, mail_check=mail_fields)
+                if not mail['complete']:
+                    raise ValueError('邮件模板回读不完整。')
+                result['readback'] = {k: v for k, v in mail['data'].items() if k not in mail_fields}
             else:
                 result['readback'] = await _read_update_record(ctx, entity, ref)
             if details:
@@ -2333,6 +2339,8 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                       for key, field in fields.items() if key in body}
             if entity in CHECKED_DEFINITIONS:
                 actual = connection if entity == 'SPCConnections' else result['readback']
+                if entity == 'EMailMessages' and method == 'POST':
+                    actual = mail['data']
                 checks = _definition_readback_checks(entity, body, actual, originals or {})
                 if not result.get('readback_details_complete', True):
                     result['readback_required'] = True
@@ -2604,9 +2612,10 @@ async def get_catalog_contract(
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None,
 ) -> str:
-    """读取现场 Swagger。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。仅 JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 可用 preflight 只读预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
+    """读取现场 Swagger。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
-        supported = operation in write_checks.GUARDED.get(entity, ()) and not maintenance and not schema_name
+        basic_create = entity in catalog_changes.NEW_CREATE and operation == 'create'
+        supported = (basic_create or operation in write_checks.GUARDED.get(entity, ())) and not maintenance and not schema_name
         if preflight is not None and (not supported or key_format != 'path'):
             raise ValueError('该预查仅支持指定目录的普通写入根契约和实际写入路径。')
         choices = catalog_reads.children(entity, operation, maintenance)
@@ -2629,10 +2638,20 @@ async def get_catalog_contract(
                                  'schema': schemas[schema_name] if schema_name else schema,
                                  'write_enabled': False, 'writable_fields': [],
                                  'support_note': catalog_deletion.REVISION_LIMITS[entity]})
-            return raw_json({'method': method, 'path': path, 'parameters': op.get('parameters', []),
-                             'schema': schemas[schema_name] if schema_name else schema,
-                             'copy_preview_supported': operation == 'create' and entity in write_checks.COPYABLE,
-                             **catalog_changes.scope(entity, method, schema)})
+            out = {'method': method, 'path': path, 'parameters': op.get('parameters', []),
+                   'schema': schemas[schema_name] if schema_name else schema,
+                   'copy_preview_supported': operation == 'create' and entity in write_checks.COPYABLE,
+                   **catalog_changes.scope(entity, method, schema)}
+            if basic_create and supported and key_format == 'path':
+                out.update(preflight_supported=True, preflight_input='fields')
+                if preflight is not None:
+                    body = _body(entity, preflight, (method, path, op, schemas), require_fields=True)
+                    name = _nonempty(body.get('name'), 'name')
+                    report = await _write_preflight(entity, operation, {'name': name})
+                    out['preflight'] = dict(report, validated_fields=sorted(body))
+                    if report['status'] == 'blocked':
+                        out['write_enabled'] = False
+            return raw_json(out)
         if entity in review.REVIEW_SERVICES:
             if not maintenance or operation not in native.ROUTES:
                 raise ValueError('按维护服务名查询须使用 maintenance=true 并指定原生操作。')
@@ -2958,7 +2977,7 @@ async def request_catalog_selection_values(
 @mcp.tool
 async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Create, fields: dict,
                               password_secret: str | None = None, copy_from: dict | None = None) -> str:
-    """按现场契约创建目录实体。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
+    """按现场契约创建目录实体。EMailMessages 传 name、sender、subject，可选 message，不发信。基础分组、查看器、邮件分发和 UI 目录仅创建名称、描述、备注。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
     try:
         if copy_from is not None:
             if password_secret is not None or entity not in write_checks.COPYABLE:

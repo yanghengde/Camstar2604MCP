@@ -41,6 +41,8 @@ def io(monkeypatch):
 def test_create_then_read_by_name_and_id(io, g):
     get, submit = io
     body = {'name': 'A', 'description': 'd'}
+    if g == 'EMailMessages':
+        body.update(sender='sender@example.invalid', subject='Test', message='Body')
     if g in changes.LABELS:
         body['labelValue'] = 'label'
     if g == 'PriorityCodes':
