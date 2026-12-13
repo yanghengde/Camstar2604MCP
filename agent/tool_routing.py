@@ -97,6 +97,7 @@ WRITE_TERMS = re.compile(r"保存草稿|补齐|补充资料|正式提交|提交�
 # Empty domains are global discovery/safety rules. Keep the full constant for
 # diagnostics and compatibility; runtime requests use routing_instructions().
 ROUTING_SECTIONS = [
+    (('material',), "职业、优先级、生产原因及原因组等目录删除前用 get_catalog_contract(operation=delete) 查范围，get_catalog_item(view=deletion_impact) 查引用。仅在用户明确要求删除且检查通过时用 delete_catalog_item，按 ID 与原名称单次提交，结果未知不可重发。四类基础版本对象的 revise 契约仅供核对。"),
     (('material',), "职业 Occupations、优先级代码 PriorityCodes 等目录用 list_catalog_items 和 get_catalog_item。Bills、MaintenanceReqs、RevisionedObjectEntitySubEntities、isImages 按实例 ID 或名称加版本定位。总数用 count_catalog_items，表单候选用 request_catalog_selection_values，选择对象指定 selection_values_expression=ObjectToChange。候选数不替代总数，读取失败不当作零。创建或修改这些目录先用 get_catalog_contract 查询对应操作的 write_enabled 和 writable_fields。仅启用时用 create_catalog_item 或 update_catalog_item，原因组成员用增量，回执或回读未知时不可重发。"),
     (("container",), "整棵活动子树装箱沿用prepare_container_association，明确要求保留已有子容器时才传allow_nested_children=true。核对完整范围、取得父容器及所选子树根，要求同工艺步骤和主/第二单位，最多8个容器。确认页展示原ID及预期父关系、主数量和第二数量；提交后用reconcile_container_transfer_plan只读核对。跨产品、工序或单位合批保持原生限制。"),
     (("container",), "用get_container_auxiliary_history(kind=timers, include_active_timers=true, include_timer_readiness=true)读取当前计时及任务限制。停止明确计时器用prepare_container_auxiliary_action(action=stop_timer)，任务启动的计时器须另给task_instance_id。用户明确要求暂停任务时使用pause_task_timer，须有唯一运行计时器、原任务和暂停原因。并行、签名或培训要求不满足时保留暂停限制，不能自动改成StopTimer。确认后单次执行，并用原生历史及原ID核实。"),

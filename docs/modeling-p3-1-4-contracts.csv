@@ -1,0 +1,56 @@
+﻿实体,方法,路径,状态,请求模型必填,可见样本,引用检查范围,说明
+AIServers,DELETE,/api/AIServers/{key},受限,,未抽查,,连接配置需要专用地址、凭据及脱敏回读校验。
+ActionsMenus,DELETE,/api/ActionsMenus/{key},受限,,未抽查,,未核实门户导航、菜单和个性化配置引用。
+ActivityTmpltDisps,DELETE,/api/ActivityTmpltDisps/{key},受限,,未抽查,,未核实活动模板及执行历史引用。
+Applications,DELETE,/api/Applications/{key},受限,,未抽查,,现场查询返回 2424886，无法可靠查重及定位。
+Bills,DELETE,/api/Bills/{key},受限,,未抽查,,现场查询返回 2424886，无法可靠查重及定位。
+BonusReasonGroups,DELETE,/api/BonusReasonGroups/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId NamedObjectGroupGroups.GroupsId UserCodeGroupGroups.GroupsId NamedObjectGroupGroups.NamedObjectGroupId UserCodeGroupGroups.InstanceId NamedObjectGroupEntries.NamedObjectGroupId UserCodeGroupEntries.InstanceId NamedObjGrpDftForObjTypes.NamedObjectGroupId DataPoint.ObjectGroupId Operation.BonusReasonsId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+BonusReasons,DELETE,/api/BonusReasons/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId QtyHistoryDetails.ReasonCodeId Operation.BonusReasonsId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+BuyReasonGroups,DELETE,/api/BuyReasonGroups/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId NamedObjectGroupGroups.GroupsId UserCodeGroupGroups.GroupsId NamedObjectGroupGroups.NamedObjectGroupId UserCodeGroupGroups.InstanceId NamedObjectGroupEntries.NamedObjectGroupId UserCodeGroupEntries.InstanceId NamedObjGrpDftForObjTypes.NamedObjectGroupId DataPoint.ObjectGroupId Operation.BuyReasonsId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+BuyReasons,DELETE,/api/BuyReasons/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId QtyHistoryDetails.ReasonCodeId Operation.BuyReasonsId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+CARSeverities,DELETE,/api/CARSeverities/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId CAPA.CARSeverityId CAPAHistoryDetail.CARSeverityId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+Computations,DELETE,/api/Computations/{key},受限,,未抽查,,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+Dictionaries,DELETE,/api/Dictionaries/{key},受限,,未抽查,,未核实语言、标签编号及界面引用。
+ExternalPermissions,DELETE,/api/ExternalPermissions/{key},受限,,未抽查,,外部授权配置缺少权限变更及回读验证。
+FTPTransports,DELETE,/api/FTPTransports/{key},受限,,未抽查,,连接配置需要专用地址、凭据及脱敏回读校验。
+FilterTags,DELETE,/api/FilterTags/{key},受限,,未抽查,,标签可能按文本保存在多个实体中，未核实全部关联。
+KPIMatrixs,DELETE,/api/KPIMatrixs/{key},受限,,未抽查,,未核实矩阵明细及其工艺配置引用。
+KPITimeframes,DELETE,/api/KPITimeframes/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId KPIEntry.KPITimeframeId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+KPITypes,DELETE,/api/KPITypes/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId KPIEntry.KPITypeId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+LogEntryTypes,DELETE,/api/LogEntryTypes/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId RecordLogEntryHistory.LogEntryTypeId LogEntryTypeGroupEntries.EntriesId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+MSMQTransports,DELETE,/api/MSMQTransports/{key},受限,,未抽查,,连接配置需要专用地址、凭据及脱敏回读校验。
+MaintenanceReqs,DELETE,/api/MaintenanceReqs/{key},受限,,未抽查,,基类详情被拒绝，请使用实际保养要求子类。
+MenuDefinitions,DELETE,/api/MenuDefinitions/{key},受限,,未抽查,,未核实门户导航、菜单和个性化配置引用。
+MessageCategoryLabels,DELETE,/api/MessageCategoryLabels/{key},受限,,未抽查,,未核实语言、标签编号及界面引用。
+ModelingESigReqs,DELETE,/api/ModelingESigReqs/{key},受限,,未抽查,,电子签名要求涉及继承及审批控制，未核实专用维护语义。
+NamedDataObjectEntitySubEntities,DELETE,/api/NamedDataObjectEntitySubEntities/{key},受限,,未抽查,,现场查询返回 2424886，无法可靠查重及定位。
+NamedObjectGroups,DELETE,/api/NamedObjectGroups/{key},受限,,未抽查,,通用分组的成员类型、继承和反向引用尚未核实。
+ObjectGroups,DELETE,/api/ObjectGroups/{key},受限,,未抽查,,现场查询返回 2424886，无法可靠查重及定位。
+Occupations,DELETE,/api/Occupations/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId EventCheckBoxFieldData.OccupationId EventCheckBoxFieldHistDetail.OccupationId EventData.OccupationId EventDataHistoryDetail.OccupationId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+OperatorLogs,DELETE,/api/OperatorLogs/{key},受限,,未抽查,,操作日志关联业务实例，未核实审计记录维护语义。
+PortalMessageCategories,DELETE,/api/PortalMessageCategories/{key},受限,,未抽查,,未核实通知映射与消息历史。
+PortalTabs,DELETE,/api/PortalTabs/{key},受限,,未抽查,,未核实门户导航、菜单和个性化配置引用。
+PriorityCodes,DELETE,/api/PriorityCodes/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId Container.PriorityCodeId StartHistoryDetail.PriorityCodeId Product.StdStartPriorityCodeId ProductFamily.StdStartPriorityCodeId MfgOrder.PriorityId ContainerMaintHistDetail.PriorityId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+RevisionedObjectEntitySubEntities,DELETE,/api/RevisionedObjectEntitySubEntities/{key},受限,,未抽查,,现场查询返回 2424886，无法可靠查重及定位。
+RevisionedObjectGroups,DELETE,/api/RevisionedObjectGroups/{key},受限,,未抽查,,通用分组的成员类型、继承和反向引用尚未核实。
+RollupReasonGroups,DELETE,/api/RollupReasonGroups/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId NamedObjectGroupGroups.GroupsId UserCodeGroupGroups.GroupsId NamedObjectGroupGroups.NamedObjectGroupId UserCodeGroupGroups.InstanceId NamedObjectGroupEntries.NamedObjectGroupId UserCodeGroupEntries.InstanceId NamedObjGrpDftForObjTypes.NamedObjectGroupId DataPoint.ObjectGroupId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+RollupReasons,DELETE,/api/RollupReasons/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId QtyHistoryDetails.ReasonCodeId Operation.DefaultRollupReasonId QtyHistory.RollupReasonId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+SellReasonGroups,DELETE,/api/SellReasonGroups/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId NamedObjectGroupGroups.GroupsId UserCodeGroupGroups.GroupsId NamedObjectGroupGroups.NamedObjectGroupId UserCodeGroupGroups.InstanceId NamedObjectGroupEntries.NamedObjectGroupId UserCodeGroupEntries.InstanceId NamedObjGrpDftForObjTypes.NamedObjectGroupId DataPoint.ObjectGroupId Operation.SellReasonsId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+SellReasons,DELETE,/api/SellReasons/{key},受控单实例删除,,空列表,CPModelingInstance.ObjectInstanceId ModelingInstanceLock.ParentId RolePermission.ObjectInstanceId OperatorLog.ObjectInstanceId AttachDocumentHistory.ObjectInstanceId NamedObjectGroupEntries.EntriesId UserCodeGroupEntries.EntriesId QtyHistoryDetails.ReasonCodeId Operation.SellReasonsId,单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。
+SetSessionFilterTags,DELETE,/api/SetSessionFilterTags/{key},受限,,未抽查,,契约将名称及描述标为只读，涉及会话状态。
+SignalRConfigurations,DELETE,/api/SignalRConfigurations/{key},受限,,未抽查,,连接配置需要专用地址、凭据及脱敏回读校验。
+SummaryTableDefs,DELETE,/api/SummaryTableDefs/{key},受限,,未抽查,,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+TextVariables,DELETE,/api/TextVariables/{key},受限,,未抽查,,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+UIProviderComponents,DELETE,/api/UIProviderComponents/{key},受限,,未抽查,,现场查询返回 2424886，无法可靠查重及定位。
+UserCodeGroups,DELETE,/api/UserCodeGroups/{key},受限,,未抽查,,通用分组的成员类型、继承和反向引用尚未核实。
+UserCodeWithWMs,DELETE,/api/UserCodeWithWMs/{key},受限,,未抽查,,现场查询返回 2424886，无法可靠查重及定位。
+UserCodes,DELETE,/api/UserCodes/{key},受限,,未抽查,,现场查询返回 2424886，无法可靠查重及定位。
+UserConstants,DELETE,/api/UserConstants/{key},受限,,未抽查,,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+UserLabels,DELETE,/api/UserLabels/{key},受限,,未抽查,,未核实语言、标签编号及界面引用。
+V4_SystemSecurityGroups,DELETE,/api/V4_SystemSecurityGroups/{key},受限,,未抽查,,安全组涉及域身份和权限映射，未核实变更效果。
+WebParts,DELETE,/api/WebParts/{key},受限,,未抽查,,未核实门户导航、菜单和个性化配置引用。
+isImages,DELETE,/api/isImages/{key},受限,,未抽查,,涉及文件与版本关联，未核实文件持久化及回读。
+Bills,PATCH,/api/Bills,受限,name revision,未抽查,,BillBase 名称查询失败，无法核实源 ROR、目标版本和物料行继承。标准 BOM 使用 prepare_bom_change。
+MaintenanceReqs,PATCH,/api/MaintenanceReqs,受限,maintenanceReason name revision,未抽查,,基类详情拒绝授权，须先核实具体 DateReqs、RecurringDateReqs 或 ThruputReqs 子类。
+RevisionedObjectEntitySubEntities,PATCH,/api/RevisionedObjectEntitySubEntities,受限,name revision,未抽查,,通用版本基类无法核实具体类型、源 ROR 及子表继承。
+isImages,PATCH,/api/isImages,受限,name revision,未抽查,,现场无版本样本，尚未验证文件继承、存储引用和新版本回读。

@@ -6,7 +6,7 @@ from typing import Literal, get_args
 from core.catalog_reads import ReadEntity, READ_ENTITIES
 from core.http_client import request
 from core.modeling_payload import normalize_modeling_payload
-from tools import catalog_changes, catalog_reads, mcp, modeling_maintenance as native
+from tools import catalog_changes, catalog_deletion, catalog_reads, mcp, modeling_maintenance as native
 from tools import business_modeling as business
 from tools import change_management as change
 from tools import equipment_status_catalog as equipment_status
@@ -649,6 +649,9 @@ def _route(entity, operation):
         if operation in ('create', 'update'):
             if reason := catalog_changes.reason(entity, ROUTES[operation][0]):
                 raise ValueError(reason)
+        elif operation == 'delete':
+            if entity not in catalog_deletion.ENABLED:
+                raise ValueError(catalog_deletion.LIMITS[entity])
         elif operation not in ('list', 'get', 'count', 'selection_values'):
             raise ValueError('此目录不支持删除、升版或原生事件。')
         method, suffix = ROUTES[operation]
@@ -2307,10 +2310,17 @@ async def list_catalog_items(
 async def get_catalog_item(
     entity: DetailEntity | ReadEntity, name: str = '', revision: str | None = None, instance_id: str | None = None,
     include_details: bool = False, detail_fields: list[str] | None = None,
+    view: Literal['details', 'deletion_impact'] = 'details',
 ) -> str:
-    """读取目录实体详情。版本化实体须明确名称及版本，或使用真实 InstanceID。基础目录默认提供白名单基础字段。include_details 和 detail_fields 仅用于已接入的明细。"""
+    """读取目录实体详情。版本化实体须明确名称及版本，或使用真实 InstanceID。deletion_impact 只读检查支持的非版本目录引用，不执行删除。"""
     try:
         _route(entity, 'get')
+        if view == 'deletion_impact':
+            if revision is not None or include_details or detail_fields is not None:
+                raise ValueError('删除检查只接受非版本对象名称或实例 ID。')
+            return raw_json(await catalog_deletion.inspect(entity, name, instance_id))
+        if view != 'details':
+            raise ValueError('不支持的目录视图。')
         if entity in READ_ENTITIES:
             if entity in site_policy.EXTRA_GROUPS and (include_details or detail_fields is not None):
                 supported = tuple(site_policy.GROUP_DETAILS.values())
@@ -2383,15 +2393,27 @@ async def get_catalog_contract(
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '',
 ) -> str:
-    """读取现场 Swagger。职业、优先级代码等目录用 create 或 update 查询 write_enabled 和 writable_fields。maintenance=true 查看已接入的原生维护服务。"""
+    """读取现场 Swagger。基础目录用 create、update、delete 或 revise 查询 write_enabled、support_note 和可写字段。maintenance=true 查看已接入的原生维护服务。"""
     try:
         if entity in READ_ENTITIES:
-            if maintenance or operation not in ('create', 'update'):
-                raise ValueError('该目录仅提供普通创建和修改契约。')
+            if maintenance or operation not in ('create', 'update', 'delete', 'revise'):
+                raise ValueError('此目录仅支持普通 REST 写入契约查询。')
+            if operation == 'revise' and entity not in catalog_deletion.REVISION_LIMITS:
+                raise ValueError('该实体没有版本化 PATCH 契约。')
             method, suffix = ROUTES[operation]
             path = '/api/' + entity + (suffix.replace('/{key}', '({key})') if key_format == 'odata' else suffix)
             op, schemas = await native.read_operation_contract(entity, method, path)
+            if operation == 'delete':
+                if schema_name:
+                    raise ValueError('删除操作无请求体。')
+                return raw_json({'method': method, 'path': path, 'parameters': op.get('parameters', []),
+                                 **catalog_deletion.contract(entity, op)})
             schema = native.request_body_schema(op, schemas, method, path)
+            if operation == 'revise':
+                return raw_json({'method': method, 'path': path, 'parameters': op.get('parameters', []),
+                                 'schema': schemas[schema_name] if schema_name else schema,
+                                 'write_enabled': False, 'writable_fields': [],
+                                 'support_note': catalog_deletion.REVISION_LIMITS[entity]})
             return raw_json({'method': method, 'path': path, 'parameters': op.get('parameters', []),
                              'schema': schemas[schema_name] if schema_name else schema,
                              **catalog_changes.scope(entity, method, schema)})
@@ -2689,11 +2711,17 @@ async def update_catalog_item(
 
 @mcp.tool
 async def delete_catalog_item(
-    entity: DeletableCatalogEntity, instance_id: str, expected_name: str, expected_revision: str | None = None,
+    entity: DeletableCatalogEntity | catalog_deletion.Deletable, instance_id: str, expected_name: str, expected_revision: str | None = None,
 ) -> str:
-    """删除新增目录实体的明确实例。标准 BOM 整份删除使用 prepare_bom_change(action=delete)。"""
+    """删除明确实例。职业、优先级、生产原因等基础目录先核实引用、锁定和冻结状态，仅限单实例。标准 BOM 整份删除使用 prepare_bom_change(action=delete)。"""
     try:
-        method, path, _, _ = await _contract(entity, 'delete')
+        method, path, op, _ = await _contract(entity, 'delete')
+        if entity in READ_ENTITIES:
+            if expected_revision is not None:
+                raise ValueError('此删除入口不接受版本参数。')
+            catalog_deletion.contract(entity, op)
+            return raw_json(await catalog_deletion.delete(entity, instance_id, _nonempty(expected_name, 'expected_name'),
+                                                           path.format(key=instance_id)))
         if entity in IDENTITY_ENTITIES:
             await _managed_target(entity, instance_id, expected_name, expected_revision)
         else:
@@ -2712,6 +2740,8 @@ async def revise_catalog_item(
     """显式创建后续版本或设为 ROR。创建时 instance_id 指当前源 ROR，fields 指新区明确配置。切换时 ID 和版本指现有目标。"""
     try:
         revision = _nonempty(revision, 'revision')
+        if entity in READ_ENTITIES:
+            raise ValueError(catalog_deletion.REVISION_LIMITS.get(entity, '该目录不支持升版或切换 ROR。'))
         target = await _target(entity, instance_id, name, expected_revision)
         if action == 'create_revision':
             if target.get('IsRevOfRcd') is not True or revision.casefold() == expected_revision.casefold():
