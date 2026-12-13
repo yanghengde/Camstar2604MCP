@@ -79,10 +79,16 @@ async def _list_configuration(entity, result_key, name, offset, limit, *, revisi
 
 
 @mcp.tool
-async def get_resource_group_details(name: str = '', instance_id: str | None = None) -> str:
-    """按精确名称或 InstanceID 读取单个资源组配置，返回原生字段和直接关联。"""
+async def get_resource_group_details(name: str = '', instance_id: str | None = None,
+                                     view: Literal['details', 'where_used'] = 'details') -> str:
+    """按精确名称或 InstanceID 读取单个资源组配置，返回原生字段和直接关联。where_used 反查工艺规范、工作中心等直接引用。"""
     out = result('Modeling/ResourceGroups')
     try:
+        if view == 'where_used':
+            from tools import modeling_usage
+            return raw_json(await modeling_usage.inspect('ResourceGroups', name, instance_id))
+        if view != 'details':
+            raise ValueError('不支持的资源组视图。')
         data = await ReadContext(2).resolve(
             'ResourceGroups', reference(name, instance_id), revisioned=False,
         )

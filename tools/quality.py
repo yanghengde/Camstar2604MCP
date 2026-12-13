@@ -215,9 +215,17 @@ async def list_quality_references(kind:ReferenceKind,name_contains:str='',offset
 
 @mcp.tool
 async def get_quality_reference_details(kind:ReferenceKind,name:str='',revision:str='',instance_id:str|None=None,
-                                       use_ror:bool=False,include_details:bool=False)->str:
-    """只读质量配置详情。抽检计划/测试需明确版本、ID或显式ROR。include_details 可展开 SPC 图参数及损失原因组直接成员、子组和默认类型。"""
+                                       use_ror:bool=False,include_details:bool=False,
+                                       view:Literal['details','where_used']='details')->str:
+    """只读质量配置详情。where_used 支持 defect_reason 和 rework_reason 直接引用反查。抽检计划/测试需明确版本、ID或显式ROR。include_details 可展开 SPC 图参数及损失原因组直接成员、子组和默认类型。"""
     try:
+        if view == 'where_used':
+            from tools import modeling_usage
+            if kind not in modeling_usage.QUALITY or revision or use_ror or include_details:
+                raise ValueError('仅支持容器缺陷、返工原因按名称或实例 ID 反查。')
+            return encode(await modeling_usage.inspect(modeling_usage.QUALITY[kind], name, instance_id))
+        if view != 'details':
+            raise ValueError('不支持的质量配置视图。')
         entity,revisioned,expand=REFERENCES[kind];ctx=ReadContext(4)
         if kind == 'spc_control':
             return encode({'source':entity,'complete':False,'supported':False,'error':SPC_CONTROL_GUIDANCE,

@@ -127,6 +127,10 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         assert resource_view['default'] == 'details' and 'deletion_impact' in resource_view['enum']
         collection_view = listed_tools['get_data_collection_details']['properties']['view']
         assert collection_view['default'] == 'details' and 'change_impact' in collection_view['enum']
+        for name in ('get_factory_modeling_object', 'get_resource_group_details', 'get_catalog_item',
+                     'get_quality_reference_details'):
+            usage_view = listed_tools[name]['properties']['view']
+            assert usage_view['default'] == 'details' and 'where_used' in usage_view['enum']
         calendar_view = listed_tools['get_factory_modeling_object']['properties']['view']
         assert calendar_view['default'] == 'details' and 'shift_window' in calendar_view['enum']
         assert "'ReleaseReasons'" in str(listed_tools["count_catalog_items"]["properties"]["entity"])

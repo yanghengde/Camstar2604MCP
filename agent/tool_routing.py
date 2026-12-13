@@ -148,6 +148,8 @@ ROUTING_SECTIONS = [
     (('quality',), "质量API覆盖先get_quality_api_inventory或get_capabilities(group=quality)。NCR创建/更新/关闭用prepare_nonconformance_report，更新省略failure_codes保留已核实完整清单，明确传入则完整替换，关闭需NCR解决代码。CAPA类别5创建/更新用prepare_capa；关闭用prepare_capa_closure，明确组织、quality_resolution代码和说明，仅Close处置，不覆盖审批或签名；处置候选用get_quality_closure_options，不能把AttachToCAPA/CreateCAPA当已支持。submit不是批准或关闭。准备后由execute_quality_transaction系统确认单次执行，unknown不重试，inspect仅证据，人工最终证据才review。检验定义维护用prepare_inspection_definition，区分sample_data_point/sample_test/sampling_plan，创建/更新/升版固定版本；Modeling是静态预览，没有execute=false回显。产品关联用prepare_product_sampling_plan，不回填已有容器任务。抽样批查询用get_sampling_lot_details，创建用prepare_sampling_lot_create，产品固定版本，数量字符串及单位明确；sample_rate覆盖所有计划采样频率，不能默选。containers只读，不伪造可写清单，不自动开工容器或批返工/报废。上述计划均由execute_quality_transaction按风险策略单次执行；仅已明确要求执行的新建检验定义可按有效计划免逐项确认，更新/升版、产品关联及抽样批操作仍需确认，unknown时相关定义读写互斥，不能切换工具绕过。质量检验先get_container_inspection_tasks确认任务及测试版本，get_inspection_test_definition读取点/限值/拒收原因/副作用；单容器计数或测量用prepare_container_inspection，计数为本次采样/拒收增量，测量逐样本完整给点值，失败值也如实记录，不补默认值。由execute_quality_transaction确认单次提交，unknown不重试，历史用get_container_inspection_history（累计数不当本次增量）；批采样用prepare_lot_inspection，明确lot_name和成员container_name，固定测试版本，必要时明确批任务ID，已进站后提交本次增量并累计到批；不可用单容器任务计数替代，不代进站。批采样支持随机成员SamplingRequired=false，LIMS/移站false；全检转换、扣量/报废/事件配置仍拒绝。整批前置用get_sampling_lot_readiness，历史用get_sampling_lot_history；MES SamplingCompleted和SamplingPassed都为true且全部任务/成员可核对时，prepare_sampling_lot_completion可准备OK码1整批执行。对MES未通过且有拒收超阈值的批，用户明确给出failure_action和failure_reason_name时可用同一工具准备返工或报废，再按已有确认流程单次提交。批结果未知时保留待核实。SPC支持配置查询、独立本地计算/判异及上述受限注释/明确报告违例计划；引擎联动和自动放行未开放；PartScrap不是容器报废，通用质量对象开启/关闭、批报废未开放；批返工仅上述独立受限入口，已注册不等于现场验收。"),
     (('material',), "模式2批量容器来源用prepare_bulk_component_issue准备单来源增量。部分量和补投先用preview_bulk_component_issue查当前差异原因，再明确传入名称。确认后issue_components单次提交，源与目标共享占用，unknown先用reconcile_component_issue核实原生历史。"),
     (('material',), "模式1单件序列全退后可补投。模式2用prepare_bulk_component_issue，模式3/4用prepare_component_issue指定批号或库存点。模式1–5可选择原需求允许的固定版本替代料，模式5可组合部分量或首次完整双单位。prepare_component_correction按原IssueActualsHistoryId准备模式1–5单单位退料和替换，追踪模式替换须明确新来源，退回去向以MES历史为准。模式2一源多目标用preview_component_distribution，用户要求执行时传prepare_plan=true，展示所有目标经确认后用issue_components单次提交，再用reconcile_component_issue逐目标核实。"),
+    (('resource',), "工厂主数据引用反查用 get_factory_modeling_object(view=where_used)，资源组用 get_resource_group_details(view=where_used)。仅按已检查字段报告直接引用，不能据此授权删除。"),
+    (('material', 'quality'), "文档查看器、门户菜单、邮件消息及分发、容器缺陷或返工原因组反查用 get_catalog_item(view=where_used)。容器缺陷或返工原因本身用 get_quality_reference_details(view=where_used)。未核实不等于无引用。"),
     (('resource',), "制造日历排班、跨日及重叠用 get_factory_modeling_object(entity=MfgCalendars,view=shift_window)，shift_start 和 shift_end 须明确相同 UTC 偏移，窗口按开始时间左闭右开。Shifts 是班次主档，窗口检查不执行维护事件。"),
     (('resource',), "设备删除影响、反向引用用 get_resource_details(view=deletion_impact)，分别报告已有引用和未知项。当前不支持设备删除，不能用停机、解绑保养或通用维护事件替代。"),
     (('resource',), "设备主数据先prepare_resource_change；维护要求激活/停用用prepare_resource_activation，不等于Up/Down；设置/可用性/状态转换用prepare_resource_setup。设备吞吐用prepare_resource_throughput，设备采集用prepare_resource_collection。核对后execute_resource_change单次提交，再reconcile_resource_change核实。设备吞吐不代替容器报工/工单完工；采集不推断质量。独立资源范围，未知结果保留占用，原计划不重放；get_resource_operational_state/history读状态历史。"),
@@ -287,6 +289,13 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
     if approval_preflight or (re.search(r"审批|角色替代|capa|转派|受委托",context,re.I) and re.search(r"(?:不要|无需|禁止|不准)\s*(?:执行|提交|路由|签批)",current)):
         wants_write = False
     groups = {group for group, pattern in GROUP_TERMS.items() if re.search(pattern, context)}
+    if re.search(r'反查|引用|依赖|where[ _-]?used', context):
+        if re.search(r'缺陷原因|返工原因|defectreasons?|reworkreasons?', context):
+            groups.add('quality')
+        if re.search(r'原因组|reasonGroups?|邮件消息|邮件分发|门户菜单|文档查看器', context, re.I):
+            groups.add('material')
+        if re.search(r'资源组|设备组|状态模型|状态码|resource|resstatus|班次|制造日历', context):
+            groups.add('resource')
     if re.search(r'计数|数量|总数|多少|选择值|候选|count|selection', context) and any(
         entity.lower() in context for entity in QUALITY_SELECTIONS | {'DelegationReasonCodes'}
     ):

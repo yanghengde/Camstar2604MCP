@@ -2308,11 +2308,18 @@ async def list_catalog_items(
 async def get_catalog_item(
     entity: DetailEntity | ReadEntity, name: str = '', revision: str | None = None, instance_id: str | None = None,
     include_details: bool = False, detail_fields: list[str] | None = None,
-    view: Literal['details', 'deletion_impact'] = 'details',
+    view: Literal['details', 'deletion_impact', 'where_used'] = 'details',
 ) -> str:
-    """读取目录实体详情。版本化实体须明确名称及版本，或使用真实 InstanceID。deletion_impact 只读检查支持的非版本目录引用，不执行删除。"""
+    """读取目录实体详情。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。deletion_impact 只读检查支持的非版本目录引用，不执行删除。"""
     try:
         _route(entity, 'get')
+        if view == 'where_used':
+            from tools import modeling_usage
+            if entity not in modeling_usage.CATALOG:
+                raise ValueError('此目录未接入 where_used，已开放删除影响检查的对象请用 deletion_impact。')
+            if revision is not None or include_details or detail_fields is not None:
+                raise ValueError('直接引用反查仅接受名称或实例 ID。')
+            return raw_json(await modeling_usage.inspect(entity, name, instance_id))
         if view == 'deletion_impact':
             if revision is not None or include_details or detail_fields is not None:
                 raise ValueError('删除检查只接受非版本对象名称或实例 ID。')

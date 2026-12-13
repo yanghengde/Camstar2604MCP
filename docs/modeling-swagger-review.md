@@ -1,5 +1,26 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P3-5 直接引用反查（2026-12-13）
+
+**4 个现有工具新增 `view="where_used"`，支持 24 类对象、69 个固定引用字段。** 通过 Modeling 确认身份，再用 Query/AdHoc 只读统计直接关联行。未新增工具名，未调用维护事件或写入 MES。该组合查询没有新增 Swagger 路径映射，全量入口匹配率仍为 57.5%。
+
+| 现有工具 | 支持对象 | 定位参数 |
+|---|---|---|
+| `get_factory_modeling_object` | 工厂、企业、组织、工作中心、物理位置、日历、班次、资源类型与系列、布局及状态类共 15 类 | entity 与 name 或 instance_id |
+| `get_resource_group_details` | 资源组 | name 或 instance_id |
+| `get_catalog_item` | 文档查看器、门户菜单、邮件消息、邮件分发、容器缺陷原因组、返工原因组 | entity 与 name 或 instance_id |
+| `get_quality_reference_details` | 容器缺陷原因、返工原因 | kind 为 defect_reason 或 rework_reason，与 name 或 instance_id |
+
+例如 `get_factory_modeling_object(entity="Factories", name="<工厂名称>", view="where_used")` 会分别核对资源、工单的报告工厂、发货目的地和位置引用。查返工原因组用 `get_catalog_item(entity="ReworkReasonGroups", name="<组名>", view="where_used")`，查原因本身用 `get_quality_reference_details(kind="rework_reason", name="<原因名称>", view="where_used")`。默认 details、班次窗口及原有删除影响检查不变。
+
+### 现场依据与边界
+
+- [299 组元数据核对](modeling-p3-5-services.csv)中，285 组的 ObjectChanges 目标类型在 EventList 声明 ExecuteWhereUsedQuery，295 组带 WhereUsed 字段。维护服务自身声明该事件的数量为 0。P3-4 的 107 份 Swagger 事件清单也未见该事件。无法由实体事件名推断维护事件的可调用路径、参数或业务效果。
+- [24 类引用字段与抽查结果](modeling-p3-5-usage.csv)中，所有固定查询均通过空集检查。每类最多抽取一条样本，20 类按名称与实例 ID 分别核对一致，8 类查到关联行，12 类在检查范围内未发现。DocumentViewers、EMailDistributions、ResStatusReasonGroups、ResourceLayouts 无可见样本，仍需有数据时复验。
+- `complete=true` 表示已核实 checked_links 所列字段。返回 references 按字段计数，可能含对象所属明细、组成员和历史记录，不能相加作为唯一引用对象数。未覆盖自定义扩展、间接继承、文本和外部系统。两次身份、变更次数与计数一致也不构成事务快照。
+- `references_found` 说明存在关联，`no_findings_in_scope` 仅表示所查字段未发现关联。身份不唯一、权限不足、响应缺失或数据变化时返回错误或 `unknown`，不得据此执行删除。设备、采集定义、工艺规范继续沿用 get_resource_details 的 deletion_impact、get_data_collection_details 的 change_impact 和 get_spec_usage。
+- [实现](../tools/modeling_usage.py) · [回归测试](../tests/test_modeling_usage.py) · [现场复验脚本](../scripts/validate_modeling_p3_5.py)。在仓库根目录运行 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p3_5.py`，需要 Modeling 和 Query 只读权限，报表不保存样本名称、实例 ID 或业务计数。
+
 ## P3-4 原生维护服务契约和候选值（2026-12-13）
 
 **新增 88 项可调用的原生候选查询。** 原 106 组未映射服务的 636 项操作，加上 FactoryMaint 的 6 项待核实操作，共 642 项。107 组均可用服务名查看现场 Swagger，未新增 MCP 工具。核对了 963 条原始路径，合并括号键和路径键后每组保留 6 项。
@@ -196,7 +217,8 @@ get_catalog_item(entity="Bills", name="示例清单", revision="1")
 2. **P3-2** 154 项实体操作和 4 项文件变体已归类。当时剩余的 FactoryMaint 6 项已于 P3-4 归类。
 3. **P3-3** 已完成 1,673 项参数匹配的查询抽查或写入契约核对。继续跟踪 200 项未核实查询、59 项专用参数及现场写入验收。
 4. **P3-4** 已复核 107 组服务，88 个原生候选查询可调用，其余 554 项可查契约。
-5. **P3-5 至 P3-6** 从事件表按独立业务效果筛选开发对象，优先验证可只读复核的依赖查询，再评估专用写入的授权、确认、审计和回读。
+5. **P3-5** 已核对维护服务与目标类型的事件声明并接入 24 类对象的直接引用反查。仍有 4 类缺少可见样本。
+6. **P3-6** 按独立业务效果评估复制、版本管理和专用写入，核实目标身份、授权、确认、审计及回读，沿用已有业务入口。
 
 在仓库根目录运行 `venv/Scripts/python.exe scripts/audit_modeling_p3.py`。脚本只 GET 索引和各组 Swagger，缓存方法、路径、请求模型名称和哈希。追加 `--cached` 可使用本地 `tmp/mreview/p3.json` 重算。契约拉取失败时分组表记录错误并返回非零退出码，失败组不计作零缺口。重新生成后运行 `venv/Scripts/python.exe -m pytest -q tests/test_audit_modeling_p3.py` 检查统计一致性。
 
