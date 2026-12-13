@@ -388,3 +388,102 @@ def test_list_factory_hierarchy_resolves_without_resource_filter(monkeypatch):
     area_node = tree_fac['children'][0]
     assert area_node['name'] == 'SH01-AREA-01' and area_node['children'][0]['name'] == 'SH01-CELL-01'
     assert area_node['children'][0]['children'][0]['name'] == 'SH01-EQ-01'
+
+
+def test_resource_status_model_merges_expanded_details_and_verifies_write(monkeypatch):
+    sm_id = '002081800000004d'
+    sm_swagger = {
+        'paths': {
+            '/api/ResourceStatusModels': {
+                'post': {'requestBody': {'content': {'application/json': {
+                    'schema': {'$ref': '#/components/schemas/ResourceStatusModelEntity'},
+                }}}},
+            },
+        },
+        'components': {'schemas': {
+            'ResourceStatusModelEntity': {
+                'type': 'object',
+                'required': ['name', 'initStatusCodes'],
+                'properties': {
+                    'name': {'type': 'string'},
+                    'description': {'type': 'string'},
+                    'initStatusCodes': {'$ref': '#/components/schemas/NamedObjectRef'},
+                    'details': {'type': 'array', 'items': {'$ref': '#/components/schemas/StatusModelDetailChanges'}},
+                },
+            },
+            'NamedObjectRef': {'type': 'object', 'properties': {'name': {'type': 'string'}}},
+            'StatusModelDetailChanges': {
+                'type': 'object',
+                'required': ['status', 'toStatus'],
+                'properties': {
+                    'status': {'$ref': '#/components/schemas/NamedObjectRef'},
+                    'toStatus': {'$ref': '#/components/schemas/NamedObjectRef'},
+                },
+            },
+        }},
+    }
+    base_obj = {
+        'InstanceID': sm_id,
+        'Name': 'SH01-SM01',
+        'Description': 'SH01 状态模型',
+        'InitStatusCodes': {'Name': 'SH01-SSG01', 'CDOTypeName': 'ResourceStatusCodeGroup'},
+        'Details-Expanded': [],
+        'ResourceStatusDiagram-Expanded': [],
+    }
+    expanded_obj = {
+        'InstanceID': sm_id,
+        'Name': 'SH01-SM01',
+        'Description': None,
+        'InitStatusCodes': None,
+        'Details': [
+            {'Status': {'Name': 'SH01-SS01'}, 'ToStatus': {'Name': 'SH01-SS02'}},
+            {'Status': {'Name': 'SH01-SS02'}, 'ToStatus': {'Name': 'SH01-SS01'}},
+        ],
+        'ResourceStatusDiagram': [],
+    }
+
+    async def fake_read(method, path, params=None, **kwargs):
+        if path == '/api/ResStatusCodeGroups/002081800000004e':
+            return json.dumps({'InstanceID': '002081800000004e', 'Name': 'SH01-SSG01'})
+        if path == '/api/ResStatusCodeGroups':
+            return json.dumps({'value': [{'InstanceID': '002081800000004e', 'Name': 'SH01-SSG01'}]})
+        if path == '/api/ResourceStatusModels':
+            if fake_read.created:
+                return json.dumps({'value': [{'InstanceID': sm_id, 'Name': 'SH01-SM01'}]})
+            return json.dumps({'value': []})
+        if path == f'/api/ResourceStatusModels/{sm_id}':
+            if params and params.get('$expand') == 'Details,ResourceStatusDiagram':
+                return json.dumps(expanded_obj)
+            return json.dumps(base_obj)
+        raise AssertionError(f'Unexpected read: {method} {path} {params}')
+
+    fake_read.created = False
+
+    async def fake_http(method, path, **kwargs):
+        if path == '/swagger/ResourceStatusModels/swagger.json':
+            return json.dumps(sm_swagger)
+        if method == 'POST' and path == '/api/ResourceStatusModels':
+            fake_read.created = True
+            return '✅ POST succeeded (HTTP 200, empty body).'
+        raise AssertionError(f'Unexpected write: {method} {path}')
+
+    monkeypatch.setattr(fm, 'request', fake_http)
+    monkeypatch.setattr(process_context, 'request', fake_read)
+
+    created = run(fm.create_factory_modeling_object('ResourceStatusModels', {
+        'name': 'SH01-SM01',
+        'description': 'SH01 状态模型',
+        'initStatusCodes': {'name': 'SH01-SSG01'},
+        'details': [
+            {'status': {'name': 'SH01-SS01'}, 'toStatus': {'name': 'SH01-SS02'}},
+            {'status': {'name': 'SH01-SS02'}, 'toStatus': {'name': 'SH01-SS01'}},
+        ],
+    }))
+    assert created['verified'] is True
+
+    fetched = run(fm.get_factory_modeling_object('ResourceStatusModels', name='SH01-SM01'))
+    assert fetched['complete'] is True
+    assert fetched['data']['InitStatusCodes']['Name'] == 'SH01-SSG01'
+    assert fetched['data']['Description'] == 'SH01 状态模型'
+    assert len(fetched['data']['Details']) == 2
+    assert fetched['data']['Details'][0]['ToStatus']['Name'] == 'SH01-SS02'

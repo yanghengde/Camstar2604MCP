@@ -6,6 +6,7 @@ from typing import Literal, get_args
 from urllib.parse import quote
 
 from core.http_client import request
+from core.modeling_requirements import supplied, write_requirements
 from core.modeling_payload import normalize_modeling_payload
 from tools import mcp
 from tools.modeling_details import _has_next_link, raw_json
@@ -34,6 +35,32 @@ RESOURCE_GROUP_SWAGGER = (
     Path(__file__).resolve().parents[1] / 'Swagger' / 'extensions' / 'Modeling-ResourceGroups.json'
 )
 INSTANCE_ID = re.compile(r'[0-9a-fA-F]{16}')
+DETAIL_EXPAND_PROPERTIES = {
+    'ResourceStatusModels': ('Details', 'ResourceStatusDiagram'),
+}
+
+
+async def _resolve_with_subentities(entity, ref):
+    expand_props = DETAIL_EXPAND_PROPERTIES.get(entity)
+    ctx = ReadContext(3 if expand_props else 2)
+    data = await ctx.resolve(entity, ref, revisioned=False)
+    if expand_props and data.get('InstanceID'):
+        expanded = await ctx.get(
+            entity,
+            data['InstanceID'],
+            params={'$expand': ','.join(expand_props)},
+        )
+        merged = dict(data)
+        for prop in expand_props:
+            if prop in expanded and expanded[prop] is not None:
+                merged[prop] = expanded[prop]
+            next_key = f'{prop}@odata.nextLink'
+            if next_key in expanded:
+                merged[next_key] = expanded[next_key]
+        if '@odata.nextLink' in expanded:
+            merged['@odata.nextLink'] = expanded['@odata.nextLink']
+        return merged
+    return data
 
 
 def _entity_path(entity, *, allow_internal=False):
@@ -87,9 +114,11 @@ def _payload(entity, fields, endpoint, schemas, *, create=False):
     changes = normalize_modeling_payload(entity, fields, schema, schemas, strict=True)
     if create:
         required = set(schema.get('required', ()))
-        missing = required.difference(key for key, value in changes.items() if value is not None)
+        missing = required - supplied(changes)
         if missing:
             raise ValueError('缺少创建必填字段 ' + ', '.join(sorted(missing)))
+        if entity == 'ResourceStatusCodes' and changes.get('availability') not in (1, 2):
+            raise ValueError('availability 须为 1（可用）或 2（不可用）。')
         if not any(key.casefold() == 'name' for key in changes):
             raise ValueError('创建须提供 name。')
     return changes
@@ -140,7 +169,7 @@ async def get_factory_modeling_object(
             return raw_json(await inspect_window(reference(name, instance_id), shift_start, shift_end))
         if view != 'details' or shift_start or shift_end:
             raise ValueError('班次窗口参数仅用于 MfgCalendars 的 shift_window 视图。')
-        data = await ReadContext(2).resolve(entity, reference(name, instance_id), revisioned=False)
+        data = await _resolve_with_subentities(entity, reference(name, instance_id))
         return raw_json({'source': f'Modeling/{entity}', 'data': data, 'complete': not _has_next_link(data)})
     except ValueError as exc:
         return _error(exc)
@@ -160,6 +189,8 @@ async def get_factory_modeling_contract(
             result['schema'] = schemas[schema_name]
         elif 'requestBody' in endpoint:
             result['schema'] = _body_schema(endpoint, schemas)
+            if operation == 'create' and entity in ('ResourceStatusCodes', 'ResourceStatusModels'):
+                result['write_requirements'] = write_requirements(result['schema'], schemas, operation, factory=True)
         return raw_json(result)
     except (ValueError, OSError) as exc:
         return _error(exc)
@@ -234,9 +265,7 @@ async def _verify_write(entity, operation, instance_id, name, body):
             return instance_id, False
         instance_id = rows[0].get('InstanceID')
         _check_instance_id(instance_id)
-    current = await ReadContext(1).resolve(
-        entity, {'InstanceID': instance_id, 'Name': name}, revisioned=False,
-    )
+    current = await _resolve_with_subentities(entity, {'InstanceID': instance_id, 'Name': name})
     return instance_id, not _has_next_link(current) and _matches_fields(current, body)
 
 
@@ -248,6 +277,9 @@ async def _write(entity, operation, fields=None, instance_id=None, expected_name
             if not isinstance(fields, dict) or not fields:
                 raise ValueError('请提供明确的写入字段。')
             body = _payload(entity, fields, endpoint, schemas, create=operation == 'create')
+        if entity == 'ResourceStatusModels' and operation == 'create' and body.get('initStatusCodes') is not None:
+            from tools.catalog_modeling import _resolve_catalog_reference
+            await _resolve_catalog_reference(ReadContext(), 'ResStatusCodeGroups', body['initStatusCodes'])
         names = [value for key, value in (body or {}).items() if key.casefold() == 'name']
         new_name = names[0] if names else None
         if names and (not isinstance(new_name, str) or not new_name.strip()

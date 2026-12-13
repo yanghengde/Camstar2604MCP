@@ -1,5 +1,22 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P4-3 专用写入参数与回读验收（2026-12-13）
+
+**43 项创建和 16 项升版已通过本地契约验证。** 现场仅 GET 读取 Swagger。59 项样例都通过工具请求构造，21 项集合同时验证了普通数组与 `-Expanded` 的 add 写法。逐个删去必填字段后，189 个顶层缺项和 51 个子项缺失均被拦截。详见[逐操作字段清单](modeling-p4-3-review.csv)和[复验脚本](../scripts/validate_modeling_p4_3.py)。
+
+| 场景 | 入口与参数 |
+|---|---|
+| 目录创建 | 调用 `get_catalog_contract(operation="create")`，按 `write_requirements` 准备 `create_catalog_item` 的 fields。Sites、SPCConnections 单独传服务端别名 password_secret，口令不参与回读。 |
+| 资源状态码和模型 | 调用 `get_factory_modeling_contract(operation="create")`，通过 `create_factory_modeling_object` 创建。availability 取 1 或 2，initStatusCodes 引用 ResStatusCodeGroups。 |
+| 升版 | 用 `get_catalog_contract(operation="revise")` 查字段。调用 `revise_catalog_item(action="create_revision")` 时单独传 name、revision、instance_id 和 expected_revision。源须为当前 ROR，目标版本须不同，工具设置 isRevOfRcd=false。 |
+| 集合 | required_fields 与每组 choose_one_per_collection 都要填写。每组只选普通数组或增量数组，增量使用 listItemAction=add。nested_required 列出每行或子对象必填项，references 标明引用类型。 |
+
+例如 MasterRecipes 升版需要 executionMode，并提供 eProcedureDetails 或 eProcedureDetails-Expanded。每行包含 sequence、subSequence、spec 和 taskList。提交前核实规格及流程列表引用。Parts 核实产品，TrainingRequirements 核实培训人员。
+
+[模拟回归](../tests/test_modeling_p4_3.py)覆盖必填业务字段、升版后源 ROR 保持不变、变更包计数变化和失败恢复。提交超时、明细不完整或回读不一致时，先查询原目标和当前版本，禁止自动重发。变更包及锁定记录两次读取不稳定时返回 unknown。包归属、审批权限和真实写入仍需隔离环境验收。P4-1 上传失败保持原状。
+
+运行 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p4_3.py` 重新生成清单。脚本只读取 Swagger，不解析真实口令或提交业务请求。
+
 ## P4 首轮业务验收（2026-12-13）
 
 **文件上传验收未通过。** 12:55:22（UTC+8）通过 CreateDocuments 单次提交 76 字节的隔离测试文本 `P4-MCP-20261213-7c31fa.txt`，返回 HTTP 400。按原文件名及去掉扩展名的名称核对，Modeling 和 DocumentBase 均为 0 条匹配。未找到可下载的版本 1 文档，无法核验下载哈希。保留原提交记录，状态为 unknown，未重传、未清除占用、未调用独立 Upload，也未创建其他业务对象。[本次上传及回查证据](modeling-p4-upload.json)
@@ -27,7 +44,7 @@
 | 59 项写入 | 43 项创建、16 项升版仍需要专用参数 | 按表中必填声明准备业务上下文，集合和增量字段按实体工具规则选用。未执行写入。 |
 | 179 项受限 | 现场 Swagger 路径均存在，当前工具限制与 P3 一致 | 逐项补齐权限、身份、关联和回读依据。路径存在不代表可执行。 |
 
-运行 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p4.py` 只复查遗留项，不执行文件传输。后续 P4-3 优先验收专用参数、版本与 ROR、变更包和失败恢复。复制、审批及真实变更需要单独明确的隔离测试目标与授权。
+运行 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p4.py` 只复查遗留项，不执行文件传输。59 项专用参数的后续结果见 P4-3。复制、审批及真实变更需要单独明确的隔离测试目标与授权。
 
 ## P3-6 基础字段复制、版本回读与变更包检查（2026-12-13）
 

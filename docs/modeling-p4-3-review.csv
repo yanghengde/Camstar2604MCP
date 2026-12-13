@@ -1,0 +1,60 @@
+﻿分组,操作,工具,独立参数,fields 必填,集合二选一（增量仅 add）,子对象必填,引用类型,顶层缺项拦截,子项缺项拦截,结果
+ActionRules,create,create_catalog_item,,"expression,name",,,,2,0,本地通过，未提交
+Actions,create,create_catalog_item,,"name,uiAction",,,,2,0,本地通过，未提交
+ActivitySpecs,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",operation,,,operation=NamedObjectRef,3,0,本地通过，未提交
+ActivitySpecs,create,create_catalog_item,,"name,operation,revision",,,operation=NamedObjectRef,3,0,本地通过，未提交
+ApprovalDecisionLists,create,create_catalog_item,,name,approvalDecisions 或 approvalDecisions-Expanded,approvalDecisions(name),,2,1,本地通过，未提交
+ApprovalSheetTemplates,create,create_catalog_item,,"approvalDecisionList,name",,,approvalDecisionList=NamedObjectRef,2,0,本地通过，未提交
+BillOfProcesses,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",,billOfProcessOverrides 或 billOfProcessOverrides-Expanded,"billOfProcessOverrides(name,spec)",billOfProcessOverrides.spec=RevisionedObjectRef,3,2,本地通过，未提交
+BillOfProcesses,create,create_catalog_item,,"name,revision",billOfProcessOverrides 或 billOfProcessOverrides-Expanded,"billOfProcessOverrides(name,spec)",billOfProcessOverrides.spec=RevisionedObjectRef,3,2,本地通过，未提交
+CarrierStatusCodes,create,create_catalog_item,,"availability,name",,,,2,0,本地通过，未提交
+ChecklistTemplates,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",,checklistEntries 或 checklistEntries-Expanded,"checklistEntries(checklistText,name)",,3,2,本地通过，未提交
+ChecklistTemplates,create,create_catalog_item,,"name,revision",checklistEntries 或 checklistEntries-Expanded,"checklistEntries(checklistText,name)",,3,2,本地通过，未提交
+DateReqs,revise,revise_catalog_item,"name,revision,instance_id,expected_revision","maintenanceReason,scheduleDate",,,maintenanceReason=NamedObjectRef,4,0,本地通过，未提交
+DateReqs,create,create_catalog_item,,"maintenanceReason,name,revision,scheduleDate",,,maintenanceReason=NamedObjectRef,4,0,本地通过，未提交
+DynamicNumberingRules,create,create_catalog_item,,"lastAssignedSequence,lastAssignedSequenceHex,name,numberingRuleType,sequenceLength",,,,5,0,本地通过，未提交
+EMailNotifications,create,create_catalog_item,,"name,recipient",,,,2,0,本地通过，未提交
+ElectronicProcedures,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",executionMode,eProcedureDetails 或 eProcedureDetails-Expanded,"eProcedureDetails(sequence,taskList)",eProcedureDetails.taskList=RevisionedObjectRef,4,2,本地通过，未提交
+ElectronicProcedures,create,create_catalog_item,,"executionMode,name,revision",eProcedureDetails 或 eProcedureDetails-Expanded,"eProcedureDetails(sequence,taskList)",eProcedureDetails.taskList=RevisionedObjectRef,4,2,本地通过，未提交
+HistoryViews,create,create_catalog_item,,"histViewHistMainlineDtl,name",,"histViewHistMainlineDtl(name,uiFields)",,2,2,本地通过，未提交
+JobOrders,create,create_catalog_item,,"jobModel,name",,,jobModel=NamedObjectRef,2,0,本地通过，未提交
+MasterRecipes,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",executionMode,eProcedureDetails 或 eProcedureDetails-Expanded,"eProcedureDetails(sequence,spec,subSequence,taskList)","eProcedureDetails.spec=RevisionedObjectRef,eProcedureDetails.taskList=RevisionedObjectRef",4,4,本地通过，未提交
+MasterRecipes,create,create_catalog_item,,"executionMode,name,revision",eProcedureDetails 或 eProcedureDetails-Expanded,"eProcedureDetails(sequence,spec,subSequence,taskList)","eProcedureDetails.spec=RevisionedObjectRef,eProcedureDetails.taskList=RevisionedObjectRef",4,4,本地通过，未提交
+MfgOrderProcedures,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",executionMode,eProcedureDetails 或 eProcedureDetails-Expanded,"eProcedureDetails(sequence,taskList)",eProcedureDetails.taskList=RevisionedObjectRef,4,2,本地通过，未提交
+MfgOrderProcedures,create,create_catalog_item,,"executionMode,name,revision",eProcedureDetails 或 eProcedureDetails-Expanded,"eProcedureDetails(sequence,taskList)",eProcedureDetails.taskList=RevisionedObjectRef,4,2,本地通过，未提交
+NumberingRules,create,create_catalog_item,,"lastAssignedSequence,lastAssignedSequenceHex,name,numberingRuleType,sequenceLength",,,,5,0,本地通过，未提交
+OnlineQuerySetups,create,create_catalog_item,,"name,queryText",,,,2,0,本地通过，未提交
+Parts,create,create_catalog_item,,"name,partQty,product",,,product=RevisionedObjectRef,3,0,本地通过，未提交
+PrintQueues,create,create_catalog_item,,"name,printQueue",,,,2,0,本地通过，未提交
+PrinterLabelDefinitions,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",labelTemplate,,,,3,0,本地通过，未提交
+PrinterLabelDefinitions,create,create_catalog_item,,"labelTemplate,name,revision",,,,3,0,本地通过，未提交
+ProcessTimers,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",timerType,,,,3,0,本地通过，未提交
+ProcessTimers,create,create_catalog_item,,"name,revision,timerType",,,,3,0,本地通过，未提交
+ProductionProcesses,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",executionMode,eProcedureDetails 或 eProcedureDetails-Expanded,"eProcedureDetails(sequence,taskList)",eProcedureDetails.taskList=RevisionedObjectRef,4,2,本地通过，未提交
+ProductionProcesses,create,create_catalog_item,,"executionMode,name,revision",eProcedureDetails 或 eProcedureDetails-Expanded,"eProcedureDetails(sequence,taskList)",eProcedureDetails.taskList=RevisionedObjectRef,4,2,本地通过，未提交
+RecipeLists,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",executionMode,tasks 或 tasks-Expanded,"tasks(minIterations,name,sequence,taskType)",,4,4,本地通过，未提交
+RecipeLists,create,create_catalog_item,,"executionMode,name,revision",tasks 或 tasks-Expanded,"tasks(minIterations,name,sequence,taskType)",,4,4,本地通过，未提交
+RecurringDateReqs,revise,revise_catalog_item,"name,revision,instance_id,expected_revision","frequency,maintenanceReason,recurringDatePattern",,,maintenanceReason=NamedObjectRef,5,0,本地通过，未提交
+RecurringDateReqs,create,create_catalog_item,,"frequency,maintenanceReason,name,recurringDatePattern,revision",,,maintenanceReason=NamedObjectRef,5,0,本地通过，未提交
+RegulatoryAgencies,create,create_catalog_item,,"decisionTreePageFlow,name",,,decisionTreePageFlow=NamedObjectRef,2,0,本地通过，未提交
+ReportMappingConfigs,create,create_catalog_item,,"name,reportMappingConfigFile,reportTemplate",,,,3,0,本地通过，未提交
+ResourceStatusCodes,create,create_factory_modeling_object,,"availability,name",,,,2,0,本地通过，未提交
+ResourceStatusModels,create,create_factory_modeling_object,,"initStatusCodes,name",,,initStatusCodes=NamedObjectRef,2,0,本地通过，未提交
+SPCChartDefs,create,create_catalog_item,,"chartVariable,name,spcChartDisplayOption",,,,3,0,本地通过，未提交
+SPCConnections,create,create_catalog_item,password_secret,"dsn,name,username",,,,4,0,本地通过，未提交
+SPCQueries,create,create_catalog_item,,"name,queryText",,,,2,0,本地通过，未提交
+ScaleStatusCodes,create,create_catalog_item,,"availability,name",,,,2,0,本地通过，未提交
+Scales,create,create_catalog_item,,"name,uom,workingRangeMax,workingRangeMin",,,uom=NamedObjectRef,4,0,本地通过，未提交
+ScheduledBusinessRules,create,create_catalog_item,,"executionContextId,executionContextType,name,onExecute",,,onExecute=NamedObjectRef,4,0,本地通过，未提交
+Sites,create,create_catalog_item,password_secret,"name,url,user",,,user=NamedObjectRef,4,0,本地通过，未提交
+SwitchingRules,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",,switchingRuleDetails 或 switchingRuleDetails-Expanded,"switchingRuleDetails(fromInspectionLevel,toInspectionLevel)","switchingRuleDetails.fromInspectionLevel=NamedObjectRef,switchingRuleDetails.toInspectionLevel=NamedObjectRef",3,2,本地通过，未提交
+SwitchingRules,create,create_catalog_item,,"name,revision",switchingRuleDetails 或 switchingRuleDetails-Expanded,"switchingRuleDetails(fromInspectionLevel,toInspectionLevel)","switchingRuleDetails.fromInspectionLevel=NamedObjectRef,switchingRuleDetails.toInspectionLevel=NamedObjectRef",3,2,本地通过，未提交
+TaskLists,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",executionMode,tasks 或 tasks-Expanded,"tasks(minIterations,name,sequence,taskType)",,4,4,本地通过，未提交
+TaskLists,create,create_catalog_item,,"executionMode,name,revision",tasks 或 tasks-Expanded,"tasks(minIterations,name,sequence,taskType)",,4,4,本地通过，未提交
+Terminals,create,create_catalog_item,,"ipAddress,name",,,,2,0,本地通过，未提交
+ThruputReqs,revise,revise_catalog_item,"name,revision,instance_id,expected_revision","maintenanceReason,qty,uom",,,"maintenanceReason=NamedObjectRef,uom=NamedObjectRef",5,0,本地通过，未提交
+ThruputReqs,create,create_catalog_item,,"maintenanceReason,name,qty,revision,uom",,,"maintenanceReason=NamedObjectRef,uom=NamedObjectRef",5,0,本地通过，未提交
+TrainingRecordStatuses,create,create_catalog_item,,"name,permission",,,,2,0,本地通过，未提交
+TrainingRequirements,revise,revise_catalog_item,"name,revision,instance_id,expected_revision",,trainers 或 trainers-Expanded,,trainers=NamedObjectRef,3,0,本地通过，未提交
+TrainingRequirements,create,create_catalog_item,,"name,revision",trainers 或 trainers-Expanded,,trainers=NamedObjectRef,3,0,本地通过，未提交
+UserQueries,create,create_catalog_item,,"name,queryText",,,,2,0,本地通过，未提交

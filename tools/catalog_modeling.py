@@ -6,6 +6,7 @@ from typing import Literal, get_args
 from core.catalog_reads import (ReadEntity, PROJECTED, ReasonMaintenance, REASON_MAINTENANCE,
                                 QualitySelection, QUALITY_SELECTIONS, FORM_PROJECTIONS)
 from core.http_client import request
+from core.modeling_requirements import supplied, write_requirements
 from core import maintenance_catalog as review
 from core.modeling_payload import normalize_modeling_payload
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
@@ -728,6 +729,11 @@ def _body(entity, fields, contract, *, require_fields=False, password_secret=Non
         _validate_execution_mode(payload)
         collection = 'eProcedureDetails' if entity in PROCEDURE_TASK_LIST else 'tasks'
         _validate_catalog_detail_rows(collection, payload, method, schema, schemas, max_rows=100)
+    elif entity in ('MasterRecipes', 'RecipeLists', 'TrainingRequirements') and not path.endswith('/RequestSelectionValues'):
+        if entity != 'TrainingRequirements':
+            _validate_execution_mode(payload)
+        for collection in collections:
+            _validate_catalog_detail_rows(collection, payload, method, schema, schemas, max_rows=100)
     elif entity in ROUTING_ENTITIES and not path.endswith('/RequestSelectionValues'):
         if entity == 'ProductionProcesses':
             _validate_execution_mode(payload)
@@ -768,7 +774,7 @@ def _body(entity, fields, contract, *, require_fields=False, password_secret=Non
     elif entity in facility.SERVICES and not path.endswith('/RequestSelectionValues'):
         _validate_facility_definition(entity, payload, method, schema, schemas)
     if require_fields and method in ('POST', 'PATCH'):
-        present = {key for key, value in payload.items() if value is not None}
+        present = supplied(payload)
         if password_secret is not None:
             present.add('password')
         elif entity == 'SPCConnections' and 'password' in schema.get('required', ()):
@@ -1314,7 +1320,7 @@ def _validate_catalog_detail_rows(collection, payload, method, schema, schemas, 
             continue
         if not isinstance(row, dict) or not row:
             raise ValueError(f'{collection} 新增行须填写业务字段。')
-        missing = required - {key for key, value in row.items() if value is not None}
+        missing = required - supplied(row)
         if missing:
             raise ValueError(f'{collection} 新增行缺少 ' + ', '.join(sorted(missing)))
         identity_field = {'checklist': 'checklistId', 'details': 'itemName'}.get(collection, 'name')
@@ -1381,6 +1387,14 @@ async def bind_modeling_procedures(payload, entity, references):
 
 
 async def _check_catalog_references(entity, payload, target=None):
+    if entity == 'Parts' and payload.get('product') is not None:
+        payload['product'] = await _resolve_catalog_reference(ReadContext(), 'Products', payload['product'])
+    if entity == 'TrainingRequirements':
+        trainers = _catalog_detail_values(payload, 'trainers')
+        ctx = ReadContext(2 * len(trainers))
+        for trainer in trainers:
+            trainer.update(await _resolve_catalog_reference(ctx, 'Employees', trainer))
+        return
     if entity in facility.REFERENCES:
         ctx = ReadContext()
         for field, catalog in facility.REFERENCES[entity].items():
@@ -1438,10 +1452,10 @@ async def _check_catalog_references(entity, payload, target=None):
     if entity in MAINTENANCE_ENTITIES:
         await _check_maintenance_references(entity, payload, target)
         return
-    if entity not in ROUTING_ENTITIES:
+    if entity != 'MasterRecipes' and entity not in ROUTING_ENTITIES:
         await _check_procedure_task_lists(entity, payload, target)
         return
-    collection = ROUTING_DETAILS[entity]
+    collection = 'eProcedureDetails' if entity == 'MasterRecipes' else ROUTING_DETAILS[entity]
     rows = list(payload.get(collection) or ())
     rows.extend(delta['value'] for delta in payload.get(collection + '-Expanded') or () if delta.get('value'))
     if entity in ('SchedulingRoutes', 'ERPRoutes'):
@@ -1454,6 +1468,8 @@ async def _check_catalog_references(entity, payload, target=None):
             (row, 'taskList', process_lists.get(row['taskList'].get('cdoTypeName'), 'ProcessLists'))
             for row in rows if isinstance(row.get('taskList'), dict)
         ]
+        if entity == 'MasterRecipes':
+            references.extend((row, 'spec', 'Specs') for row in rows)
     supplied = [(row, field, catalog) for row, field, catalog in references if row.get(field) is not None]
     ctx = ReadContext(2 * len(supplied))
     for row, field, catalog in supplied:
@@ -2061,6 +2077,8 @@ async def _expand_catalog_details(ctx, entity, base, fields, *, collection_read=
     identity_fields = ('InstanceID', 'Name', 'Revision') if entity in REVISIONED else ('InstanceID', 'Name')
     structural = {*EQUIPMENT_STRUCTURAL_DETAILS.get(entity, ()), *QUALITY_STRUCTURAL_DETAILS.get(entity, ()),
                   *ORDER_SHIPPING_STRUCTURAL_DETAILS.get(entity, ())}
+    if entity == 'TrainingRequirements':
+        structural.add('Trainers')
     if entity == 'TrainingReqGroups':
         structural.update(TRAINING_GROUP_DETAILS)
     if entity in site_policy.GROUP_MEMBERS or entity in ('UserQueryGroups', 'SPCChartDefGroups'):
@@ -2215,6 +2233,10 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             fields = {'name': 'Name', 'revision': 'Revision', 'executionMode': 'ExecutionMode',
                       'isRevOfRcd': 'IsRevOfRcd', 'prerequisiteTaskList': 'PrerequisiteTaskList',
                       'product': 'Product', 'description': 'Description', 'notes': 'Notes'}
+            if entity == 'Parts':
+                fields['partQty'] = 'PartQty'
+            if entity == 'ProcessTimers':
+                fields['timerType'] = 'TimerType'
             if entity in MAINTENANCE_ENTITIES:
                 fields.update(MAINTENANCE_READBACK_FIELDS)
             if entity in EQUIPMENT_ENTITIES:
@@ -2232,6 +2254,12 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                 actual = connection if entity == 'SPCConnections' else result['readback']
                 checks = _definition_readback_checks(entity, body, actual, originals or {})
                 if not result.get('readback_details_complete', True):
+                    result['readback_required'] = True
+            elif details and method in ('POST', 'PATCH'):
+                collections = DETAIL_COLLECTIONS[entity]
+                submitted = {k: v for k, v in body.items() if k.removesuffix('-Expanded') in collections}
+                checks.update(_definition_readback_checks(entity, submitted, result['readback'], {}))
+                if not result['readback_details_complete']:
                     result['readback_required'] = True
             if checks:
                 result['field_checks'] = checks
@@ -2504,6 +2532,13 @@ async def get_catalog_contract(
                     if key in _approval_write_fields(entity, method) and not schema.get('readOnly')
                 ]
                 out['detail_writable_fields'] = sorted(APPROVAL_DETAIL_FIELDS[entity])
+            if ((operation == 'create' and entity in WRITABLE_CATALOG_ENTITIES
+                 or operation == 'revise' and entity in get_args(RevisionEntity))
+                    and out.get('write_enabled', True) and out['schema'].get('required')):
+                out['write_requirements'] = write_requirements(
+                    out['schema'], schemas, operation, DELTA_COLLECTIONS.get(entity, ()),
+                    secret=entity in ('Sites', 'SPCConnections'),
+                )
             if operation in ('create', 'update', 'revise') and entity in DELTA_COLLECTIONS:
                 out['delta_fields'] = [
                     collection + '-Expanded' for collection in DELTA_COLLECTIONS[entity]
