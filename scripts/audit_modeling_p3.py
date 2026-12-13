@@ -181,6 +181,8 @@ class Mapper:
 
     def selection_blocked(self, entity, native=False):
         c = self.catalog
+        if c.identity_selection(entity, native):
+            return False
         return (entity in c.IDENTITY_ENTITIES or entity in c.READ_ONLY_NATIVE_CONTRACTS
                 or entity in ('SPCControls', 'SPCConnections') or (native and entity == 'Sites'))
 

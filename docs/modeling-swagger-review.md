@@ -1,5 +1,30 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-9 选择值与受限查询适配（2026-12-14）
+
+**50 项未映射查询中，本轮新增 19 项，余 31 项。** 对 50 项核对现场契约，使用带认证的进程内 MCP 对新增路径逐一验证。用 P5-6 Swagger 快照重新计算全部 3,836 项，只有下表前两行的映射发生变化。工具总数仍为 398。
+
+| 范围 | 项数 | 现场结果与处理 |
+| --- | ---: | --- |
+| 普通选择值 | 9 | 4 项有候选，5 项空候选 |
+| 原生维护选择值 | 10 | 4 项有候选，6 项空候选 |
+| 非持久化维护基类 | 9 | 既往 2424886。单独验证 9 个具体类型示例，7 项有候选，2 项为空，基类仍仅契约 |
+| 上下文不完整 | 15 | 9 个子记录引用、1 个通用引用、1 个班次时间范围、4 个无目标引用的安全服务。仅查契约 |
+| SPCControls | 5 | 列表和计数复现 400 / 2424886，未取详情或执行两条候选。实际控制项与图定义分开处理 |
+| RolePermissionses | 2 | 既往详情 Load 拒绝 13369354，维护契约要求 permissionType。本轮未执行权限候选 |
+
+普通与原生均支持 Employees、EmployeeGroups、Roles、ShopFloorSettingses、ESigMeanings、ESigRequirements、ESigRoleGroups、SetupAccesses、SPCConnections。另支持 Sites 原生候选。调用 `request_catalog_selection_values` 时用实体名，原生路径加 `maintenance=true`。以下示例读取员工候选。
+
+```json
+{"entity":"Employees","maintenance":true,"selection_values_expression":"ObjectToChange","fields":{}}
+```
+
+新增路径限空表单，不传写入必填字段或连接参数。返回行仅保留 Name 和 InstanceId。超长时按 next_offset 传 choice_offset，分页会重新读取，不能假设为固定快照。空候选仅验证响应结构。用 `get_catalog_contract` 查看 selection_enabled 和约束。遇到非持久化维护基类时，按 alternative 显式选择具体类型，例如 `{"entity":"Bills","concrete_entity":"BOMs","selection_values_expression":"ObjectToChange"}`。不会自动切换类型或重试。
+
+累计映射 2,226 / 3,836（58.03%），查询映射 1,404 / 1,435（97.84%）。沿用 P5-8 的历史验收结果，累计查询通过 1,188 / 1,404（84.62%），含 483 项空响应。映射不等于现场验收。未重新执行全部历史查询或任何写入。
+
+[50 项逐条结果](modeling-p5-9-review.csv) · [汇总](modeling-p5-9-summary.json) · [虚拟机核查说明](modeling-p5-9-vm-handoff.md) · [验收脚本](../scripts/validate_modeling_p5_9.py)
+
 ## P5-8 详情样本与权限复核（2026-12-14）
 
 **复查 217 项，新增通过 RecurringDateReqs 详情 1 项。** 在 P5-6 和 P5-7 的累计口径下，已映射查询通过数由 1,168 增至 1,169 / 1,385（84.40%），含 472 项空响应。P5-8 按详情操作计数，未重新统计此前已通过的列表和候选结果。优先处理记录由 229 项降至 228 项。

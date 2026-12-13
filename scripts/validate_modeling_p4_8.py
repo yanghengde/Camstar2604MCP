@@ -175,13 +175,16 @@ async def scan():
     mapper = audit.Mapper(tools)
     groups = p33.inventory()
     p33.verify_scope(mapper, groups)
+    for entity in catalog.IDENTITY_SELECTIONS:
+        groups.setdefault(entity, {})['selection_values'] = {'工具': 'request_catalog_selection_values'}
     async with httpx.AsyncClient(base_url=audit.CAMSTAR_BASE_URL.rstrip('/') + '/',
                                  headers=audit.get_headers(), timeout=20,
                                  trust_env=audit.CAMSTAR_TRUST_ENV, verify=False) as client:
         data = await audit.collect(client)
     reads = await p33.batch({g: ops for g, ops in groups.items() if any(a in p33.READS for a in ops)}, p33.reads)
     native = await p33.batch({r['分组']: True for r in audit.load_rows('modeling-p3-operations.csv')
-                              if r['判定'] == '原生入口' and r['动作'] == 'selection_values'}, native_probe)
+                              if r['判定'] == '原生入口' and r['动作'] == 'selection_values'}
+                             | {catalog.EntityService[e]: True for e in catalog.NATIVE_IDENTITY_SELECTIONS}, native_probe)
     return build(data, tools, reads, native)
 
 

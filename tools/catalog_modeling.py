@@ -154,6 +154,41 @@ READ_ONLY_NATIVE_CONTRACTS = {
        for name, (scope, note) in training_status.RECORD_CONTRACTS.items()},
 }
 IDENTITY_ENTITIES = frozenset(get_args(IdentityCatalog))
+IDENTITY_SELECTIONS = frozenset({
+    'Employees', 'EmployeeGroups', 'Roles', 'ESigMeanings', 'ESigRequirements',
+    'ESigRoleGroups', 'SetupAccesses', 'ShopFloorSettingses', 'SPCConnections',
+})
+NATIVE_IDENTITY_SELECTIONS = IDENTITY_SELECTIONS | {'Sites'}
+SELECTION_BASES = {
+    'ApplicationMaint': 'Applications', 'BillMaint': 'Bills',
+    'NamedDataObjectMaint': 'NamedDataObjectEntitySubEntities', 'ObjectGroupMaint': 'ObjectGroups',
+    'ProcessListMaint': 'ProcessLists', 'RevisionedObjectMaint': 'RevisionedObjectEntitySubEntities',
+    'UIProviderComponentMaint': 'UIProviderComponents', 'UserCodeMaint': 'UserCodes',
+    'UserCodeWithWMMaint': 'UserCodeWithWMs',
+}
+
+
+def identity_selection(entity, maintenance):
+    return entity in (NATIVE_IDENTITY_SELECTIONS if maintenance else IDENTITY_SELECTIONS)
+
+
+def _selection_scope(entity, maintenance, operation):
+    if operation != 'selection_values':
+        return {}
+    if identity_selection(entity, maintenance):
+        return {'selection_enabled': True, 'selection_scope': {
+            'selection_values_expression': 'ObjectToChange', 'fields': {}, 'columns': ['Name', 'InstanceId']}}
+    if entity in SELECTION_BASES:
+        base = SELECTION_BASES[entity]
+        return {'selection_enabled': False, 'alternative': {
+            'tool': 'request_catalog_selection_values', 'entity': base, 'maintenance': False,
+            'selection_values_expression': 'ObjectToChange', 'concrete_entities': catalog_reads.SUBTYPES[base]}}
+    if entity in ('SPCControls', 'RolePermissionses') or entity in READ_ONLY_NATIVE_CONTRACTS:
+        return {'selection_enabled': False, 'selection_reason': {
+            'RolePermissionses': '详情 Load 授权拒绝 13369354，权限类型与服务授权映射待核实。',
+            'SPCControls': spc.CONTROL_NOTE,
+        }.get(entity, '需核实父对象和记录上下文。')}
+    return {}
 PERSONNEL_ENTITIES = frozenset({'Employees', 'EmployeeGroups', 'Roles', 'RolePermissionses', 'ESigRequirements',
                                 'ESigRoleGroups', 'ESigMeanings'})
 IDENTITY_FIELDS = ('InstanceID', 'Name')
@@ -2601,7 +2636,8 @@ async def get_catalog_contract(
             service = native.MaintenanceService(entity, '', 'item')
             contract = json.loads(await native.get_contract(service, operation, keyed, key_format, schema_name))
             note = review.CONTRACT_ONLY.get(entity, '支持无上下文的 ObjectToChange 选择值。')
-            return raw_json({**contract, 'write_enabled': False, 'selection_enabled': entity in review.SELECTION_TYPES,
+            return raw_json({**contract, **_selection_scope(entity, True, operation),
+                             'write_enabled': False, 'selection_enabled': entity in review.SELECTION_TYPES,
                              'support_note': note + '维护更新与事件仅供查看契约。'})
         if entity in READ_ONLY_NATIVE_CONTRACTS:
             if operation not in native.ROUTES:
@@ -2609,16 +2645,21 @@ async def get_catalog_contract(
             scope, note = READ_ONLY_NATIVE_CONTRACTS[entity]
             service = native.MaintenanceService(entity, entity.removesuffix('Maint'), 'item')
             contract = await native.get_contract(service, operation, keyed, key_format, schema_name)
-            return raw_json({**json.loads(contract), 'write_enabled': False, 'scope': scope, 'support_note': note})
+            return raw_json({**json.loads(contract), **_selection_scope(entity, True, operation),
+                             'write_enabled': False, 'scope': scope, 'support_note': note})
         if maintenance:
             contract = await native.get_contract(_native_service(entity), operation, keyed, key_format, schema_name)
             if choices:
                 return raw_json({**json.loads(contract), 'concrete_entities': choices})
             if entity == 'SPCControls':
-                return raw_json({**json.loads(contract), 'write_enabled': False, 'support_note': spc.CONTROL_NOTE})
+                return raw_json({**json.loads(contract), **_selection_scope(entity, True, operation),
+                                 'write_enabled': False, 'support_note': spc.CONTROL_NOTE})
+            if operation == 'selection_values':
+                return raw_json({**json.loads(contract), **_selection_scope(entity, True, operation)})
             return contract
         method, path, op, schemas = await _contract(entity, operation, key_format)
         out = {'method': method, 'path': path, 'parameters': op.get('parameters', [])}
+        out.update(_selection_scope(entity, False, operation))
         if supported and key_format == 'path':
             out['preflight_supported'] = True
             if entity in write_checks.WRITE_TYPES:
@@ -2644,6 +2685,8 @@ async def get_catalog_contract(
             out.update(write_enabled=False, support_note=quality_modeling.BASE_READ_ERROR)
         if entity == 'SPCControls':
             out.update(write_enabled=False, support_note=spc.CONTROL_NOTE)
+            if operation in ('list', 'get', 'count'):
+                out['read_enabled'] = False
         if entity == 'SPCConnections' and operation in ('create', 'update'):
             out['password_source'] = '使用目录工具参数 password_secret 选择服务端 SPC 口令别名。'
         if entity in site_policy.NUMBERING and operation in ('create', 'update'):
@@ -2788,17 +2831,23 @@ def _check_form_selection(raw, entity, expression):
     raise ValueError(f'{entity} 未返回 {expression} 的选择值列表。')
 
 
-async def _maintenance_choices(entity):
+async def _maintenance_choices(entity, *, identity=False, maintenance=True, offset=0):
     method, suffix = native.ROUTES['selection_values']
     path = f'/api/{entity}{suffix}'
     op, schemas = await native.read_operation_contract(entity, method, path)
     schema = native.request_body_schema(op, schemas, method, path)
     target = schema.get('properties', {}).get('objectToChange', {})
     params = {'selectionValuesExpression': 'ObjectToChange'}
-    if (schema.get('required') or target.get('$ref') != '#/components/schemas/' + review.SELECTION_TYPES[entity]
+    reference = 'NamedObjectRef' if identity else review.SELECTION_TYPES[entity]
+    # Ordinary forms share required fields with writes. Only the tested empty selection is allowed.
+    required = set() if maintenance else (
+        {'dsn', 'name', 'password', 'username'} if entity == 'SPCConnections' else {'name'})
+    if (set(schema.get('required', [])) != required or target.get('$ref') != '#/components/schemas/' + reference
             or not any(p.get('name') in params and p.get('in') == 'query' for p in op.get('parameters', []))):
         raise ValueError('维护选择值契约已变化，请重新核对表单上下文。')
     raw = await request(method, path, body={}, params=params, response_formatter=raw_json)
+    if identity:
+        return catalog_reads.choice_page(catalog_reads.identity_choices(raw), offset)
     try:
         data = json.loads(raw)
     except (ValueError, TypeError):
@@ -2811,12 +2860,19 @@ async def request_catalog_selection_values(
     entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService,
     selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
-    concrete_entity: str | None = None,
+    concrete_entity: str | None = None, choice_offset: int = 0,
 ) -> str:
-    """可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。直接使用维护服务名时须 maintenance=true、表达式 ObjectToChange、空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
+    """管理目录（不含 RolePermissionses）、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。直接使用维护服务名时须 maintenance=true、表达式 ObjectToChange、空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
         scoped = entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None
         entity = catalog_reads.read_entity(entity, concrete_entity, 'selection_values', maintenance)
+        if type(choice_offset) is not int or choice_offset < 0 or (choice_offset and not identity_selection(entity, maintenance)):
+            raise ValueError('choice_offset 仅支持身份候选分页，须为非负整数。')
+        if identity_selection(entity, maintenance):
+            if selection_values_expression != 'ObjectToChange' or fields not in (None, {}):
+                raise ValueError('仅支持 ObjectToChange 和空表单。')
+            group = EntityService[entity] if maintenance else entity
+            return await _maintenance_choices(group, identity=True, maintenance=maintenance, offset=choice_offset)
         if scoped and (selection_values_expression != 'ObjectToChange' or fields not in (None, {})):
             raise ValueError('此具体类型仅支持 ObjectToChange 和空表单。')
         if entity in review.REVIEW_SERVICES:

@@ -209,6 +209,25 @@ def selection_result(data, expression):
     return envelope if direct else {'ObjectChanges': envelope}
 
 
+def identity_choices(raw):
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError):
+        raise read_error('ObjectToChange', str(raw)) from None
+    page = next(iter(selection_result(data, 'ObjectToChange').values()))
+    for row in page['SelectionValuesEx']:
+        ids = [row[k] for k in ('InstanceId', 'InstanceID') if k in row]
+        if not ids or len(set(ids)) != 1:
+            raise ValueError('候选缺少唯一实例 ID。')
+        name = row['Name']
+        row.clear()
+        row.update(Name=name, InstanceId=ids[0])
+    result = {'ObjectToChange': page}
+    if _has_next_link(data) or page.get('RecordCount', 0) > len(page['SelectionValuesEx']):
+        result['complete'] = False
+    return result
+
+
 def choice_page(data, offset=0):
     """Preserve small responses and page identity columns within the normal text budget."""
     full = json.dumps(data, ensure_ascii=False, indent=2)
@@ -225,7 +244,7 @@ def choice_page(data, offset=0):
         return json.dumps({'error': '候选偏移量超出当前响应。', 'complete': False}, ensure_ascii=False)
     page = [{k: v for k, v in row.items() if k in ('Name', 'InstanceId', 'InstanceID', 'Revision')}
             for row in rows[offset:offset + 100]]
-    server_complete = total == len(rows) and not _has_next_link(data)
+    server_complete = total == len(rows) and not _has_next_link(data) and data.get('complete') is not False
     while page or not rows:
         end = offset + len(page)
         output = {key: {'SelectionValuesEx': page, 'RecordCount': total, 'RowCount': len(page)},

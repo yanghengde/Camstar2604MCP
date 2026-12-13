@@ -1,0 +1,51 @@
+﻿分组,归一化操作,原映射,当前映射,entity,maintenance,引用类型,表单必填字段,原操作结果,具体类型示例,独立候选结果
+ApplicationMaint,POST /api/ApplicationMaint/RequestSelectionValues,仅契约,仅契约,ApplicationMaint,True,NamedObjectRef,,非持久化基类,ChangeMgtApplications,空候选
+AssignedMaintReqMaint,POST /api/AssignedMaintReqMaint/RequestSelectionValues,仅契约,仅契约,AssignedMaintReqMaint,True,SubentityRef,maintenanceReq,上下文待核实,,
+BillMaint,POST /api/BillMaint/RequestSelectionValues,仅契约,仅契约,BillMaint,True,RevisionedObjectRef,,非持久化基类,BOMs,有候选
+DelegationTaskMaint,POST /api/DelegationTaskMaint/RequestSelectionValues,仅契约,仅契约,DelegationTaskMaint,True,SubentityRef,,上下文待核实,,
+ESigMeaningMaint,POST /api/ESigMeaningMaint/RequestSelectionValues,受限,原生入口,ESigMeanings,True,NamedObjectRef,,空候选,,
+ESigMeanings,POST /api/ESigMeanings/RequestSelectionValues,受限,参数匹配,ESigMeanings,False,NamedObjectRef,name,空候选,,
+ESigRequirementMaint,POST /api/ESigRequirementMaint/RequestSelectionValues,受限,原生入口,ESigRequirements,True,NamedObjectRef,,空候选,,
+ESigRequirements,POST /api/ESigRequirements/RequestSelectionValues,受限,参数匹配,ESigRequirements,False,NamedObjectRef,name,空候选,,
+ESigRoleGroupMaint,POST /api/ESigRoleGroupMaint/RequestSelectionValues,受限,原生入口,ESigRoleGroups,True,NamedObjectRef,,空候选,,
+ESigRoleGroups,POST /api/ESigRoleGroups/RequestSelectionValues,受限,参数匹配,ESigRoleGroups,False,NamedObjectRef,name,空候选,,
+EmployeeGroupMaint,POST /api/EmployeeGroupMaint/RequestSelectionValues,受限,原生入口,EmployeeGroups,True,NamedObjectRef,,有候选,,
+EmployeeGroups,POST /api/EmployeeGroups/RequestSelectionValues,受限,参数匹配,EmployeeGroups,False,NamedObjectRef,name,有候选,,
+EmployeeMaint,POST /api/EmployeeMaint/RequestSelectionValues,受限,原生入口,Employees,True,NamedObjectRef,,有候选,,
+EmployeeRoleMaint,POST /api/EmployeeRoleMaint/RequestSelectionValues,仅契约,仅契约,EmployeeRoleMaint,True,SubentityRef,"parentDataObject,role",上下文待核实,,
+Employees,POST /api/Employees/RequestSelectionValues,受限,参数匹配,Employees,False,NamedObjectRef,name,有候选,,
+MaintClassMaintReqMaint,POST /api/MaintClassMaintReqMaint/RequestSelectionValues,仅契约,仅契约,MaintClassMaintReqMaint,True,SubentityRef,maintenanceReq,上下文待核实,,
+Maintenance,POST /api/Maintenance/RequestSelectionValues,仅契约,仅契约,Maintenance,True,BaseObjectRef,,上下文待核实,,
+MfgCalendarUpdateCalShiftMaint,POST /api/MfgCalendarUpdateCalShiftMaint/RequestSelectionValues,仅契约,仅契约,MfgCalendarUpdateCalShiftMaint,True,NamedObjectRef,"shiftEnd,shiftStart",上下文待核实,,
+NamedDataObjectMaint,POST /api/NamedDataObjectMaint/RequestSelectionValues,仅契约,仅契约,NamedDataObjectMaint,True,NamedObjectRef,,非持久化基类,ActionCategories,有候选
+ObjectGroupMaint,POST /api/ObjectGroupMaint/RequestSelectionValues,仅契约,仅契约,ObjectGroupMaint,True,NamedObjectRef,,非持久化基类,FailureModeGroups,有候选
+ProcessListMaint,POST /api/ProcessListMaint/RequestSelectionValues,仅契约,仅契约,ProcessListMaint,True,RevisionedObjectRef,,非持久化基类,TaskLists,空候选
+ResourceMaintReqMaint,POST /api/ResourceMaintReqMaint/RequestSelectionValues,仅契约,仅契约,ResourceMaintReqMaint,True,SubentityRef,maintenanceReq,上下文待核实,,
+RevisionedObjectMaint,POST /api/RevisionedObjectMaint/RequestSelectionValues,仅契约,仅契约,RevisionedObjectMaint,True,RevisionedObjectRef,,非持久化基类,ProcessTimers,有候选
+RoleMaint,POST /api/RoleMaint/RequestSelectionValues,受限,原生入口,Roles,True,NamedObjectRef,,有候选,,
+RolePermissionsMaint,POST /api/RolePermissionsMaint/RequestSelectionValues,受限,受限,RolePermissionses,True,NamedObjectRef,"objectToChange,permissionType",权限映射待核实,,
+RolePermissionses,POST /api/RolePermissionses/RequestSelectionValues,受限,受限,RolePermissionses,False,NamedObjectRef,name,权限映射待核实,,
+Roles,POST /api/Roles/RequestSelectionValues,受限,参数匹配,Roles,False,NamedObjectRef,name,有候选,,
+SPCConnectionMaint,POST /api/SPCConnectionMaint/RequestSelectionValues,受限,原生入口,SPCConnections,True,NamedObjectRef,,空候选,,
+SPCConnections,POST /api/SPCConnections/RequestSelectionValues,受限,参数匹配,SPCConnections,False,NamedObjectRef,"dsn,name,password,username",空候选,,
+SPCControlMaint,POST /api/SPCControlMaint/RequestSelectionValues,受限,受限,SPCControls,True,NamedObjectRef,,SPC 基类受限,,
+SPCControls,GET /api/SPCControls,受限,受限,SPCControls,False,,,SPC 基类受限,,
+SPCControls,GET /api/SPCControls/{key},受限,受限,SPCControls,False,,,SPC 基类受限,,
+SPCControls,GET /api/SPCControls/$count,受限,受限,SPCControls,False,,,SPC 基类受限,,
+SPCControls,POST /api/SPCControls/RequestSelectionValues,受限,受限,SPCControls,False,NamedObjectRef,name,SPC 基类受限,,
+SetupAccessMaint,POST /api/SetupAccessMaint/RequestSelectionValues,受限,原生入口,SetupAccesses,True,NamedObjectRef,,空候选,,
+SetupAccesses,POST /api/SetupAccesses/RequestSelectionValues,受限,参数匹配,SetupAccesses,False,NamedObjectRef,name,空候选,,
+ShopFloorSettingsMaint,POST /api/ShopFloorSettingsMaint/RequestSelectionValues,受限,原生入口,ShopFloorSettingses,True,NamedObjectRef,,有候选,,
+ShopFloorSettingses,POST /api/ShopFloorSettingses/RequestSelectionValues,受限,参数匹配,ShopFloorSettingses,False,NamedObjectRef,name,有候选,,
+SiteMaint,POST /api/SiteMaint/RequestSelectionValues,受限,原生入口,Sites,True,NamedObjectRef,,空候选,,
+SubentityMaintenance,POST /api/SubentityMaintenance/RequestSelectionValues,仅契约,仅契约,SubentityMaintenance,True,SubentityRef,,上下文待核实,,
+TrainingRecordMaint,POST /api/TrainingRecordMaint/RequestSelectionValues,仅契约,仅契约,TrainingRecordMaint,True,SubentityRef,"parentDataObject,trainingRequirement",上下文待核实,,
+UIPersonalizationMaint,POST /api/UIPersonalizationMaint/RequestSelectionValues,仅契约,仅契约,UIPersonalizationMaint,True,SubentityRef,,上下文待核实,,
+UIProviderComponentMaint,POST /api/UIProviderComponentMaint/RequestSelectionValues,仅契约,仅契约,UIProviderComponentMaint,True,NamedObjectRef,,非持久化基类,UIPageFlows,有候选
+UserCodeMaint,POST /api/UserCodeMaint/RequestSelectionValues,仅契约,仅契约,UserCodeMaint,True,NamedObjectRef,,非持久化基类,CarrierStatusCodes,有候选
+UserCodeWithWMMaint,POST /api/UserCodeWithWMMaint/RequestSelectionValues,仅契约,仅契约,UserCodeWithWMMaint,True,NamedObjectRef,,非持久化基类,Owners,有候选
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/RequestSelectionValues,仅契约,仅契约,V4_InstanceSecurity,True,,,上下文待核实,,
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/RequestSelectionValues,仅契约,仅契约,V4_ObjectTypeSecurity,True,,,上下文待核实,,
+V4_Security,POST /api/V4_Security/RequestSelectionValues,仅契约,仅契约,V4_Security,True,,,上下文待核实,,
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/RequestSelectionValues,仅契约,仅契约,V4_ServiceSecurity,True,,,上下文待核实,,
+WIPMsgMaint,POST /api/WIPMsgMaint/RequestSelectionValues,仅契约,仅契约,WIPMsgMaint,True,SubentityRef,,上下文待核实,,
