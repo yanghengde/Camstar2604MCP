@@ -1,0 +1,10 @@
+﻿实体,操作,选择字段,HTTP,状态,MES错误码,服务显示名,开始UTC,完成UTC,客户端X-Request-ID,响应关联号
+DateReqs,list,"InstanceID,Name,Revision",200,sample_found,,,2026-12-13T13:02:52.219327+00:00,2026-12-13T13:02:52.448249+00:00,915601f9-b429-483f-b4f9-9694e8a156df,
+DateReqs,get,"InstanceID,Name,Revision",200,identity_verified,,,2026-12-13T13:02:52.448322+00:00,2026-12-13T13:02:52.473474+00:00,e65bf24a-e174-4e8a-babe-7fbc35a26eb6,
+RecurringDateReqs,list,"InstanceID,Name,Revision",200,no_sample,,,2026-12-13T13:02:52.473575+00:00,2026-12-13T13:02:52.587181+00:00,454e824d-90ca-4c2a-9977-06d77dcf0587,
+ThruputReqs,list,"InstanceID,Name,Revision",200,no_sample,,,2026-12-13T13:02:52.587251+00:00,2026-12-13T13:02:52.731826+00:00,fa9fe7eb-b8a3-4d6d-ab0e-18daba39ddbc,
+FTPTransports,list,"InstanceID,Name",200,no_sample,,,2026-12-13T13:02:52.731919+00:00,2026-12-13T13:02:52.834970+00:00,19182e55-2ec9-4cab-9741-94071d92fc3b,
+MSMQTransports,list,"InstanceID,Name",200,no_sample,,,2026-12-13T13:02:52.835079+00:00,2026-12-13T13:02:52.934268+00:00,d3f62b47-51f6-4d54-a4f3-b7f4071e3b2b,
+SMTPTransports,list,"InstanceID,Name",200,sample_found,,,2026-12-13T13:02:52.934309+00:00,2026-12-13T13:02:53.035683+00:00,f1e9180c-ea6d-4b01-803f-e432c0633708,
+SMTPTransports,get,"InstanceID,Name",200,identity_verified,,,2026-12-13T13:02:53.035752+00:00,2026-12-13T13:02:53.053426+00:00,e6b92c28-67fe-47f9-8935-ae3f529c5e0c,
+WebServiceTransports,list,"InstanceID,Name",200,no_sample,,,2026-12-13T13:02:53.053493+00:00,2026-12-13T13:02:53.153151+00:00,d97a2688-48e0-4ef9-9077-68eb85802af3,

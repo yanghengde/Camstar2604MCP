@@ -2,7 +2,7 @@
 
 ## P5-4 服务权限排查与虚拟机交接（2026-12-13）
 
-**本轮定位到 3 个按 ID 读取详情时被拒绝的维护服务。** 同一连接下，列表均有样本，最小身份字段详情均返回 HTTP 400 和 MES 13369354。尚需在虚拟机核实实际登录身份、有效角色和服务授权。未修改 MES 权限或提交业务写入。
+**已定位 3 个按 ID 读取详情时被拒绝的维护服务。** 初次检查时列表均有样本，最小身份字段详情均返回 HTTP 400 和 MES 13369354。第二轮已确认员工映射，服务授权映射及组织生效范围待核实。未修改 MES 权限或提交业务写入。
 
 | 实体 | MES 返回的服务名 | 当前影响 |
 |---|---|---|
@@ -12,7 +12,31 @@
 
 将 [虚拟机操作单](modeling-p5-4-vm-handoff.md) 全文转交给虚拟机内 ChatGPT。初次 [请求证据](modeling-p5-4-review.csv) 中的请求号由客户端生成。服务端未返回可核实的关联号。后续涉及本机修复时，沿用独立操作单，包含复现条件、现场证据、待核实事项、变更范围、验收、回退和脱敏回传要求。
 
-收到回传后运行 `python scripts/validate_modeling_p5_4.py` 更新 CSV。对每个 `identity_verified` 的实体再用原 MCP 身份调用 `get_catalog_item` 验证常规字段。对 RolePermissionses 分别重跑创建、修改和删除的只读预查。仅当原身份复验通过，才关闭对应读取问题。写入权限另行验证。
+### 虚拟机首轮回传复核
+
+虚拟机报告显示 API 10.6.0.0 在调用下列服务的 Load 时收到 13369354。下表按北京时间将回传的 Windows 应用事件（.NET Runtime，事件 ID 1000）与原始 CSV 对照。三个事件均落在各自客户端请求区间内。IIS 没有记录 X-Request-ID，关联依据为时间、请求顺序、路径、字段与错误内容。
+
+| 服务 | 应用事件记录号 | 事件时间 | 客户端区间 |
+|---|---|---|---|
+| DataTransportMaint | 31749、31750 | 20:18:12.858 | 20:18:12.846453–12.860310 |
+| MaintenanceReqMaint | 31751、31752 | 20:18:12.987 | 20:18:12.974535–12.989596 |
+| RolePermissionsMaint | 31753、31754 | 20:18:13.140 | 20:18:13.126929–13.143589 |
+
+首轮未改权限。按 [第二轮只读操作单](modeling-p5-4-vm-access-review.md) 核实员工映射、组织、有效角色及模式隔离。经批准修复后，先保留初次 CSV，再运行 `python scripts/validate_modeling_p5_4.py` 更新 CSV。对每个 `identity_verified` 的实体再用原 MCP 身份调用 `get_catalog_item` 验证常规字段。对 RolePermissionses 分别重跑创建、修改和删除的只读预查。仅当原身份复验通过，才关闭对应读取问题。写入权限另行验证。
+
+### 第二轮权限核查与派生类型复验
+
+虚拟机已核实 API-U1 与 MES-E1 对应同一员工。11 个角色的 Modeling 列表未见三项同名权限。Modeling Advanced 仅查 R3、R11，Security Administration 仅查 R2、R3、R11。未找到同名条目不能证明服务不可授权。R2、R3、R11 均为共享角色，不建议改动。R2 的 Role Maint 权限不能证明 RolePermissionsMaint 也已授权。请求组织、传播状态及 Load 对应访问模式仍未知。
+
+工作区确认当前登录名已显式配置，与项目默认登录名一致。现有资料无法证明此账号已被指定为测试身份。2026-12-13 北京时间 21:02:52–21:02:53 用当前连接运行 `python scripts/validate_modeling_p5_4.py --derived`，共 9 次 GET。七个集合均返回 200，详见 [独立复验记录](modeling-p5-4-derived.csv)。未覆盖初次 CSV。
+
+| 实际具体类型 | 身份字段验证 |
+|---|---|
+| DateReqs | 按 ID 读取 200，ID、名称、版本一致 |
+| SMTPTransports | 按 ID 读取 200，ID、名称一致，未请求连接参数 |
+| RecurringDateReqs、ThruputReqs、FTPTransports、MSMQTransports、WebServiceTransports | 无可见样本，详情未验证 |
+
+具体业务明确时优先指定实际类型。两条成功记录不代表基类权限已修复，也无法证明写入可用。保留三项原有限制，按 [第三轮只读操作单](modeling-p5-4-vm-metadata.md) 核实安全元数据。
 
 ## P5-3 具体持久化类型写入路径适配（2026-12-13）
 

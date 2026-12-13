@@ -12,6 +12,14 @@ from tools.production_reporting import identifier
 # Explicitly reviewed read routes. No lookup by untrusted type name or implicit fan-out.
 SUBTYPES = json.loads((Path(__file__).resolve().parents[1] / 'core' / 'catalog_subtypes.json').read_text(encoding='utf8'))
 MAINTENANCE_BASES = {'JobControls', 'ProcessObjectTemplates', 'ProductionProcesses'}
+# These two bases have restricted Load access. Only an explicit child selection
+# can use the identity projection, never a retry after a denied base request.
+IDENTITY_TYPES = {
+    'MaintenanceReqs': ('DateReqs', 'RecurringDateReqs', 'ThruputReqs'),
+    'DataTransports': ('FTPTransports', 'MSMQTransports', 'SMTPTransports', 'WebServiceTransports'),
+}
+IDENTITY_CHILDREN = frozenset(child for group in IDENTITY_TYPES.values() for child in group)
+IDENTITY_VERSIONED = VERSIONED | set(IDENTITY_TYPES['MaintenanceReqs'])
 SERVICE_LABELS = {
     'DataTransports': 'Data Transport Maintenance',
     'MaintenanceReqs': 'Maintenance Req Maint',
@@ -30,7 +38,8 @@ def children(entity, action, maintenance=False):
         return []
     if maintenance and (action != 'selection_values' or entity not in MAINTENANCE_BASES):
         return []
-    return [name for name in SUBTYPES.get(entity, ()) if not (action == 'get' and name == 'BOMs')]
+    types = IDENTITY_TYPES.get(entity, SUBTYPES.get(entity, ()))
+    return [name for name in types if not (action == 'get' and name == 'BOMs')]
 
 
 def read_entity(entity, concrete, action, maintenance=False):
@@ -114,7 +123,7 @@ def filters(entity, name, revision):
     if name.strip():
         result['Name'] = name.strip()
     if revision is not None:
-        if entity not in VERSIONED or not revision.strip():
+        if entity not in IDENTITY_VERSIONED or not revision.strip():
             raise ValueError('仅版本化目录可按非空版本筛选。')
         result['Revision'] = revision.strip()
     return result
@@ -129,7 +138,7 @@ async def read(ctx, entity, params, key=None):
 
 def read_error(entity, message):
     # Never echo an upstream error body, URL or connection details.
-    if entity in SERVICE_LABELS and (issue := problem(entity, 'get', message)):
+    if (entity in SERVICE_LABELS or entity in IDENTITY_CHILDREN) and (issue := problem(entity, 'get', message)):
         return ReadIssue(issue)
     status = re.match(r'❌ HTTP (\d{3})\b', message)
     if status and status[1] == '400':
@@ -212,10 +221,16 @@ def project(row, selected, expected):
     return {k: row[k] for k in selected}
 
 
-async def page(ctx, entity, expected, offset, limit):
+def identity_fields(entity):
+    if entity not in IDENTITY_CHILDREN:
+        raise ValueError('未开放该具体类型的身份查询。')
+    return ('InstanceID', 'Name', 'Revision') if entity in IDENTITY_VERSIONED else ('InstanceID', 'Name')
+
+
+async def page(ctx, entity, expected, offset, limit, *, identity_only=False):
     if type(offset) is not int or type(limit) is not int or offset < 0 or not 1 <= limit <= 100:
         raise ValueError('limit 应为 1..100，offset >= 0。')
-    selected = fields(entity)
+    selected = identity_fields(entity) if identity_only else fields(entity)
     params = {'$select': ','.join(selected), '$orderby': 'Name,InstanceID', '$top': limit + 1, '$skip': offset}
     if expected:
         params['$filter'] = ' and '.join(k + " eq '" + v.replace("'", "''") + "'" for k, v in expected.items())
@@ -234,14 +249,14 @@ async def page(ctx, entity, expected, offset, limit):
             'complete': not more and offset == 0, 'warnings': []}
 
 
-async def detail(entity, name, revision, instance_id):
-    selected = fields(entity, detail=True)
+async def detail(entity, name, revision, instance_id, *, identity_only=False):
+    selected = identity_fields(entity) if identity_only else fields(entity, detail=True)
     expected = filters(entity, name, revision)
     ctx = ReadContext(2)
     if instance_id is None:
-        if 'Name' not in expected or (entity in VERSIONED and 'Revision' not in expected):
+        if 'Name' not in expected or (entity in IDENTITY_VERSIONED and 'Revision' not in expected):
             raise ValueError('请提供实例 ID 或唯一名称，版本化对象须同时指定版本。')
-        result = await page(ctx, entity, expected, 0, 1)
+        result = await page(ctx, entity, expected, 0, 1, identity_only=identity_only)
         if not result['complete'] or len(result['rows']) != 1:
             raise ValueError('未唯一定位目录对象，请核对名称、版本或实例 ID。')
         instance_id = result['rows'][0]['InstanceID']

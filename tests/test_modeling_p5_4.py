@@ -76,3 +76,28 @@ def test_audit(monkeypatch, case, expected):
     assert len(rows) == (3 if case in ('bad_id', 'empty') else 6)
     assert sum(r[4] == expected for r in rows) == 3
     assert ID not in str(rows) and 'private' not in str(rows)
+
+
+def test_derived_audit_only_reads_concrete_identities(monkeypatch):
+    calls = []
+
+    async def get(method, route, *, params, request_evidence, response_formatter):
+        assert method == 'GET'
+        entity = route.split('/')[2]
+        calls.append(route)
+        row = dict(InstanceID=ID, Name='private')
+        if entity in catalog.MAINTENANCE_REQUIREMENTS:
+            row['Revision'] = 'A'
+        assert params['$select'] == ','.join(row)
+        request_evidence.update(http_status=200)
+        if route.endswith('/' + ID):
+            return json.dumps(row)
+        assert params['$top'] == 1
+        return json.dumps({'value': [row]})
+
+    monkeypatch.setattr(audit, 'request', get)
+    results = asyncio.run(audit.review(derived=True))
+    expected = catalog.MAINTENANCE_REQUIREMENTS | {'FTPTransports', 'MSMQTransports', 'SMTPTransports', 'WebServiceTransports'}
+    assert len(calls) == len(results) == 14
+    assert {r[0] for r in results if r[4] == 'identity_verified'} == expected
+    assert ID not in str(results) and 'private' not in str(results)
