@@ -36,13 +36,14 @@ async def package_impact(entity, read_detail):
         if not detail.get('complete') or _has_next_link(row) or not row.get('Name'):
             raise ValueError('目标不完整。')
         target = {k: row[k] for k in ('InstanceID', 'Name', 'Revision') if k in row}
-        return target, await package_counts(target['InstanceID'])
+        state = {k: row[k] for k in ('IsRevOfRcd', 'IsFrozen', 'InstanceLocked') if k in row}
+        return target, state, await package_counts(target['InstanceID'])
 
     try:
-        target, counts = await snapshot()
-        if await snapshot() != (target, counts):
+        target, state, counts = await snapshot()
+        if await snapshot() != (target, state, counts):
             raise ValueError('检查期间数据变化。')
-        result.update(complete=True, target=target, counts=counts,
+        result.update(complete=True, target=target, counts=counts, lifecycle_state=state,
                       status='records_found' if any(counts.values()) else 'no_findings_in_scope')
     except (KeyError, TypeError, ValueError, AttributeError, OSError):
         result['error'] = '未能稳定核实对象身份、变更包明细或锁记录，不能推断无关联。'

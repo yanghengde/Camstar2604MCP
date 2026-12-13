@@ -48,6 +48,10 @@ async def read_operation_contract(group, method, path):
         op = doc['paths'][path][method.lower()]
         if not isinstance(op, dict):
             raise TypeError
+        if group == 'ProcessTimerMaint' and path.endswith('/PerformEvent'):
+            names = re.findall(r'\b(?:Freeze|UnFreeze|AssignChangePackage|RemoveChangePackages)\b',
+                               doc.get('info', {}).get('description', ''))
+            op = {**op, 'declared_lifecycle_events': sorted(set(names))}
         return op, doc.get('components', {}).get('schemas', {})
     except (ValueError, KeyError, TypeError, AttributeError):
         raise ValueError(f'现场 Swagger 无法确认 {method} {path}。') from None
@@ -147,6 +151,8 @@ def _acknowledged(response, method):
 
 async def invoke(service, operation, payload, instance_id=None, expected_name=None, expected_revision=None,
                  key_format='path', selection_values_expression=None):
+    if service.name == 'ProcessTimerMaint' and operation != 'selection_values':
+        return _error('ProcessTimerMaint 原生写入仅供核对契约，事件目标绑定尚未验证。')
     try:
         method, template = _route(service, operation, instance_id, key_format)
         op, schema, schemas = await _contract(service, method, template)
@@ -213,8 +219,13 @@ async def get_contract(service, operation, keyed, key_format, schema_name):
         use_key = operation == 'update' or (keyed and operation != 'selection_values')
         method, path = _route(service, operation, '0' * 16 if use_key else None, key_format)
         op, schema, schemas = await _contract(service, method, path)
-        return raw_json({'method': method, 'path': path, 'parameters': op.get('parameters', []),
-                         'schema': schemas[schema_name] if schema_name else schema})
+        result = {'method': method, 'path': path, 'parameters': op.get('parameters', []),
+                  'schema': schemas[schema_name] if schema_name else schema}
+        if service.name == 'ProcessTimerMaint' and operation != 'selection_values':
+            result.update(write_enabled=False, support_note='原生事件目标绑定尚未验证。切换 ROR 使用 revise_catalog_item。')
+            if operation == 'perform_event':
+                result['declared_lifecycle_events'] = op.get('declared_lifecycle_events', [])
+        return raw_json(result)
     except (TypeError, KeyError, ValueError) as exc:
         return _error(exc)
 

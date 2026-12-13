@@ -1,5 +1,24 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P4-5 版本切换、冻结与变更包（2026-12-13）
+
+**ROR 往返切换通过，冻结现场验收未通过。** 隔离环境中的 ProcessTimers 测试对象 `P44-MCP-20261213-TIMER` 已恢复 A 为当前版本。客户端时间为 UTC+8。
+
+| 时间 | 操作 | 结果 |
+|---|---|---|
+| 19:07:35 | revise_catalog_item 切换至 B | 单次提交。按实例、版本和 UseROR 确认 B 为当前版。 |
+| 19:07:36 | 切回 A | 单次提交。A 已恢复，B 为非当前版。 |
+| 19:09:11 | B 版 Freeze | 单次提交返回 HTTP 400，错误码 13500645，保留 unknown。未重发。 |
+| 回查 | 按原实例指纹核实 A、B | 两版均未冻结、未锁定，MinTime 分别为 1、2，变更包明细和锁记录均为 0。未执行 UnFreeze。 |
+
+本次 Freeze 请求使用 `POST /api/ProcessTimerMaint/{key}/PerformEvent`，路径传入 B 的实例 ID，请求体只传事件。错误详情提示找不到名为 `21` 的计时器的当前版本，与指定名称不符。原因尚未确认。应按时间、路径和错误码核对服务端日志及路径键、ObjectToChange 的解析。未使用其他路径或协议再次提交。
+
+通过 `get_catalog_contract(entity="ProcessTimers", operation="perform_event", maintenance=true)` 可见声明事件，原生写入保持关闭。普通实体升版和切换 ROR 仍使用 revise_catalog_item。变更包仅做只读检查及离线验证。change_package_impact 在两次读取之间比对身份、版本标记、冻结与锁定状态、变更包及锁计数，发生变化时返回 unknown。
+
+运行 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p4_5.py` 可复查恢复状态，并在本地构造带显式 objectToChange 的冻结、解冻、关联、移除请求。脚本不提交事件。通过请求校验无法证明服务端绑定成功。
+
+[验收记录](modeling-p4-5-review.json) · [只读复验](../scripts/validate_modeling_p4_5.py) · [回归测试](../tests/test_modeling_p4_5.py)
+
 ## P4-4 现场创建与升版（2026-12-13）
 
 **ProcessTimers 的创建、升版和回读已通过现场验收。** 在隔离 MES 保留 `P44-MCP-20261213-TIMER` 两个版本。提交前按名称查询无冲突。通过 create_catalog_item 创建 A 后，核对其为当前版、未冻结且未锁定，变更包明细与锁记录均为 0，再调用 revise_catalog_item 创建 B。两个操作各提交一次，无重发。时间为 UTC+8。
