@@ -1,0 +1,94 @@
+{
+  "checked_utc": "2026-12-13T11:24:00+00:00",
+  "name": "P44-MCP-20261213-TIMER",
+  "timer_state": {
+    "A": {
+      "IsRevOfRcd": true,
+      "TimerType": 1,
+      "MinTime": 1,
+      "PackageRows": 0,
+      "LockRows": 0
+    },
+    "B": {
+      "IsRevOfRcd": false,
+      "TimerType": 1,
+      "MinTime": 2,
+      "PackageRows": 0,
+      "LockRows": 0
+    }
+  },
+  "audit_headers": [
+    {
+      "revision": "A",
+      "action": "Add",
+      "at_utc": "2026-12-13T11:03:28.143+00:00",
+      "txn_id": "4000000000012b63",
+      "detail_rows": 6,
+      "guid_rows": 0
+    },
+    {
+      "revision": "B",
+      "action": "Add Revision",
+      "at_utc": "2026-12-13T11:03:41.160+00:00",
+      "txn_id": "4000000000012b64",
+      "detail_rows": 5,
+      "guid_rows": 0
+    },
+    {
+      "revision": "B",
+      "action": "Update",
+      "at_utc": "2026-12-13T11:07:35.763+00:00",
+      "txn_id": "4000000000012b66",
+      "detail_rows": 2,
+      "guid_rows": 0
+    },
+    {
+      "revision": "A",
+      "action": "Update",
+      "at_utc": "2026-12-13T11:07:36.743+00:00",
+      "txn_id": "4000000000012b67",
+      "detail_rows": 2,
+      "guid_rows": 0
+    },
+    {
+      "revision": "B",
+      "action": "Update",
+      "at_utc": "2026-12-13T11:14:03.963+00:00",
+      "txn_id": "4000000000012b69",
+      "detail_rows": 0,
+      "guid_rows": 0
+    },
+    {
+      "revision": "B",
+      "action": "Update",
+      "at_utc": "2026-12-13T11:14:04.293+00:00",
+      "txn_id": "4000000000012b6a",
+      "detail_rows": 0,
+      "guid_rows": 0
+    }
+  ],
+  "log_rows": {
+    "CLFErrorLog": 0,
+    "CLFTraceLog": 0
+  },
+  "window_seconds_each_side": 2,
+  "observations": [
+    {
+      "key_format": "path",
+      "client_time": "2026-12-13T19:13:46+08:00",
+      "nearby_txn_ids": [],
+      "request_attribution": "unverified"
+    },
+    {
+      "key_format": "odata",
+      "client_time": "2026-12-13T19:14:04+08:00",
+      "nearby_txn_ids": [
+        "4000000000012b69",
+        "4000000000012b6a"
+      ],
+      "request_attribution": "unverified"
+    }
+  ],
+  "server_binding_verified": false,
+  "event_requests_this_review": 0
+}

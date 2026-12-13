@@ -1,5 +1,31 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P4-7 服务端审计核验与事件追踪（2026-12-13）
+
+**已确认 B 版有两笔独立的 Update 审计记录，尚不能将它们归因于 P4-6 的 OData Load。** ProcessTimerMaint 原生写入继续关闭。P4-7 只复核既有证据，未再提交维护事件。下表时间为北京时间 UTC+8。
+
+| 客户端时间 | P4-6 请求 | 前后各 2 秒内，同一测试对象的审计记录 |
+|---|---|---|
+| 19:13:46 | 路径键 Load | 未发现匹配的审计头 |
+| 19:14:04 | OData 键 Load | 19:14:03.963，B 版 Update，事务 `4000000000012b69` |
+| 同一次请求的观察窗口 | OData 键 Load | 19:14:04.293，B 版 Update，事务 `4000000000012b6a` |
+
+### 证据与边界
+
+- 两次查询 ModelingAuditTrailHeader 均获得 6 条一致的审计头。按实例指纹、版本、对象类型与服务名核验，最近两笔均为原 B 版实例。它们间隔 330 毫秒，在 ModelingAuditTrail 中各有 0 条可见明细。此前 A、B 两次 ROR 切换各有 2 条明细。没有字段明细不足以证明没有写入。
+- 两笔事务在 ProcessedTxnGUID 中均无对应记录。检查 19:08–19:15 及对应 UTC 时间范围，CLFErrorLog 和 CLFTraceLog 均无可见记录。未取得应用或 IIS 跟踪日志，无法确认 HTTP 请求与事务的一一对应关系。观察窗口仅用于查找候选记录。
+- 对象 `P44-MCP-20261213-TIMER` 复查仍为 A 当前、B 非当前，MinTime 为 1 和 2，均未冻结或锁定，变更包及锁计数为 0。不能用当前值推断历史事件是否执行过。
+
+### 事件追踪
+
+目录、Spec 和 Operation 的原生普通及高级事件调用生成独立的 X-Request-ID。返回的 request_evidence 包含客户端请求 ID、UTC 起止时间、有响应时的 HTTP 状态码及格式合法的响应标识。该字段不保存凭据、Cookie 或报文正文。客户端 ID、服务端回传 ID、MES 事务号分别核对，回传同一个 ID 也不证明业务效果。仅当服务端日志记录了对应标识与实际目标、事务时，才能据此核对归属。此改动无法追溯补齐 P4-6 的请求标识。
+
+Load 继续按需确认的原生维护事件处理，不作为只读探测。遇到空回显或超时，使用原请求证据查日志和审计记录，不自动重发。
+
+[审计记录](modeling-p4-7-review.json) · [复验脚本](../scripts/validate_modeling_p4_7.py) · [回归测试](../tests/test_modeling_p4_7.py)
+
+运行 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p4_7.py` 输出复查结果。脚本只读取原实例、指定时段的审计记录和日志计数，不重放 Load。
+
 ## P4-6 原生事件目标绑定（2026-12-13）
 
 **已修复客户端按实例调用时可能省略 ObjectToChange 的问题。ProcessTimerMaint 的服务端目标仍未核实，原生写入继续关闭。** 本次只获准对隔离对象 `P44-MCP-20261213-TIMER` 的 B 版执行 Load 诊断。两次请求均使用同一份 data.objectToChange，明确名称、实例 ID、版本 B 和 useROR=false。以下为客户端时间（UTC+8）。

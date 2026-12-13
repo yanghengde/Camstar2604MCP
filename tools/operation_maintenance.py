@@ -39,7 +39,7 @@ async def perform_operation_maintenance_event(
     event_name: str, parameters: list[dict] | None = None, fields: dict | None = None,
     instance_id: str | None = None, expected_name: str | None = None, key_format: maintenance.EventKeyFormat = 'auto',
 ) -> str:
-    """指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。单次调用明确的原生 OperationMaint PerformEvent。省略 ID 时使用集合事件路由，只发送 event。"""
+    """指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。单次调用明确的原生 OperationMaint PerformEvent。省略 ID 时使用集合事件路由，只发送 event。"""
     return await maintenance.perform_event(SERVICE, event_name, parameters, fields, instance_id, expected_name, key_format)
 
 
@@ -50,7 +50,7 @@ async def perform_operation_maintenance_advanced_event(
     before_event_data: dict | None = None, after_event_data: dict | None = None,
     instance_id: str | None = None, expected_name: str | None = None, key_format: maintenance.EventKeyFormat = 'auto',
 ) -> str:
-    """指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。向原生 OperationMaint AdvancedPerformEvent 单次提交一或两个明确事件及其前后维护数据。"""
+    """指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。向原生 OperationMaint AdvancedPerformEvent 单次提交一或两个明确事件及其前后维护数据。"""
     return await maintenance.advanced_event(
         SERVICE, first_event_name, first_parameters, second_event_name, second_parameters,
         before_event_data, after_event_data, instance_id, expected_name, key_format,

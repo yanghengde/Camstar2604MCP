@@ -260,8 +260,14 @@ async def invoke(service, operation, payload, instance_id=None, expected_name=No
         result['package_before'] = before
     if keyed_event:
         result['target_echo'] = 'missing'
+    options = {}
+    if operation in EVENT_OPERATIONS:
+        options['request_evidence'] = result['request_evidence'] = {}
+        if any(str((body.get(k) or {}).get('eventName', '')).casefold() == 'load'
+               for k in ('event', 'firstEvent', 'secondEvent')):
+            result['note'] = 'Load 可能伴随维护审计记录。按请求标识核对服务日志和事务，不能据回执判定只读或自动重发。'
     try:
-        response = await request(method, path, body=body, params=params, response_formatter=raw_json)
+        response = await request(method, path, body=body, params=params, response_formatter=raw_json, **options)
         result['mes_response'] = response
         if _acknowledged(response, method):
             result['submission_state'] = 'acknowledged'

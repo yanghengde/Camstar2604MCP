@@ -6,8 +6,11 @@
 
 import logging
 import asyncio
+import re
 import time
 import httpx
+from datetime import datetime, timezone
+from uuid import uuid4
 from contextvars import ContextVar
 
 from config import (
@@ -80,7 +83,8 @@ async def request(method: str, path: str, body: dict | None = None,
                   params: dict | None = None,
                   base_url: str = CAMSTAR_BASE_URL,
                   response_formatter=smart_response, retry_read_only: bool = False,
-                  bound_headers: dict | None = None, require_stable_session: bool = False) -> str:
+                  bound_headers: dict | None = None, require_stable_session: bool = False,
+                  request_evidence: dict | None = None) -> str:
     """
     Central HTTP request dispatcher.
     Returns the response text after smart truncation, or an error message.
@@ -89,6 +93,11 @@ async def request(method: str, path: str, body: dict | None = None,
     # Internal session pinning: the caller keeps this copy in memory only.
     # It is not an MCP parameter and must never be serialized into a plan/log.
     headers = get_headers() if bound_headers is None else dict(bound_headers)
+    if request_evidence is not None:
+        request_id = str(uuid4())
+        headers = {**headers, 'X-Request-ID': request_id}
+        request_evidence.clear()
+        request_evidence.update(client_request_id=request_id, started_utc=datetime.now(timezone.utc).isoformat())
 
     logger.info("%s %s", method.upper(), url)
 
@@ -111,6 +120,12 @@ async def request(method: str, path: str, body: dict | None = None,
                     raise
             await asyncio.sleep(min(0.25, max(0, deadline - time.monotonic())))
 
+        if request_evidence is not None:
+            request_evidence['http_status'] = resp.status_code
+            for key in ('x-request-id', 'request-id', 'x-correlation-id'):
+                value = resp.headers.get(key, '')
+                if re.fullmatch(r'[a-fA-F0-9]{32}|[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}', value):
+                    request_evidence.setdefault('response_ids', {})[key] = value
         if require_stable_session and resp.headers.get_list('set-cookie'):
             raise BoundSessionChanged('审批核验期间会话被建立或刷新，已停止准备且未提交；核实稳定会话后重新准备，不自动重试。')
 
@@ -138,6 +153,9 @@ async def request(method: str, path: str, body: dict | None = None,
         return f"❌ Request timed out after {CAMSTAR_TIMEOUT}s: {method.upper()} {url}"
     except Exception as exc:
         return f"❌ Request failed: {repr(exc)}"
+    finally:
+        if request_evidence is not None:
+            request_evidence['finished_utc'] = datetime.now(timezone.utc).isoformat()
 
 
 async def request_shopfloor(method: str, path: str, body: dict | None = None,

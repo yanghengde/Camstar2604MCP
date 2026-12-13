@@ -2898,7 +2898,7 @@ async def perform_catalog_maintenance_event(
     second_parameters: list[dict] | None = None, before_event_data: dict | None = None,
     after_event_data: dict | None = None,
 ) -> str:
-    """调用明确的现场原生维护事件。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
+    """调用明确的现场原生维护事件。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
     try:
         service = _native_service(entity)
         for context in (fields, before_event_data, after_event_data):
