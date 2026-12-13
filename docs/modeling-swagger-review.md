@@ -1,5 +1,150 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-15 SPC 定义与外部图像元数据维护（2026-12-14）
+
+本轮在 `create_catalog_item` 和 `update_catalog_item` 增加 5 个操作，仍为 398 个注册工具。按 P5-6 快照重算，累计映射 2,259 / 3,836（58.89%），余 1,577 项。其中实体创建剩 28 条，修改剩 26 条。映射只计入口，不代表现场写权限、所有字段或服务端持久化已通过验收。
+
+| 实体 | POST /api/{entity} | PUT /api/{entity}/{key} | 现场只读预查 |
+|---|---|---|---|
+| SPCChartDefGroups | 创建基础图表组 | 修改描述、备注 | 创建、修改均通过 |
+| SPCViolations | 创建基础违例定义 | 修改描述、备注 | 创建通过，抽样未找到合适的修改目标 |
+| isImages | 未开放 | 修改当前外部图像描述、备注 | 无可见样本 |
+
+**只读预查示例**
+
+```python
+get_catalog_contract(entity="SPCViolations", operation="create",
+                     preflight={"name": "SPC示例", "description": "定义说明"})
+get_catalog_contract(entity="SPCChartDefGroups", operation="update", preflight={
+    "instance_id": "<ID>", "expected_name": "示例组", "fields": {"notes": "修订说明"}})
+get_catalog_contract(entity="isImages", operation="update", preflight={
+    "instance_id": "<ID>", "expected_name": "示例图像", "expected_revision": "A",
+    "fields": {"description": "新描述"}})
+```
+
+创建时将预查字典作为 `fields` 传给创建工具。修改时将预查字典各项作为修改工具的同名参数。执行前重新核实，PUT 从目标补入 Swagger 必填的原名称和图像原版本，禁止在 fields 中改写身份。
+
+- SPC 仅维护基础文本。保留 CDX-C6-MODEL- 隔离对象限制，不编辑组成员、规则参数或登记越限事务。创建的基础定义可能还需在 MES 中配置后才能投入使用。
+- 图像使用 P5-14 的外部图像条件，要求来源和当前 ROR 唯一匹配。回读比较身份、状态、描述、备注和文件引用，不传文件、不获取外链、不核实文件内容。
+- 未执行现场写入。提交超时、异常回执或回读不符时按 unknown 处理，先只读复查，不自动重发。
+
+### 剩余创建和修改路径
+
+以下前四组每个实体均剩 POST 和 PUT，最后一组仅剩 POST。按实体根路径统计，不重复计算括号键。
+
+| 后续工作 | 实体 | 路径数 |
+|---|---|---:|
+| 核实基类与具体类型、专用工具的映射 | Bills、DataCollectionDefs、DataTransports、MaintenanceReqs、NamedDataObjectEntitySubEntities、ObjectGroups、ProcessLists、ProcessObjectTemplates、RevisionedObjectEntitySubEntities、UserCodes、UserCodeWithWMs | 22 |
+| 连接参数、地址和凭据隔离 | AIServers、FTPTransports、MSMQTransports、SMTPTransports、SignalRConfigurations、TargetSystems、WebServiceTransports | 14 |
+| 权限、电子签名、日志与会话语义 | ExternalPermissions、ModelingESigReqs、OperatorLogs、SetSessionFilterTags、V4_SystemSecurityGroups | 10 |
+| 核实实体查重、定位和业务字段 | Applications、SPCControls、UIProviderComponents | 6 |
+| 专用创建流程 | SummaryTableDefs、isImages | 2 |
+
+[现场报告](modeling-p5-15-review.json) · [虚拟机核查任务](modeling-p5-15-vm-handoff.md) · [只读复查](../scripts/validate_modeling_p5_15.py) · [模拟测试](../tests/test_modeling_p5_15.py)
+
+## P5-14 删除与图像升版（2026-12-14）
+
+复用 398 个已注册工具中的 `delete_catalog_item` 和 `revise_catalog_item`，新增 6 条 Swagger 路径映射。按 P5-6 快照重算，累计 2,254 / 3,836（58.76%），余 1,582 项。映射表示存在参数匹配的入口，实际写权限和现场执行结果均未验证。
+
+| 新增路径 | 已知引用检查项 | 现场只读抽样（每类至多一条） |
+|---|---:|---|
+| DELETE /api/DocumentViewers/{key} | 13 | 无可见样本 |
+| DELETE /api/PortalMenuDefinitions/{key} | 15 | 两项阻断 |
+| DELETE /api/EMailMessages/{key} | 15 | 检查范围内未发现阻断 |
+| DELETE /api/EMailDistributions/{key} | 14 | 无可见样本 |
+| DELETE /api/EmailGroups/{key} | 19 | 无可见样本 |
+| PATCH /api/isImages | — | 无可见样本 |
+
+**只读预查示例**（替换为目标实体的真实名称和 ID）
+
+```python
+get_catalog_item(entity="EmailGroups", name="示例组", instance_id="<ID>", view="deletion_impact")
+get_catalog_contract(entity="isImages", operation="revise", preflight={
+    "name": "示例图像", "instance_id": "<ID>", "revision": "A",
+    "new_revision": "B", "fields": {"description": "修订说明"}
+})
+```
+
+- 删除使用 `delete_catalog_item(entity, instance_id, expected_name)`。执行前复核身份、锁定、冻结、已知引用和检查期间的数据变化。无法完成检查或存在阻断时停止。提交后要求原 ID 返回 404 且同名查询为空。引用清单不涵盖未知扩展，预查也不能消除并发修改风险。
+- 图像仅支持 `revise_catalog_item` 的 `create_revision`。执行参数 `expected_revision` 为源版、`revision` 为目标版。只允许从当前 ROR 创建非当前版，限外部图像且无附件、上传或 XShare 引用。`fields` 仅接受 description、notes。请求不携带文件引用，依赖服务端继承。回读核对新旧身份、元数据、文件引用及原 ROR，不验证二进制内容。若引用未继承，可能已有新版本，不能自动重试。
+- 两类操作遇到 `submission_state=unknown` 时只读复查，不重发。现场未执行 DELETE 或 PATCH，提交与异常分支通过模拟 MES 测试。
+- 仍保留 5 条基类 PATCH 缺口。`Bills`、`ProcessLists`、`MaintenanceReqs`、`RevisionedObjectEntitySubEntities` 的升版契约返回 `revision_alternatives`，需确认具体类型后使用对应工具。标准 BOM 使用 prepare_bom_change 和 execute_bom_change。DataCollectionDefs 的 point、user 类型可走 prepare_data_collection_definition 和 execute_data_collection_change。子类入口不计为基类覆盖。
+
+[现场结果](modeling-p5-14-review.json) · [虚拟机只读核查](modeling-p5-14-vm-handoff.md) · [复查脚本](../scripts/validate_modeling_p5_14.py) · [测试](../tests/test_modeling_p5_14.py)
+
+## P5-13 分组成员、邮件分发和模板维护（2026-12-14）
+
+新增 `POST /api/EmailGroups` 和 `PUT /api/EmailGroups/{key}`，分别使用 `create_catalog_item`、`update_catalog_item`。另扩展 5 类已有入口。基于 P5-6 快照，累计映射 2,248 / 3,836（58.60%），余 1,588 项。注册工具总数为 398。整组删除、邮件传输配置和发送邮件未开放。
+
+| entity | 本轮支持的内容 |
+|---|---|
+| EmailGroups | entries 引用员工，groups 引用其他邮件组。禁止直接提交 emailTransport |
+| NamedObjectGroups | 直接成员和同类型子组。entryType 支持 Customer、Vendor、Part、ProductFamily、DocumentSet |
+| UserCodeGroups | 直接成员和同类型子组。entryType 支持 PriorityCode、CommentType、Occupation、LogEntryType |
+| RevisionedObjectGroups | 直接成员须指定固定 revision，子组须同类型。entryType 支持 Document、ProcessTimer、TrainingRequirement、TaskList、Recipe |
+| EMailDistributions | employeeRecipients、roleRecipients 和 externalRecipients 分别维护员工、角色和外部地址 |
+| EMailMessages | 可单独更新 sender、subject 或 message。回读时核对字段，不返回邮件内容 |
+
+通用组创建成员时须明确 entryType。更新读取原组的 EntryType，禁止切换类型。未识别类型和 SPCChartDef 的成员写入保持关闭。每个集合单次接受 1 至 100 条。服务端是否持久保留通用组的 EntryType 仍待写入验收，字段不一致会标为 unknown。
+
+### 只读调用示例
+
+以下均调用 `get_catalog_contract`。示例名称与 ID 需替换为原环境中允许引用的真实身份。创建时以名称或实例 ID 定位成员，若两者均提供则必须一致。工具解析后同时提交名称与 ID。
+
+```json
+{
+  "entity": "EMailDistributions",
+  "operation": "create",
+  "preflight": {
+    "name": "ShiftNotice",
+    "employeeRecipients": [{"name": "EmployeeA"}],
+    "roleRecipients": [{"name": "RoleA"}],
+    "externalRecipients": ["example@example.invalid"]
+  }
+}
+```
+
+```json
+{
+  "entity": "RevisionedObjectGroups",
+  "operation": "create",
+  "preflight": {
+    "name": "StandardDocuments",
+    "entryType": "Document",
+    "entries": [{"name": "WorkInstruction", "revision": "A"}]
+  }
+}
+```
+
+修改前，使用 `get_catalog_item` 的 `include_details=true` 展开明细，或用 `detail_fields` 选取 Entries、Groups、ResolvedEntries，邮件分发可选 EmployeeRecipients、RoleRecipients、ExternalRecipients。解析成员不作为直接移除目标。外部地址只显示从零开始的索引和遮蔽标记。
+
+```json
+{
+  "entity": "EmailGroups",
+  "operation": "update",
+  "preflight": {
+    "instance_id": "1111111111111111",
+    "expected_name": "ShiftA",
+    "fields": {
+      "entries-Expanded": [
+        {"listItemAction": "add", "value": {"name": "EmployeeB"}},
+        {"listItemAction": "delete", "key": {"instanceId": "2222222222222222"}}
+      ]
+    }
+  }
+}
+```
+
+更新只能提交增量。外部地址单独移除时使用 `"externalRecipients-Expanded":[{"listItemAction":"delete","index":0,"value":"example@example.invalid"}]`。工具先核对地址和索引，再按索引删除。提交前复查原集合和冻结、锁定状态。复查与实际提交之间仍存在并发变更窗口，尤其应避免多人同时调整外部地址列表。回读时对照变更后完整的受影响集合，包括应保留的其他成员。未知结果不自动重发。
+
+实际写入时，创建用 `create_catalog_item` 的 entity 和 fields，fields 取创建预查中的 preflight。修改用 `update_catalog_item` 的 entity、instance_id、expected_name、fields。预查不证明写权限。
+
+### 验收范围
+
+6 类创建预查均通过。现场仅 NamedObjectGroups 和 EMailMessages 有可见样本，分别验证了详情与描述、主题的更新预查。未在 MES 新建、修改、删除记录或发信。成员增删、冲突处理、层级校验和写后回读使用模拟 MES。P5-11 关于分组与分发仅支持基础字段的记录是当时范围，当前以本节为准。
+
+[现场只读结果](modeling-p5-13-review.json) · [成员维护代码](../tools/catalog_members.py) · [验证脚本](../scripts/validate_modeling_p5_13.py) · [模拟测试](../tests/test_modeling_p5_13.py) · [虚拟机核查说明](modeling-p5-13-vm-handoff.md)
+
 ## P5-12 用户常量、计算定义与门户消息分类（2026-12-14）
 
 新增三条创建路径，均使用 `create_catalog_item`。按 P5-6 的 3,836 项 Swagger 快照重算，已映射 2,246 项（58.55%），余 1,590 项。工具数保持 398。另支持 5 个枚举字段的选择值查询，复用已映射的选择值路径，不重复计数。

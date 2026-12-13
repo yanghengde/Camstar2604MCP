@@ -97,7 +97,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
                     assert FORM_PROJECTIONS <= allowed
             else:
                 expected = {'create_catalog_item': CREATABLE, 'update_catalog_item': UPDATABLE,
-                            'delete_catalog_item': DELETABLE}
+                            'delete_catalog_item': DELETABLE, 'revise_catalog_item': {'isImages'}}
                 assert PROJECTED.intersection(allowed) == expected.get(tool, set())
         assert 'deletion_impact' in listed_tools['get_catalog_item']['properties']['view']['enum']
         assert PROJECTED <= choices(listed_tools['get_catalog_contract']['properties']['entity'])

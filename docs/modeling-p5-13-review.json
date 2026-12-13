@@ -1,0 +1,85 @@
+{
+  "checked_at": "2026-12-13T16:48:28+00:00",
+  "tools": 398,
+  "results": [
+    {
+      "entity": "EMailDistributions",
+      "detail": "no_sample",
+      "update": "no_sample",
+      "write_permission": "unverified",
+      "submission_state": "not_submitted",
+      "tested_fields": [
+        "employeeRecipients",
+        "externalRecipients",
+        "name",
+        "roleRecipients"
+      ],
+      "create": "checks_passed"
+    },
+    {
+      "entity": "EMailMessages",
+      "detail": "checked",
+      "update": "checks_passed",
+      "write_permission": "unverified",
+      "submission_state": "not_submitted",
+      "tested_fields": [
+        "message",
+        "name",
+        "sender",
+        "subject"
+      ],
+      "create": "checks_passed"
+    },
+    {
+      "entity": "EmailGroups",
+      "detail": "no_sample",
+      "update": "no_sample",
+      "write_permission": "unverified",
+      "submission_state": "not_submitted",
+      "tested_fields": [
+        "entries",
+        "name"
+      ],
+      "create": "checks_passed"
+    },
+    {
+      "entity": "NamedObjectGroups",
+      "detail": "checked",
+      "update": "checks_passed",
+      "write_permission": "unverified",
+      "submission_state": "not_submitted",
+      "tested_fields": [
+        "entries",
+        "entryType",
+        "name"
+      ],
+      "create": "checks_passed"
+    },
+    {
+      "entity": "RevisionedObjectGroups",
+      "detail": "no_sample",
+      "update": "no_sample",
+      "write_permission": "unverified",
+      "submission_state": "not_submitted",
+      "tested_fields": [
+        "entries",
+        "entryType",
+        "name"
+      ],
+      "create": "checks_passed"
+    },
+    {
+      "entity": "UserCodeGroups",
+      "detail": "no_sample",
+      "update": "no_sample",
+      "write_permission": "unverified",
+      "submission_state": "not_submitted",
+      "tested_fields": [
+        "entries",
+        "entryType",
+        "name"
+      ],
+      "create": "checks_passed"
+    }
+  ]
+}

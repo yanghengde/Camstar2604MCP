@@ -62,14 +62,16 @@ def test_create_then_read_by_name_and_id(io, g):
     assert submit.await_args.kwargs['body'] == body
 
 
-@pytest.mark.parametrize('g', sorted(changes.UPDATABLE))
+@pytest.mark.parametrize('g', sorted(changes.UPDATABLE - {'isImages'}))
 def test_sparse_update_verifies_original_identity(io, g):
     get, submit = io
     get.side_effect = [record(g), record(g, Notes='note')]
     result = run(catalog.update_catalog_item(g, ID, 'A', {'notes': 'note'}))
-    assert result.get('field_checks') == {'Notes': True}, result
+    checks = {'Name': True, 'Notes': True} if g in changes.SPC else {'Notes': True}
+    assert result.get('field_checks') == checks, result
     assert submit.await_count == 1 and submit.await_args.args == ('PUT', f'/api/{g}/{ID}')
-    assert submit.await_args.kwargs['body'] == {'notes': 'note'}
+    expected = {'name': 'A', 'notes': 'note'} if g in changes.SPC else {'notes': 'note'}
+    assert submit.await_args.kwargs['body'] == expected
 
 
 @pytest.mark.parametrize('g', sorted(site_policy_catalog.EXTRA_GROUPS))
@@ -149,7 +151,7 @@ def test_spc_chart_group_members_read_only(io):
     get.side_effect = [record(g), record(g, Entries=[], Groups=[], ResolvedEntries=[member], DefaultForObjectTypes=[])]
     view = run(catalog.get_catalog_item(g, instance_id=ID, include_details=True))
     assert view['data']['Entries'] == [] and view['data']['ResolvedEntries'] == [member]
-    assert 'error' in run(catalog.update_catalog_item(g, ID, 'A', {'description': 'new'}))
+    assert 'error' in run(catalog.update_catalog_item(g, ID, 'A', {'entries': []}))
     submit.assert_not_awaited()
 
 

@@ -1,0 +1,63 @@
+{
+  "checked_at": "2026-12-13T16:58:29+00:00",
+  "tools": 398,
+  "results": [
+    {
+      "entity": "DocumentViewers",
+      "route": "DELETE /api/DocumentViewers/{key}",
+      "tool": "delete_catalog_item",
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "sample": "no_sample",
+      "reference_checks": 13
+    },
+    {
+      "entity": "EMailDistributions",
+      "route": "DELETE /api/EMailDistributions/{key}",
+      "tool": "delete_catalog_item",
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "sample": "no_sample",
+      "reference_checks": 14
+    },
+    {
+      "entity": "EMailMessages",
+      "route": "DELETE /api/EMailMessages/{key}",
+      "tool": "delete_catalog_item",
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "sample": "no_findings_in_scope",
+      "reference_checks": 15,
+      "blockers": 0,
+      "incomplete_stage": null
+    },
+    {
+      "entity": "EmailGroups",
+      "route": "DELETE /api/EmailGroups/{key}",
+      "tool": "delete_catalog_item",
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "sample": "no_sample",
+      "reference_checks": 19
+    },
+    {
+      "entity": "PortalMenuDefinitions",
+      "route": "DELETE /api/PortalMenuDefinitions/{key}",
+      "tool": "delete_catalog_item",
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "sample": "blocked",
+      "reference_checks": 15,
+      "blockers": 2,
+      "incomplete_stage": null
+    },
+    {
+      "entity": "isImages",
+      "route": "PATCH /api/isImages",
+      "tool": "revise_catalog_item",
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "sample": "no_sample"
+    }
+  ]
+}

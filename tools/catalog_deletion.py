@@ -3,13 +3,16 @@ import json
 from typing import Literal, get_args
 
 from core.http_client import request
-from tools import catalog_changes, catalog_reads
+from tools import catalog_changes, catalog_reads, modeling_usage
 from tools.modeling_details import _has_next_link, raw_json
 from tools.process_context import ReadContext
 from tools.production_reporting import query_rows, sql_boolean, sql_number
 from tools.site_policy_catalog import EXTRA_GROUPS
 
+RelatedCatalog = Literal['DocumentViewers', 'PortalMenuDefinitions', 'EMailMessages', 'EMailDistributions', 'EmailGroups']
+RELATED = frozenset(get_args(RelatedCatalog))
 Deletable = Literal[
+    RelatedCatalog,
     'CommentTypes', 'LogEntryTypeGroups',
     'Occupations', 'PriorityCodes', 'CARSeverities', 'KPITypes', 'KPITimeframes', 'LogEntryTypes',
     'BonusReasons', 'BuyReasons', 'RollupReasons', 'SellReasons',
@@ -21,15 +24,14 @@ REVISION_LIMITS = {
     'Bills': 'BillBase 名称查询失败，无法核实源 ROR、目标版本和物料行继承。标准 BOM 使用 prepare_bom_change。',
     'MaintenanceReqs': '基类详情拒绝授权，须先核实具体 DateReqs、RecurringDateReqs 或 ThruputReqs 子类。',
     'RevisionedObjectEntitySubEntities': '通用版本基类无法核实具体类型、源 ROR 及子表继承。',
-    'isImages': '现场无版本样本，尚未验证文件继承、存储引用和新版本回读。',
 }
 LIMITS = {
     **catalog_changes.BLOCKED,
+    'SPCChartDefGroups': '尚未核实图分组变动对现有采集计划和隔离测试图的影响。',
+    'SPCViolations': '未核实违例参数继承及规则关联，生产越限登记使用专用事务。',
+    'isImages': catalog_changes.CREATE_LIMITS['isImages'],
     **dict.fromkeys(('ContainerDefectReasons', 'ReworkReasons'), '工序、原因组和历史事务关联尚未完整核实。'),
     'ESigCosignReasons': '未核实联签历史和签名要求的反向引用。',
-    'PortalMenuDefinitions': '未核实终端、用户及门户菜单的引用。',
-    'DocumentViewers': '未核实所有文档及查看器关联。',
-    **dict.fromkeys(('EMailDistributions', 'EMailMessages'), '未核实通知、变更管理及 SPC 引用。'),
     **dict.fromkeys(('UIPageFlows', 'UIPreferences', 'UIVirtualPages'), '界面布局、规则与门户依赖未完全核实。'),
     **dict.fromkeys(('ActionsMenus', 'MenuDefinitions', 'PortalTabs', 'WebParts'),
                     '未核实门户导航、菜单和个性化配置引用。'),
@@ -51,6 +53,24 @@ COMMON = ('CPModelingInstance.ObjectInstanceId', 'ModelingInstanceLock.ParentId'
           'AttachDocumentHistory.ObjectInstanceId', 'NamedObjectGroupEntries.EntriesId',
           'UserCodeGroupEntries.EntriesId')
 LINKS = {
+    'DocumentViewers': modeling_usage.CATALOG['DocumentViewers'][2] + (
+        'isImage.ViewerId', 'CIOWorkflow.ViewerId', 'ES_CADInstructions.ViewerId',
+        'ES_CADLayers.ViewerId', 'ES_CADPrimary.ViewerId'),
+    'PortalMenuDefinitions': modeling_usage.CATALOG['PortalMenuDefinitions'][2] + (
+        'PortalMenuItem.MenuDefinitionId', 'PortalMenuItem.ParentId'),
+    'EMailMessages': modeling_usage.CATALOG['EMailMessages'][2] + (
+        'ContentCollaborationReminder.EMailMessageId', 'PackageApprovalReminder.EMailMessageId',
+        'CollaboratorData.EMailMessageToCollaboratorId', 'CollaboratorData.EMailMessageToOwnerId',
+        'isDefectReason.isEMailMessageId'),
+    'EMailDistributions': modeling_usage.CATALOG['EMailDistributions'][2] + (
+        'isDefectReason.isEMailDistributionId', 'EMailDistributionEmployee.EMailDistributionId',
+        'EMailDistributionRoleRecipient.EMailDistributionId', 'EMailDistExternalRecipents.EMailDistributionId'),
+    'EmailGroups': ('A_EmailGroupEntries.EmailGroupId', 'A_EmailGroupGroups.EmailGroupId',
+                    'A_EmailGroupGroups.GroupsId', 'A_EmailGroupDefaultForObjectTy.EmailGroupId',
+                    'NamedObjectGroupGroups.GroupsId', 'ResourceFamily.JobNotificationEmailGroupId',
+                    'A_YieldLimits.FailureEmailGroupId', 'A_YieldLimitsTxn.FailureEmailGroupId',
+                    'Factory.PartRequestEmailGroupId', 'Product.LimitsEmailGroupId',
+                    'Product.MinQtyReorderEmailGroupId', 'TrainingRequirement.WarningEmailGroupId'),
     'CommentTypes': ('EventLog.CommentTypeId', 'EventLogHistoryDetail.CommentTypeId'),
     'Occupations': ('EventCheckBoxFieldData.OccupationId', 'EventCheckBoxFieldHistDetail.OccupationId',
                     'EventData.OccupationId', 'EventDataHistoryDetail.OccupationId'),
@@ -94,6 +114,7 @@ def sql(entity, instance_id=None):
     if entity not in ENABLED:
         raise ValueError('该目录未开放删除。')
     table = 'CARSeverity' if entity == 'CARSeverities' else entity[:-1]
+    physical = 'A_EmailGroup' if entity == 'EmailGroups' else table
     key = f'd.[{table}Id]'
     parts = []
     for i, column in enumerate(COMMON + LINKS[entity]):
@@ -101,7 +122,7 @@ def sql(entity, instance_id=None):
         parts.append(f'(SELECT COUNT(*) FROM [{source}] r WHERE r.[{field}]={key}) AS N{i}')
     condition = '1=0' if instance_id is None else f"{key}='{catalog_reads.instance(instance_id)}'"
     return (f'SELECT {key} AS TargetId,d.[{table}Name] AS TargetName,d.ChangeCount,d.IsFrozen,'
-            + ','.join(parts) + f' FROM [{table}] d WHERE {condition}')
+            + ','.join(parts) + f' FROM [{physical}] d WHERE {condition}')
 
 
 async def evidence(entity, target):
@@ -171,8 +192,8 @@ async def delete(entity, key, name, path):
         reply = await request('DELETE', path, response_formatter=raw_json)
         if not reply.startswith('✅ DELETE succeeded (HTTP 200,'):
             data = json.loads(reply)
-            if not isinstance(data, dict) or any(k.casefold() in ('error', 'errorcode') or
-                                               (k.casefold() == 'success' and v is not True)
+            if not isinstance(data, dict) or not data or any(k.casefold() in ('error', 'errorcode') or
+                                               (k.casefold() in ('ok', 'success') and v is not True)
                                                for k, v in data.items()):
                 raise ValueError('未核实回执。')
         raw = await request('GET', path, params={'$select': 'InstanceID,Name'}, response_formatter=raw_json)

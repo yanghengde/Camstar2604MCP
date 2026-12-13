@@ -106,9 +106,9 @@ def fields(entity, detail=False):
         selected += ('Revision', 'IsRevOfRcd')
     if detail:
         selected += ('IsFrozen', 'InstanceLocked')
-        if entity not in RESTRICTED:
+        if entity not in RESTRICTED or entity == 'EmailGroups':
             selected += ('Description',)
-        if entity in UPDATABLE:
+        if entity in UPDATABLE and entity != 'isImages':
             selected += ('Notes',)
         selected += EXTRA.get(entity, ())
     return selected

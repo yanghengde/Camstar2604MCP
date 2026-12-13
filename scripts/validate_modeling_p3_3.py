@@ -228,6 +228,15 @@ def verify_scope(mapper, groups):
     restricted = [r for r in audit.load_rows('modeling-p3-review.csv') if r['判定'] == '受限']
     for r in restricted:
         decision = mapper.match(r['分组'], r['归一化操作'], r['动作'])
+        if (r['动作'] == 'delete' and r['分组'] in mapper.catalog.catalog_deletion.RELATED
+                and decision[:2] == ('参数匹配', 'delete_catalog_item')):
+            continue
+        if (r['动作'] == 'revise' and r['分组'] == 'isImages'
+                and decision[:2] == ('参数匹配', 'revise_catalog_item')):
+            continue
+        if (r['分组'] in mapper.catalog.catalog_changes.SPC | {'EmailGroups', 'isImages'} and r['动作'] == 'update'
+                and decision[:2] == ('参数匹配', 'update_catalog_item')):
+            continue
         if (r['动作'] == 'create' and r['分组'] in mapper.catalog.catalog_changes.PREFLIGHT_CREATE
                 and decision[:2] == ('参数匹配', 'create_catalog_item')):
             continue

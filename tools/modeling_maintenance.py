@@ -184,7 +184,7 @@ def _package_action(body):
         for ctx in (body, body.get('data'), body.get('beforeEventData'), body.get('afterEventData')))
 
 
-def _acknowledged(response, method):
+def _acknowledged(response, method, *, strict=False):
     if not isinstance(response, str):
         return False
     if response.startswith(f'✅ {method} succeeded (HTTP '):
@@ -195,7 +195,8 @@ def _acknowledged(response, method):
         return False
     return (isinstance(data, dict) and bool(data)
             and not any(k.casefold() in ('error', 'errorcode') or
-                        (k.casefold() in ('ok', 'success') and v is False) for k, v in data.items()))
+                        (k.casefold() in ('ok', 'success') and (v is not True if strict else v is False))
+                        for k, v in data.items()))
 
 
 async def invoke(service, operation, payload, instance_id=None, expected_name=None, expected_revision=None,

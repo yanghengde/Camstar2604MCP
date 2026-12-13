@@ -109,6 +109,13 @@ def classify(g, op, entry, reads, native, previous, special):
             return '缺少样本', 'P4-8', result, '准备可见样本并按 ID 核实'
         return '查询待修复', 'P4-8', result, ('复核读取角色' if result == '权限不足' else '核对持久化类型、取样路径和表单上下文')
     if status == '参数匹配':
+        if (g in catalog.catalog_changes.SPC and action in ('create', 'update')) or (g == 'isImages' and action == 'update'):
+            return '写入契约通过', 'P5-15', '基础字段模拟提交与回读', '隔离环境按目标另行验收'
+        if ((g in catalog.catalog_deletion.RELATED and action == 'delete')
+                or (g == 'isImages' and action == 'revise')):
+            return '写入契约通过', 'P5-14', '受限单次提交及回读模拟验证', '隔离环境按目标另行验收'
+        if g == 'EmailGroups' and action in ('create', 'update'):
+            return '写入契约通过', 'P5-13', '邮件组成员模拟提交与回读', '隔离环境验证成员变更'
         if action == 'create' and g in catalog.catalog_changes.PREFLIGHT_CREATE:
             source = 'P5-11' if g in catalog.catalog_changes.NEW_CREATE else 'P5-12'
             return '写入契约通过', source, '创建路径及模拟回读通过', '按明确目标另验写入效果'

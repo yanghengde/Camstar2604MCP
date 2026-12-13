@@ -3,31 +3,31 @@ from typing import Literal, get_args
 
 from core.catalog_reads import PROJECTED, ReasonMaintenance
 from tools import site_policy_catalog as policy, catalog_definitions as definitions
+from tools import catalog_members as members
 
 BasicCreate = Literal['NamedObjectGroups', 'RevisionedObjectGroups', 'UserCodeGroups', 'DocumentViewers',
                       'EMailDistributions', 'UIPageFlows', 'UIPreferences', 'UIVirtualPages']
 BASIC_CREATE = frozenset(get_args(BasicCreate))
 NEW_CREATE = BASIC_CREATE | {'EMailMessages'}
 MAIL_FIELDS = {'sender': 'Sender', 'subject': 'Subject', 'message': 'Message'}
-Create = ReasonMaintenance | BasicCreate | definitions.Definition | Literal[
-    'EMailMessages',
+SPCDefinition = Literal['SPCChartDefGroups', 'SPCViolations']
+SPC = frozenset(get_args(SPCDefinition))
+Create = SPCDefinition | ReasonMaintenance | BasicCreate | definitions.Definition | Literal[
+    'EMailMessages', 'EmailGroups',
     'CommentTypes', 'ESigCosignReasons', 'LogEntryTypeGroups', 'PortalMenuDefinitions',
     'ActionsMenus', 'ActivityTmpltDisps', 'BonusReasonGroups', 'BonusReasons', 'BuyReasonGroups',
     'BuyReasons', 'CARSeverities', 'Dictionaries', 'FilterTags', 'KPIMatrixs', 'KPITimeframes', 'KPITypes',
     'LogEntryTypes', 'MenuDefinitions', 'MessageCategoryLabels', 'Occupations', 'PortalTabs', 'PriorityCodes',
     'RollupReasonGroups', 'RollupReasons', 'SellReasonGroups', 'SellReasons', 'TextVariables', 'UserLabels', 'WebParts',
 ]
-MetadataOnly = Literal['SummaryTableDefs']
+MetadataOnly = Literal['SummaryTableDefs', 'isImages']
 Update = Create | MetadataOnly
 CREATABLE = frozenset(value for part in get_args(Create) for value in get_args(part))
-PREFLIGHT_CREATE = NEW_CREATE | definitions.ENTITIES
+PREFLIGHT_CREATE = SPC | NEW_CREATE | definitions.ENTITIES | {members.EMPLOYEES}
 UPDATABLE = CREATABLE.union(get_args(MetadataOnly))
 LABELS = {'MessageCategoryLabels', 'UserLabels'}
 BLOCKED = {
     'ProcessLists': '基类查询返回 2424886，按实际任务清单子类维护。',
-    'EmailGroups': '收件人和邮件传输引用未完成身份与回读校验。',
-    'SPCChartDefGroups': '尚未核实图分组变动对现有采集计划和隔离测试图的影响。',
-    'SPCViolations': '未核实违例参数继承及规则关联，生产越限登记使用专用事务。',
     **dict.fromkeys(('DataTransports', 'SMTPTransports', 'TargetSystems', 'WebServiceTransports'),
                     '传输和目标系统配置需要独立的凭据与连接验证。'),
     **dict.fromkeys(('Applications', 'Bills', 'NamedDataObjectEntitySubEntities', 'ObjectGroups',
@@ -39,11 +39,11 @@ BLOCKED = {
     'ExternalPermissions': '外部授权配置缺少权限变更及回读验证。',
     'V4_SystemSecurityGroups': '安全组涉及域身份和权限映射，未核实变更效果。',
     'OperatorLogs': '操作日志关联业务实例，未核实审计记录维护语义。',
-    'isImages': '涉及文件与版本关联，未核实文件持久化及回读。',
     **dict.fromkeys(('AIServers', 'FTPTransports', 'MSMQTransports', 'SignalRConfigurations'),
                     '连接配置需要专用地址、凭据及脱敏回读校验。'),
 }
 CREATE_LIMITS = {
+    'isImages': '涉及文件与版本关联，未核实文件持久化及回读。',
     'SummaryTableDefs': '创建需要 SQL 与目标表，当前仅支持修改描述和备注。',
 }
 
@@ -64,11 +64,13 @@ def writable(entity, method):
     if reason(entity, method):
         return set()
     allowed = {'description', 'notes'}
+    if entity in members.FIELDS:
+        allowed.update(members.writable(entity, method))
+    if entity == 'EMailMessages':
+        allowed.update(MAIL_FIELDS)
     if method == 'POST':
         allowed.add('name')
         allowed.update(definitions.FIELDS.get(entity, {}))
-        if entity == 'EMailMessages':
-            allowed.update(MAIL_FIELDS)
     if entity in policy.EXTRA_GROUPS:
         allowed |= policy.defect_fields(entity, method) - {'name'}
     if entity == 'PriorityCodes':
@@ -83,7 +85,7 @@ def scope(entity, method, schema, schemas=None):
     fields = sorted(k for k in writable(entity, method) if k in props and not props[k].get('readOnly'))
     note = reason(entity, method)
     hint = '仅限所列字段，修改须核实实例 ID 与原名称。'
-    if method == 'POST' and entity in NEW_CREATE:
+    if method == 'POST' and entity in NEW_CREATE and entity not in members.FIELDS:
         required = {'name'}
         hint = '仅创建基础记录，不设置分组成员、收件人、查看器命令、页面布局或代码。'
         if entity == 'EMailMessages':
@@ -91,7 +93,29 @@ def scope(entity, method, schema, schemas=None):
             hint = '创建邮件模板须提供 name、sender、subject，可选 message。不会发送邮件。'
         if not required.issubset(fields) or any(props[k].get('type') != 'string' for k in fields):
             note = '现场创建契约缺少预期的文本字段。'
+    if entity in SPC or entity == 'isImages':
+        hint = ('仅维护当前外部图像的描述和备注，须提供预期版本，不提交文件引用。' if entity == 'isImages'
+                else '仅创建基础定义或修改描述、备注，不写入图表成员、违例参数或生产记录。')
+        required = {'name', 'revision'} if entity == 'isImages' else {'name'}
+        if (set(schema.get('required', [])) != required or set(fields) != writable(entity, method)
+                or any(props.get(k, {}).get('type') != 'string' or props[k].get('readOnly')
+                       for k in set(fields) | required)):
+            note = '基础字段或必填项契约已变化。'
     extra = {}
+    if entity == 'EMailMessages' and method == 'PUT':
+        hint = '可单独修改 sender、subject 或 message，仅保存模板，不发信。'
+        if any(props[k].get('type') != 'string' for k in fields):
+            note = '邮件模板文本字段契约发生变化。'
+    if entity in members.FIELDS:
+        extra = {'detail_fields': members.supported(entity), 'entry_types': members.TYPES.get(entity, {}),
+                 'member_fields': list(members.FIELDS[entity])}
+        hint = ('创建使用直接成员数组，通用组提供 entryType。修改只支持 -Expanded 增量。'
+                'add 传 value，delete 传 key.instanceId。外部邮箱单独删除须传 index 和原地址 value。'
+                '不配置传输、不发信。')
+        try:
+            members.check_schema(entity, method, props, schemas or {})
+        except (TypeError, KeyError, AttributeError, ValueError):
+            note = '成员引用或增量契约未核实。'
     supported = set(fields)
     if method == 'POST' and entity in definitions.ENTITIES:
         note = definitions.contract(entity, schema, fields, schemas or {})
@@ -111,13 +135,22 @@ def validate(entity, method, body, schema, schemas=None):
     rule = scope(entity, method, schema, schemas)
     if not rule['write_enabled'] or body.keys() - set(rule['writable_fields']):
         raise ValueError('此操作仅开放 ' + ', '.join(rule['writable_fields']) + '。')
+    if entity in SPC or entity == 'isImages':
+        if any(not isinstance(v, str) or '\x00' in v for v in body.values()):
+            raise ValueError('仅接受有效的文本字段。')
     if method == 'POST' and entity in definitions.ENTITIES:
         definitions.validate(entity, body)
-    if method == 'POST' and entity == 'EMailMessages':
+    if entity in members.FIELDS:
+        members.validate(entity, method, body)
+    if entity == 'EMailMessages':
         for key in ('sender', 'subject'):
+            if method == 'PUT' and key not in body:
+                continue
             value = body.get(key)
             if not isinstance(value, str) or not value.strip() or any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
                 raise ValueError(key + ' 须为非空单行文本。')
+        if 'message' in body and (not isinstance(body['message'], str) or '\x00' in body['message']):
+            raise ValueError('message 须为有效文本。')
     if entity in LABELS and 'labelValue' in body and not (body['labelValue'] or '').strip():
         raise ValueError('标签内容不可为空。')
     if 'relativePriority' in body and type(body['relativePriority']) is not int:

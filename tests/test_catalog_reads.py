@@ -51,6 +51,9 @@ def test_projected_reads_only(entity, http):
         "Name eq 'A''B'" + (" and Revision eq '1'" if entity in VERSIONED else ''))
     assert entity not in catalog.EntityService
     for op in ('revise', 'delete'):
+        if op == 'revise' and entity == 'isImages':
+            assert catalog._route(entity, op) == ('PATCH', '/api/isImages')
+            continue
         if op == 'delete' and entity in catalog.catalog_deletion.ENABLED:
             assert catalog._route(entity, op) == ('DELETE', f'/api/{entity}/{{key}}')
             continue

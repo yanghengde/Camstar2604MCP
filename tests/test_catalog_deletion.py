@@ -114,13 +114,17 @@ def test_no_retry_or_false_success(io, replies):
 
 def test_contracts_and_no_bypass(io):
     assert set(d.LIMITS) == PROJECTED - d.ENABLED
-    assert set(d.REVISION_LIMITS) == VERSIONED
+    assert set(d.REVISION_LIMITS) == VERSIONED - {'isImages'}
     for g in PROJECTED:
         assert run(c.get_catalog_contract(g, 'delete'))['write_enabled'] == (g in d.ENABLED)
         if g not in d.ENABLED:
             assert 'error' in run(c.delete_catalog_item(g, ID, NAME))
-    for g in VERSIONED:
-        assert run(c.get_catalog_contract(g, 'revise'))['write_enabled'] is False
+    for g in d.REVISION_LIMITS:
+        contract = run(c.get_catalog_contract(g, 'revise'))
+        assert contract['write_enabled'] is False
+        assert contract['revision_alternatives']
+        if g == 'Bills':
+            assert {item['tool'] for item in contract['revision_alternatives']} == {'prepare_bom_change', 'revise_catalog_item'}
         for action in ('create_revision', 'set_current'):
             assert 'error' in run(c.revise_catalog_item(g, action, NAME, '2', ID, '1'))
     with pytest.raises(ValueError):

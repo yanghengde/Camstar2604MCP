@@ -1,0 +1,63 @@
+{
+  "checked_at": "2026-12-13T17:08:13+00:00",
+  "tools": 398,
+  "results": [
+    {
+      "route": "POST /api/SPCChartDefGroups",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "preflight": "checks_passed",
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "PUT /api/SPCChartDefGroups/{key}",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "preflight": "checks_passed",
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "POST /api/SPCViolations",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "preflight": "checks_passed",
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "PUT /api/SPCViolations/{key}",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "preflight": "no_eligible_sample",
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "PUT /api/isImages/{key}",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "preflight": "no_sample",
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    }
+  ]
+}
