@@ -104,11 +104,19 @@ async def definition(ctx, ref, kind, offset, limit):
 @mcp.tool
 async def get_data_collection_details(name: str = '', revision: str = '', instance_id: str | None = None,
                                        use_ror: bool = False, kind: Literal['user', 'point', 'base'] = 'user',
-                                       offset: int = 0, limit: int = 50) -> str:
-    """只读采集定义。明确 ID/名称版本/ROR；user 展开 DataPoints，point 展开 Groups/Points，base 不猜子类型。返回原始类型/约束及未知项，不执行采集、不判断质量。"""
+                                       offset: int = 0, limit: int = 50,
+                                       view: Literal['details', 'change_impact'] = 'details') -> str:
+    """只读采集定义。按 ID、名称和版本或 ROR 定位。details 分页展开 user 采集点或 point 分组。change_impact 核对固定版本、ROR 引用、历史和未决计划，类型不明时选 kind=base。不会提交变更。"""
     try:
         if kind not in {'user', 'point', 'base'} or offset < 0 or not 1 <= limit <= 200:
             raise ValueError('kind=user/point/base，offset>=0，limit=1..200。')
+        if view == 'change_impact':
+            from tools.collection_impact import inspect_definition
+            if offset or limit != 50:
+                raise ValueError('影响检查按来源独立限量，请省略详情分页参数。')
+            return encode(await inspect_definition(bom_ref(name, revision, instance_id, use_ror), kind))
+        if view != 'details':
+            raise ValueError('不支持的采集定义视图。')
         return encode(await definition(ReadContext(max_requests=4), bom_ref(name, revision, instance_id, use_ror), kind, offset, limit))
     except ValueError as error:
         return encode({'complete': False, 'error': str(error), 'note': NOTE})

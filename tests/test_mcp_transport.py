@@ -105,6 +105,10 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
                 if name in ("create_catalog_item", "update_catalog_item", "delete_catalog_item"):
                     supported.discard("ProcessObjectTemplates")
             assert all(f"'{entity}'" in entity_schema for entity in supported)
+        resource_view = listed_tools['get_resource_details']['properties']['view']
+        assert resource_view['default'] == 'details' and 'deletion_impact' in resource_view['enum']
+        collection_view = listed_tools['get_data_collection_details']['properties']['view']
+        assert collection_view['default'] == 'details' and 'change_impact' in collection_view['enum']
         assert "'ReleaseReasons'" in str(listed_tools["count_catalog_items"]["properties"]["entity"])
         for entity in ('Resources', 'UOMs', 'DataCollectionDefs', 'UserDataCollectionDefs', 'DataPointCollectionDefs'):
             for name in ('count_catalog_items', 'request_catalog_selection_values'):

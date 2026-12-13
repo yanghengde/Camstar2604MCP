@@ -1,4 +1,6 @@
 """Read-only resource configuration; configured candidates are not dispatch eligibility."""
+from typing import Literal
+
 from tools import mcp
 from tools.process_context import ReadContext
 from tools.modeling_details import raw_json, _has_next_link
@@ -94,8 +96,14 @@ async def get_resource_group_details(name: str = '', instance_id: str | None = N
 
 @mcp.tool
 async def get_resource_details(name: str = '', instance_id: str | None = None,
-                               include_maintenance: bool = False) -> str:
-    """按名称或 InstanceID 读取资源、层级和 Setup。可展开 PMStatus；返回原始状态，不能据此认定可开工。"""
+                               include_maintenance: bool = False,
+                               view: Literal['details', 'deletion_impact'] = 'details') -> str:
+    """按名称或 InstanceID 读取设备。details 保留原始配置，可展开 PMStatus。deletion_impact 只读检查设备引用和删除影响，始终核对保养、历史及未决计划，不授权或执行删除。"""
+    if view == 'deletion_impact':
+        from tools.resource_impact import inspect_resource
+        return raw_json(await inspect_resource(name, instance_id))
+    if view != 'details':
+        return raw_json({'complete': False, 'error': '不支持的设备详情视图。'})
     out = result('Modeling/Resources')
     ctx = ReadContext(max_requests=4)
     try:

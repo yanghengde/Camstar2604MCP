@@ -1,0 +1,20 @@
+{
+  "checked": 9,
+  "checked_at": "2026-12-12T03:19:32+00:00",
+  "complete": true,
+  "current_revisions": 9,
+  "decisions": {
+    "review_required": 9
+  },
+  "definitions_with_findings": {
+    "TxnMap": 3,
+    "history_and_spc": 3
+  },
+  "fixed_rows": 3,
+  "kinds": {
+    "point": 1,
+    "user": 8
+  },
+  "ror_rows_for_current_revisions": 0,
+  "unknown": {}
+}

@@ -2,6 +2,22 @@
 
 **P1-1 已完成。** 2026-12-12 在 3 个现有 MCP 工具中补齐 11 项只读操作，总注册数仍为 398。原[七阶段计划](modeling-mcp-development-plan.md)的入口保持兼容。
 
+## P2-2 采集定义变更影响分析（2026-12-12）
+
+[采集定义详情](../tools/data_collection.py) 新增只读视图 `view="change_impact"`，沿用既有工具及权限。[使用说明](data-collection-tools.md#p2-2-采集定义变更影响分析)列出引用、历史及未决计划的检查范围。未新增基类写入入口。
+
+[现场验收](collection-impact-summary.json)覆盖当前账号可见的 9 个定义（user 8 个、point 1 个），均为当前版本，均需人工复核。3 个定义各有 1 条固定版本的工序交易映射，未发现跟随 ROR 的引用。3 个定义命中历史、活动模板或 SPC 检查，两组定义可能重叠。
+
+## P2-1 设备引用与删除影响分析（2026-12-12）
+
+已扩展 [get_resource_details](../tools/resources.py) 的 `view="deletion_impact"`，沿用只读权限与原有工具名。[检查说明](resource-maintenance.md#设备引用与删除影响分析)和[现场验收汇总](resource-impact-summary.json)记录检查边界。当前账号可见 13 台设备，6 台有阻断项，另 7 台在检查范围内未发现引用。设备删除保持关闭。
+
+## P2 受控写入评估（2026-12-12）
+
+[逐项决定与验收条件](modeling-p2-decisions.md) · [69 项维护事件表](modeling-p2-events.csv) · [现场取证结果](modeling-p2-review.json)
+
+已完成 5 项 REST 写入及 8 个原生维护服务评估。设备删除暂缓，采集定义 9 个可见实例均匹配具体子类，继续按 user、point 处理。保持现有写入边界，不新增通用事件执行工具。MaintenanceReqs 基类详情因服务权限被拒绝，现场报告保留此缺口。建议优先补齐资源及采集定义的只读引用检查。
+
 ## P1-2 生产原因第二批（2026-12-12）
 
 本批新增三个对象的目录查询、新建和修改，沿用首批的字段限制、引用校验和增量维护方式。保留容器缺陷、返工的原有原因查询与事务校验。未增加工具名，未开放删除原因或组。
@@ -97,7 +113,7 @@
 | PUT 单项 | 基类详情可读，未证明可写 | 当前只走子类 update。确认真实子类型及子类字段保留规则。 |
 | DELETE 单项 | 仅有契约，未证明删除语义 | 当前只走子类 delete。独立核对引用、版本及删除影响。 |
 
-现场存在 DataCollectionDefs 实体集，DataCollectionDefEntity 未标记为抽象类型。三种采集实体均未声明 OData BaseType，不能从名称推断继承或独立写入能力。建议在原 P1 的 8 项查询之外追加这 3 项读取，4 项写入继续待验证。
+现场存在 DataCollectionDefs 实体集，DataCollectionDefEntity 未标记为抽象类型。三种采集实体均未声明 OData BaseType，不能从名称推断继承或独立写入能力。P1-1 已追加 3 项读取。P2 决定不新增 4 项基类写入。
 
 ### 复核方式
 
@@ -117,7 +133,7 @@
 | 优先级 | 分组 | 未找到入口的 Swagger 操作 | 现状与开发决定 |
 |---|---|---|---|
 | 已完成 | UOMs、Resources、UserDataCollectionDefs、DataPointCollectionDefs | 每组已补 GET /api/{实体}/$count 和 POST /api/{实体}/RequestSelectionValues，共 8 项 | 已扩展两个普通 REST 查询入口，保持写入范围不变。 |
-| P0 | DataCollectionDefs | GET 集合、GET $count、POST RequestSelectionValues、POST 集合、PATCH 集合、PUT 和 DELETE 单项，共 7 项 | [详情](../tools/data_collection.py)已有 `kind=base`。[列表及变更计划](../tools/collection_modeling.py)只支持 user、point。3 项读取已接入，4 项写入留待独立验证。 |
+| P0 | DataCollectionDefs | GET 集合、GET $count、POST RequestSelectionValues、POST 集合、PATCH 集合、PUT 和 DELETE 单项，共 7 项 | [详情](../tools/data_collection.py)已有 `kind=base`。[列表及变更计划](../tools/collection_modeling.py)中列表支持 base，变更只支持 user、point。3 项读取已接入，4 项写入沿用具体子类。 |
 | P2 | Resources | DELETE /api/Resources/{key}，共 1 项 | [prepare_resource_change](../tools/resource_operations.py)仅接受 create、update。先核实停用与删除的业务差异及历史引用保留规则。确需删除时扩展原计划、执行和核对流程。 |
 
 查询范围由 FormQueryEntity 和 _route 单独控制，未将这 5 个实体加入 EntityService。
@@ -139,7 +155,7 @@
 | 日志、通知与报表 | LogEntryTypes、LogEntryTypeGroups、CommentTypes、EMailMessages、EMailDistributions、KPITypes、KPITimeframes、KPIMatrixs | 先分清关联解析和独立维护。按实际使用顺序补列表、详情、引用校验及受控修改。 |
 | 平台、文件和权限 | Upload、isImages、ModelingESigReqs、ExternalPermissions、V4_*、FTPTransports、MSMQTransports | 对照 CreateDocuments、Download 和既有签名配置。确认独立用途、敏感字段与权限边界后再决定是否开放。 |
 
-## 原始排期和验收（P0、P1-1、P1-2 两批已执行）
+## 原始排期和验收（P0、P1 两批及 P2 评估已执行）
 
 按一名熟悉项目的开发人员估算。现场等待、未知契约和正式写入验收另计。
 

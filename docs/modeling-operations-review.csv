@@ -1,7 +1,7 @@
 ﻿分组,归一化操作,评审,主入口,Swagger文件
 BOMs,DELETE /api/BOMs/{key},已有业务入口,prepare_bom_change execute_bom_change,Modeling-BOMs.json
 ContainerLevels,DELETE /api/ContainerLevels/{key},已有业务入口,delete_container_level,Modeling-ContainerLevels.json、modeling-containerlevels-swagger.json
-DataCollectionDefs,DELETE /api/DataCollectionDefs/{key},基类写入待验证,,Modeling-DataCollectionDefs.json
+DataCollectionDefs,DELETE /api/DataCollectionDefs/{key},P2 不开放基类写入，沿用子类,,Modeling-DataCollectionDefs.json
 DataPointCollectionDefs,DELETE /api/DataPointCollectionDefs/{key},已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-DataPointCollectionDefs.json
 DocumentSets,DELETE /api/DocumentSets/{key},已有业务入口,delete_catalog_item,Modeling-DocumentSets.json
 MfgLines,DELETE /api/MfgLines/{key},已有业务入口,delete_mfgline,modeling-mfglines-swagger.json
@@ -11,7 +11,7 @@ Operations,DELETE /api/Operations/{key},已有业务入口,delete_operation,mode
 ProductTypes,DELETE /api/ProductTypes/{key},已有业务入口,delete_producttype,modeling-producttypes-swagger.json
 Products,DELETE /api/Products/{key},已有业务入口,delete_product,modeling-product-swagger.json
 ResourceGroups,DELETE /api/ResourceGroups/{key},已有业务入口,delete_factory_modeling_object,Modeling-ResourceGroups.json
-Resources,DELETE /api/Resources/{key},P2 删除评估,,Modeling-Resources.json
+Resources,DELETE /api/Resources/{key},P2 暂缓设备删除,,Modeling-Resources.json
 Specs,DELETE /api/Specs/{key},已有业务入口,delete_spec,modeling-specs-swagger.json
 UOMs,DELETE /api/UOMs/{key},已有业务入口,delete_uom,modeling-uoms-swagger.json
 UserDataCollectionDefs,DELETE /api/UserDataCollectionDefs/{key},已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-UserDataCollectionDefs.json
@@ -68,7 +68,7 @@ Workflows,GET /api/Workflows,已有业务入口,list_workflows,modeling-workflow
 Workflows,GET /api/Workflows/$count,已有业务入口,get_workflows_count,modeling-workflows-live-swagger.json、modeling-workflows-swagger.json
 Workflows,GET /api/Workflows/{key},已有业务入口,get_workflow,modeling-workflows-live-swagger.json、modeling-workflows-swagger.json
 BOMs,PATCH /api/BOMs,已有业务入口,prepare_bom_change execute_bom_change,Modeling-BOMs.json
-DataCollectionDefs,PATCH /api/DataCollectionDefs,基类写入待验证,,Modeling-DataCollectionDefs.json
+DataCollectionDefs,PATCH /api/DataCollectionDefs,P2 不开放基类写入，沿用子类,,Modeling-DataCollectionDefs.json
 DataPointCollectionDefs,PATCH /api/DataPointCollectionDefs,已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-DataPointCollectionDefs.json
 MfgOrderTaskLists,PATCH /api/MfgOrderTaskLists,已有业务入口,revise_catalog_item,Modeling-MfgOrderTaskLists.json
 Products,PATCH /api/Products,已有业务入口,revise_catalog_item,modeling-product-swagger.json
@@ -79,7 +79,7 @@ BOMs,POST /api/BOMs,已有业务入口,prepare_bom_change execute_bom_change,Mod
 BOMs,POST /api/BOMs/RequestSelectionValues,已有业务入口,request_catalog_selection_values,Modeling-BOMs.json
 ContainerLevels,POST /api/ContainerLevels,已有业务入口,create_container_level,Modeling-ContainerLevels.json、modeling-containerlevels-swagger.json
 ContainerLevels,POST /api/ContainerLevels/RequestSelectionValues,已有业务入口,request_container_level_selection_values,Modeling-ContainerLevels.json、modeling-containerlevels-swagger.json
-DataCollectionDefs,POST /api/DataCollectionDefs,基类写入待验证,,Modeling-DataCollectionDefs.json
+DataCollectionDefs,POST /api/DataCollectionDefs,P2 不开放基类写入，沿用子类,,Modeling-DataCollectionDefs.json
 DataCollectionDefs,POST /api/DataCollectionDefs/RequestSelectionValues,已有业务入口,request_catalog_selection_values,Modeling-DataCollectionDefs.json
 DataPointCollectionDefs,POST /api/DataPointCollectionDefs,已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-DataPointCollectionDefs.json
 DataPointCollectionDefs,POST /api/DataPointCollectionDefs/RequestSelectionValues,已有业务入口,request_catalog_selection_values,Modeling-DataPointCollectionDefs.json
@@ -111,7 +111,7 @@ Workflows,POST /api/Workflows,已有业务入口,create_workflow,modeling-workfl
 Workflows,POST /api/Workflows/RequestSelectionValues,已有业务入口,request_workflow_selection_values,modeling-workflows-live-swagger.json、modeling-workflows-swagger.json
 BOMs,PUT /api/BOMs/{key},已有业务入口,prepare_bom_change execute_bom_change,Modeling-BOMs.json
 ContainerLevels,PUT /api/ContainerLevels/{key},已有业务入口,update_container_level,Modeling-ContainerLevels.json、modeling-containerlevels-swagger.json
-DataCollectionDefs,PUT /api/DataCollectionDefs/{key},基类写入待验证,,Modeling-DataCollectionDefs.json
+DataCollectionDefs,PUT /api/DataCollectionDefs/{key},P2 不开放基类写入，沿用子类,,Modeling-DataCollectionDefs.json
 DataPointCollectionDefs,PUT /api/DataPointCollectionDefs/{key},已有业务入口,prepare_data_collection_definition execute_data_collection_change,Modeling-DataPointCollectionDefs.json
 DocumentSets,PUT /api/DocumentSets/{key},已有业务入口,update_catalog_item,Modeling-DocumentSets.json
 MfgLines,PUT /api/MfgLines/{key},已有业务入口,update_mfgline,modeling-mfglines-swagger.json

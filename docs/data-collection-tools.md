@@ -4,6 +4,34 @@
 
 2026-10-23：两个只读工具已实现，用户采集定义非空读取已现场验证；容器动态要求、分组点非空与聊天端验收仍待补。
 
+## P2-2 采集定义变更影响分析
+
+沿用 `get_data_collection_details`，省略 `view` 时仍返回详情。检查指定版本或当前版本（ROR）时可这样调用。
+
+```python
+get_data_collection_details(name="示例定义", revision="1", kind="base", view="change_impact")
+get_data_collection_details(name="示例定义", use_ror=True, kind="base", view="change_impact")
+```
+
+也可单独传入 `instance_id` 定位。类型未知时指定 `kind="base"`，影响视图会交叉核实 user 和 point 两个子类。省略分页参数。先看 `complete`、`unknown` 和 `blockers`，再看 `decision`。
+
+| 结果 | 含义 |
+| --- | --- |
+| blocked | 已发现冻结、锁定或本机未决计划。其他检查仍可能不完整。 |
+| unknown | 存在无法核实的检查项，需补查。 |
+| review_required | 目标是当前版本，或存在引用、历史等关联，需要人工复核。 |
+| no_findings_in_scope | 当前可见范围内未发现关联或阻断项。 |
+
+`reference_rows` 汇总工序交易映射、保养要求及清单、作业模型明细及清单、任务项六个来源。固定引用（fixed）始终指向所查版本，按基类引用（follow_ror）随当前版本切换。查询旧版本时，后者不计入 `using_this_revision`。每个来源最多核实 50 行，超限、冲突或读取失败时标为未知，汇总只含已核实的来源。检查结束时复核版本和 ROR，整个检查不保证事务快照一致性。
+
+- `checks.TxnMap.evidence` 列出规范、版本、交易、顺序和必采标志。`current_containers` 按当前状态关联该规范的容器计数，同一规范可能重复出现。此数不能直接累加或视作实际待采集在制品数量。
+- `history_and_spc` 汇总采集历史、保养完成记录、活动模板和 SPC 关联，不返回原始读数。各项可能重叠。
+- 本机检查同环境建模、容器采集和设备执行的 `in_flight`、`unknown` 计划。同名建模计划可能跨版本。其他主机、外部系统和未列出的自定义引用均在范围外。
+
+`impact` 提供修改、升版、切换 ROR 和删除的复核提示。所有结果仅供只读评估，不授权写入。现场样本均为当前版本，旧版本及跟随 ROR 的引用由离线测试覆盖。
+
+[检查实现](../tools/collection_impact.py) · [离线测试](../tests/test_collection_impact.py) · [只读验收脚本](../scripts/validate_collection_impact.py) · [现场汇总](collection-impact-summary.json)
+
 ## 工具
 
 - `get_data_collection_details`：ID、名称+版本或显式 use_ror 定位；kind=user（默认）展开 DataPoints；kind=point 展开 Groups/Points；kind=base 仅显示基础定义，不猜子类型。offset>=0，limit=1..200；分组中的点也限制为每组 limit 条，超限标记不完整。

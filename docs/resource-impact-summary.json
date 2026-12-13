@@ -1,0 +1,16 @@
+{
+  "blockers": {
+    "HistoryRows": 2,
+    "hierarchy": 4,
+    "runtime": 2
+  },
+  "checked": 13,
+  "checked_at": "2026-12-12T03:12:02+00:00",
+  "complete": true,
+  "decisions": {
+    "blocked": 6,
+    "no_findings_in_scope": 7
+  },
+  "deletion_supported": false,
+  "unknown": {}
+}

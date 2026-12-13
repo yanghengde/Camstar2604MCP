@@ -2,10 +2,32 @@
 
 2026-11-09：设备主数据维护、维护要求激活/停用、资源设置及状态转换、资源吞吐、普通设备采集五项核心能力已完成开发和独立现场验收。新增13个MCP工具，同时接入本地Agent路由、确认摘要和外部MCP初始化说明。
 
+## 设备引用与删除影响分析
+
+用 `list_resources` 定位设备后调用 `get_resource_details(name="设备名称", instance_id="实际实例ID", view="deletion_impact")`。名称与 ID 可只提供一个，同时提供时须匹配。重名时先定位实例。默认 `view="details"` 保留原有结构和 include_maintenance 选项。影响分析始终检查保养分配和状态，无须另传此选项。
+
+| 结果字段 | 解读 |
+|---|---|
+| `target`、`checked_at` | 匹配的设备名称、实例 ID 和检查开始时间（UTC）。未核实身份时停止后续读取。 |
+| `checks` | 逐项给出来源、证据和状态。found 为发现风险或引用，not_found 为本项未发现，unknown 表示无法确认。 |
+| `blockers`、`unknown` | 分开列出已发现的风险和未核实的检查项，二者可以同时存在。 |
+| `decision` | 有阻断项为 blocked，否则有未知项为 unknown。其余返回 no_findings_in_scope。 |
+| `complete`、`deletion_supported` | complete 只表示列出的检查已完成。deletion_supported 始终为 false。此视图没有执行入口。 |
+
+检查覆盖以下范围。
+
+- 通过 Modeling 设备详情和 Query 的 ResourceDef、ProductionStatus 核对身份、父子关系、冻结和锁定、工单、产品、Setup、Run 及保养类。末尾重读设备及运行状态，发生变化时重新分析。
+- 对照 AssignedMaintReq 与 MaintenanceStatus 分别观察直接保养分配和状态记录。统计 Container 当前状态关联、未结束维修任务、维修工单明细和 HistoryMainline 记录。容器关联数量不等于在制数量。历史及运行配置按保守口径列入阻断项，实际 MES 删除约束尚未验证。
+- 逐组读取 Entries、Groups 和 ResolvedEntries，沿子组向上归集，并按关联组读取 Spec 的名称和版本。核对组总数、直接引用数及分页。最多检查 50 个组和 50 个关联规范，循环、缺失或超限标为未知。
+- 只读检查当前环境本地设备计划中的 in_flight、unknown 状态，包括设备名称、ID 和计划依赖。未决计划按原计划核对，不重放。其他主机的计划、外部系统、自定义字段、工装与历史归档未穷尽。多次读取不构成同一事务快照。
+
+现场验收使用 Modeling GET 和 Query AdHoc 的固定 SELECT。通过本地认证的 HTTP MCP 核对 13 台可见设备，其中 4 台有父子关系、2 台同时有运行配置及历史记录，7 台未发现范围内的阻断项。现场资源组无成员，非空嵌套及关联 Spec 用模拟样本覆盖。运行 `venv\Scripts\python.exe scripts\validate_resource_impact.py` 可复核至多 100 台设备的完整清单，遇到清单不完整或未知项返回非零退出码。[汇总](resource-impact-summary.json)不保存业务行。详见[分析实现](../tools/resource_impact.py)和[测试](../tests/test_resource_impact.py)。
+
 ## 入口
 
 | 业务 | 工具 | 实际行为 |
 | --- | --- | --- |
+| 删除影响 | `get_resource_details(view="deletion_impact")` | 只读核查设备身份、关联、历史和未决计划，不签发删除许可 |
 | 主数据 | `prepare_resource_change` | 新建、修改描述/备注、厂商型号/序列号、别名、连接名称、配方模式、清场级别及明确配置引用 |
 | 维护要求启停 | `prepare_resource_activation` | 为一个设备激活或停用明确版本维护要求；支持明确日期、周期日期、吞吐类型，日期要求已现场验收 |
 | 设置和可用性 | `prepare_resource_setup` | 原生ResourceSetup；明确Setup/产品版本、Run、可用性和状态/原因；省略时保留已有Setup/产品/Run |
