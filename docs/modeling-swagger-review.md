@@ -1,5 +1,32 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-3 具体持久化类型写入路径适配（2026-12-13）
+
+**P5-2 的 7 个基类操作对应 9 个具体类型、30 条现场 Swagger 路径。** 9 项创建预查均能按名称查重，21 项修改、删除或升版预查均无可见样本。未执行 MES 写入，写权限及实际提交效果尚未验证。基类直接查询的 2424886 限制仍在，RolePermissionses 的 3 项详情权限问题另行跟进。
+
+| 基类 | 可显式指定的 entity | 操作 | 路径数 |
+|---|---|---|---:|
+| JobControls | JobCauseCodes、JobModels、JobOrders、JobRepairCodes、JobStages、JobSymptomCodes | 创建、修改、删除 | 18 |
+| ProductionProcesses | ElectronicProcedures、MasterRecipes、MfgOrderProcedures | 创建、修改、删除、升版 | 12 |
+
+### 按具体类型预查
+
+1. 用 `get_catalog_contract(entity="JobControls", operation="create")` 查看 `concrete_entities`。按业务对象选择类型，例如维修模型对应 JobModels，维修订单对应 JobOrders。
+2. 把具体类型直接传给 `entity`，重新读取该类型的字段和写入要求。以下参数仅用于 `get_catalog_contract` 的只读预查。
+
+```json
+{"entity":"JobModels","operation":"create","preflight":{"name":"P53_READ_ONLY_PROBE"}}
+```
+
+```json
+{"entity":"ElectronicProcedures","operation":"create","preflight":{"name":"P53_READ_ONLY_PROBE","revision":"A"}}
+```
+
+3. 核对 `path`、`base_entity` 和 `preflight.checked_entity`。查重仅覆盖选定类型。创建预查不校验完整业务载荷，例如 JobOrders 提交时还需要 jobModel。已有对象可按 P5-2 的参数传入真实 ID、名称及适用版本，无需依赖列表样本。
+4. 确认写入时，在已有的 `create_catalog_item`、`update_catalog_item`、`delete_catalog_item` 或 `revise_catalog_item` 中使用相同的具体类型。工具会重新检查查重或目标状态，不会从基类自动跳转、遍历其他类型或在超时后重发。
+
+详见 [30 条现场记录](modeling-p5-3-review.csv)。运行 `python scripts/validate_modeling_p5_3.py` 可只读复核并更新记录。
+
 ## P5-2 写入前置检查与权限验证（2026-12-13）
 
 **P4-8 的 10 项写入风险均已接入只读预查。本次 3 项创建检查与 7 项样本检查全部受阻，未提交 MES 写入。** 现场结果见 [逐项记录](modeling-p5-2-review.csv)。用当前账号运行 `python scripts/validate_modeling_p5_2.py` 可按 P4-8 清单重新核对 Swagger 路径并更新记录。

@@ -1998,12 +1998,14 @@ async def _find(entity, name, revision=None):
     if revision is not None:
         filters.append("Revision eq '" + revision.replace("'", "''") + "'")
     params = {'$top': 2, '$filter': ' and '.join(filters)}
-    if entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites'):
+    if entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites') or entity in write_checks.WRITE_BASE:
         params['$select'] = ','.join(IDENTITY_FIELDS)
+        if revision is not None:
+            params['$select'] += ',Revision'
     try:
         result = await ReadContext(1).get(entity, params=params)
     except (ValueError, OSError, TypeError, KeyError) as exc:
-        if entity in write_checks.PREFLIGHT:
+        if entity in write_checks.GUARDED:
             raise write_checks.read_failure(entity, exc) from None
         if entity in ('SPCConnections', 'Sites'):
             raise ValueError(f'未能核实 {entity} 目录中的同名对象。') from None
@@ -2067,20 +2069,20 @@ async def _read_update_record(ctx, entity, ref):
 
 async def _target(entity, instance_id, name, revision):
     ref = {'InstanceID': identifier(instance_id), 'Name': _nonempty(name, 'expected_name')}
-    if entity in write_checks.PREFLIGHT:
+    if entity in write_checks.GUARDED:
         catalog_reads.instance(instance_id)
     if entity in REVISIONED:
         ref['Revision'] = _nonempty(revision, 'expected_revision')
-    elif (entity in CHECKED_DEFINITIONS or entity in write_checks.PREFLIGHT) and revision is not None:
+    elif (entity in CHECKED_DEFINITIONS or entity in write_checks.GUARDED) and revision is not None:
         raise ValueError('该实体按名称管理，无版本参数。')
     try:
         row = (await _read_spc_connection(ref) if entity == 'SPCConnections'
                else await _read_update_record(ReadContext(1), entity, ref))
     except (ValueError, OSError, TypeError, KeyError) as exc:
-        if entity in write_checks.PREFLIGHT:
+        if entity in write_checks.GUARDED:
             raise write_checks.read_failure(entity, exc) from None
         raise
-    if entity in write_checks.PREFLIGHT:
+    if entity in write_checks.GUARDED:
         write_checks.check_state(entity, row)
     if entity in PROJECTED and (row.get('IsFrozen') is not False or row.get('InstanceLocked') is not False):
         raise ValueError('对象已冻结、锁定或状态无法确认。')
@@ -2218,7 +2220,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             response = '❌'
     result = {'entity': entity, 'instance_id': instance_id, 'route': path, 'mes_response': response}
     if (entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites')
-            or entity in PROJECTED or entity in write_checks.PREFLIGHT):
+            or entity in PROJECTED or entity in write_checks.GUARDED):
         result.pop('mes_response')
     if password_secret is not None:
         result['credential_readback_verified'] = False
@@ -2236,7 +2238,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             (k.casefold() in ('error', 'errorcode') and (entity in PROJECTED or v))
             or (k.casefold() in ('ok', 'success') and v is False) for k, v in data.items()):
         acknowledged = False
-    if entity in write_checks.PREFLIGHT and method == 'DELETE':
+    if entity in write_checks.GUARDED and method == 'DELETE':
         acknowledged = native._acknowledged(response, method)
     result['submission_state'] = 'acknowledged' if acknowledged else 'unknown'
     if not acknowledged:
@@ -2252,7 +2254,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                 result['readback_required'] = True
         else:
             ref = {'InstanceID': instance_id} if instance_id else {'Name': name}
-            if instance_id and name is not None and entity in CHECKED_DEFINITIONS:
+            if instance_id and name is not None and (entity in CHECKED_DEFINITIONS or entity in write_checks.WRITE_BASE):
                 ref['Name'] = name
             if revision is not None:
                 ref['Revision'] = revision
@@ -2320,7 +2322,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
     except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
         result['readback_error'] = str(exc)
         result['readback_required'] = True
-    if (entity in PROJECTED or entity in write_checks.PREFLIGHT) and result.get('readback_required'):
+    if (entity in PROJECTED or entity in write_checks.GUARDED) and result.get('readback_required'):
         result['submission_state'] = 'unknown'
         result['readback_error'] = '未完整核实写入结果，请按目标身份复核，不要自动重发。'
     return raw_json(result)
@@ -2502,7 +2504,7 @@ async def _write_preflight(entity, operation, options):
     report = {'submission_state': 'not_submitted', 'write_permission': 'unverified',
               'status': 'blocked', 'scope': 'target'}
     permitted = {'name'} if operation == 'create' else {'name', 'instance_id'}
-    if entity == 'ProductionProcesses':
+    if entity in REVISIONED:
         permitted.add('revision')
         if operation == 'revise':
             permitted.add('new_revision')
@@ -2513,7 +2515,7 @@ async def _write_preflight(entity, operation, options):
             raise write_checks.Blocked('invalid_input', '预查须完整提供 ' + ', '.join(sorted(permitted)))
         if operation == 'create':
             name = _nonempty(options.get('name'), 'name')
-            if entity == 'ProductionProcesses':
+            if entity in REVISIONED:
                 _nonempty(options.get('revision'), 'revision')
             if await _find(entity, name):
                 raise write_checks.Blocked('duplicate', '目标名称已存在。')
@@ -2557,9 +2559,9 @@ async def get_catalog_contract(
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None,
 ) -> str:
-    """读取现场 Swagger，concrete_entities 列出具体类型。JobControls、ProductionProcesses、RolePermissionses 普通写入可用 preflight 只读预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
+    """读取现场 Swagger。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。上述基类、具体类型及 RolePermissionses 可用 preflight 只读预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
-        supported = operation in write_checks.PREFLIGHT.get(entity, ()) and not maintenance and not schema_name
+        supported = operation in write_checks.GUARDED.get(entity, ()) and not maintenance and not schema_name
         if preflight is not None and (not supported or key_format != 'path'):
             raise ValueError('该预查仅支持指定目录的普通写入根契约和实际写入路径。')
         choices = catalog_reads.children(entity, operation, maintenance)
@@ -2612,8 +2614,15 @@ async def get_catalog_contract(
         out = {'method': method, 'path': path, 'parameters': op.get('parameters', [])}
         if supported and key_format == 'path':
             out['preflight_supported'] = True
+            if entity in write_checks.WRITE_TYPES:
+                out.update(concrete_entities=list(write_checks.WRITE_TYPES[entity]),
+                           support_note='请将 entity 指定为实际具体类型并重新核对该类型的契约。不会自动改道。')
+            elif entity in write_checks.WRITE_BASE:
+                out.update(base_entity=write_checks.WRITE_BASE[entity], concrete_entity=entity)
             if preflight is not None:
                 out['preflight'] = await _write_preflight(entity, operation, preflight)
+                if entity in write_checks.WRITE_BASE:
+                    out['preflight']['checked_entity'] = entity
                 if out['preflight']['status'] == 'blocked':
                     out['write_enabled'] = False
         if choices:
@@ -2884,13 +2893,13 @@ async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Cr
         if entity in spc.SERVICES:
             spc.require_formal_target(entity, name)
         revision = _nonempty(_value(body, 'revision'), 'revision') if entity in REVISIONED else None
-        if entity in write_checks.PREFLIGHT:
+        if entity in write_checks.GUARDED:
             if await _find(entity, name):
                 raise write_checks.Blocked('duplicate', '目标名称已存在。')
             if entity == 'RolePermissionses':
                 await _check_role_readback(body)
         await _check_catalog_references(entity, body)
-        if entity not in write_checks.PREFLIGHT and await _find(entity, name):
+        if entity not in write_checks.GUARDED and await _find(entity, name):
             raise ValueError('目标名称已存在，请查询现有对象或使用显式升版。')
         method, path, _, _ = contract
         if copy_from is not None:
@@ -2961,6 +2970,7 @@ async def update_catalog_item(
             return await _submit(entity, method, path.format(key=instance_id), body, instance_id=instance_id,
                                  name=body.get('name', expected_name), revision=expected_revision, originals=originals)
         return await _submit(entity, method, path.format(key=instance_id), body, instance_id=instance_id,
+                             name=body.get('name', expected_name) if entity in write_checks.WRITE_BASE else None,
                              revision=expected_revision)
     except (ValueError, KeyError, TypeError) as exc:
         return _error(exc)

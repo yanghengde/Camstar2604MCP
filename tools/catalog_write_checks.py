@@ -19,6 +19,14 @@ PREFLIGHT = {
     'RolePermissionses': ('create', 'update', 'delete'),
 }
 
+# Keep the write allowlist independent of additions to the read hierarchy.
+WRITE_TYPES = {
+    'JobControls': ('JobCauseCodes', 'JobModels', 'JobOrders', 'JobRepairCodes', 'JobStages', 'JobSymptomCodes'),
+    'ProductionProcesses': ('ElectronicProcedures', 'MasterRecipes', 'MfgOrderProcedures'),
+}
+WRITE_BASE = {child: base for base, children in WRITE_TYPES.items() for child in children}
+GUARDED = {**PREFLIGHT, **{child: PREFLIGHT[base] for child, base in WRITE_BASE.items()}}
+
 
 class Blocked(ValueError):
     def __init__(self, code, message):
@@ -42,7 +50,7 @@ def read_failure(entity, error):
 async def sample_identity(entity):
     """Probe one visible identity only, never substitute it for a requested write target."""
     fields = ['InstanceID', 'Name']
-    if entity == 'ProductionProcesses':
+    if 'revise' in GUARDED[entity]:
         fields.append('Revision')
     data = await ReadContext(1).get(entity, params={'$select': ','.join(fields), '$top': 1})
     rows = data.get('value')
@@ -57,7 +65,7 @@ def check_state(entity, row):
     if (row.get('IsFrozen') is not False or row.get('InstanceLocked') is not False
             or _has_next_link(row)):
         raise Blocked('state_unverified', '对象冻结、锁定、状态未知或详情分页未完整读取。')
-    if entity == 'ProductionProcesses' and type(row.get('IsRevOfRcd')) is not bool:
+    if 'revise' in GUARDED[entity] and type(row.get('IsRevOfRcd')) is not bool:
         raise Blocked('state_unverified', '无法确认当前版本标记。')
 
 
