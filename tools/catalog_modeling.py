@@ -2163,33 +2163,26 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
     else:
         response = await request(method, path, body=body, response_formatter=raw_json)
     result = {'entity': entity, 'instance_id': instance_id, 'route': path, 'mes_response': response}
-    verifies_revision = entity in WORK_INSTRUCTION_ENTITIES or entity in ROUTING_ENTITIES or (
-        entity in MAINTENANCE_ENTITIES or entity in EQUIPMENT_ENTITIES or entity in QUALITY_TEMPLATES
-        or entity in ORDER_SHIPPING_ENTITIES or entity in FOUNDATION_ENTITIES or entity in REPAIR_ENTITIES
-        or entity in CHECKED_DEFINITIONS
-    )
     if entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites') or entity in PROJECTED:
         result.pop('mes_response')
     if password_secret is not None:
         result['credential_readback_verified'] = False
     if response.startswith(('❌', 'Error')):
-        if entity in IDENTITY_ENTITIES or verifies_revision:
-            result.update(submission_state='unknown', readback_required=True)
+        result.update(submission_state='unknown', readback_required=True)
         return raw_json(result)
-    if verifies_revision:
-        try:
-            data = json.loads(response)
-        except ValueError:
-            data = None
-        acknowledged = response.startswith(f'✅ {method} succeeded (HTTP ') or (
-            isinstance(data, dict) and not (data.get('error') or data.get('ErrorCode'))
-        )
-        if entity in PROJECTED and isinstance(data, dict) and any(
-                k.casefold() in ('error', 'errorcode') for k in data):
-            acknowledged = False
-        result['submission_state'] = 'acknowledged' if acknowledged else 'unknown'
-        if not acknowledged:
-            result['readback_required'] = True
+    try:
+        data = json.loads(response)
+    except ValueError:
+        data = None
+    acknowledged = response.startswith(f'✅ {method} succeeded (HTTP ') or (
+        isinstance(data, dict) and not (data.get('error') or data.get('ErrorCode'))
+    )
+    if entity in PROJECTED and isinstance(data, dict) and any(
+            k.casefold() in ('error', 'errorcode') for k in data):
+        acknowledged = False
+    result['submission_state'] = 'acknowledged' if acknowledged else 'unknown'
+    if not acknowledged:
+        result['readback_required'] = True
     try:
         if method == 'DELETE':
             if entity in ('SPCConnections', 'Sites'):
@@ -2197,7 +2190,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             else:
                 readback = await request('GET', path, response_formatter=raw_json)
             result['original_instance_missing'] = readback.startswith('❌ HTTP 404 Error\n')
-            if verifies_revision and not result['original_instance_missing']:
+            if not result['original_instance_missing']:
                 result['readback_required'] = True
         else:
             ref = {'InstanceID': instance_id} if instance_id else {'Name': name}
@@ -2218,50 +2211,46 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             if details:
                 result['readback'] = await _expand_catalog_details(ctx, entity, result['readback'], details)
                 result['readback_details_complete'] = not _has_next_link(result['readback'])
-            if verifies_revision:
-                result['instance_id'] = result['readback']['InstanceID']
-                fields = {'name': 'Name', 'revision': 'Revision', 'executionMode': 'ExecutionMode',
-                          'isRevOfRcd': 'IsRevOfRcd', 'prerequisiteTaskList': 'PrerequisiteTaskList',
-                          'product': 'Product'}
-                if entity in MAINTENANCE_ENTITIES:
-                    fields.update(MAINTENANCE_READBACK_FIELDS)
-                if entity in EQUIPMENT_ENTITIES:
-                    fields.update(EQUIPMENT_READBACK_FIELDS)
-                if entity in QUALITY_TEMPLATES:
-                    fields.update(QUALITY_READBACK_FIELDS)
-                if entity in ORDER_SHIPPING_ENTITIES:
-                    fields.update(ORDER_SHIPPING_READBACK_FIELDS)
-                if entity in FOUNDATION_ENTITIES:
-                    fields.update(description='Description', notes='Notes')
-                if entity in REPAIR_ENTITIES:
-                    fields.update(description='Description', notes='Notes', jobModel='JobModel',
-                                  jobType='JobType', isSimpleMode='IsSimpleMode', documentSet='DocumentSet')
-                checks = {field: field in result['readback'] and _readback_matches(key, result['readback'][field], body[key])
-                          for key, field in fields.items() if key in body}
-                if entity in CHECKED_DEFINITIONS:
-                    actual = connection if entity == 'SPCConnections' else result['readback']
-                    checks = _definition_readback_checks(entity, body, actual, originals or {})
-                    if not result.get('readback_details_complete', True):
+            result['instance_id'] = result['readback']['InstanceID']
+            fields = {'name': 'Name', 'revision': 'Revision', 'executionMode': 'ExecutionMode',
+                      'isRevOfRcd': 'IsRevOfRcd', 'prerequisiteTaskList': 'PrerequisiteTaskList',
+                      'product': 'Product', 'description': 'Description', 'notes': 'Notes'}
+            if entity in MAINTENANCE_ENTITIES:
+                fields.update(MAINTENANCE_READBACK_FIELDS)
+            if entity in EQUIPMENT_ENTITIES:
+                fields.update(EQUIPMENT_READBACK_FIELDS)
+            if entity in QUALITY_TEMPLATES:
+                fields.update(QUALITY_READBACK_FIELDS)
+            if entity in ORDER_SHIPPING_ENTITIES:
+                fields.update(ORDER_SHIPPING_READBACK_FIELDS)
+            if entity in REPAIR_ENTITIES:
+                fields.update(jobModel='JobModel',
+                              jobType='JobType', isSimpleMode='IsSimpleMode', documentSet='DocumentSet')
+            checks = {field: field in result['readback'] and _readback_matches(key, result['readback'][field], body[key])
+                      for key, field in fields.items() if key in body}
+            if entity in CHECKED_DEFINITIONS:
+                actual = connection if entity == 'SPCConnections' else result['readback']
+                checks = _definition_readback_checks(entity, body, actual, originals or {})
+                if not result.get('readback_details_complete', True):
+                    result['readback_required'] = True
+            if checks:
+                result['field_checks'] = checks
+                if not all(checks.values()):
+                    result['readback_required'] = True
+            if entity in MAINTENANCE_REQUIREMENTS:
+                collections = [field[0].upper() + field[1:] for field in MAINTENANCE_NOTIFICATION_FIELDS
+                               if field in body or field + '-Expanded' in body]
+                if collections:
+                    result['notification_readback_complete'] = all(
+                        isinstance(result['readback'].get(field), list)
+                        and not result['readback'].get(f'{field}@odata.nextLink')
+                        and not _has_next_link(result['readback'][field]) for field in collections
+                    )
+                    if not result['notification_readback_complete']:
                         result['readback_required'] = True
-                if checks:
-                    result['field_checks'] = checks
-                    if not all(checks.values()):
-                        result['readback_required'] = True
-                if entity in MAINTENANCE_REQUIREMENTS:
-                    collections = [field[0].upper() + field[1:] for field in MAINTENANCE_NOTIFICATION_FIELDS
-                                   if field in body or field + '-Expanded' in body]
-                    if collections:
-                        result['notification_readback_complete'] = all(
-                            isinstance(result['readback'].get(field), list)
-                            and not result['readback'].get(f'{field}@odata.nextLink')
-                            and not _has_next_link(result['readback'][field]) for field in collections
-                        )
-                        if not result['notification_readback_complete']:
-                            result['readback_required'] = True
     except (ValueError, KeyError, TypeError) as exc:
         result['readback_error'] = str(exc)
-        if verifies_revision:
-            result['readback_required'] = True
+        result['readback_required'] = True
     if entity in PROJECTED and result.get('readback_required'):
         result['submission_state'] = 'unknown'
         result['readback_error'] = '未完整核实写入结果，请按目标身份复核，不要自动重发。'
@@ -2611,7 +2600,8 @@ async def request_catalog_selection_values(
                 raise ValueError('现场契约未声明该表单字段。')
             if entity in FORM_PROJECTIONS:
                 catalog_reads.check_selection(entity, expression, fields, schema)
-        body = _body(entity, fields, contract) if fields is not None else None
+        # MES rejects a missing JSON form even for an unfiltered selection.
+        body = _body(entity, fields, contract) if fields is not None else ({} if 'requestBody' in op else None)
         params = None
         if selection_values_expression is not None:
             if not any(p.get('name') == 'selectionValuesExpression' and p.get('in') == 'query'
