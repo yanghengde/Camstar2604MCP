@@ -1,4 +1,4 @@
-"""Entities exposed only for projected reads, counts and ordinary form selections."""
+"""Projected catalog reads. Write scopes are defined separately in tools.catalog_changes."""
 from typing import Literal, get_args
 
 VersionedRead = Literal['Bills', 'MaintenanceReqs', 'RevisionedObjectEntitySubEntities', 'isImages']

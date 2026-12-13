@@ -1,7 +1,8 @@
-"""Allowlisted projections for read-only catalog entities, including connection definitions."""
+"""Allowlisted projections for catalog entities, including connection definitions."""
 import re
 
 from core.catalog_reads import READ_ENTITIES, VERSIONED
+from tools.catalog_changes import UPDATABLE
 from tools.modeling_details import _has_next_link
 from tools.process_context import ReadContext
 from tools.production_reporting import identifier
@@ -34,6 +35,8 @@ def fields(entity, detail=False):
         selected += ('IsFrozen', 'InstanceLocked')
         if entity not in RESTRICTED:
             selected += ('Description',)
+        if entity in UPDATABLE:
+            selected += ('Notes',)
         selected += EXTRA.get(entity, ())
     return selected
 

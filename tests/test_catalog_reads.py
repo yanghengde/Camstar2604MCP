@@ -50,7 +50,7 @@ def test_projected_reads_only(entity, http):
     assert http.await_args_list[1].kwargs['params']['$filter'] == (
         "Name eq 'A''B'" + (" and Revision eq '1'" if entity in VERSIONED else ''))
     assert entity not in catalog.EntityService
-    for op in ('create', 'update', 'revise', 'delete'):
+    for op in ('revise', 'delete'):
         with pytest.raises(ValueError):
             catalog._route(entity, op)
 

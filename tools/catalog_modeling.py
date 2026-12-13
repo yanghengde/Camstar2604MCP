@@ -6,7 +6,7 @@ from typing import Literal, get_args
 from core.catalog_reads import ReadEntity, READ_ENTITIES
 from core.http_client import request
 from core.modeling_payload import normalize_modeling_payload
-from tools import catalog_reads, mcp, modeling_maintenance as native
+from tools import catalog_changes, catalog_reads, mcp, modeling_maintenance as native
 from tools import business_modeling as business
 from tools import change_management as change
 from tools import equipment_status_catalog as equipment_status
@@ -137,7 +137,7 @@ APPROVAL_DETAIL_FIELDS = {
 }
 PROCESS_CONFIGURATION = business.SERVICES.keys() | change.SERVICES.keys()
 PROCESS_COLLECTIONS = business.COLLECTIONS | change.COLLECTIONS
-CHECKED_DEFINITIONS = (PROCESS_CONFIGURATION | APPROVAL_COLLECTIONS.keys() | quality_modeling.SERVICES.keys()
+CHECKED_DEFINITIONS = (catalog_changes.UPDATABLE | PROCESS_CONFIGURATION | APPROVAL_COLLECTIONS.keys() | quality_modeling.SERVICES.keys()
                        | spc.SERVICES.keys() | site_policy.SERVICES.keys() | equipment_status.SERVICES.keys()
                        | training_status.SERVICES.keys() | query_report.SERVICES.keys() | facility.SERVICES.keys())
 SCOPED_COLLECTION_READS = business.PROCESS_COLLECTION_READS | {'ReportTemplates'}
@@ -177,7 +177,7 @@ PERSONNEL_COLLECTION_SCHEMAS = {
     'defaultForObjectTypes': '',
 }
 PERSONNEL_GROUP_MEMBERS = {'EmployeeGroups': 'Employees', 'ESigRoleGroups': 'Roles'}
-WRITABLE_CATALOG_ENTITIES = frozenset(
+WRITABLE_CATALOG_ENTITIES = catalog_changes.UPDATABLE | frozenset(
     value for group in get_args(
         ExtendedEntity | DelegationReasonEntity | quality_modeling.Dictionary | spc.Chart | site_policy.DefectCatalog
         | site_policy.ExistingPolicies | site_policy.Reasons | site_policy.ExistingQualityReasons
@@ -646,8 +646,11 @@ def _managed_delta_verified(rows, delta, original):
 
 def _route(entity, operation):
     if entity in READ_ENTITIES:
-        if operation not in ('list', 'get', 'count', 'selection_values'):
-            raise ValueError('此实体仅开放目录查询、计数和普通表单选择值。')
+        if operation in ('create', 'update'):
+            if reason := catalog_changes.reason(entity, ROUTES[operation][0]):
+                raise ValueError(reason)
+        elif operation not in ('list', 'get', 'count', 'selection_values'):
+            raise ValueError('此目录不支持删除、升版或原生事件。')
         method, suffix = ROUTES[operation]
         return method, f'/api/{entity}{suffix}'
     if entity in site_policy.DEFECT_CATALOG and operation in ('delete', 'revise'):
@@ -694,6 +697,10 @@ def _body(entity, fields, contract, *, require_fields=False, password_secret=Non
     allowed_deltas = {collection + '-Expanded' for collection in collections}
     payload = normalize_modeling_payload(entity, fields, schema, schemas, strict=True,
                                          odata_deltas=bool(collections) or entity in PROCESS_CONFIGURATION)
+    if entity in READ_ENTITIES and require_fields:
+        catalog_changes.validate(entity, method, payload, schema)
+        if entity in site_policy.EXTRA_GROUPS:
+            _validate_site_policy(entity, payload, method, schema, schemas)
     if (entity == 'TrainingRecordStatuses' and 'permission' in payload
             and payload['permission'] not in training_status.TRAINING_PERMISSION.values()):
         raise ValueError('培训状态权限使用 Allow=1、Disallow=2 或 AllowWithESig=3。')
@@ -879,7 +886,7 @@ def _catalog_detail_values(payload, field):
 
 
 def _validate_site_policy(entity, payload, method, schema, schemas):
-    if entity in site_policy.DEFECT_CATALOG:
+    if entity in site_policy.DEFECT_CATALOG or entity in site_policy.EXTRA_GROUPS:
         if payload.keys() - site_policy.defect_fields(entity, method):
             raise ValueError('原因及组可维护名称、描述、备注。组成员修改须使用 entries-Expanded 或 groups-Expanded。')
         for key in ('entries', 'groups'):
@@ -1396,7 +1403,7 @@ async def _check_catalog_references(entity, payload, target=None):
         return
     if entity in site_policy.GROUP_MEMBERS:
         await _check_group_references(ReadContext(), entity, site_policy.GROUP_MEMBERS[entity], payload, target)
-        if entity in site_policy.DEFECT_GROUPS and not target:
+        if entity in site_policy.INCREMENTAL_GROUPS and not target:
             for key in ('entries', 'groups'):
                 _check_reason_additions(payload, key, [])
         return
@@ -1928,6 +1935,9 @@ async def _resolve_catalog_reference(ctx, entity, ref):
 
 
 async def _find(entity, name, revision=None):
+    if entity in READ_ENTITIES:
+        page = await catalog_reads.page(ReadContext(1), entity, {'Name': name}, 0, 1)
+        return page['rows']
     if entity in query_report.QUERY_TYPES or entity in facility.NOTIFICATION_TYPES:
         return await TYPED_CATALOG_ROWS[entity](entity, {'Name': name})
     filters = ["Name eq '" + name.replace("'", "''") + "'"]
@@ -1985,6 +1995,11 @@ async def _read_typed_catalog_record(ctx, entity, ref):
 
 
 async def _read_update_record(ctx, entity, ref):
+    if entity in READ_ENTITIES:
+        result = await catalog_reads.detail(entity, ref['Name'], None, ref.get('InstanceID'))
+        if not result['complete']:
+            raise ValueError('目录详情不完整。')
+        return result['data']
     if entity == 'Sites':
         return await _read_site(ref)
     if entity in TYPED_CATALOG_ROWS:
@@ -2002,6 +2017,8 @@ async def _target(entity, instance_id, name, revision):
         raise ValueError('该实体按名称管理，无版本参数。')
     row = (await _read_spc_connection(ref) if entity == 'SPCConnections'
            else await _read_update_record(ReadContext(1), entity, ref))
+    if entity in READ_ENTITIES and (row.get('IsFrozen') is not False or row.get('InstanceLocked') is not False):
+        raise ValueError('对象已冻结、锁定或状态无法确认。')
     if entity in spc.SERVICES:
         spc.require_formal_target(entity, row['Name'], row['InstanceID'])
     if row.get('IsFrozen') is True or row.get('InstanceLocked') is True:
@@ -2071,7 +2088,12 @@ async def _expand_catalog_details(ctx, entity, base, fields, *, collection_read=
     if structural.intersection(fields):
         params['$select'] = ','.join((*identity_fields, *fields))
     key = identifier(base['InstanceID'])
-    if collection_read:
+    if entity in site_policy.EXTRA_GROUPS:
+        data = await catalog_reads.read(ctx, entity, params, key)
+        if _has_next_link(data):
+            raise ValueError('原因组成员未完整读取。')
+        data = {k: data[k] for k in (*identity_fields, *fields) if k in data}
+    elif collection_read:
         data = await _read_process_catalog(ctx, entity, {'InstanceID': key}, params)
     else:
         data = await ctx.get(entity, key, params)
@@ -2120,6 +2142,13 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                                                   ca_variable=facility.SITE_CA_VARIABLE)
     elif password_secret is not None:
         response = await spc.submit_with_password(method, path, body, password_secret)
+    elif entity in READ_ENTITIES:
+        try:
+            response = await request(method, path, body=body, response_formatter=raw_json)
+        except (OSError, ValueError, TypeError):
+            response = '❌'
+        if not isinstance(response, str):
+            response = '❌'
     else:
         response = await request(method, path, body=body, response_formatter=raw_json)
     result = {'entity': entity, 'instance_id': instance_id, 'route': path, 'mes_response': response}
@@ -2128,7 +2157,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
         or entity in ORDER_SHIPPING_ENTITIES or entity in FOUNDATION_ENTITIES or entity in REPAIR_ENTITIES
         or entity in CHECKED_DEFINITIONS
     )
-    if entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites'):
+    if entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites') or entity in READ_ENTITIES:
         result.pop('mes_response')
     if password_secret is not None:
         result['credential_readback_verified'] = False
@@ -2144,6 +2173,9 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
         acknowledged = response.startswith(f'✅ {method} succeeded (HTTP ') or (
             isinstance(data, dict) and not (data.get('error') or data.get('ErrorCode'))
         )
+        if entity in READ_ENTITIES and isinstance(data, dict) and any(
+                k.casefold() in ('error', 'errorcode') for k in data):
+            acknowledged = False
         result['submission_state'] = 'acknowledged' if acknowledged else 'unknown'
         if not acknowledged:
             result['readback_required'] = True
@@ -2219,6 +2251,9 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
         result['readback_error'] = str(exc)
         if verifies_revision:
             result['readback_required'] = True
+    if entity in READ_ENTITIES and result.get('readback_required'):
+        result['submission_state'] = 'unknown'
+        result['readback_error'] = '未完整核实写入结果，请按目标身份复核，不要自动重发。'
     return raw_json(result)
 
 
@@ -2237,7 +2272,7 @@ def _readback_matches(key, actual, requested):
 async def list_catalog_items(
     entity: BrowsableEntity | ReadEntity, name: str = '', revision: str | None = None, offset: int = 0, limit: int = 20,
 ) -> str:
-    """分页查询 Modeling 目录。只读目录如 Occupations、PriorityCodes 返回身份字段，版本对象附版本和 ROR。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。已支持成员展开的组用 get_catalog_item(include_details=true)。"""
+    """分页查询 Modeling 目录。基础目录如 Occupations、PriorityCodes 返回身份字段，版本对象附版本和 ROR。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。已支持成员展开的组用 get_catalog_item(include_details=true)。"""
     try:
         _route(entity, 'list')
         if entity in READ_ENTITIES:
@@ -2273,10 +2308,19 @@ async def get_catalog_item(
     entity: DetailEntity | ReadEntity, name: str = '', revision: str | None = None, instance_id: str | None = None,
     include_details: bool = False, detail_fields: list[str] | None = None,
 ) -> str:
-    """读取目录实体详情。版本化实体须明确名称及版本，或使用真实 InstanceID。只读目录仅提供白名单基础字段。include_details 和 detail_fields 仅用于已接入的明细。"""
+    """读取目录实体详情。版本化实体须明确名称及版本，或使用真实 InstanceID。基础目录默认提供白名单基础字段。include_details 和 detail_fields 仅用于已接入的明细。"""
     try:
         _route(entity, 'get')
         if entity in READ_ENTITIES:
+            if entity in site_policy.EXTRA_GROUPS and (include_details or detail_fields is not None):
+                supported = tuple(site_policy.GROUP_DETAILS.values())
+                requested = supported if detail_fields is None else tuple(dict.fromkeys(detail_fields))
+                if not requested or not set(requested) <= set(supported):
+                    raise ValueError('可展开明细为 ' + ', '.join(supported))
+                result = await catalog_reads.detail(entity, name, revision, instance_id)
+                result['data'] = await _expand_catalog_details(ReadContext(1), entity, result['data'], requested)
+                result['projection'] = '基础资料与指定成员字段，直接成员和解析成员分别列出。'
+                return raw_json(result)
             if include_details or detail_fields is not None:
                 raise ValueError('此目录仅提供基础详情，不支持展开或自选字段。')
             return raw_json(await catalog_reads.detail(entity, name, revision, instance_id))
@@ -2335,12 +2379,22 @@ async def get_catalog_item(
 
 @mcp.tool
 async def get_catalog_contract(
-    entity: CatalogEntity, operation: CatalogOperation | native.MaintenanceOperation,
+    entity: CatalogEntity | ReadEntity, operation: CatalogOperation | native.MaintenanceOperation,
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '',
 ) -> str:
-    """读取现场 Swagger。maintenance=true 查看原生维护服务，schema_name 查看请求引用类型。"""
+    """读取现场 Swagger。职业、优先级代码等目录用 create 或 update 查询 write_enabled 和 writable_fields。maintenance=true 查看已接入的原生维护服务。"""
     try:
+        if entity in READ_ENTITIES:
+            if maintenance or operation not in ('create', 'update'):
+                raise ValueError('该目录仅提供普通创建和修改契约。')
+            method, suffix = ROUTES[operation]
+            path = '/api/' + entity + (suffix.replace('/{key}', '({key})') if key_format == 'odata' else suffix)
+            op, schemas = await native.read_operation_contract(entity, method, path)
+            schema = native.request_body_schema(op, schemas, method, path)
+            return raw_json({'method': method, 'path': path, 'parameters': op.get('parameters', []),
+                             'schema': schemas[schema_name] if schema_name else schema,
+                             **catalog_changes.scope(entity, method, schema)})
         if entity in READ_ONLY_NATIVE_CONTRACTS:
             if operation not in native.ROUTES:
                 raise ValueError('该记录维护服务可核对 perform_event、advanced_event、update 或 selection_values 契约。')
@@ -2418,7 +2472,7 @@ async def get_catalog_contract(
 
 @mcp.tool
 async def count_catalog_items(entity: CountableEntity | ReadEntity) -> str:
-    """读取 BOM、目录、计量单位、资源或采集定义的现场总数。只读目录如 PriorityCodes 直接查询 $count。采集定义按指定实体单独计数。"""
+    """读取 BOM、目录、计量单位、资源或采集定义的现场总数。基础目录如 PriorityCodes 直接查询 $count。采集定义按指定实体单独计数。"""
     try:
         if entity in query_report.QUERY_TYPES:
             return raw_json(await query_report.count_queries(entity))
@@ -2492,7 +2546,7 @@ async def request_catalog_selection_values(
     entity: CatalogEntity | FormQueryEntity | ReadEntity, selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
 ) -> str:
-    """读取目录选择值。只读目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
+    """读取目录选择值。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
         form_query = (entity in FORM_QUERY_ENTITIES or entity in READ_ENTITIES
                       or (entity in site_policy.DEFECT_CATALOG and not maintenance))
@@ -2549,7 +2603,7 @@ async def request_catalog_selection_values(
 
 
 @mcp.tool
-async def create_catalog_item(entity: WritableCatalogEntity, fields: dict, password_secret: str | None = None) -> str:
+async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Create, fields: dict, password_secret: str | None = None) -> str:
     """按现场契约创建目录实体。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
     try:
         if entity in IDENTITY_ENTITIES:
@@ -2578,7 +2632,7 @@ async def create_catalog_item(entity: WritableCatalogEntity, fields: dict, passw
 
 @mcp.tool
 async def update_catalog_item(
-    entity: WritableCatalogEntity, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
+    entity: WritableCatalogEntity | catalog_changes.Update, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
     password_secret: str | None = None,
 ) -> str:
     """按 ID 和预期名称修改目录并回读。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
@@ -2608,14 +2662,14 @@ async def update_catalog_item(
             collections = DETAIL_COLLECTIONS.get(entity, {})
             edited = {
                 key: field for key, field in collections.items()
-                if (entity in site_policy.DEFECT_GROUPS and key + '-Expanded' in body)
+                if (entity in site_policy.INCREMENTAL_GROUPS and key + '-Expanded' in body)
                 or any((row.get('listItemAction') or 'change') != 'add' for row in body.get(key + '-Expanded') or ())
             }
             originals = {}
             if edited:
                 before = await _expand_catalog_details(ReadContext(1), entity, target, tuple(edited.values()))
                 for key, field in edited.items():
-                    if entity in site_policy.DEFECT_GROUPS:
+                    if entity in site_policy.INCREMENTAL_GROUPS:
                         if _has_next_link(before):
                             raise ValueError('原因组成员未完整读取。')
                         _check_reason_additions(body, key, before[field])

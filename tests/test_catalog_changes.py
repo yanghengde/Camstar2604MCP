@@ -1,0 +1,134 @@
+"""All writes use a mock transport and a projection of deployed Swagger schemas."""
+import asyncio
+import json
+from pathlib import Path
+from unittest.mock import AsyncMock
+
+import pytest
+
+from core.catalog_reads import READ_ENTITIES
+from tools import catalog_modeling as catalog, catalog_changes as changes, catalog_reads, site_policy_catalog
+
+ID = '00000000000000ab'
+MEMBER = '00000000000000cd'
+SCHEMAS = json.loads(Path(__file__).with_name('fixtures').joinpath('catalog_change_fields.json').read_text('utf8'))
+
+
+def run(coro):
+    return json.loads(asyncio.run(coro))
+
+
+def record(g, **attrs):
+    row = dict.fromkeys(catalog_reads.fields(g, True))
+    row.update(Name='A', InstanceID=ID, IsFrozen=False, InstanceLocked=False)
+    return {**row, **attrs}
+
+
+@pytest.fixture
+def io(monkeypatch):
+    async def swagger(entity, method, path):
+        schema = SCHEMAS['contracts'][entity]
+        return {'requestBody': {'content': {'application/json': {'schema': schema}}}}, SCHEMAS['schemas']
+    monkeypatch.setattr(catalog.native, 'read_operation_contract', swagger)
+    get = AsyncMock()
+    monkeypatch.setattr(catalog.ReadContext, 'get', get)
+    submit = AsyncMock(return_value='{"private":"hidden"}')
+    monkeypatch.setattr(catalog, 'request', submit)
+    return get, submit
+
+
+@pytest.mark.parametrize('g', sorted(changes.CREATABLE))
+def test_create_then_read_by_name_and_id(io, g):
+    get, submit = io
+    body = {'name': 'A', 'description': 'd'}
+    if g in changes.LABELS:
+        body['labelValue'] = 'label'
+    if g == 'PriorityCodes':
+        body['relativePriority'] = 0
+    after = record(g, **{k[0].upper()+k[1:]: v for k, v in body.items()})
+    get.side_effect = [{'value': []}, {'value': [after]}, after]
+    result = run(catalog.create_catalog_item(g, body))
+    assert result.get('submission_state') == 'acknowledged', result
+    assert all(result['field_checks'].values()) and 'hidden' not in str(result)
+    assert submit.await_count == 1 and submit.await_args.args == ('POST', '/api/' + g)
+    assert submit.await_args.kwargs['body'] == body
+
+
+@pytest.mark.parametrize('g', sorted(changes.UPDATABLE))
+def test_sparse_update_verifies_original_identity(io, g):
+    get, submit = io
+    get.side_effect = [record(g), record(g, Notes='note')]
+    result = run(catalog.update_catalog_item(g, ID, 'A', {'notes': 'note'}))
+    assert result.get('field_checks') == {'Notes': True}, result
+    assert submit.await_count == 1 and submit.await_args.args == ('PUT', f'/api/{g}/{ID}')
+    assert submit.await_args.kwargs['body'] == {'notes': 'note'}
+
+
+@pytest.mark.parametrize('g', sorted(site_policy_catalog.EXTRA_GROUPS))
+def test_group_member_add(io, monkeypatch, g):
+    get, submit = io
+    member = {'Name': 'B', 'InstanceID': MEMBER}
+    resolve = AsyncMock(return_value=member)
+    monkeypatch.setattr(catalog.ReadContext, 'resolve', resolve)
+    get.side_effect = [record(g), record(g, Entries=[]), record(g), record(g, Entries=[member])]
+    body = {'entries-Expanded': [{'listItemAction': 'add', 'value': {'name': 'B'}}]}
+    result = run(catalog.update_catalog_item(g, ID, 'A', body))
+    assert result.get('field_checks') == {'Entries': True}, result
+    assert resolve.await_args.args[0] == site_policy_catalog.EXTRA_GROUPS[g]
+    assert submit.await_args.kwargs['body']['entries-Expanded'][0]['value']['instanceId'] == MEMBER
+
+
+@pytest.mark.parametrize('g', sorted(site_policy_catalog.EXTRA_GROUPS))
+def test_view_and_remove_direct_member(io, g):
+    get, submit = io
+    member = {'Name': 'B', 'InstanceID': MEMBER}
+    full = record(g, Entries=[member], Groups=[], ResolvedEntries=[member], DefaultForObjectTypes=[], Secret='hidden')
+    get.side_effect = [record(g), full, record(g), full, record(g), record(g, Entries=[])]
+    view = run(catalog.get_catalog_item(g, instance_id=ID, include_details=True))
+    assert view['data']['Entries'] == [member] and 'hidden' not in str(view)
+    delta = {'entries-Expanded': [{'listItemAction': 'delete', 'key': {'name': 'B'}}]}
+    result = run(catalog.update_catalog_item(g, ID, 'A', delta))
+    assert result['field_checks'] == {'Entries': True}
+    assert submit.await_count == 1 and submit.await_args.args[0] == 'PUT'
+
+
+def test_not_submitted_on_invalid_fields_duplicate_or_lock(io):
+    get, submit = io
+    for g, body in [('PriorityCodes', {'relativePriority': True}), ('PriorityCodes', {'relativePriority': 2**31}),
+                    ('Occupations', {'name': 'new'}), ('UserLabels', {'labelValue': ' '}),
+                    ('BuyReasonGroups', {'entries': []}), ('SummaryTableDefs', {'summarySQL': 'x'})]:
+        assert 'error' in run(catalog.update_catalog_item(g, ID, 'A', body))
+    assert 'error' in run(catalog.create_catalog_item('UserLabels', {'name': 'A'}))
+    assert 'error' in run(catalog.create_catalog_item('SellReasonGroups', {'name': 'A', 'groups': [{'name': 'A'}]}))
+    get.return_value = {'value': [record('Occupations')]}
+    assert 'error' in run(catalog.create_catalog_item('Occupations', {'name': 'A'}))
+    for patch in [dict(Name='other'), dict(IsFrozen=True), dict(InstanceLocked=True), dict(IsFrozen=None)]:
+        get.return_value = record('Occupations', **patch)
+        assert 'error' in run(catalog.update_catalog_item('Occupations', ID, 'A', {'notes': 'x'}))
+    submit.assert_not_awaited()
+
+
+def test_no_retry_when_unverified(io):
+    get, submit = io
+    get.return_value = record('Occupations')
+    for response in ('{}', '❌ HTTP 500 Error private'):
+        submit.return_value = response
+        result = run(catalog.update_catalog_item('Occupations', ID, 'A', {'notes': 'unconfirmed'}))
+        assert result['submission_state'] == 'unknown' and result['readback_required']
+        assert 'private' not in str(result)
+        submit.assert_awaited_once()
+        submit.reset_mock()
+
+
+def test_permissions_and_published_contracts(io):
+    assert set(changes.BLOCKED) == READ_ENTITIES - changes.UPDATABLE
+    assert set(changes.CREATE_LIMITS) == changes.UPDATABLE - changes.CREATABLE
+    for g in READ_ENTITIES:
+        for op, allowed in [('create', changes.CREATABLE), ('update', changes.UPDATABLE)]:
+            if g in allowed:
+                result = run(catalog.get_catalog_contract(g, op))
+                assert result['write_enabled'] and result['writable_fields']
+            else:
+                with pytest.raises(ValueError):
+                    catalog._route(g, op)
+    io[1].assert_not_awaited()

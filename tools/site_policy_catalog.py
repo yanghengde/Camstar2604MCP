@@ -13,7 +13,9 @@ ReasonGroups = Literal['QtyAdjustReasonGroups', 'PauseReasonGroups', 'ShippingRe
 DefectReasons = Literal['ComponentDefectReasons', 'LocalReworkReasons', 'RemoveDifferenceReasons']
 DefectGroups = Literal['CompDefectReasonGroups', 'LocalReworkReasonGroups', 'ContDefectReasonGroups', 'ReworkReasonGroups']
 DefectCatalog = DefectReasons | DefectGroups
+EXTRA_GROUPS = {kind + 'ReasonGroups': kind + 'Reasons' for kind in ('Bonus', 'Buy', 'Rollup', 'Sell')}
 DEFECT_GROUPS = frozenset(get_args(DefectGroups))
+INCREMENTAL_GROUPS = DEFECT_GROUPS.union(EXTRA_GROUPS)
 DEFECT_CATALOG = DEFECT_GROUPS.union(get_args(DefectReasons))
 
 SERVICES = {
@@ -48,6 +50,7 @@ SERVICES = {
 }
 
 GROUP_MEMBERS = {
+    **EXTRA_GROUPS,
     'ContDefectReasonGroups': 'ContainerDefectReasons',
     'ReworkReasonGroups': 'ReworkReasons',
     'CompDefectReasonGroups': 'ComponentDefectReasons',
@@ -62,7 +65,7 @@ GROUP_MEMBERS = {
 
 def defect_fields(entity, method):
     fields = {'name', 'description', 'notes'}
-    if entity in DEFECT_GROUPS:
+    if entity in INCREMENTAL_GROUPS:
         fields.update({'entries-Expanded', 'groups-Expanded'})
         if method == 'POST':
             fields.update({'entries', 'groups'})

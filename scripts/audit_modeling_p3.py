@@ -201,6 +201,10 @@ class Mapper:
             return '受限', '', '质量参考查询返回 supported=false'
         if (g, a) == ('CreateDocuments', 'create'):
             return '业务入口', 'create_document_with_file', '文档上传'
+        if g in self.catalog.READ_ENTITIES and a in ('create', 'update'):
+            note = self.catalog.catalog_changes.reason(g, 'POST' if a == 'create' else 'PUT')
+            if note:
+                return '受限', '', note
         if a == 'download':
             return '业务入口', 'download_document_file', '文件下载'
         if a == 'list' and g in self.reasons and self.accepts('list_production_reasons', self.reasons[g], 'kind'):

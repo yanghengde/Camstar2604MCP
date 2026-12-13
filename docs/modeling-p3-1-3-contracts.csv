@@ -1,0 +1,103 @@
+﻿实体,方法,路径,状态,MCP 可写字段,Swagger 模型 required,说明
+AIServers,POST,/api/AIServers,受限,,name,连接配置需要专用地址、凭据及脱敏回读校验。
+AIServers,PUT,/api/AIServers/{key},受限,,name,连接配置需要专用地址、凭据及脱敏回读校验。
+ActionsMenus,POST,/api/ActionsMenus,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+ActionsMenus,PUT,/api/ActionsMenus/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+ActivityTmpltDisps,POST,/api/ActivityTmpltDisps,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+ActivityTmpltDisps,PUT,/api/ActivityTmpltDisps/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+Applications,POST,/api/Applications,受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+Applications,PUT,/api/Applications/{key},受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+Bills,POST,/api/Bills,受限,,name revision,现场查询返回 2424886，无法可靠查重及定位。
+Bills,PUT,/api/Bills/{key},受限,,name revision,现场查询返回 2424886，无法可靠查重及定位。
+BonusReasonGroups,POST,/api/BonusReasonGroups,字段受控,description entries entries-Expanded groups groups-Expanded name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+BonusReasonGroups,PUT,/api/BonusReasonGroups/{key},字段受控,description entries-Expanded groups-Expanded notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+BonusReasons,POST,/api/BonusReasons,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+BonusReasons,PUT,/api/BonusReasons/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+BuyReasonGroups,POST,/api/BuyReasonGroups,字段受控,description entries entries-Expanded groups groups-Expanded name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+BuyReasonGroups,PUT,/api/BuyReasonGroups/{key},字段受控,description entries-Expanded groups-Expanded notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+BuyReasons,POST,/api/BuyReasons,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+BuyReasons,PUT,/api/BuyReasons/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+CARSeverities,POST,/api/CARSeverities,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+CARSeverities,PUT,/api/CARSeverities/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+Computations,POST,/api/Computations,受限,,computationExpression name resultDataType resultName,需核实计算表达式、结果类型及参数。
+Computations,PUT,/api/Computations/{key},字段受控,description notes,computationExpression name resultDataType resultName,仅限所列字段，修改须核实实例 ID 与原名称。
+Dictionaries,POST,/api/Dictionaries,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+Dictionaries,PUT,/api/Dictionaries/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+ExternalPermissions,POST,/api/ExternalPermissions,受限,,name,外部授权配置缺少权限变更及回读验证。
+ExternalPermissions,PUT,/api/ExternalPermissions/{key},受限,,name,外部授权配置缺少权限变更及回读验证。
+FTPTransports,POST,/api/FTPTransports,受限,,name transportType,连接配置需要专用地址、凭据及脱敏回读校验。
+FTPTransports,PUT,/api/FTPTransports/{key},受限,,name transportType,连接配置需要专用地址、凭据及脱敏回读校验。
+FilterTags,POST,/api/FilterTags,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+FilterTags,PUT,/api/FilterTags/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+KPIMatrixs,POST,/api/KPIMatrixs,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+KPIMatrixs,PUT,/api/KPIMatrixs/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+KPITimeframes,POST,/api/KPITimeframes,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+KPITimeframes,PUT,/api/KPITimeframes/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+KPITypes,POST,/api/KPITypes,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+KPITypes,PUT,/api/KPITypes/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+LogEntryTypes,POST,/api/LogEntryTypes,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+LogEntryTypes,PUT,/api/LogEntryTypes/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+MSMQTransports,POST,/api/MSMQTransports,受限,,name password transportType url userName,连接配置需要专用地址、凭据及脱敏回读校验。
+MSMQTransports,PUT,/api/MSMQTransports/{key},受限,,name password transportType url userName,连接配置需要专用地址、凭据及脱敏回读校验。
+MaintenanceReqs,POST,/api/MaintenanceReqs,受限,,maintenanceReason name revision,基类详情被拒绝，请使用实际保养要求子类。
+MaintenanceReqs,PUT,/api/MaintenanceReqs/{key},受限,,maintenanceReason name revision,基类详情被拒绝，请使用实际保养要求子类。
+MenuDefinitions,POST,/api/MenuDefinitions,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+MenuDefinitions,PUT,/api/MenuDefinitions/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+MessageCategoryLabels,POST,/api/MessageCategoryLabels,字段受控,description labelValue name notes,labelValue name,仅限所列字段，修改须核实实例 ID 与原名称。
+MessageCategoryLabels,PUT,/api/MessageCategoryLabels/{key},字段受控,description labelValue notes,labelValue name,仅限所列字段，修改须核实实例 ID 与原名称。
+ModelingESigReqs,POST,/api/ModelingESigReqs,受限,,,电子签名要求涉及继承及审批控制，未核实专用维护语义。
+ModelingESigReqs,PUT,/api/ModelingESigReqs/{key},受限,,,电子签名要求涉及继承及审批控制，未核实专用维护语义。
+NamedDataObjectEntitySubEntities,POST,/api/NamedDataObjectEntitySubEntities,受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+NamedDataObjectEntitySubEntities,PUT,/api/NamedDataObjectEntitySubEntities/{key},受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+NamedObjectGroups,POST,/api/NamedObjectGroups,受限,,name,未确定成员的具体命名对象类型。
+NamedObjectGroups,PUT,/api/NamedObjectGroups/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+ObjectGroups,POST,/api/ObjectGroups,受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+ObjectGroups,PUT,/api/ObjectGroups/{key},受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+Occupations,POST,/api/Occupations,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+Occupations,PUT,/api/Occupations/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+OperatorLogs,POST,/api/OperatorLogs,受限,,name,操作日志关联业务实例，未核实审计记录维护语义。
+OperatorLogs,PUT,/api/OperatorLogs/{key},受限,,name,操作日志关联业务实例，未核实审计记录维护语义。
+PortalMessageCategories,POST,/api/PortalMessageCategories,受限,,categoryNotificationMap categoryNotificationMap-Expanded name yellowMaxRange yellowMinRange,创建需要通知映射及区间校验。
+PortalMessageCategories,PUT,/api/PortalMessageCategories/{key},字段受控,description notes,categoryNotificationMap categoryNotificationMap-Expanded name yellowMaxRange yellowMinRange,仅限所列字段，修改须核实实例 ID 与原名称。
+PortalTabs,POST,/api/PortalTabs,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+PortalTabs,PUT,/api/PortalTabs/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+PriorityCodes,POST,/api/PriorityCodes,字段受控,description name notes relativePriority,name,仅限所列字段，修改须核实实例 ID 与原名称。
+PriorityCodes,PUT,/api/PriorityCodes/{key},字段受控,description notes relativePriority,name,仅限所列字段，修改须核实实例 ID 与原名称。
+RevisionedObjectEntitySubEntities,POST,/api/RevisionedObjectEntitySubEntities,受限,,name revision,现场查询返回 2424886，无法可靠查重及定位。
+RevisionedObjectEntitySubEntities,PUT,/api/RevisionedObjectEntitySubEntities/{key},受限,,name revision,现场查询返回 2424886，无法可靠查重及定位。
+RevisionedObjectGroups,POST,/api/RevisionedObjectGroups,受限,,name,未确定版本化成员类型及 ROR 语义。
+RevisionedObjectGroups,PUT,/api/RevisionedObjectGroups/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+RollupReasonGroups,POST,/api/RollupReasonGroups,字段受控,description entries entries-Expanded groups groups-Expanded name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+RollupReasonGroups,PUT,/api/RollupReasonGroups/{key},字段受控,description entries-Expanded groups-Expanded notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+RollupReasons,POST,/api/RollupReasons,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+RollupReasons,PUT,/api/RollupReasons/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+SellReasonGroups,POST,/api/SellReasonGroups,字段受控,description entries entries-Expanded groups groups-Expanded name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+SellReasonGroups,PUT,/api/SellReasonGroups/{key},字段受控,description entries-Expanded groups-Expanded notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+SellReasons,POST,/api/SellReasons,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+SellReasons,PUT,/api/SellReasons/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+SetSessionFilterTags,POST,/api/SetSessionFilterTags,受限,,name,契约将名称及描述标为只读，涉及会话状态。
+SetSessionFilterTags,PUT,/api/SetSessionFilterTags/{key},受限,,name,契约将名称及描述标为只读，涉及会话状态。
+SignalRConfigurations,POST,/api/SignalRConfigurations,受限,,hubName name serverURL,连接配置需要专用地址、凭据及脱敏回读校验。
+SignalRConfigurations,PUT,/api/SignalRConfigurations/{key},受限,,hubName name serverURL,连接配置需要专用地址、凭据及脱敏回读校验。
+SummaryTableDefs,POST,/api/SummaryTableDefs,受限,,name summarySQL targetTableName,创建需要 SQL 与目标表，当前仅支持修改描述和备注。
+SummaryTableDefs,PUT,/api/SummaryTableDefs/{key},字段受控,description notes,name summarySQL targetTableName,仅限所列字段，修改须核实实例 ID 与原名称。
+TextVariables,POST,/api/TextVariables,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+TextVariables,PUT,/api/TextVariables/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+UIProviderComponents,POST,/api/UIProviderComponents,受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+UIProviderComponents,PUT,/api/UIProviderComponents/{key},受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+UserCodeGroups,POST,/api/UserCodeGroups,受限,,name,成员目录 UserCodes 现场查询不可用。
+UserCodeGroups,PUT,/api/UserCodeGroups/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+UserCodeWithWMs,POST,/api/UserCodeWithWMs,受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+UserCodeWithWMs,PUT,/api/UserCodeWithWMs/{key},受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+UserCodes,POST,/api/UserCodes,受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+UserCodes,PUT,/api/UserCodes/{key},受限,,name,现场查询返回 2424886，无法可靠查重及定位。
+UserConstants,POST,/api/UserConstants,受限,,dataType name variableExpression,需核实变量表达式和数据类型。
+UserConstants,PUT,/api/UserConstants/{key},字段受控,description notes,dataType name variableExpression,仅限所列字段，修改须核实实例 ID 与原名称。
+UserLabels,POST,/api/UserLabels,字段受控,description labelValue name notes,labelValue name,仅限所列字段，修改须核实实例 ID 与原名称。
+UserLabels,PUT,/api/UserLabels/{key},字段受控,description labelValue notes,labelValue name,仅限所列字段，修改须核实实例 ID 与原名称。
+V4_SystemSecurityGroups,POST,/api/V4_SystemSecurityGroups,受限,,name,安全组涉及域身份和权限映射，未核实变更效果。
+V4_SystemSecurityGroups,PUT,/api/V4_SystemSecurityGroups/{key},受限,,name,安全组涉及域身份和权限映射，未核实变更效果。
+WebParts,POST,/api/WebParts,字段受控,description name notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+WebParts,PUT,/api/WebParts/{key},字段受控,description notes,name,仅限所列字段，修改须核实实例 ID 与原名称。
+isImages,POST,/api/isImages,受限,,name revision,涉及文件与版本关联，未核实文件持久化及回读。
+isImages,PUT,/api/isImages/{key},受限,,name revision,涉及文件与版本关联，未核实文件持久化及回读。
