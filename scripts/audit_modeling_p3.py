@@ -149,6 +149,9 @@ class Mapper:
         return value in choices(self.tools.get(name, {}).get(key, {}))
 
     def native(self, g, a):
+        fields = self.catalog.context_choices.FIELDS
+        if a == 'selection_values' and g in fields and self.accepts('request_catalog_selection_values', g):
+            return '原生入口', 'request_catalog_selection_values', f'entity={g},maintenance=true,{fields[g]}'
         if g in scope.REVIEW_SERVICES:
             if (a == 'selection_values' and g in scope.SELECTION_TYPES
                     and self.accepts('request_catalog_selection_values', g)):

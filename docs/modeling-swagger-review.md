@@ -1,5 +1,33 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-10 上下文依赖型选择值适配（2026-12-14）
+
+核对 P5-9 剩余的 15 项上下文契约。复用 `request_catalog_selection_values`，通过认证的进程内 MCP 验证 8 条原生选择值路径，每条限下表一个字段。6 项有候选，2 项为空。另做 3 次带父对象的验证，同一路径仅统计一次。工具总数保持 398。
+
+| 维护服务 | selection_values_expression | 空表单 | 可选父对象 |
+| --- | --- | --- | --- |
+| AssignedMaintReqMaint、MaintClassMaintReqMaint | MaintenanceReq | 均有候选 | 无 |
+| ResourceMaintReqMaint | MaintenanceReq | 有候选 | Resources |
+| EmployeeRoleMaint | Role | 有候选 | Employees |
+| TrainingRecordMaint | TrainingRequirement | 空候选 | Employees |
+| DelegationTaskMaint | ObjectChanges.DelegationReason | 空候选 | 无 |
+| MfgCalendarUpdateCalShiftMaint | ObjectToChange | 有候选 | 无 |
+| WIPMsgMaint | OperationToFind | 有候选 | 无 |
+
+例如，先用 `get_catalog_contract` 指定服务名、`maintenance=true` 和 `operation=selection_values` 查看 selection_scope，再调用候选工具。
+
+```json
+{"entity":"ResourceMaintReqMaint","maintenance":true,"selection_values_expression":"MaintenanceReq","fields":{}}
+```
+
+如需传入设备或员工，fields 仅可包含 `parentDataObject.instanceId`，值为真实的 16 位十六进制实例 ID。工具先按父对象类型读取身份，匹配后才提交候选请求，失败时停止。返回行仅保留 Name、InstanceId，版本对象另保留 Revision。带设备和员工的两条非空查询以及培训空查询均验证了响应结构，**未证明服务端按父对象过滤**。候选不能用于确认已分配角色、已关联保养或培训资格。班次候选不验证班次起止时间。分页或响应裁剪不能计作通过。
+
+Maintenance、SubentityMaintenance、UIPersonalizationMaint 及四个 V4 安全服务仍仅核对契约。加上此前的 9 个非持久化维护基类、5 项 SPCControls 和 2 项角色权限查询，共余 23 项未映射查询。
+
+以 P5-6 的 3,836 项快照为基线，累计映射 2,234 项（58.24%），查询映射 1,412 / 1,435（98.40%）。沿用历史验收口径，累计查询通过 1,196 / 1,412（84.70%），含 485 项空响应。只统计已验证字段对应的路径，不代表整张表单、所有表达式或写入能力均已验证。
+
+[15 项明细](modeling-p5-10-review.csv) · [汇总](modeling-p5-10-summary.json) · [验收脚本](../scripts/validate_modeling_p5_10.py) · [虚拟机只读核查任务](modeling-p5-10-vm-handoff.md)
+
 ## P5-9 选择值与受限查询适配（2026-12-14）
 
 **50 项未映射查询中，本轮新增 19 项，余 31 项。** 对 50 项核对现场契约，使用带认证的进程内 MCP 对新增路径逐一验证。用 P5-6 Swagger 快照重新计算全部 3,836 项，只有下表前两行的映射发生变化。工具总数仍为 398。
@@ -105,7 +133,8 @@ MfgOrders、Operations、Products、Specs、Workflows 的 ObjectToChange 候选�
 | P5-7 | 134 项业务查询 | 优先处理 50 项质量参考及 17 项生产原因列表，再覆盖其余 67 项。按真实工具参数核实列表、详情身份、计数、候选，区分空响应与无样本。 |
 | P5-8 | 详情样本和权限 | 先按具体类型去重收集已有可见样本。对无样本项保留未验状态。角色权限的详情与三项写入预查沿用 [P5-4 第三轮交接](modeling-p5-4-vm-metadata.md)。 |
 | P5-9 | 受限查询与候选表单 | 24 项仅契约候选先区分非持久化基类和缺上下文。另 23 项敏感候选及 SPCControls 三项查询保留限制，核对最小字段和可用数据源。 |
-| P5-10 | 写入与文件专项 | 优先复核 7 项基类写入前置风险及 65 项业务写入或下载证据。按实际场景核查 150 项受限实体写入和 4 项文件变体。写入须有独立授权、目标校验、回读及回退方案。 |
+| P5-10 | 上下文依赖型选择值 | 核查 15 个服务，按可验证字段接入，父对象过滤规则另行核实。 |
+| P5-11（建议） | 写入与文件专项 | 优先复核 7 项基类写入前置风险及 65 项业务写入或下载证据。按实际场景核查 150 项受限实体写入和 4 项文件变体。写入须有独立授权、目标校验、回读及回退方案。 |
 | 按业务需求 | 维护事件及更新 | 1,140 项仅契约事件加 285 项维护更新，先按业务效果去重。P0 的计时器事件在其中，不能再次相加。仅对有明确场景的动作开放。 |
 
 复验命令为 `python scripts/validate_modeling_p5_6.py`。脚本保留 P4-8 原始报告，在 P5-6 单独输出。分批计划按跟进类别和动作汇总，每条操作仅计一次。优先处理项与未开放清单分别按验收风险和映射状态筛选，存在交集。

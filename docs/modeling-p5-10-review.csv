@@ -1,0 +1,16 @@
+﻿分组,归一化操作,映射,候选字段,空表单,父对象类型,带父对象,限制
+AssignedMaintReqMaint,POST /api/AssignedMaintReqMaint/RequestSelectionValues,原生入口,MaintenanceReq,有候选,,,仅指定字段
+DelegationTaskMaint,POST /api/DelegationTaskMaint/RequestSelectionValues,原生入口,ObjectChanges.DelegationReason,空候选,,,仅指定字段
+EmployeeRoleMaint,POST /api/EmployeeRoleMaint/RequestSelectionValues,原生入口,Role,有候选,Employees,有候选,未证实父对象过滤
+MaintClassMaintReqMaint,POST /api/MaintClassMaintReqMaint/RequestSelectionValues,原生入口,MaintenanceReq,有候选,,,仅指定字段
+Maintenance,POST /api/Maintenance/RequestSelectionValues,仅契约,,未执行,,,缺少明确目标或父对象
+MfgCalendarUpdateCalShiftMaint,POST /api/MfgCalendarUpdateCalShiftMaint/RequestSelectionValues,原生入口,ObjectToChange,有候选,,,仅指定字段
+ResourceMaintReqMaint,POST /api/ResourceMaintReqMaint/RequestSelectionValues,原生入口,MaintenanceReq,有候选,Resources,有候选,未证实父对象过滤
+SubentityMaintenance,POST /api/SubentityMaintenance/RequestSelectionValues,仅契约,,未执行,,,缺少明确目标或父对象
+TrainingRecordMaint,POST /api/TrainingRecordMaint/RequestSelectionValues,原生入口,TrainingRequirement,空候选,Employees,空候选,未证实父对象过滤
+UIPersonalizationMaint,POST /api/UIPersonalizationMaint/RequestSelectionValues,仅契约,,未执行,,,缺少明确目标或父对象
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/RequestSelectionValues,仅契约,,未执行,,,无目标引用
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/RequestSelectionValues,仅契约,,未执行,,,无目标引用
+V4_Security,POST /api/V4_Security/RequestSelectionValues,仅契约,,未执行,,,无目标引用
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/RequestSelectionValues,仅契约,,未执行,,,无目标引用
+WIPMsgMaint,POST /api/WIPMsgMaint/RequestSelectionValues,原生入口,OperationToFind,有候选,,,仅指定字段

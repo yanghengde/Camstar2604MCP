@@ -25,6 +25,17 @@ PRIORITY = {
 async def native_probe(group, _):
     raw = ''
     try:
+        if group in catalog.context_choices.FIELDS:
+            expr = catalog.context_choices.FIELDS[group]
+            raw = await catalog.request_catalog_selection_values(group, expr, maintenance=True)
+            data = json.loads(raw)
+            if data.get('error'):
+                return p33.failure(data)
+            if data.get('complete') is False:
+                return '候选分页'
+            for part in expr.split('.'):
+                data = data[part]
+            return p33.selection({'ObjectToChange': data})
         if group in p34.scope.SELECTION_TYPES:
             return await p34.sample(group)
         if group == 'SpecMaint':
@@ -184,7 +195,8 @@ async def scan():
     reads = await p33.batch({g: ops for g, ops in groups.items() if any(a in p33.READS for a in ops)}, p33.reads)
     native = await p33.batch({r['分组']: True for r in audit.load_rows('modeling-p3-operations.csv')
                               if r['判定'] == '原生入口' and r['动作'] == 'selection_values'}
-                             | {catalog.EntityService[e]: True for e in catalog.NATIVE_IDENTITY_SELECTIONS}, native_probe)
+                             | {catalog.EntityService[e]: True for e in catalog.NATIVE_IDENTITY_SELECTIONS}
+                             | dict.fromkeys(catalog.context_choices.FIELDS, True), native_probe)
     return build(data, tools, reads, native)
 
 

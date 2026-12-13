@@ -15,6 +15,9 @@ def test_read_gap_reconciliation():
     for row in review.audit.load_rows('modeling-p5-6-coverage.csv'):
         group, action = row['分组'], row['动作']
         status, name, _ = mapper.match(group, row['归一化操作'], action)
+        if group in c.context_choices.FIELDS and action == 'selection_values':
+            assert (status, name) == ('原生入口', review.TOOL)
+            continue
         if status != row['映射']:
             assert action == 'selection_values' and row['映射'] == '受限'
             assert status in review.audit.ENTRY and name == review.TOOL

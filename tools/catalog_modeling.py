@@ -11,6 +11,7 @@ from core import maintenance_catalog as review
 from core.modeling_payload import normalize_modeling_payload
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business
+from tools import catalog_context_choices as context_choices
 from tools import change_management as change
 from tools import equipment_status_catalog as equipment_status
 from tools import facility_catalog as facility
@@ -175,6 +176,8 @@ def identity_selection(entity, maintenance):
 def _selection_scope(entity, maintenance, operation):
     if operation != 'selection_values':
         return {}
+    if entity in context_choices.FIELDS:
+        return context_choices.scope(entity)
     if identity_selection(entity, maintenance):
         return {'selection_enabled': True, 'selection_scope': {
             'selection_values_expression': 'ObjectToChange', 'fields': {}, 'columns': ['Name', 'InstanceId']}}
@@ -2636,8 +2639,10 @@ async def get_catalog_contract(
             service = native.MaintenanceService(entity, '', 'item')
             contract = json.loads(await native.get_contract(service, operation, keyed, key_format, schema_name))
             note = review.CONTRACT_ONLY.get(entity, '支持无上下文的 ObjectToChange 选择值。')
-            return raw_json({**contract, **_selection_scope(entity, True, operation),
-                             'write_enabled': False, 'selection_enabled': entity in review.SELECTION_TYPES,
+            if entity in context_choices.FIELDS:
+                note = '仅支持经核实的字段候选。'
+            return raw_json({**contract, 'write_enabled': False, 'selection_enabled': entity in review.SELECTION_TYPES,
+                             **_selection_scope(entity, True, operation),
                              'support_note': note + '维护更新与事件仅供查看契约。'})
         if entity in READ_ONLY_NATIVE_CONTRACTS:
             if operation not in native.ROUTES:
@@ -2857,17 +2862,19 @@ async def _maintenance_choices(entity, *, identity=False, maintenance=True, offs
 
 @mcp.tool
 async def request_catalog_selection_values(
-    entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService,
+    entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService | context_choices.Service,
     selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
     concrete_entity: str | None = None, choice_offset: int = 0,
 ) -> str:
-    """管理目录（不含 RolePermissionses）、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。直接使用维护服务名时须 maintenance=true、表达式 ObjectToChange、空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
+    """管理目录（不含 RolePermissionses）、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。按服务名查询须 maintenance=true。保养关联、培训、角色、委托、在制消息和班次使用 get_catalog_contract 返回的 selection_scope，父对象仅允许指定类型的 parentDataObject.instanceId，不保证按父对象过滤。其他服务仅支持 ObjectToChange 和空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
         scoped = entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None
         entity = catalog_reads.read_entity(entity, concrete_entity, 'selection_values', maintenance)
         if type(choice_offset) is not int or choice_offset < 0 or (choice_offset and not identity_selection(entity, maintenance)):
             raise ValueError('choice_offset 仅支持身份候选分页，须为非负整数。')
+        if entity in context_choices.FIELDS:
+            return await context_choices.query(entity, selection_values_expression, fields, maintenance)
         if identity_selection(entity, maintenance):
             if selection_values_expression != 'ObjectToChange' or fields not in (None, {}):
                 raise ValueError('仅支持 ObjectToChange 和空表单。')
