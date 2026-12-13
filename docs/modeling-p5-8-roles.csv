@@ -1,0 +1,4 @@
+﻿操作,状态,错误分类,MES错误码,服务显示名,写权限,提交状态
+create,blocked,permission_denied,13369354,Role Permissions Maint,unverified,not_submitted
+update,blocked,permission_denied,13369354,Role Permissions Maint,unverified,not_submitted
+delete,blocked,permission_denied,13369354,Role Permissions Maint,unverified,not_submitted

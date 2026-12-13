@@ -1,0 +1,7 @@
+﻿实体,操作,选择字段,HTTP,状态,MES错误码,服务显示名,开始UTC,完成UTC,客户端X-Request-ID,响应关联号
+DataTransports,list,"InstanceID,Name",200,sample_found,,,2026-12-13T16:02:03.407496+00:00,2026-12-13T16:02:03.795071+00:00,78108962-2453-49d6-ab2a-2b6635223fad,
+DataTransports,get,"InstanceID,Name",400,permission_denied,13369354,Data Transport Maintenance,2026-12-13T16:02:03.795159+00:00,2026-12-13T16:02:03.814324+00:00,375beefa-a53e-4769-959a-200f7d2bc899,
+MaintenanceReqs,list,"InstanceID,Name,Revision",200,sample_found,,,2026-12-13T16:02:03.814650+00:00,2026-12-13T16:02:03.953717+00:00,3a1b0d81-c0cf-467e-9c3a-5373bfd74118,
+MaintenanceReqs,get,"InstanceID,Name,Revision",400,permission_denied,13369354,Maintenance Req Maint,2026-12-13T16:02:03.953825+00:00,2026-12-13T16:02:03.969931+00:00,73c0f940-bf98-4ccb-9914-217838f1695c,
+RolePermissionses,list,"InstanceID,Name",200,sample_found,,,2026-12-13T16:02:03.970035+00:00,2026-12-13T16:02:04.102947+00:00,eb0348c9-6813-4c5a-aef3-fff7a1962777,
+RolePermissionses,get,"InstanceID,Name",400,permission_denied,13369354,Role Permissions Maint,2026-12-13T16:02:04.103025+00:00,2026-12-13T16:02:04.120941+00:00,d8c6c3cf-be93-40fd-b40d-a5dc5fb40407,

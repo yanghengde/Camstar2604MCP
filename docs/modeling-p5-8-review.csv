@@ -1,0 +1,218 @@
+﻿分组,归一化操作,动作,工具,原分层,列表取样,计数核对,原操作已调用,本轮结果,跟进类别,补充证据,下一步
+AIServers,GET /api/AIServers/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ActionsMenus,GET /api/ActionsMenus/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ActivitySpecs,GET /api/ActivitySpecs/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ActivityTemplateInvestigations,GET /api/ActivityTemplateInvestigations/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ActivityTemplates,GET /api/ActivityTemplates/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ActivityTmpltDisps,GET /api/ActivityTmpltDisps/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ActivityWorkflows,GET /api/ActivityWorkflows/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Applications,GET /api/Applications/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ChangeMgtApplications 非负整数,按实际对象显式选择具体类型
+Applications,GET /api/Applications/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 ChangeMgtApplications 无样本,按实际对象显式选择具体类型
+Applications,GET /api/Applications,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 ChangeMgtApplications 空列表,按实际对象显式选择具体类型
+Applications,POST /api/Applications/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ChangeMgtApplications 空候选,按实际对象显式选择具体类型
+ApprovalDecisionLists,GET /api/ApprovalDecisionLists/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ApprovalSheetTemplates,GET /api/ApprovalSheetTemplates/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+BillOfProcesses,GET /api/BillOfProcesses/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+BillTypes,GET /api/BillTypes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Bills,GET /api/Bills/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 BOMs 非负整数,按实际对象显式选择具体类型
+Bills,GET /api/Bills/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 BOMs 身份一致,按实际对象显式选择具体类型
+Bills,GET /api/Bills,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 BOMs 有样本,按实际对象显式选择具体类型
+Bills,POST /api/Bills/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 BOMs 有候选,按实际对象显式选择具体类型
+BonusReasonGroups,GET /api/BonusReasonGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+BonusReasons,GET /api/BonusReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+BuyReasonGroups,GET /api/BuyReasonGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+BuyReasons,GET /api/BuyReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+CARSeverities,GET /api/CARSeverities/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+CarrierFamilies,GET /api/CarrierFamilies/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+CarrierGroups,GET /api/CarrierGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+CarrierStatusReasons,GET /api/CarrierStatusReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ChangeMgtApplications,GET /api/ChangeMgtApplications/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ChangePackagePriorities,GET /api/ChangePackagePriorities/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ChangePackageReasons,GET /api/ChangePackageReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ChangeStatusReasons,GET /api/ChangeStatusReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ChecklistTemplates,GET /api/ChecklistTemplates/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+CollaboratorTemplates,GET /api/CollaboratorTemplates/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+CompDefectReasonGroups,GET /api/CompDefectReasonGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ComponentDefectReasons,GET /api/ComponentDefectReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Computations,GET /api/Computations/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ContainerAutoHoldReqs,GET /api/ContainerAutoHoldReqs/{key},get,get_quality_reference_details,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ContainerGroups,GET /api/ContainerGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Customers,GET /api/Customers/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+DataCollectionDefs,GET /api/DataCollectionDefs/{key},get,get_data_collection_details,待复核,有样本,,True,身份一致但详情不完整,详情字段待核实,,核实字段适用性与具体类型
+DataTransports,GET /api/DataTransports/{key},get,get_catalog_item,查询待修复,有样本,,True,权限不足,服务授权待核实,P5-5 SMTPTransports 身份一致,按服务核实有效权限，保留现有限制
+DelegationReasonCodes,GET /api/DelegationReasonCodes/{key},get,get_quality_reference_details,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Dictionaries,GET /api/Dictionaries/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+DispatchRules,GET /api/DispatchRules/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Dispositions,GET /api/Dispositions/{key},get,get_quality_reference_details,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+DocumentSets,GET /api/DocumentSets/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+DocumentViewers,GET /api/DocumentViewers/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Documents,GET /api/Documents/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+DynamicNumberingRules,GET /api/DynamicNumberingRules/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+EMailDistributions,GET /api/EMailDistributions/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+EMailNotifications,GET /api/EMailNotifications/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ERPBOMs,GET /api/ERPBOMs/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ERPRoutes,GET /api/ERPRoutes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ESigCosignReasons,GET /api/ESigCosignReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ESigMeanings,GET /api/ESigMeanings/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ESigRequirements,GET /api/ESigRequirements/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ESigRoleGroups,GET /api/ESigRoleGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ElectronicProcedures,GET /api/ElectronicProcedures/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+EmailGroups,GET /api/EmailGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+FTPTransports,GET /api/FTPTransports/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+FailureActionTypeGroups,GET /api/FailureActionTypeGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+FailureActionTypes,GET /api/FailureActionTypes/{key},get,get_quality_reference_details,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+FailureModes,GET /api/FailureModes/{key},get,get_quality_reference_details,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+FailureSeverities,GET /api/FailureSeverities/{key},get,get_quality_reference_details,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+FilterTags,GET /api/FilterTags/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+IssueConditions,GET /api/IssueConditions/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+IssueReasons,GET /api/IssueReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+JobCauseCodes,GET /api/JobCauseCodes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+JobControlMaint,POST /api/JobControlMaint/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 JobModels 空候选,按实际对象显式选择具体类型
+JobControls,GET /api/JobControls/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 JobModels 非负整数,按实际对象显式选择具体类型
+JobControls,GET /api/JobControls/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 JobModels 无样本,按实际对象显式选择具体类型
+JobControls,GET /api/JobControls,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 JobModels 空列表,按实际对象显式选择具体类型
+JobControls,POST /api/JobControls/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 JobModels 空候选,按实际对象显式选择具体类型
+JobModels,GET /api/JobModels/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+JobOrders,GET /api/JobOrders/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+JobRepairCodes,GET /api/JobRepairCodes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+JobStages,GET /api/JobStages/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+JobSymptomCodes,GET /api/JobSymptomCodes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+KPIMatrixs,GET /api/KPIMatrixs/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+KPITimeframes,GET /api/KPITimeframes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+KPITypes,GET /api/KPITypes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+LocalReworkReasonGroups,GET /api/LocalReworkReasonGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+LocalReworkReasons,GET /api/LocalReworkReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+LogEntryTypeGroups,GET /api/LogEntryTypeGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+LogEntryTypes,GET /api/LogEntryTypes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+MSMQTransports,GET /api/MSMQTransports/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+MaintenanceClasses,GET /api/MaintenanceClasses/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+MaintenanceReqs,GET /api/MaintenanceReqs/{key},get,get_catalog_item,查询待修复,有样本,,True,权限不足,服务授权待核实,P5-5 DateReqs 身份一致,按服务核实有效权限，保留现有限制
+MasterDataCatalogs,GET /api/MasterDataCatalogs/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+MasterRecipes,GET /api/MasterRecipes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+MenuDefinitions,GET /api/MenuDefinitions/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+MfgOrderProcedures,GET /api/MfgOrderProcedures/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+MfgOrderTaskLists,GET /api/MfgOrderTaskLists/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ModelingESigReqs,GET /api/ModelingESigReqs/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+NCRCauseCodeGroups,GET /api/NCRCauseCodeGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+NCRCauseCodes,GET /api/NCRCauseCodes/{key},get,get_quality_reference_details,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+NCRFailureCodeGroups,GET /api/NCRFailureCodeGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+NCRFailureCodes,GET /api/NCRFailureCodes/{key},get,get_quality_reference_details,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+NCRFailureTypes,GET /api/NCRFailureTypes/{key},get,get_quality_reference_details,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+NCRResolutionCodeGroups,GET /api/NCRResolutionCodeGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+NCRResolutionCodes,GET /api/NCRResolutionCodes/{key},get,get_quality_reference_details,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+NamedDataObjectEntitySubEntities,GET /api/NamedDataObjectEntitySubEntities/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ActionCategories 非负整数,按实际对象显式选择具体类型
+NamedDataObjectEntitySubEntities,GET /api/NamedDataObjectEntitySubEntities/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 ActionCategories 身份一致,按实际对象显式选择具体类型
+NamedDataObjectEntitySubEntities,GET /api/NamedDataObjectEntitySubEntities,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 ActionCategories 有样本,按实际对象显式选择具体类型
+NamedDataObjectEntitySubEntities,POST /api/NamedDataObjectEntitySubEntities/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ActionCategories 有候选,按实际对象显式选择具体类型
+NotificationTargets,GET /api/NotificationTargets/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ObjectGroups,GET /api/ObjectGroups/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 FailureModeGroups 非负整数,按实际对象显式选择具体类型
+ObjectGroups,GET /api/ObjectGroups/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 FailureModeGroups 身份一致,按实际对象显式选择具体类型
+ObjectGroups,GET /api/ObjectGroups,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 FailureModeGroups 有样本,按实际对象显式选择具体类型
+ObjectGroups,POST /api/ObjectGroups/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 FailureModeGroups 有候选,按实际对象显式选择具体类型
+Occupations,GET /api/Occupations/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+OperatorLogs,GET /api/OperatorLogs/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PackageCreationTemplates,GET /api/PackageCreationTemplates/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PackageTypes,GET /api/PackageTypes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PartFamilies,GET /api/PartFamilies/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Parts,GET /api/Parts/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PauseReasonGroups,GET /api/PauseReasonGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PhaseTemplateDispositions,GET /api/PhaseTemplateDispositions/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PhaseTemplates,GET /api/PhaseTemplates/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PhysicalPositions,GET /api/PhysicalPositions/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PlanTemplateDispositions,GET /api/PlanTemplateDispositions/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PlanTemplates,GET /api/PlanTemplates/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PortalTabs,GET /api/PortalTabs/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PrintQueues,GET /api/PrintQueues/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PrinterLabelDefinitions,GET /api/PrinterLabelDefinitions/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+PriorityCodes,GET /api/PriorityCodes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ProcessLists,GET /api/ProcessLists/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 TaskLists 非负整数,按实际对象显式选择具体类型
+ProcessLists,GET /api/ProcessLists/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 TaskLists 无样本,按实际对象显式选择具体类型
+ProcessLists,GET /api/ProcessLists,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 TaskLists 空列表,按实际对象显式选择具体类型
+ProcessLists,POST /api/ProcessLists/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 TaskLists 空候选,按实际对象显式选择具体类型
+ProcessModelTemplates,GET /api/ProcessModelTemplates/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ProcessObjectTemplateMaint,POST /api/ProcessObjectTemplateMaint/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ActivityTemplates 空候选,按实际对象显式选择具体类型
+ProcessObjectTemplates,GET /api/ProcessObjectTemplates/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ActivityTemplates 非负整数,按实际对象显式选择具体类型
+ProcessObjectTemplates,GET /api/ProcessObjectTemplates/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 ActivityTemplates 无样本,按实际对象显式选择具体类型
+ProcessObjectTemplates,GET /api/ProcessObjectTemplates,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 ActivityTemplates 空列表,按实际对象显式选择具体类型
+ProcessObjectTemplates,POST /api/ProcessObjectTemplates/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ActivityTemplates 空候选,按实际对象显式选择具体类型
+ProcessTimerTypes,GET /api/ProcessTimerTypes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ProductionProcessMaint,POST /api/ProductionProcessMaint/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ElectronicProcedures 空候选,按实际对象显式选择具体类型
+ProductionProcesses,GET /api/ProductionProcesses/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ElectronicProcedures 非负整数,按实际对象显式选择具体类型
+ProductionProcesses,GET /api/ProductionProcesses/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 ElectronicProcedures 无样本,按实际对象显式选择具体类型
+ProductionProcesses,GET /api/ProductionProcesses,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 ElectronicProcedures 空列表,按实际对象显式选择具体类型
+ProductionProcesses,POST /api/ProductionProcesses/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ElectronicProcedures 空候选,按实际对象显式选择具体类型
+QualityResolutionCodes,GET /api/QualityResolutionCodes/{key},get,get_quality_reference_details,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+RecipeLists,GET /api/RecipeLists/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Recipes,GET /api/Recipes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+RecurringDateReqs,GET /api/RecurringDateReqs/{key},get,get_catalog_item,缺少样本,有样本,正数,True,身份一致,原操作通过,,保留抽检
+RemoveDifferenceReasons,GET /api/RemoveDifferenceReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ReportTemplates,GET /api/ReportTemplates/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ReprintReasons,GET /api/ReprintReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ResStatusReasonGroups,GET /api/ResStatusReasonGroups/{key},get,get_factory_modeling_object,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ResourceBOMs,GET /api/ResourceBOMs/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ResourceLayouts,GET /api/ResourceLayouts/{key},get,get_factory_modeling_object,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ResourceMaterialParts,GET /api/ResourceMaterialParts/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Resources,GET /api/Resources/{key},get,get_resource_details,待复核,有样本,,True,身份一致但详情不完整,详情字段待核实,,核实字段适用性与具体类型
+ResponseSets,GET /api/ResponseSets/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ReturnedEquipmentActions,GET /api/ReturnedEquipmentActions/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+RevisionedObjectEntitySubEntities,GET /api/RevisionedObjectEntitySubEntities/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ProcessTimers 非负整数,按实际对象显式选择具体类型
+RevisionedObjectEntitySubEntities,GET /api/RevisionedObjectEntitySubEntities/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 ProcessTimers 身份一致,按实际对象显式选择具体类型
+RevisionedObjectEntitySubEntities,GET /api/RevisionedObjectEntitySubEntities,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 ProcessTimers 有样本,按实际对象显式选择具体类型
+RevisionedObjectEntitySubEntities,POST /api/RevisionedObjectEntitySubEntities/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 ProcessTimers 有候选,按实际对象显式选择具体类型
+RevisionedObjectGroups,GET /api/RevisionedObjectGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+RolePermissionses,GET /api/RolePermissionses/{key},get,get_catalog_item,查询待修复,有样本,,True,权限不足,服务授权待核实,P5-4 RolePermissionsMaint Load 13369354,按服务核实有效权限，保留现有限制
+RollupReasonGroups,GET /api/RollupReasonGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+RollupReasons,GET /api/RollupReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+SPCConnections,GET /api/SPCConnections/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+SalesOrders,GET /api/SalesOrders/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ScaleFamilies,GET /api/ScaleFamilies/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ScaleGroups,GET /api/ScaleGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ScaleStatusReasons,GET /api/ScaleStatusReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Scales,GET /api/Scales/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+SchedulingRoutes,GET /api/SchedulingRoutes/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+SellReasonGroups,GET /api/SellReasonGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+SellReasons,GET /api/SellReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+SetupAccesses,GET /api/SetupAccesses/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ShipmentDestinationGrps,GET /api/ShipmentDestinationGrps/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ShipmentDestinations,GET /api/ShipmentDestinations/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ShippingReasonGroups,GET /api/ShippingReasonGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ShippingReasons,GET /api/ShippingReasons/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+SignalRConfigurations,GET /api/SignalRConfigurations/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Sites,GET /api/Sites/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+SmartScanRules,GET /api/SmartScanRules/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+SwitchingRules,GET /api/SwitchingRules/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+TargetSystems,GET /api/TargetSystems/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+TaskLists,GET /api/TaskLists/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Teams,GET /api/Teams/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Terminals,GET /api/Terminals/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ThruputReqs,GET /api/ThruputReqs/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ToolFamilies,GET /api/ToolFamilies/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ToolGroups,GET /api/ToolGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+ToolPlans,GET /api/ToolPlans/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Tools,GET /api/Tools/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+TrainingPlans,GET /api/TrainingPlans/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+TrainingRecordStatuses,GET /api/TrainingRecordStatuses/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+TrainingReqGroups,GET /api/TrainingReqGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+TrainingRequirements,GET /api/TrainingRequirements/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+TriageSpecs,GET /api/TriageSpecs/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+UIPreferences,GET /api/UIPreferences/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+UIProviderComponents,GET /api/UIProviderComponents/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 UIPageFlows 非负整数,按实际对象显式选择具体类型
+UIProviderComponents,GET /api/UIProviderComponents/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 UIPageFlows 身份一致,按实际对象显式选择具体类型
+UIProviderComponents,GET /api/UIProviderComponents,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 UIPageFlows 有样本,按实际对象显式选择具体类型
+UIProviderComponents,POST /api/UIProviderComponents/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 UIPageFlows 有候选,按实际对象显式选择具体类型
+UserCodeGroups,GET /api/UserCodeGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+UserCodeWithWMs,GET /api/UserCodeWithWMs/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 Owners 非负整数,按实际对象显式选择具体类型
+UserCodeWithWMs,GET /api/UserCodeWithWMs/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 Owners 身份一致,按实际对象显式选择具体类型
+UserCodeWithWMs,GET /api/UserCodeWithWMs,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 Owners 有样本,按实际对象显式选择具体类型
+UserCodeWithWMs,POST /api/UserCodeWithWMs/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 Owners 有候选,按实际对象显式选择具体类型
+UserCodes,GET /api/UserCodes/$count,count,count_catalog_items,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 CarrierStatusCodes 非负整数,按实际对象显式选择具体类型
+UserCodes,GET /api/UserCodes/{key},get,get_catalog_item,查询待修复,非持久化字段,,False,取样失败,基类查询受限,P5-1 CarrierStatusCodes 身份一致,按实际对象显式选择具体类型
+UserCodes,GET /api/UserCodes,list,list_catalog_items,查询待修复,非持久化字段,,True,非持久化字段,基类查询受限,P5-1 CarrierStatusCodes 有样本,按实际对象显式选择具体类型
+UserCodes,POST /api/UserCodes/RequestSelectionValues,selection_values,request_catalog_selection_values,查询待修复,,,True,非持久化字段,基类查询受限,P5-1 CarrierStatusCodes 有候选,按实际对象显式选择具体类型
+UserConstants,GET /api/UserConstants/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+UserQueryGroups,GET /api/UserQueryGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+V4_SystemSecurityGroups,GET /api/V4_SystemSecurityGroups/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+Vendors,GET /api/Vendors/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+WebServiceTransports,GET /api/WebServiceTransports/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+WhereUsedConfigs,GET /api/WhereUsedConfigs/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录
+isImages,GET /api/isImages/{key},get,get_catalog_item,缺少样本,空列表,零,False,无样本,当前身份无可见样本,,核实现有测试样本及适用组织，不创建记录

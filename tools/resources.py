@@ -117,7 +117,12 @@ async def get_resource_details(name: str = '', instance_id: str | None = None,
         out['data'] = data
         out['availability'] = {'raw': data.get('Availability'),
                                'label': {1: 'Up (Available)', 2: 'Down (Not available)'}.get(data.get('Availability'), '未知')}
-        missing = [key for key in ['Availability', 'ParentResource', 'ChildResources', 'CurrentSetup'] if data.get(key) is None]
+        fields = ('Availability', 'ParentResource', 'ChildResources', 'CurrentSetup')
+        out['field_states'] = {
+            key: 'absent' if key not in data else 'null' if data[key] is None else 'present'
+            for key in fields
+        }
+        missing = [key for key in fields if data.get(key) is None]
         out['unknown_fields'] = missing
         if missing:
             fail(out, '部分配置字段未返回或为 null。')

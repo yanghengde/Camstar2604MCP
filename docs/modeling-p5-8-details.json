@@ -1,0 +1,34 @@
+{
+  "Resources": {
+    "visible": 15,
+    "outcomes": {
+      "identity_only": 15
+    },
+    "fields": {
+      "Availability": {
+        "null": 15
+      },
+      "ParentResource": {
+        "null": 11,
+        "present": 4
+      },
+      "CurrentSetup": {
+        "null": 15
+      },
+      "ChildResources": {
+        "present": 15
+      }
+    }
+  },
+  "DataCollectionDefs": {
+    "visible": 12,
+    "child_counts": {
+      "user": 10,
+      "point": 2
+    },
+    "outcomes": {
+      "user_verified": 10,
+      "point_verified": 2
+    }
+  }
+}

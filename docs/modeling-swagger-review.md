@@ -1,5 +1,24 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-8 详情样本与权限复核（2026-12-14）
+
+**复查 217 项，新增通过 RecurringDateReqs 详情 1 项。** 在 P5-6 和 P5-7 的累计口径下，已映射查询通过数由 1,168 增至 1,169 / 1,385（84.40%），含 472 项空响应。P5-8 按详情操作计数，未重新统计此前已通过的列表和候选结果。优先处理记录由 229 项降至 228 项。
+
+[复查明细](modeling-p5-8-review.csv) · [汇总](modeling-p5-8-summary.json) · [样本清单](modeling-p5-8-samples.csv) · [具体类型](modeling-p5-8-scoped.csv) · [字段证据](modeling-p5-8-details.json) · [权限请求](modeling-p5-8-permissions.csv) · [写入预查](modeling-p5-8-roles.csv) · [虚拟机交接](modeling-p5-8-vm-handoff.md)
+
+| 复查范围 | 结果 | 后续处理 |
+|---|---|---|
+| 161 项缺样本详情 | RecurringDateReqs 列表取得样本、计数为正、详情 ID 和名称及版本一致。另 160 项列表为空且计数为零 | 只表明当前账号下无可见样本。按实际模块核对现有数据和组织范围 |
+| 51 项基类相关异常 | 39 项非持久化字段错误，12 项未取得可用于详情的样本 | 保留原路径限制，按实际具体类型显式选择 |
+| 3 项服务权限拒绝 | DataTransports、MaintenanceReqs、RolePermissionses 的最小字段详情仍为 HTTP 400 / 13369354 | 核实授权对象和生效组织。角色权限三项写入预查均阻断，未提交 |
+| 2 项详情不完整 | 采集定义可按具体类型验证，设备有显式空值 | 保留两个原始详情的未完整状态 |
+
+217 项中实际调用 45 项原操作。160 项无可见样本和 12 项取样失败均未构造 ID 调用详情。辅助列表、计数和具体类型查询另计。复核 P5-1 与 P5-5 的 79 个具体类型检查，70 项取得有效响应，9 项详情无样本。具体类型结果不重复计入原接口覆盖率。
+
+对 12 个基础采集定义按实例 ID、名称、版本在两个具体集合中唯一匹配，10 个 user、2 个 point 均通过具体类型详情回读。此结论限于本轮样本。对 15 台设备逐台回读，Availability 和 CurrentSetup 全部为 null，ParentResource 11 项为 null、4 项有值，ChildResources 均有返回。工具 get_resource_details 新增 field_states，以 absent、null、present 区分字段未返回、显式空值和有值，保留 unknown_fields 与完整性检查。
+
+使用 `python scripts/validate_modeling_p5_8.py` 复核清单、具体类型和权限，使用 `python scripts/validate_modeling_p5_8_details.py` 复核字段。填写样本清单前请另存副本，复验会重新生成文件。现场只调用读取和候选查询，未创建样本、修改授权或执行业务写入。
+
 ## P5-7 专用业务查询全量验收（2026-12-13）
 
 **P5-6 清单中的 134 项均已核对，覆盖 57 个分组、49 个只读工具。** 通过本地鉴权 MCP 连接现场 MES，最终一轮实际调用 121 项，119 项通过，其中 22 项为空响应。另 2 项身份一致但详情不完整。13 项未取得同组样本，未发出详情请求。只读候选使用 RequestSelectionValues，未提交业务写入。
