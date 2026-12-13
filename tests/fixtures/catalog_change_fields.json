@@ -722,6 +722,246 @@
       "required": [
         "name"
       ]
+    },
+    "CommentTypes": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "ContainerDefectReasons": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "DocumentViewers": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "EMailDistributions": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "EMailMessages": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name",
+        "sender",
+        "subject"
+      ]
+    },
+    "ESigCosignReasons": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "LogEntryTypeGroups": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "nullable": true
+        },
+        "entries-Expanded": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRefExpandedListItem"
+          },
+          "nullable": true
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "nullable": true
+        },
+        "groups-Expanded": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRefExpandedListItem"
+          },
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "PortalMenuDefinitions": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "ReworkReasons": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "UIPageFlows": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "UIPreferences": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "UIVirtualPages": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
     }
   },
   "schemas": {

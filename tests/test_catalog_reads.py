@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from agent.tool_routing import select_tools
-from core.catalog_reads import READ_ENTITIES, VERSIONED
+from core.catalog_reads import READ_ENTITIES, REFERENCE_READS, VERSIONED
 from tools import catalog_modeling as catalog, catalog_reads, process_context
 
 ID = '0000000000000001'
@@ -30,7 +30,7 @@ def http(monkeypatch):
     return mock
 
 
-@pytest.mark.parametrize('entity', sorted(READ_ENTITIES))
+@pytest.mark.parametrize('entity', sorted(READ_ENTITIES | REFERENCE_READS))
 def test_projected_reads_only(entity, http):
     row = sample(entity)
     page = json.dumps({'value': [row]})
@@ -100,9 +100,9 @@ def test_error_redaction(http, message, hint):
 
 
 def test_registration_routing():
-    assert len(READ_ENTITIES) == 51 and len(VERSIONED) == 4
+    assert len(READ_ENTITIES) == 51 and len(VERSIONED & READ_ENTITIES) == 4
     names = {'list_catalog_items', 'get_catalog_item', 'count_catalog_items', 'request_catalog_selection_values'}
     tools = [{'function': {'name': n}} for n in names]
-    for text in ('查看职业目录', '查询优先级代码', *READ_ENTITIES):
+    for text in ('SampleTests 选择值', 'DelegationReasonCodes 总数', '查看职业目录', '查询优先级代码', *READ_ENTITIES, *REFERENCE_READS):
         selected = select_tools(tools, [{'role': 'user', 'content': text}])
         assert names <= {t['function']['name'] for t in selected}, text

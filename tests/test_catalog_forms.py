@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from core.catalog_reads import READ_ENTITIES, VERSIONED
+from core.catalog_reads import FORM_PROJECTIONS, VERSIONED
 from tools import catalog_modeling as catalog
 
 
@@ -17,7 +17,7 @@ def http(monkeypatch):
     async def swagger(method, path, **kwargs):
         assert method == 'GET'
         entity = path.split('/')[2]
-        assert entity in READ_ENTITIES and path == f'/swagger/{entity}/swagger.json'
+        assert entity in FORM_PROJECTIONS and path == f'/swagger/{entity}/swagger.json'
         ref = 'RevisionedObjectRef' if entity in VERSIONED else 'NamedObjectRef'
         props = {'name': {'type': 'string'}, 'description': {'type': 'string'},
                  'revision': {'type': 'string'}, 'password': {'type': 'string'},
@@ -35,7 +35,7 @@ def http(monkeypatch):
     return mock
 
 
-@pytest.mark.parametrize('entity', sorted(READ_ENTITIES))
+@pytest.mark.parametrize('entity', sorted(FORM_PROJECTIONS))
 def test_count_and_selection(entity, http):
     http.return_value = '0'
     assert run(catalog.count_catalog_items(entity)) == 0

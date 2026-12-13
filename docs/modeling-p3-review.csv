@@ -14,9 +14,7 @@ AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/AdvancedPerformEvent,advanced
 AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/PerformEvent,event,未见映射,未匹配当前规则
 AQLLevelMaint,维护服务,POST /api/AQLLevelMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 AQLLevelMaint,维护服务,PUT /api/AQLLevelMaint/{key},native_update,未见映射,未匹配当前规则
-AQLLevels,实体,DELETE /api/AQLLevels/{key},delete,待核实,分组线索仅供复核 专项或有限入口
-AQLLevels,实体,GET /api/AQLLevels/$count,count,待核实,分组线索仅供复核 专项或有限入口
-AQLLevels,实体,POST /api/AQLLevels/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 专项或有限入口
+AQLLevels,实体,DELETE /api/AQLLevels/{key},delete,受限,抽检定义关联检验批和执行历史，专用变更流程未开放删除
 ActionCategoryMaint,维护服务,POST /api/ActionCategoryMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ActionCategories
 ActionCategoryMaint,维护服务,POST /api/ActionCategoryMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ActionCategories
 ActionCategoryMaint,维护服务,POST /api/ActionCategoryMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ActionCategories
@@ -232,13 +230,6 @@ CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/AdvancedPerformEvent,ad
 CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/PerformEvent,event,未见映射,未匹配当前规则
 CommentTypeMaint,维护服务,POST /api/CommentTypeMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 CommentTypeMaint,维护服务,PUT /api/CommentTypeMaint/{key},native_update,未见映射,未匹配当前规则
-CommentTypes,实体,DELETE /api/CommentTypes/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-CommentTypes,实体,GET /api/CommentTypes,list,待核实,分组线索仅供复核 引用或内部使用待核对
-CommentTypes,实体,GET /api/CommentTypes/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-CommentTypes,实体,GET /api/CommentTypes/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-CommentTypes,实体,POST /api/CommentTypes,create,待核实,分组线索仅供复核 引用或内部使用待核对
-CommentTypes,实体,POST /api/CommentTypes/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-CommentTypes,实体,PUT /api/CommentTypes/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
 CompDefectReasonGroupMaint,维护服务,POST /api/CompDefectReasonGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=CompDefectReasonGroups
 CompDefectReasonGroupMaint,维护服务,POST /api/CompDefectReasonGroupMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=CompDefectReasonGroups
 CompDefectReasonGroupMaint,维护服务,POST /api/CompDefectReasonGroupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=CompDefectReasonGroups
@@ -276,11 +267,7 @@ ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/Adv
 ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/PerformEvent,event,未见映射,未匹配当前规则
 ContainerDefectReasonMaint,维护服务,POST /api/ContainerDefectReasonMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 ContainerDefectReasonMaint,维护服务,PUT /api/ContainerDefectReasonMaint/{key},native_update,未见映射,未匹配当前规则
-ContainerDefectReasons,实体,DELETE /api/ContainerDefectReasons/{key},delete,待核实,分组线索仅供复核 专项或有限入口
-ContainerDefectReasons,实体,GET /api/ContainerDefectReasons/$count,count,待核实,分组线索仅供复核 专项或有限入口
-ContainerDefectReasons,实体,POST /api/ContainerDefectReasons,create,待核实,分组线索仅供复核 专项或有限入口
-ContainerDefectReasons,实体,POST /api/ContainerDefectReasons/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 专项或有限入口
-ContainerDefectReasons,实体,PUT /api/ContainerDefectReasons/{key},update,待核实,分组线索仅供复核 专项或有限入口
+ContainerDefectReasons,实体,DELETE /api/ContainerDefectReasons/{key},delete,受限,工序、原因组和历史事务关联尚未完整核实。
 ContainerGroupMaint,维护服务,POST /api/ContainerGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ContainerGroups
 ContainerGroupMaint,维护服务,POST /api/ContainerGroupMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ContainerGroups
 ContainerGroupMaint,维护服务,POST /api/ContainerGroupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ContainerGroups
@@ -292,7 +279,7 @@ ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/AdvancedPerformEv
 ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/PerformEvent,event,未见映射,未匹配当前规则
 ContainerLevelMaint,维护服务,POST /api/ContainerLevelMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 ContainerLevelMaint,维护服务,PUT /api/ContainerLevelMaint/{key},native_update,未见映射,未匹配当前规则
-CreateDocuments,文件,POST /api/CreateDocuments/Service/{serviceName},service_create,待核实,分组线索仅供复核 专项或有限入口
+CreateDocuments,文件,POST /api/CreateDocuments/Service/{serviceName},service_create,受限,未核实 serviceName 范围、服务授权和文件归属
 CustomerMaint,维护服务,POST /api/CustomerMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Customers
 CustomerMaint,维护服务,POST /api/CustomerMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=Customers
 CustomerMaint,维护服务,POST /api/CustomerMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Customers
@@ -320,13 +307,9 @@ DataTransportMaint,维护服务,POST /api/DataTransportMaint/AdvancedPerformEven
 DataTransportMaint,维护服务,POST /api/DataTransportMaint/PerformEvent,event,未见映射,未匹配当前规则
 DataTransportMaint,维护服务,POST /api/DataTransportMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 DataTransportMaint,维护服务,PUT /api/DataTransportMaint/{key},native_update,未见映射,未匹配当前规则
-DataTransports,实体,DELETE /api/DataTransports/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-DataTransports,实体,GET /api/DataTransports,list,待核实,分组线索仅供复核 引用或内部使用待核对
-DataTransports,实体,GET /api/DataTransports/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-DataTransports,实体,GET /api/DataTransports/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-DataTransports,实体,POST /api/DataTransports,create,待核实,分组线索仅供复核 引用或内部使用待核对
-DataTransports,实体,POST /api/DataTransports/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-DataTransports,实体,PUT /api/DataTransports/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+DataTransports,实体,DELETE /api/DataTransports/{key},delete,受限,传输和目标系统配置需要独立的凭据与连接验证。
+DataTransports,实体,POST /api/DataTransports,create,受限,传输和目标系统配置需要独立的凭据与连接验证。
+DataTransports,实体,PUT /api/DataTransports/{key},update,受限,传输和目标系统配置需要独立的凭据与连接验证。
 DateReqMaint,维护服务,POST /api/DateReqMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=DateReqs
 DateReqMaint,维护服务,POST /api/DateReqMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=DateReqs
 DateReqMaint,维护服务,POST /api/DateReqMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=DateReqs
@@ -337,7 +320,6 @@ DelegationReasonCodeMaint,维护服务,POST /api/DelegationReasonCodeMaint/{key}
 DelegationReasonCodeMaint,维护服务,POST /api/DelegationReasonCodeMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=DelegationReasonCodes
 DelegationReasonCodeMaint,维护服务,POST /api/DelegationReasonCodeMaint/PerformEvent,event,仅契约,get_catalog_contract entity=DelegationReasonCodes
 DelegationReasonCodeMaint,维护服务,PUT /api/DelegationReasonCodeMaint/{key},native_update,仅契约,get_catalog_contract entity=DelegationReasonCodes
-DelegationReasonCodes,实体,GET /api/DelegationReasonCodes/$count,count,待核实,分组线索仅供复核 目录参数命中
 DelegationTaskMaint,维护服务,POST /api/DelegationTaskMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=DelegationTaskMaint
 DelegationTaskMaint,维护服务,POST /api/DelegationTaskMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=DelegationTaskMaint
 DelegationTaskMaint,维护服务,POST /api/DelegationTaskMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=DelegationTaskMaint
@@ -377,16 +359,10 @@ DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/AdvancedPerformEv
 DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/PerformEvent,event,未见映射,未匹配当前规则
 DocumentViewerMaint,维护服务,POST /api/DocumentViewerMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 DocumentViewerMaint,维护服务,PUT /api/DocumentViewerMaint/{key},native_update,未见映射,未匹配当前规则
-DocumentViewers,实体,DELETE /api/DocumentViewers/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-DocumentViewers,实体,GET /api/DocumentViewers,list,待核实,分组线索仅供复核 引用或内部使用待核对
-DocumentViewers,实体,GET /api/DocumentViewers/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-DocumentViewers,实体,GET /api/DocumentViewers/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-DocumentViewers,实体,POST /api/DocumentViewers,create,待核实,分组线索仅供复核 引用或内部使用待核对
-DocumentViewers,实体,POST /api/DocumentViewers/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-DocumentViewers,实体,PUT /api/DocumentViewers/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
-Download,文件,GET /api/Download/Service/{serviceName}/{documentName},service_download,待核实,分组线索仅供复核 专项或有限入口
-Download,文件,GET /api/Download/Service/{serviceName}/{documentName}/{revision},service_download,待核实,分组线索仅供复核 专项或有限入口
-Download,文件,GET /api/Download/{documentName},download_by_name,待核实,分组线索仅供复核 专项或有限入口
+DocumentViewers,实体,DELETE /api/DocumentViewers/{key},delete,受限,未核实所有文档及查看器关联。
+DocumentViewers,实体,POST /api/DocumentViewers,create,受限,未核实查看器命令行与工作目录部署条件。
+Download,文件,GET /api/Download/Service/{serviceName}/{documentName},service_download,受限,未核实 serviceName 范围、服务授权和文件归属
+Download,文件,GET /api/Download/Service/{serviceName}/{documentName}/{revision},service_download,受限,未核实 serviceName 范围、服务授权和文件归属
 DynamicNumberingRuleMaint,维护服务,POST /api/DynamicNumberingRuleMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=DynamicNumberingRules
 DynamicNumberingRuleMaint,维护服务,POST /api/DynamicNumberingRuleMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=DynamicNumberingRules
 DynamicNumberingRuleMaint,维护服务,POST /api/DynamicNumberingRuleMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=DynamicNumberingRules
@@ -398,26 +374,16 @@ EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/AdvancedPer
 EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/PerformEvent,event,未见映射,未匹配当前规则
 EMailDistributionMaint,维护服务,POST /api/EMailDistributionMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 EMailDistributionMaint,维护服务,PUT /api/EMailDistributionMaint/{key},native_update,未见映射,未匹配当前规则
-EMailDistributions,实体,DELETE /api/EMailDistributions/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailDistributions,实体,GET /api/EMailDistributions,list,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailDistributions,实体,GET /api/EMailDistributions/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailDistributions,实体,GET /api/EMailDistributions/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailDistributions,实体,POST /api/EMailDistributions,create,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailDistributions,实体,POST /api/EMailDistributions/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailDistributions,实体,PUT /api/EMailDistributions/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+EMailDistributions,实体,DELETE /api/EMailDistributions/{key},delete,受限,未核实通知、变更管理及 SPC 引用。
+EMailDistributions,实体,POST /api/EMailDistributions,create,受限,员工、角色及外部收件人尚未完成组合校验。
 EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
 EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/PerformEvent,event,未见映射,未匹配当前规则
 EMailMessageMaint,维护服务,POST /api/EMailMessageMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 EMailMessageMaint,维护服务,PUT /api/EMailMessageMaint/{key},native_update,未见映射,未匹配当前规则
-EMailMessages,实体,DELETE /api/EMailMessages/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailMessages,实体,GET /api/EMailMessages,list,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailMessages,实体,GET /api/EMailMessages/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailMessages,实体,GET /api/EMailMessages/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailMessages,实体,POST /api/EMailMessages,create,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailMessages,实体,POST /api/EMailMessages/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-EMailMessages,实体,PUT /api/EMailMessages/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+EMailMessages,实体,DELETE /api/EMailMessages/{key},delete,受限,未核实通知、变更管理及 SPC 引用。
+EMailMessages,实体,POST /api/EMailMessages,create,受限,须单独核实发件人、主题与模板字段。
 EMailNotificationMaint,维护服务,POST /api/EMailNotificationMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=EMailNotifications
 EMailNotificationMaint,维护服务,POST /api/EMailNotificationMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=EMailNotifications
 EMailNotificationMaint,维护服务,POST /api/EMailNotificationMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=EMailNotifications
@@ -434,13 +400,7 @@ ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/AdvancedPerfo
 ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/PerformEvent,event,未见映射,未匹配当前规则
 ESigCosignReasonMaint,维护服务,POST /api/ESigCosignReasonMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 ESigCosignReasonMaint,维护服务,PUT /api/ESigCosignReasonMaint/{key},native_update,未见映射,未匹配当前规则
-ESigCosignReasons,实体,DELETE /api/ESigCosignReasons/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-ESigCosignReasons,实体,GET /api/ESigCosignReasons,list,待核实,分组线索仅供复核 引用或内部使用待核对
-ESigCosignReasons,实体,GET /api/ESigCosignReasons/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-ESigCosignReasons,实体,GET /api/ESigCosignReasons/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-ESigCosignReasons,实体,POST /api/ESigCosignReasons,create,待核实,分组线索仅供复核 引用或内部使用待核对
-ESigCosignReasons,实体,POST /api/ESigCosignReasons/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-ESigCosignReasons,实体,PUT /api/ESigCosignReasons/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+ESigCosignReasons,实体,DELETE /api/ESigCosignReasons/{key},delete,受限,未核实联签历史和签名要求的反向引用。
 ESigMeaningMaint,维护服务,POST /api/ESigMeaningMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ESigMeanings
 ESigMeaningMaint,维护服务,POST /api/ESigMeaningMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ESigMeanings
 ESigMeaningMaint,维护服务,POST /api/ESigMeaningMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ESigMeanings
@@ -473,13 +433,9 @@ EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/AdvancedPerformEvent,adva
 EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
 EmailGroupMaint,维护服务,POST /api/EmailGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 EmailGroupMaint,维护服务,PUT /api/EmailGroupMaint/{key},native_update,未见映射,未匹配当前规则
-EmailGroups,实体,DELETE /api/EmailGroups/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-EmailGroups,实体,GET /api/EmailGroups,list,待核实,分组线索仅供复核 引用或内部使用待核对
-EmailGroups,实体,GET /api/EmailGroups/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-EmailGroups,实体,GET /api/EmailGroups/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-EmailGroups,实体,POST /api/EmailGroups,create,待核实,分组线索仅供复核 引用或内部使用待核对
-EmailGroups,实体,POST /api/EmailGroups/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-EmailGroups,实体,PUT /api/EmailGroups/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+EmailGroups,实体,DELETE /api/EmailGroups/{key},delete,受限,收件人和邮件传输引用未完成身份与回读校验。
+EmailGroups,实体,POST /api/EmailGroups,create,受限,收件人和邮件传输引用未完成身份与回读校验。
+EmailGroups,实体,PUT /api/EmailGroups/{key},update,受限,收件人和邮件传输引用未完成身份与回读校验。
 EmployeeGroupMaint,维护服务,POST /api/EmployeeGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=EmployeeGroups
 EmployeeGroupMaint,维护服务,POST /api/EmployeeGroupMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=EmployeeGroups
 EmployeeGroupMaint,维护服务,POST /api/EmployeeGroupMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=EmployeeGroups
@@ -578,9 +534,7 @@ InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/AdvancedPerform
 InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/PerformEvent,event,未见映射,未匹配当前规则
 InspectionLevelMaint,维护服务,POST /api/InspectionLevelMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 InspectionLevelMaint,维护服务,PUT /api/InspectionLevelMaint/{key},native_update,未见映射,未匹配当前规则
-InspectionLevels,实体,DELETE /api/InspectionLevels/{key},delete,待核实,分组线索仅供复核 专项或有限入口
-InspectionLevels,实体,GET /api/InspectionLevels/$count,count,待核实,分组线索仅供复核 专项或有限入口
-InspectionLevels,实体,POST /api/InspectionLevels/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 专项或有限入口
+InspectionLevels,实体,DELETE /api/InspectionLevels/{key},delete,受限,抽检定义关联检验批和执行历史，专用变更流程未开放删除
 IssueConditionMaint,维护服务,POST /api/IssueConditionMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=IssueConditions
 IssueConditionMaint,维护服务,POST /api/IssueConditionMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=IssueConditions
 IssueConditionMaint,维护服务,POST /api/IssueConditionMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=IssueConditions
@@ -668,13 +622,6 @@ LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/AdvancedPer
 LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
 LogEntryTypeGroupMaint,维护服务,POST /api/LogEntryTypeGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 LogEntryTypeGroupMaint,维护服务,PUT /api/LogEntryTypeGroupMaint/{key},native_update,未见映射,未匹配当前规则
-LogEntryTypeGroups,实体,DELETE /api/LogEntryTypeGroups/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-LogEntryTypeGroups,实体,GET /api/LogEntryTypeGroups,list,待核实,分组线索仅供复核 引用或内部使用待核对
-LogEntryTypeGroups,实体,GET /api/LogEntryTypeGroups/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-LogEntryTypeGroups,实体,GET /api/LogEntryTypeGroups/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-LogEntryTypeGroups,实体,POST /api/LogEntryTypeGroups,create,待核实,分组线索仅供复核 引用或内部使用待核对
-LogEntryTypeGroups,实体,POST /api/LogEntryTypeGroups/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-LogEntryTypeGroups,实体,PUT /api/LogEntryTypeGroups/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
 LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
 LogEntryTypeMaint,维护服务,POST /api/LogEntryTypeMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
@@ -967,13 +914,7 @@ PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/Advan
 PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/PerformEvent,event,未见映射,未匹配当前规则
 PortalMenuDefinitionMaint,维护服务,POST /api/PortalMenuDefinitionMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 PortalMenuDefinitionMaint,维护服务,PUT /api/PortalMenuDefinitionMaint/{key},native_update,未见映射,未匹配当前规则
-PortalMenuDefinitions,实体,DELETE /api/PortalMenuDefinitions/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-PortalMenuDefinitions,实体,GET /api/PortalMenuDefinitions,list,待核实,分组线索仅供复核 引用或内部使用待核对
-PortalMenuDefinitions,实体,GET /api/PortalMenuDefinitions/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-PortalMenuDefinitions,实体,GET /api/PortalMenuDefinitions/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-PortalMenuDefinitions,实体,POST /api/PortalMenuDefinitions,create,待核实,分组线索仅供复核 引用或内部使用待核对
-PortalMenuDefinitions,实体,POST /api/PortalMenuDefinitions/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-PortalMenuDefinitions,实体,PUT /api/PortalMenuDefinitions/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+PortalMenuDefinitions,实体,DELETE /api/PortalMenuDefinitions/{key},delete,受限,未核实终端、用户及门户菜单的引用。
 PortalMessageCategories,实体,DELETE /api/PortalMessageCategories/{key},delete,受限,未核实通知映射与消息历史。
 PortalMessageCategories,实体,POST /api/PortalMessageCategories,create,受限,创建需要通知映射及区间校验。
 PortalMessageCategoryMaint,维护服务,POST /api/PortalMessageCategoryMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
@@ -1016,14 +957,10 @@ ProcessListMaint,维护服务,POST /api/ProcessListMaint/AdvancedPerformEvent,ad
 ProcessListMaint,维护服务,POST /api/ProcessListMaint/PerformEvent,event,未见映射,未匹配当前规则
 ProcessListMaint,维护服务,POST /api/ProcessListMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 ProcessListMaint,维护服务,PUT /api/ProcessListMaint/{key},native_update,未见映射,未匹配当前规则
-ProcessLists,实体,DELETE /api/ProcessLists/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-ProcessLists,实体,GET /api/ProcessLists,list,待核实,分组线索仅供复核 引用或内部使用待核对
-ProcessLists,实体,GET /api/ProcessLists/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-ProcessLists,实体,GET /api/ProcessLists/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-ProcessLists,实体,PATCH /api/ProcessLists,revise,待核实,分组线索仅供复核 引用或内部使用待核对
-ProcessLists,实体,POST /api/ProcessLists,create,待核实,分组线索仅供复核 引用或内部使用待核对
-ProcessLists,实体,POST /api/ProcessLists/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-ProcessLists,实体,PUT /api/ProcessLists/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+ProcessLists,实体,DELETE /api/ProcessLists/{key},delete,受限,基类查询返回 2424886，按实际任务清单子类维护。
+ProcessLists,实体,PATCH /api/ProcessLists,revise,受限,通用任务清单无法核实源 ROR 与任务继承，请核对实际 TaskLists 或 MfgOrderTaskLists 子类。
+ProcessLists,实体,POST /api/ProcessLists,create,受限,基类查询返回 2424886，按实际任务清单子类维护。
+ProcessLists,实体,PUT /api/ProcessLists/{key},update,受限,基类查询返回 2424886，按实际任务清单子类维护。
 ProcessModelTemplateMaint,维护服务,POST /api/ProcessModelTemplateMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ProcessModelTemplates
 ProcessModelTemplateMaint,维护服务,POST /api/ProcessModelTemplateMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ProcessModelTemplates
 ProcessModelTemplateMaint,维护服务,POST /api/ProcessModelTemplateMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ProcessModelTemplates
@@ -1233,11 +1170,7 @@ ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/AdvancedPerformEvent,
 ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/PerformEvent,event,未见映射,未匹配当前规则
 ReworkReasonMaint,维护服务,POST /api/ReworkReasonMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 ReworkReasonMaint,维护服务,PUT /api/ReworkReasonMaint/{key},native_update,未见映射,未匹配当前规则
-ReworkReasons,实体,DELETE /api/ReworkReasons/{key},delete,待核实,分组线索仅供复核 专项或有限入口
-ReworkReasons,实体,GET /api/ReworkReasons/$count,count,待核实,分组线索仅供复核 专项或有限入口
-ReworkReasons,实体,POST /api/ReworkReasons,create,待核实,分组线索仅供复核 专项或有限入口
-ReworkReasons,实体,POST /api/ReworkReasons/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 专项或有限入口
-ReworkReasons,实体,PUT /api/ReworkReasons/{key},update,待核实,分组线索仅供复核 专项或有限入口
+ReworkReasons,实体,DELETE /api/ReworkReasons/{key},delete,受限,工序、原因组和历史事务关联尚未完整核实。
 RoleMaint,维护服务,POST /api/RoleMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Roles
 RoleMaint,维护服务,POST /api/RoleMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=Roles
 RoleMaint,维护服务,POST /api/RoleMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=Roles
@@ -1270,26 +1203,18 @@ SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/AdvancedPerformEven
 SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/PerformEvent,event,未见映射,未匹配当前规则
 SMTPTransportMaint,维护服务,POST /api/SMTPTransportMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 SMTPTransportMaint,维护服务,PUT /api/SMTPTransportMaint/{key},native_update,未见映射,未匹配当前规则
-SMTPTransports,实体,DELETE /api/SMTPTransports/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-SMTPTransports,实体,GET /api/SMTPTransports,list,待核实,分组线索仅供复核 引用或内部使用待核对
-SMTPTransports,实体,GET /api/SMTPTransports/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-SMTPTransports,实体,GET /api/SMTPTransports/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-SMTPTransports,实体,POST /api/SMTPTransports,create,待核实,分组线索仅供复核 引用或内部使用待核对
-SMTPTransports,实体,POST /api/SMTPTransports/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-SMTPTransports,实体,PUT /api/SMTPTransports/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+SMTPTransports,实体,DELETE /api/SMTPTransports/{key},delete,受限,传输和目标系统配置需要独立的凭据与连接验证。
+SMTPTransports,实体,POST /api/SMTPTransports,create,受限,传输和目标系统配置需要独立的凭据与连接验证。
+SMTPTransports,实体,PUT /api/SMTPTransports/{key},update,受限,传输和目标系统配置需要独立的凭据与连接验证。
 SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
 SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/PerformEvent,event,未见映射,未匹配当前规则
 SPCChartDefGroupMaint,维护服务,POST /api/SPCChartDefGroupMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 SPCChartDefGroupMaint,维护服务,PUT /api/SPCChartDefGroupMaint/{key},native_update,未见映射,未匹配当前规则
-SPCChartDefGroups,实体,DELETE /api/SPCChartDefGroups/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-SPCChartDefGroups,实体,GET /api/SPCChartDefGroups,list,待核实,分组线索仅供复核 引用或内部使用待核对
-SPCChartDefGroups,实体,GET /api/SPCChartDefGroups/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-SPCChartDefGroups,实体,GET /api/SPCChartDefGroups/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-SPCChartDefGroups,实体,POST /api/SPCChartDefGroups,create,待核实,分组线索仅供复核 引用或内部使用待核对
-SPCChartDefGroups,实体,POST /api/SPCChartDefGroups/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-SPCChartDefGroups,实体,PUT /api/SPCChartDefGroups/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+SPCChartDefGroups,实体,DELETE /api/SPCChartDefGroups/{key},delete,受限,尚未核实图分组变动对现有采集计划和隔离测试图的影响。
+SPCChartDefGroups,实体,POST /api/SPCChartDefGroups,create,受限,尚未核实图分组变动对现有采集计划和隔离测试图的影响。
+SPCChartDefGroups,实体,PUT /api/SPCChartDefGroups/{key},update,受限,尚未核实图分组变动对现有采集计划和隔离测试图的影响。
 SPCChartDefMaint,维护服务,POST /api/SPCChartDefMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=SPCChartDefs
 SPCChartDefMaint,维护服务,POST /api/SPCChartDefMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=SPCChartDefs
 SPCChartDefMaint,维护服务,POST /api/SPCChartDefMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=SPCChartDefs
@@ -1316,7 +1241,7 @@ SPCControlMaint,维护服务,PUT /api/SPCControlMaint/{key},native_update,仅契
 SPCControls,实体,DELETE /api/SPCControls/{key},delete,受限,目录契约标记 write_enabled=false
 SPCControls,实体,GET /api/SPCControls,list,受限,质量参考查询返回 supported=false
 SPCControls,实体,GET /api/SPCControls/{key},get,受限,质量参考查询返回 supported=false
-SPCControls,实体,GET /api/SPCControls/$count,count,待核实,分组线索仅供复核 目录参数命中
+SPCControls,实体,GET /api/SPCControls/$count,count,受限,现场计数返回 2424886，缺少持久化名称字段
 SPCControls,实体,POST /api/SPCControls,create,受限,目录契约标记 write_enabled=false
 SPCControls,实体,POST /api/SPCControls/RequestSelectionValues,selection_values,受限,目录选择值被显式拒绝
 SPCControls,实体,PUT /api/SPCControls/{key},update,受限,目录契约标记 write_enabled=false
@@ -1336,13 +1261,9 @@ SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/AdvancedPerformEvent,
 SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/PerformEvent,event,未见映射,未匹配当前规则
 SPCViolationMaint,维护服务,POST /api/SPCViolationMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 SPCViolationMaint,维护服务,PUT /api/SPCViolationMaint/{key},native_update,未见映射,未匹配当前规则
-SPCViolations,实体,DELETE /api/SPCViolations/{key},delete,待核实,分组线索仅供复核 专项或有限入口
-SPCViolations,实体,GET /api/SPCViolations,list,待核实,分组线索仅供复核 专项或有限入口
-SPCViolations,实体,GET /api/SPCViolations/{key},get,待核实,分组线索仅供复核 专项或有限入口
-SPCViolations,实体,GET /api/SPCViolations/$count,count,待核实,分组线索仅供复核 专项或有限入口
-SPCViolations,实体,POST /api/SPCViolations,create,待核实,分组线索仅供复核 专项或有限入口
-SPCViolations,实体,POST /api/SPCViolations/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 专项或有限入口
-SPCViolations,实体,PUT /api/SPCViolations/{key},update,待核实,分组线索仅供复核 专项或有限入口
+SPCViolations,实体,DELETE /api/SPCViolations/{key},delete,受限,未核实违例参数继承及规则关联，生产越限登记使用专用事务。
+SPCViolations,实体,POST /api/SPCViolations,create,受限,未核实违例参数继承及规则关联，生产越限登记使用专用事务。
+SPCViolations,实体,PUT /api/SPCViolations/{key},update,受限,未核实违例参数继承及规则关联，生产越限登记使用专用事务。
 SalesOrderMaint,维护服务,POST /api/SalesOrderMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=SalesOrders
 SalesOrderMaint,维护服务,POST /api/SalesOrderMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=SalesOrders
 SalesOrderMaint,维护服务,POST /api/SalesOrderMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=SalesOrders
@@ -1354,27 +1275,21 @@ SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/AdvancedPerform
 SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/PerformEvent,event,未见映射,未匹配当前规则
 SampleDataPointMaint,维护服务,POST /api/SampleDataPointMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 SampleDataPointMaint,维护服务,PUT /api/SampleDataPointMaint/{key},native_update,未见映射,未匹配当前规则
-SampleDataPoints,实体,DELETE /api/SampleDataPoints/{key},delete,待核实,分组线索仅供复核 专项或有限入口
-SampleDataPoints,实体,GET /api/SampleDataPoints/$count,count,待核实,分组线索仅供复核 专项或有限入口
-SampleDataPoints,实体,POST /api/SampleDataPoints/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 专项或有限入口
+SampleDataPoints,实体,DELETE /api/SampleDataPoints/{key},delete,受限,抽检定义关联检验批和执行历史，专用变更流程未开放删除
 SampleTestMaint,维护服务,POST /api/SampleTestMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 SampleTestMaint,维护服务,POST /api/SampleTestMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
 SampleTestMaint,维护服务,POST /api/SampleTestMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 SampleTestMaint,维护服务,POST /api/SampleTestMaint/PerformEvent,event,未见映射,未匹配当前规则
 SampleTestMaint,维护服务,POST /api/SampleTestMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 SampleTestMaint,维护服务,PUT /api/SampleTestMaint/{key},native_update,未见映射,未匹配当前规则
-SampleTests,实体,DELETE /api/SampleTests/{key},delete,待核实,分组线索仅供复核 专项或有限入口
-SampleTests,实体,GET /api/SampleTests/$count,count,待核实,分组线索仅供复核 专项或有限入口
-SampleTests,实体,POST /api/SampleTests/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 专项或有限入口
+SampleTests,实体,DELETE /api/SampleTests/{key},delete,受限,抽检定义关联检验批和执行历史，专用变更流程未开放删除
 SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
 SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/PerformEvent,event,未见映射,未匹配当前规则
 SamplingPlanMaint,维护服务,POST /api/SamplingPlanMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 SamplingPlanMaint,维护服务,PUT /api/SamplingPlanMaint/{key},native_update,未见映射,未匹配当前规则
-SamplingPlans,实体,DELETE /api/SamplingPlans/{key},delete,待核实,分组线索仅供复核 专项或有限入口
-SamplingPlans,实体,GET /api/SamplingPlans/$count,count,待核实,分组线索仅供复核 专项或有限入口
-SamplingPlans,实体,POST /api/SamplingPlans/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 专项或有限入口
+SamplingPlans,实体,DELETE /api/SamplingPlans/{key},delete,受限,抽检定义关联检验批和执行历史，专用变更流程未开放删除
 ScaleFamilyMaint,维护服务,POST /api/ScaleFamilyMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ScaleFamilies
 ScaleFamilyMaint,维护服务,POST /api/ScaleFamilyMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=ScaleFamilies
 ScaleFamilyMaint,维护服务,POST /api/ScaleFamilyMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=ScaleFamilies
@@ -1536,13 +1451,9 @@ TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/AdvancedPerformEvent,
 TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/PerformEvent,event,未见映射,未匹配当前规则
 TargetSystemMaint,维护服务,POST /api/TargetSystemMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 TargetSystemMaint,维护服务,PUT /api/TargetSystemMaint/{key},native_update,未见映射,未匹配当前规则
-TargetSystems,实体,DELETE /api/TargetSystems/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-TargetSystems,实体,GET /api/TargetSystems,list,待核实,分组线索仅供复核 引用或内部使用待核对
-TargetSystems,实体,GET /api/TargetSystems/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-TargetSystems,实体,GET /api/TargetSystems/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-TargetSystems,实体,POST /api/TargetSystems,create,待核实,分组线索仅供复核 引用或内部使用待核对
-TargetSystems,实体,POST /api/TargetSystems/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-TargetSystems,实体,PUT /api/TargetSystems/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+TargetSystems,实体,DELETE /api/TargetSystems/{key},delete,受限,传输和目标系统配置需要独立的凭据与连接验证。
+TargetSystems,实体,POST /api/TargetSystems,create,受限,传输和目标系统配置需要独立的凭据与连接验证。
+TargetSystems,实体,PUT /api/TargetSystems/{key},update,受限,传输和目标系统配置需要独立的凭据与连接验证。
 TaskListMaint,维护服务,POST /api/TaskListMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=TaskLists
 TaskListMaint,维护服务,POST /api/TaskListMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=TaskLists
 TaskListMaint,维护服务,POST /api/TaskListMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=TaskLists
@@ -1627,13 +1538,8 @@ UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/AdvancedPerformEvent,adva
 UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/PerformEvent,event,未见映射,未匹配当前规则
 UIPageFlowMaint,维护服务,POST /api/UIPageFlowMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 UIPageFlowMaint,维护服务,PUT /api/UIPageFlowMaint/{key},native_update,未见映射,未匹配当前规则
-UIPageFlows,实体,DELETE /api/UIPageFlows/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPageFlows,实体,GET /api/UIPageFlows,list,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPageFlows,实体,GET /api/UIPageFlows/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPageFlows,实体,GET /api/UIPageFlows/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPageFlows,实体,POST /api/UIPageFlows,create,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPageFlows,实体,POST /api/UIPageFlows/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPageFlows,实体,PUT /api/UIPageFlows/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+UIPageFlows,实体,DELETE /api/UIPageFlows/{key},delete,受限,界面布局、规则与门户依赖未完全核实。
+UIPageFlows,实体,POST /api/UIPageFlows,create,受限,界面布局及子项配置未核实。
 UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
 UIPersonalizationMaint,维护服务,POST /api/UIPersonalizationMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
@@ -1646,13 +1552,8 @@ UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/AdvancedPerformEvent,
 UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/PerformEvent,event,未见映射,未匹配当前规则
 UIPreferenceMaint,维护服务,POST /api/UIPreferenceMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 UIPreferenceMaint,维护服务,PUT /api/UIPreferenceMaint/{key},native_update,未见映射,未匹配当前规则
-UIPreferences,实体,DELETE /api/UIPreferences/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPreferences,实体,GET /api/UIPreferences,list,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPreferences,实体,GET /api/UIPreferences/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPreferences,实体,GET /api/UIPreferences/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPreferences,实体,POST /api/UIPreferences,create,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPreferences,实体,POST /api/UIPreferences/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-UIPreferences,实体,PUT /api/UIPreferences/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+UIPreferences,实体,DELETE /api/UIPreferences/{key},delete,受限,界面布局、规则与门户依赖未完全核实。
+UIPreferences,实体,POST /api/UIPreferences,create,受限,界面布局及子项配置未核实。
 UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
 UIProviderComponentMaint,维护服务,POST /api/UIProviderComponentMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
@@ -1668,13 +1569,8 @@ UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/AdvancedPerformEven
 UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/PerformEvent,event,未见映射,未匹配当前规则
 UIVirtualPageMaint,维护服务,POST /api/UIVirtualPageMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 UIVirtualPageMaint,维护服务,PUT /api/UIVirtualPageMaint/{key},native_update,未见映射,未匹配当前规则
-UIVirtualPages,实体,DELETE /api/UIVirtualPages/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-UIVirtualPages,实体,GET /api/UIVirtualPages,list,待核实,分组线索仅供复核 引用或内部使用待核对
-UIVirtualPages,实体,GET /api/UIVirtualPages/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-UIVirtualPages,实体,GET /api/UIVirtualPages/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-UIVirtualPages,实体,POST /api/UIVirtualPages,create,待核实,分组线索仅供复核 引用或内部使用待核对
-UIVirtualPages,实体,POST /api/UIVirtualPages/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-UIVirtualPages,实体,PUT /api/UIVirtualPages/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+UIVirtualPages,实体,DELETE /api/UIVirtualPages/{key},delete,受限,界面布局、规则与门户依赖未完全核实。
+UIVirtualPages,实体,POST /api/UIVirtualPages,create,受限,界面布局及子项配置未核实。
 UOMMaint,维护服务,POST /api/UOMMaint/{key}/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
 UOMMaint,维护服务,POST /api/UOMMaint/{key}/PerformEvent,event,未见映射,未匹配当前规则
 UOMMaint,维护服务,POST /api/UOMMaint/AdvancedPerformEvent,advanced,未见映射,未匹配当前规则
@@ -1796,13 +1692,9 @@ WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/Advance
 WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/PerformEvent,event,未见映射,未匹配当前规则
 WebServiceTransportMaint,维护服务,POST /api/WebServiceTransportMaint/RequestSelectionValues,selection_values,未见映射,未匹配当前规则
 WebServiceTransportMaint,维护服务,PUT /api/WebServiceTransportMaint/{key},native_update,未见映射,未匹配当前规则
-WebServiceTransports,实体,DELETE /api/WebServiceTransports/{key},delete,待核实,分组线索仅供复核 引用或内部使用待核对
-WebServiceTransports,实体,GET /api/WebServiceTransports,list,待核实,分组线索仅供复核 引用或内部使用待核对
-WebServiceTransports,实体,GET /api/WebServiceTransports/{key},get,待核实,分组线索仅供复核 引用或内部使用待核对
-WebServiceTransports,实体,GET /api/WebServiceTransports/$count,count,待核实,分组线索仅供复核 引用或内部使用待核对
-WebServiceTransports,实体,POST /api/WebServiceTransports,create,待核实,分组线索仅供复核 引用或内部使用待核对
-WebServiceTransports,实体,POST /api/WebServiceTransports/RequestSelectionValues,selection_values,待核实,分组线索仅供复核 引用或内部使用待核对
-WebServiceTransports,实体,PUT /api/WebServiceTransports/{key},update,待核实,分组线索仅供复核 引用或内部使用待核对
+WebServiceTransports,实体,DELETE /api/WebServiceTransports/{key},delete,受限,传输和目标系统配置需要独立的凭据与连接验证。
+WebServiceTransports,实体,POST /api/WebServiceTransports,create,受限,传输和目标系统配置需要独立的凭据与连接验证。
+WebServiceTransports,实体,PUT /api/WebServiceTransports/{key},update,受限,传输和目标系统配置需要独立的凭据与连接验证。
 WhereUsedConfigMaint,维护服务,POST /api/WhereUsedConfigMaint/{key}/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=WhereUsedConfigs
 WhereUsedConfigMaint,维护服务,POST /api/WhereUsedConfigMaint/{key}/PerformEvent,event,仅契约,get_catalog_contract entity=WhereUsedConfigs
 WhereUsedConfigMaint,维护服务,POST /api/WhereUsedConfigMaint/AdvancedPerformEvent,advanced,仅契约,get_catalog_contract entity=WhereUsedConfigs

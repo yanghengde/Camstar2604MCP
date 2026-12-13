@@ -201,15 +201,23 @@ class Mapper:
             return '受限', '', '质量参考查询返回 supported=false'
         if (g, a) == ('CreateDocuments', 'create'):
             return '业务入口', 'create_document_with_file', '文档上传'
-        if g in self.catalog.READ_ENTITIES and a in ('create', 'update'):
+        if g in self.catalog.PROJECTED and a in ('create', 'update'):
             note = self.catalog.catalog_changes.reason(g, 'POST' if a == 'create' else 'PUT')
             if note:
                 return '受限', '', note
-        if g in self.catalog.READ_ENTITIES and a in ('delete', 'revise'):
+        if g in self.catalog.PROJECTED and a in ('delete', 'revise'):
             deletion = self.catalog.catalog_deletion
             note = (deletion.LIMITS if a == 'delete' else deletion.REVISION_LIMITS).get(g)
             if note:
                 return '受限', '', note
+        if g == 'SPCControls' and a == 'count':
+            return '受限', '', '现场计数返回 2424886，缺少持久化名称字段'
+        if g in self.catalog.QUALITY_SELECTIONS and a == 'delete':
+            return '受限', '', '抽检定义关联检验批和执行历史，专用变更流程未开放删除'
+        if a == 'download_by_name' and 'use_ror' in self.tools.get('download_document_file', {}):
+            return '业务入口', 'download_document_file', 'use_ror=true，解析为固定版本下载，不调用无版本路径'
+        if a in ('service_create', 'service_download'):
+            return '受限', '', '未核实 serviceName 范围、服务授权和文件归属'
         if a == 'download':
             return '业务入口', 'download_document_file', '文件下载'
         if a == 'list' and g in self.reasons and self.accepts('list_production_reasons', self.reasons[g], 'kind'):

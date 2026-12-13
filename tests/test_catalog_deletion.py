@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from core.catalog_reads import READ_ENTITIES, VERSIONED
+from core.catalog_reads import PROJECTED, VERSIONED
 from tools import catalog_deletion as d, catalog_modeling as c, catalog_reads
 
 ID = '0000000000001234'
@@ -113,9 +113,9 @@ def test_no_retry_or_false_success(io, replies):
 
 
 def test_contracts_and_no_bypass(io):
-    assert set(d.LIMITS) == READ_ENTITIES - d.ENABLED
+    assert set(d.LIMITS) == PROJECTED - d.ENABLED
     assert set(d.REVISION_LIMITS) == VERSIONED
-    for g in READ_ENTITIES:
+    for g in PROJECTED:
         assert run(c.get_catalog_contract(g, 'delete'))['write_enabled'] == (g in d.ENABLED)
         if g not in d.ENABLED:
             assert 'error' in run(c.delete_catalog_item(g, ID, NAME))

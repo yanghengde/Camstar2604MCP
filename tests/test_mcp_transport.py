@@ -83,7 +83,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         )
         assert listed.status_code == 200
         listed_tools = {tool["name"]: tool["inputSchema"] for tool in listed.json()["result"]["tools"]}
-        from core.catalog_reads import READ_ENTITIES
+        from core.catalog_reads import READ_ENTITIES, REFERENCE_READS, PROJECTED, FORM_PROJECTIONS
         from tools.catalog_changes import CREATABLE, UPDATABLE
         from tools.catalog_deletion import ENABLED as DELETABLE
         from scripts.audit_modeling_p3 import choices
@@ -91,13 +91,16 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
                      'revise_catalog_item', 'delete_catalog_item', 'count_catalog_items', 'request_catalog_selection_values'):
             allowed = choices(listed_tools[tool]['properties']['entity'])
             if tool in ('list_catalog_items', 'get_catalog_item', 'count_catalog_items', 'request_catalog_selection_values'):
-                assert READ_ENTITIES <= allowed
+                if tool in ('list_catalog_items', 'get_catalog_item'):
+                    assert PROJECTED & allowed == READ_ENTITIES | REFERENCE_READS
+                else:
+                    assert FORM_PROJECTIONS <= allowed
             else:
                 expected = {'create_catalog_item': CREATABLE, 'update_catalog_item': UPDATABLE,
                             'delete_catalog_item': DELETABLE}
-                assert READ_ENTITIES.intersection(allowed) == expected.get(tool, set())
+                assert PROJECTED.intersection(allowed) == expected.get(tool, set())
         assert 'deletion_impact' in listed_tools['get_catalog_item']['properties']['view']['enum']
-        assert READ_ENTITIES <= choices(listed_tools['get_catalog_contract']['properties']['entity'])
+        assert PROJECTED <= choices(listed_tools['get_catalog_contract']['properties']['entity'])
         tool_names = listed_tools.keys()
         assert "container_start" in tool_names
         assert "get_mcp_server_status" in tool_names

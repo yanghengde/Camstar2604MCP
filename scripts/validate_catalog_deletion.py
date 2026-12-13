@@ -37,7 +37,7 @@ async def audit():
                     ' '.join(data.get('checked_references', [])), data['support_note']]
 
     return await asyncio.gather(*(check(g, 'delete') for g in sorted(READ_ENTITIES)),
-                                *(check(g, 'revise') for g in sorted(VERSIONED)))
+                                *(check(g, 'revise') for g in sorted(VERSIONED & READ_ENTITIES)))
 
 
 if __name__ == '__main__':

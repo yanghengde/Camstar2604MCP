@@ -1,22 +1,30 @@
 """Write scopes for the projected Modeling catalogs. No implicit delete or revision support."""
 from typing import Literal, get_args
 
-from core.catalog_reads import READ_ENTITIES
+from core.catalog_reads import PROJECTED, ReasonMaintenance
 from tools import site_policy_catalog as policy
 
-Create = Literal[
+Create = ReasonMaintenance | Literal[
+    'CommentTypes', 'ESigCosignReasons', 'LogEntryTypeGroups', 'PortalMenuDefinitions',
     'ActionsMenus', 'ActivityTmpltDisps', 'BonusReasonGroups', 'BonusReasons', 'BuyReasonGroups',
     'BuyReasons', 'CARSeverities', 'Dictionaries', 'FilterTags', 'KPIMatrixs', 'KPITimeframes', 'KPITypes',
     'LogEntryTypes', 'MenuDefinitions', 'MessageCategoryLabels', 'Occupations', 'PortalTabs', 'PriorityCodes',
     'RollupReasonGroups', 'RollupReasons', 'SellReasonGroups', 'SellReasons', 'TextVariables', 'UserLabels', 'WebParts',
 ]
 MetadataOnly = Literal['Computations', 'NamedObjectGroups', 'PortalMessageCategories', 'RevisionedObjectGroups',
-                       'SummaryTableDefs', 'UserCodeGroups', 'UserConstants']
+                       'SummaryTableDefs', 'UserCodeGroups', 'UserConstants', 'DocumentViewers',
+                       'EMailDistributions', 'EMailMessages', 'UIPageFlows', 'UIPreferences', 'UIVirtualPages']
 Update = Create | MetadataOnly
-CREATABLE = frozenset(get_args(Create))
+CREATABLE = frozenset(value for part in get_args(Create) for value in get_args(part))
 UPDATABLE = CREATABLE.union(get_args(MetadataOnly))
 LABELS = {'MessageCategoryLabels', 'UserLabels'}
 BLOCKED = {
+    'ProcessLists': '基类查询返回 2424886，按实际任务清单子类维护。',
+    'EmailGroups': '收件人和邮件传输引用未完成身份与回读校验。',
+    'SPCChartDefGroups': '尚未核实图分组变动对现有采集计划和隔离测试图的影响。',
+    'SPCViolations': '未核实违例参数继承及规则关联，生产越限登记使用专用事务。',
+    **dict.fromkeys(('DataTransports', 'SMTPTransports', 'TargetSystems', 'WebServiceTransports'),
+                    '传输和目标系统配置需要独立的凭据与连接验证。'),
     **dict.fromkeys(('Applications', 'Bills', 'NamedDataObjectEntitySubEntities', 'ObjectGroups',
                      'RevisionedObjectEntitySubEntities', 'UIProviderComponents', 'UserCodes', 'UserCodeWithWMs'),
                     '现场查询返回 2424886，无法可靠查重及定位。'),
@@ -31,6 +39,10 @@ BLOCKED = {
                     '连接配置需要专用地址、凭据及脱敏回读校验。'),
 }
 CREATE_LIMITS = {
+    'DocumentViewers': '未核实查看器命令行与工作目录部署条件。',
+    'EMailDistributions': '员工、角色及外部收件人尚未完成组合校验。',
+    'EMailMessages': '须单独核实发件人、主题与模板字段。',
+    **dict.fromkeys(('UIPageFlows', 'UIPreferences', 'UIVirtualPages'), '界面布局及子项配置未核实。'),
     'Computations': '需核实计算表达式、结果类型及参数。',
     'UserConstants': '需核实变量表达式和数据类型。',
     'SummaryTableDefs': '创建需要 SQL 与目标表，当前仅支持修改描述和备注。',
@@ -42,7 +54,7 @@ CREATE_LIMITS = {
 
 
 def reason(entity, method):
-    if entity not in READ_ENTITIES:
+    if entity not in PROJECTED:
         raise ValueError('不在本批目录范围。')
     if entity in BLOCKED:
         return BLOCKED[entity]

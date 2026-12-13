@@ -1,13 +1,14 @@
 """Allowlisted projections for catalog entities, including connection definitions."""
 import re
 
-from core.catalog_reads import READ_ENTITIES, VERSIONED
+from core.catalog_reads import PROJECTED, VERSIONED
 from tools.catalog_changes import UPDATABLE
 from tools.modeling_details import _has_next_link
 from tools.process_context import ReadContext
 from tools.production_reporting import identifier
 
 RESTRICTED = {
+    'DataTransports', 'SMTPTransports', 'WebServiceTransports', 'TargetSystems', 'EmailGroups',
     'AIServers', 'FTPTransports', 'MSMQTransports', 'SetSessionFilterTags', 'V4_SystemSecurityGroups',
     'ExternalPermissions', 'ModelingESigReqs', 'OperatorLogs', 'SignalRConfigurations', 'isImages',
 }
@@ -21,12 +22,12 @@ EXTRA = {
     'MaintenanceReqs': ('EnforceChecklistSequence',),
     'UserConstants': ('DataType', 'VariableUsage'),
     'TextVariables': ('VariableUsage',),
-    **{g: ('EntryType',) for g in READ_ENTITIES if g.endswith('Groups') and g not in RESTRICTED},
+    **{g: ('EntryType',) for g in PROJECTED if g.endswith('Groups') and g not in RESTRICTED},
 }
 
 
 def fields(entity, detail=False):
-    if entity not in READ_ENTITIES:
+    if entity not in PROJECTED:
         raise ValueError('不支持的只读目录。')
     selected = ('InstanceID', 'Name')
     if entity in VERSIONED:
@@ -83,7 +84,7 @@ def check_selection(entity, expression, context, schema):
     if field.get('$ref') not in ('#/components/schemas/NamedObjectRef', '#/components/schemas/RevisionedObjectRef'):
         raise ValueError('只读目录仅支持契约声明的对象引用字段，例如 ObjectToChange。')
     allowed = {'name', 'instanceid'}
-    if entity in VERSIONED:
+    if entity in VERSIONED or entity in ('SampleDataPoints', 'SampleTests', 'SamplingPlans'):
         allowed.add('revision')
     for k, v in context.items():
         if not isinstance(k, str) or k.casefold() not in allowed or not isinstance(v, str) or not v.strip():

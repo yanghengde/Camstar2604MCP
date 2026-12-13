@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from core.catalog_reads import READ_ENTITIES
+from core.catalog_reads import PROJECTED
 from tools import catalog_modeling as catalog, catalog_changes as changes, catalog_reads, site_policy_catalog
 
 ID = '00000000000000ab'
@@ -121,9 +121,9 @@ def test_no_retry_when_unverified(io):
 
 
 def test_permissions_and_published_contracts(io):
-    assert set(changes.BLOCKED) == READ_ENTITIES - changes.UPDATABLE
+    assert set(changes.BLOCKED) == PROJECTED - changes.UPDATABLE
     assert set(changes.CREATE_LIMITS) == changes.UPDATABLE - changes.CREATABLE
-    for g in READ_ENTITIES:
+    for g in PROJECTED:
         for op, allowed in [('create', changes.CREATABLE), ('update', changes.UPDATABLE)]:
             if g in allowed:
                 result = run(catalog.get_catalog_contract(g, op))
@@ -132,3 +132,14 @@ def test_permissions_and_published_contracts(io):
                 with pytest.raises(ValueError):
                     catalog._route(g, op)
     io[1].assert_not_awaited()
+
+
+def test_spc_chart_group_members_read_only(io):
+    get, submit = io
+    g = 'SPCChartDefGroups'
+    member = {'Name': 'B', 'InstanceID': MEMBER}
+    get.side_effect = [record(g), record(g, Entries=[], Groups=[], ResolvedEntries=[member], DefaultForObjectTypes=[])]
+    view = run(catalog.get_catalog_item(g, instance_id=ID, include_details=True))
+    assert view['data']['Entries'] == [] and view['data']['ResolvedEntries'] == [member]
+    assert 'error' in run(catalog.update_catalog_item(g, ID, 'A', {'description': 'new'}))
+    submit.assert_not_awaited()

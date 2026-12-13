@@ -3,7 +3,8 @@ import json
 from datetime import datetime
 from typing import Literal, get_args
 
-from core.catalog_reads import ReadEntity, READ_ENTITIES
+from core.catalog_reads import (ReadEntity, PROJECTED, ReasonMaintenance, REASON_MAINTENANCE,
+                                QualitySelection, QUALITY_SELECTIONS, FORM_PROJECTIONS)
 from core.http_client import request
 from core.modeling_payload import normalize_modeling_payload
 from tools import catalog_changes, catalog_deletion, catalog_reads, mcp, modeling_maintenance as native
@@ -645,7 +646,14 @@ def _managed_delta_verified(rows, delta, original):
 
 
 def _route(entity, operation):
-    if entity in READ_ENTITIES:
+    if entity in QUALITY_SELECTIONS:
+        if operation not in ('count', 'selection_values'):
+            raise ValueError('质量定义使用专用维护工具。')
+        method, suffix = ROUTES[operation]
+        return method, f'/api/{entity}{suffix}'
+    if entity in PROJECTED:
+        if entity in REASON_MAINTENANCE and operation in ('list', 'get'):
+            raise ValueError('原因列表和详情使用已有生产及质量查询入口。')
         if operation in ('create', 'update'):
             if reason := catalog_changes.reason(entity, ROUTES[operation][0]):
                 raise ValueError(reason)
@@ -700,7 +708,7 @@ def _body(entity, fields, contract, *, require_fields=False, password_secret=Non
     allowed_deltas = {collection + '-Expanded' for collection in collections}
     payload = normalize_modeling_payload(entity, fields, schema, schemas, strict=True,
                                          odata_deltas=bool(collections) or entity in PROCESS_CONFIGURATION)
-    if entity in READ_ENTITIES and require_fields:
+    if entity in PROJECTED and require_fields:
         catalog_changes.validate(entity, method, payload, schema)
         if entity in site_policy.EXTRA_GROUPS:
             _validate_site_policy(entity, payload, method, schema, schemas)
@@ -1938,7 +1946,7 @@ async def _resolve_catalog_reference(ctx, entity, ref):
 
 
 async def _find(entity, name, revision=None):
-    if entity in READ_ENTITIES:
+    if entity in PROJECTED:
         page = await catalog_reads.page(ReadContext(1), entity, {'Name': name}, 0, 1)
         return page['rows']
     if entity in query_report.QUERY_TYPES or entity in facility.NOTIFICATION_TYPES:
@@ -1998,7 +2006,7 @@ async def _read_typed_catalog_record(ctx, entity, ref):
 
 
 async def _read_update_record(ctx, entity, ref):
-    if entity in READ_ENTITIES:
+    if entity in PROJECTED:
         result = await catalog_reads.detail(entity, ref['Name'], None, ref.get('InstanceID'))
         if not result['complete']:
             raise ValueError('目录详情不完整。')
@@ -2020,7 +2028,7 @@ async def _target(entity, instance_id, name, revision):
         raise ValueError('该实体按名称管理，无版本参数。')
     row = (await _read_spc_connection(ref) if entity == 'SPCConnections'
            else await _read_update_record(ReadContext(1), entity, ref))
-    if entity in READ_ENTITIES and (row.get('IsFrozen') is not False or row.get('InstanceLocked') is not False):
+    if entity in PROJECTED and (row.get('IsFrozen') is not False or row.get('InstanceLocked') is not False):
         raise ValueError('对象已冻结、锁定或状态无法确认。')
     if entity in spc.SERVICES:
         spc.require_formal_target(entity, row['Name'], row['InstanceID'])
@@ -2054,7 +2062,7 @@ async def _expand_catalog_details(ctx, entity, base, fields, *, collection_read=
                   *ORDER_SHIPPING_STRUCTURAL_DETAILS.get(entity, ())}
     if entity == 'TrainingReqGroups':
         structural.update(TRAINING_GROUP_DETAILS)
-    if entity in site_policy.GROUP_MEMBERS or entity == 'UserQueryGroups':
+    if entity in site_policy.GROUP_MEMBERS or entity in ('UserQueryGroups', 'SPCChartDefGroups'):
         structural.update(site_policy.GROUP_DETAILS.values())
     if entity in equipment_status.GROUP_MEMBERS:
         structural.update(site_policy.GROUP_DETAILS.values())
@@ -2091,10 +2099,10 @@ async def _expand_catalog_details(ctx, entity, base, fields, *, collection_read=
     if structural.intersection(fields):
         params['$select'] = ','.join((*identity_fields, *fields))
     key = identifier(base['InstanceID'])
-    if entity in site_policy.EXTRA_GROUPS:
+    if entity in site_policy.PROJECTED_GROUPS:
         data = await catalog_reads.read(ctx, entity, params, key)
         if _has_next_link(data):
-            raise ValueError('原因组成员未完整读取。')
+            raise ValueError('组成员未完整读取。')
         data = {k: data[k] for k in (*identity_fields, *fields) if k in data}
     elif collection_read:
         data = await _read_process_catalog(ctx, entity, {'InstanceID': key}, params)
@@ -2145,7 +2153,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                                                   ca_variable=facility.SITE_CA_VARIABLE)
     elif password_secret is not None:
         response = await spc.submit_with_password(method, path, body, password_secret)
-    elif entity in READ_ENTITIES:
+    elif entity in PROJECTED:
         try:
             response = await request(method, path, body=body, response_formatter=raw_json)
         except (OSError, ValueError, TypeError):
@@ -2160,7 +2168,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
         or entity in ORDER_SHIPPING_ENTITIES or entity in FOUNDATION_ENTITIES or entity in REPAIR_ENTITIES
         or entity in CHECKED_DEFINITIONS
     )
-    if entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites') or entity in READ_ENTITIES:
+    if entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites') or entity in PROJECTED:
         result.pop('mes_response')
     if password_secret is not None:
         result['credential_readback_verified'] = False
@@ -2176,7 +2184,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
         acknowledged = response.startswith(f'✅ {method} succeeded (HTTP ') or (
             isinstance(data, dict) and not (data.get('error') or data.get('ErrorCode'))
         )
-        if entity in READ_ENTITIES and isinstance(data, dict) and any(
+        if entity in PROJECTED and isinstance(data, dict) and any(
                 k.casefold() in ('error', 'errorcode') for k in data):
             acknowledged = False
         result['submission_state'] = 'acknowledged' if acknowledged else 'unknown'
@@ -2254,7 +2262,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
         result['readback_error'] = str(exc)
         if verifies_revision:
             result['readback_required'] = True
-    if entity in READ_ENTITIES and result.get('readback_required'):
+    if entity in PROJECTED and result.get('readback_required'):
         result['submission_state'] = 'unknown'
         result['readback_error'] = '未完整核实写入结果，请按目标身份复核，不要自动重发。'
     return raw_json(result)
@@ -2278,7 +2286,7 @@ async def list_catalog_items(
     """分页查询 Modeling 目录。基础目录如 Occupations、PriorityCodes 返回身份字段，版本对象附版本和 ROR。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。已支持成员展开的组用 get_catalog_item(include_details=true)。"""
     try:
         _route(entity, 'list')
-        if entity in READ_ENTITIES:
+        if entity in PROJECTED:
             return raw_json(await catalog_reads.page(ReadContext(1), entity,
                                                      catalog_reads.filters(entity, name, revision), offset, limit))
         if revision is not None and entity not in REVISIONED:
@@ -2321,8 +2329,8 @@ async def get_catalog_item(
             return raw_json(await catalog_deletion.inspect(entity, name, instance_id))
         if view != 'details':
             raise ValueError('不支持的目录视图。')
-        if entity in READ_ENTITIES:
-            if entity in site_policy.EXTRA_GROUPS and (include_details or detail_fields is not None):
+        if entity in PROJECTED:
+            if entity in site_policy.PROJECTED_GROUPS and (include_details or detail_fields is not None):
                 supported = tuple(site_policy.GROUP_DETAILS.values())
                 requested = supported if detail_fields is None else tuple(dict.fromkeys(detail_fields))
                 if not requested or not set(requested) <= set(supported):
@@ -2389,13 +2397,13 @@ async def get_catalog_item(
 
 @mcp.tool
 async def get_catalog_contract(
-    entity: CatalogEntity | ReadEntity, operation: CatalogOperation | native.MaintenanceOperation,
+    entity: CatalogEntity | ReadEntity | ReasonMaintenance, operation: CatalogOperation | native.MaintenanceOperation,
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '',
 ) -> str:
     """读取现场 Swagger。基础目录用 create、update、delete 或 revise 查询 write_enabled、support_note 和可写字段。maintenance=true 查看已接入的原生维护服务。"""
     try:
-        if entity in READ_ENTITIES:
+        if entity in PROJECTED:
             if maintenance or operation not in ('create', 'update', 'delete', 'revise'):
                 raise ValueError('此目录仅支持普通 REST 写入契约查询。')
             if operation == 'revise' and entity not in catalog_deletion.REVISION_LIMITS:
@@ -2493,7 +2501,7 @@ async def get_catalog_contract(
 
 
 @mcp.tool
-async def count_catalog_items(entity: CountableEntity | ReadEntity) -> str:
+async def count_catalog_items(entity: CountableEntity | ReadEntity | ReasonMaintenance | QualitySelection | DelegationReasonEntity) -> str:
     """读取 BOM、目录、计量单位、资源或采集定义的现场总数。基础目录如 PriorityCodes 直接查询 $count。采集定义按指定实体单独计数。"""
     try:
         if entity in query_report.QUERY_TYPES:
@@ -2502,7 +2510,7 @@ async def count_catalog_items(entity: CountableEntity | ReadEntity) -> str:
             return raw_json(await facility.count_notifications(entity))
         method, path, _, _ = await _contract(entity, 'count')
         raw = await request(method, path, response_formatter=raw_json)
-        if entity not in FORM_QUERY_ENTITIES and entity not in site_policy.DEFECT_CATALOG and entity not in READ_ENTITIES:
+        if entity not in FORM_QUERY_ENTITIES and entity not in site_policy.DEFECT_CATALOG and entity not in FORM_PROJECTIONS and entity != 'DelegationReasonCodes':
             return raw
         # The deployed $count returns an integer despite an array schema.
         count = _query_result(raw, entity)
@@ -2547,7 +2555,7 @@ def _query_result(raw, entity):
     try:
         return json.loads(raw)
     except (ValueError, TypeError):
-        if entity in READ_ENTITIES:
+        if entity in FORM_PROJECTIONS or entity == 'DelegationReasonCodes':
             raise catalog_reads.read_error(entity, str(raw)) from None
         reason = str(raw).splitlines()[0] if raw and str(raw).startswith('❌ HTTP ') else '未取得有效 JSON 响应'
         raise ValueError(f'{entity} 查询失败，{reason}') from None
@@ -2565,12 +2573,12 @@ def _check_form_selection(raw, entity, expression):
 
 @mcp.tool
 async def request_catalog_selection_values(
-    entity: CatalogEntity | FormQueryEntity | ReadEntity, selection_values_expression: str | None = None, fields: dict | None = None,
+    entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection, selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
 ) -> str:
     """读取目录选择值。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
-        form_query = (entity in FORM_QUERY_ENTITIES or entity in READ_ENTITIES
+        form_query = (entity in FORM_QUERY_ENTITIES or entity in FORM_PROJECTIONS
                       or (entity in site_policy.DEFECT_CATALOG and not maintenance))
         if form_query:
             if maintenance:
@@ -2601,7 +2609,7 @@ async def request_catalog_selection_values(
             schema = native.request_body_schema(op, schemas, method, path)
             if expression.casefold() not in {k.casefold() for k in schema.get('properties', {})}:
                 raise ValueError('现场契约未声明该表单字段。')
-            if entity in READ_ENTITIES:
+            if entity in FORM_PROJECTIONS:
                 catalog_reads.check_selection(entity, expression, fields, schema)
         body = _body(entity, fields, contract) if fields is not None else None
         params = None
@@ -2617,7 +2625,7 @@ async def request_catalog_selection_values(
                 raise ValueError('未能读取站点选择值。')
             return result
         raw = await request(method, path, body=body, params=params, response_formatter=raw_json)
-        if entity in READ_ENTITIES:
+        if entity in FORM_PROJECTIONS:
             return raw_json(catalog_reads.selection_result(_query_result(raw, entity), expression))
         return _check_form_selection(raw, entity, expression) if form_query else raw
     except (ValueError, KeyError, TypeError) as exc:
@@ -2693,7 +2701,7 @@ async def update_catalog_item(
                 for key, field in edited.items():
                     if entity in site_policy.INCREMENTAL_GROUPS:
                         if _has_next_link(before):
-                            raise ValueError('原因组成员未完整读取。')
+                            raise ValueError('组成员未完整读取。')
                         _check_reason_additions(body, key, before[field])
                     indexes = _catalog_delta_indexes(field, body[key + '-Expanded'], before)
                     originals[field] = {position: before[field][index] for position, index in indexes.items()}
@@ -2716,7 +2724,7 @@ async def delete_catalog_item(
     """删除明确实例。职业、优先级、生产原因等基础目录先核实引用、锁定和冻结状态，仅限单实例。标准 BOM 整份删除使用 prepare_bom_change(action=delete)。"""
     try:
         method, path, op, _ = await _contract(entity, 'delete')
-        if entity in READ_ENTITIES:
+        if entity in PROJECTED:
             if expected_revision is not None:
                 raise ValueError('此删除入口不接受版本参数。')
             catalog_deletion.contract(entity, op)
@@ -2740,7 +2748,7 @@ async def revise_catalog_item(
     """显式创建后续版本或设为 ROR。创建时 instance_id 指当前源 ROR，fields 指新区明确配置。切换时 ID 和版本指现有目标。"""
     try:
         revision = _nonempty(revision, 'revision')
-        if entity in READ_ENTITIES:
+        if entity in PROJECTED:
             raise ValueError(catalog_deletion.REVISION_LIMITS.get(entity, '该目录不支持升版或切换 ROR。'))
         target = await _target(entity, instance_id, name, expected_revision)
         if action == 'create_revision':

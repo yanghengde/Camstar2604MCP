@@ -1,0 +1,159 @@
+﻿分组,归一化操作,动作,判定,工具,依据或允许字段,抽查结果
+AQLLevels,DELETE /api/AQLLevels/{key},delete,受限,,抽检定义关联检验批和执行历史，专用变更流程未开放删除,受限
+AQLLevels,GET /api/AQLLevels/$count,count,参数匹配,count_catalog_items,entity=AQLLevels,positive
+AQLLevels,POST /api/AQLLevels/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=AQLLevels,sampled
+CommentTypes,DELETE /api/CommentTypes/{key},delete,参数匹配,delete_catalog_item,entity=CommentTypes,仅核实契约
+CommentTypes,GET /api/CommentTypes,list,参数匹配,list_catalog_items,entity=CommentTypes,sampled
+CommentTypes,GET /api/CommentTypes/{key},get,参数匹配,get_catalog_item,entity=CommentTypes,verified/verified
+CommentTypes,GET /api/CommentTypes/$count,count,参数匹配,count_catalog_items,entity=CommentTypes,positive
+CommentTypes,POST /api/CommentTypes,create,参数匹配,create_catalog_item,entity=CommentTypes description name notes,仅核实契约
+CommentTypes,POST /api/CommentTypes/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=CommentTypes,sampled
+CommentTypes,PUT /api/CommentTypes/{key},update,参数匹配,update_catalog_item,entity=CommentTypes description notes,仅核实契约
+ContainerDefectReasons,DELETE /api/ContainerDefectReasons/{key},delete,受限,,工序、原因组和历史事务关联尚未完整核实。,受限
+ContainerDefectReasons,GET /api/ContainerDefectReasons/$count,count,参数匹配,count_catalog_items,entity=ContainerDefectReasons,positive
+ContainerDefectReasons,POST /api/ContainerDefectReasons,create,参数匹配,create_catalog_item,entity=ContainerDefectReasons description name notes,仅核实契约
+ContainerDefectReasons,POST /api/ContainerDefectReasons/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=ContainerDefectReasons,sampled
+ContainerDefectReasons,PUT /api/ContainerDefectReasons/{key},update,参数匹配,update_catalog_item,entity=ContainerDefectReasons description notes,仅核实契约
+CreateDocuments,POST /api/CreateDocuments/Service/{serviceName},service_create,受限,,未核实 serviceName 范围、服务授权和文件归属,受限
+DataTransports,DELETE /api/DataTransports/{key},delete,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限
+DataTransports,GET /api/DataTransports,list,参数匹配,list_catalog_items,entity=DataTransports,sampled
+DataTransports,GET /api/DataTransports/{key},get,参数匹配,get_catalog_item,entity=DataTransports,service_denied/not_attempted
+DataTransports,GET /api/DataTransports/$count,count,参数匹配,count_catalog_items,entity=DataTransports,positive
+DataTransports,POST /api/DataTransports,create,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限
+DataTransports,POST /api/DataTransports/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=DataTransports,sampled
+DataTransports,PUT /api/DataTransports/{key},update,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限
+DelegationReasonCodes,GET /api/DelegationReasonCodes/$count,count,参数匹配,count_catalog_items,entity=DelegationReasonCodes,zero
+DocumentViewers,DELETE /api/DocumentViewers/{key},delete,受限,,未核实所有文档及查看器关联。,受限
+DocumentViewers,GET /api/DocumentViewers,list,参数匹配,list_catalog_items,entity=DocumentViewers,empty
+DocumentViewers,GET /api/DocumentViewers/{key},get,参数匹配,get_catalog_item,entity=DocumentViewers,no_sample/no_sample
+DocumentViewers,GET /api/DocumentViewers/$count,count,参数匹配,count_catalog_items,entity=DocumentViewers,zero
+DocumentViewers,POST /api/DocumentViewers,create,受限,,未核实查看器命令行与工作目录部署条件。,受限
+DocumentViewers,POST /api/DocumentViewers/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=DocumentViewers,empty
+DocumentViewers,PUT /api/DocumentViewers/{key},update,参数匹配,update_catalog_item,entity=DocumentViewers description notes,仅核实契约
+Download,GET /api/Download/Service/{serviceName}/{documentName},service_download,受限,,未核实 serviceName 范围、服务授权和文件归属,受限
+Download,GET /api/Download/Service/{serviceName}/{documentName}/{revision},service_download,受限,,未核实 serviceName 范围、服务授权和文件归属,受限
+Download,GET /api/Download/{documentName},download_by_name,业务入口,download_document_file,use_ror=true，解析为固定版本下载，不调用无版本路径,离线验证固定版本下载
+EMailDistributions,DELETE /api/EMailDistributions/{key},delete,受限,,未核实通知、变更管理及 SPC 引用。,受限
+EMailDistributions,GET /api/EMailDistributions,list,参数匹配,list_catalog_items,entity=EMailDistributions,empty
+EMailDistributions,GET /api/EMailDistributions/{key},get,参数匹配,get_catalog_item,entity=EMailDistributions,no_sample/no_sample
+EMailDistributions,GET /api/EMailDistributions/$count,count,参数匹配,count_catalog_items,entity=EMailDistributions,zero
+EMailDistributions,POST /api/EMailDistributions,create,受限,,员工、角色及外部收件人尚未完成组合校验。,受限
+EMailDistributions,POST /api/EMailDistributions/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=EMailDistributions,empty
+EMailDistributions,PUT /api/EMailDistributions/{key},update,参数匹配,update_catalog_item,entity=EMailDistributions description notes,仅核实契约
+EMailMessages,DELETE /api/EMailMessages/{key},delete,受限,,未核实通知、变更管理及 SPC 引用。,受限
+EMailMessages,GET /api/EMailMessages,list,参数匹配,list_catalog_items,entity=EMailMessages,sampled
+EMailMessages,GET /api/EMailMessages/{key},get,参数匹配,get_catalog_item,entity=EMailMessages,verified/verified
+EMailMessages,GET /api/EMailMessages/$count,count,参数匹配,count_catalog_items,entity=EMailMessages,positive
+EMailMessages,POST /api/EMailMessages,create,受限,,须单独核实发件人、主题与模板字段。,受限
+EMailMessages,POST /api/EMailMessages/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=EMailMessages,sampled
+EMailMessages,PUT /api/EMailMessages/{key},update,参数匹配,update_catalog_item,entity=EMailMessages description notes,仅核实契约
+ESigCosignReasons,DELETE /api/ESigCosignReasons/{key},delete,受限,,未核实联签历史和签名要求的反向引用。,受限
+ESigCosignReasons,GET /api/ESigCosignReasons,list,参数匹配,list_catalog_items,entity=ESigCosignReasons,empty
+ESigCosignReasons,GET /api/ESigCosignReasons/{key},get,参数匹配,get_catalog_item,entity=ESigCosignReasons,no_sample/no_sample
+ESigCosignReasons,GET /api/ESigCosignReasons/$count,count,参数匹配,count_catalog_items,entity=ESigCosignReasons,zero
+ESigCosignReasons,POST /api/ESigCosignReasons,create,参数匹配,create_catalog_item,entity=ESigCosignReasons description name notes,仅核实契约
+ESigCosignReasons,POST /api/ESigCosignReasons/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=ESigCosignReasons,empty
+ESigCosignReasons,PUT /api/ESigCosignReasons/{key},update,参数匹配,update_catalog_item,entity=ESigCosignReasons description notes,仅核实契约
+EmailGroups,DELETE /api/EmailGroups/{key},delete,受限,,收件人和邮件传输引用未完成身份与回读校验。,受限
+EmailGroups,GET /api/EmailGroups,list,参数匹配,list_catalog_items,entity=EmailGroups,empty
+EmailGroups,GET /api/EmailGroups/{key},get,参数匹配,get_catalog_item,entity=EmailGroups,no_sample/no_sample
+EmailGroups,GET /api/EmailGroups/$count,count,参数匹配,count_catalog_items,entity=EmailGroups,zero
+EmailGroups,POST /api/EmailGroups,create,受限,,收件人和邮件传输引用未完成身份与回读校验。,受限
+EmailGroups,POST /api/EmailGroups/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=EmailGroups,empty
+EmailGroups,PUT /api/EmailGroups/{key},update,受限,,收件人和邮件传输引用未完成身份与回读校验。,受限
+InspectionLevels,DELETE /api/InspectionLevels/{key},delete,受限,,抽检定义关联检验批和执行历史，专用变更流程未开放删除,受限
+InspectionLevels,GET /api/InspectionLevels/$count,count,参数匹配,count_catalog_items,entity=InspectionLevels,positive
+InspectionLevels,POST /api/InspectionLevels/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=InspectionLevels,sampled
+LogEntryTypeGroups,DELETE /api/LogEntryTypeGroups/{key},delete,参数匹配,delete_catalog_item,entity=LogEntryTypeGroups,仅核实契约
+LogEntryTypeGroups,GET /api/LogEntryTypeGroups,list,参数匹配,list_catalog_items,entity=LogEntryTypeGroups,empty
+LogEntryTypeGroups,GET /api/LogEntryTypeGroups/{key},get,参数匹配,get_catalog_item,entity=LogEntryTypeGroups,no_sample/no_sample
+LogEntryTypeGroups,GET /api/LogEntryTypeGroups/$count,count,参数匹配,count_catalog_items,entity=LogEntryTypeGroups,zero
+LogEntryTypeGroups,POST /api/LogEntryTypeGroups,create,参数匹配,create_catalog_item,entity=LogEntryTypeGroups description entries entries-Expanded groups groups-Expanded name notes,仅核实契约
+LogEntryTypeGroups,POST /api/LogEntryTypeGroups/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=LogEntryTypeGroups,empty
+LogEntryTypeGroups,PUT /api/LogEntryTypeGroups/{key},update,参数匹配,update_catalog_item,entity=LogEntryTypeGroups description entries-Expanded groups-Expanded notes,仅核实契约
+PortalMenuDefinitions,DELETE /api/PortalMenuDefinitions/{key},delete,受限,,未核实终端、用户及门户菜单的引用。,受限
+PortalMenuDefinitions,GET /api/PortalMenuDefinitions,list,参数匹配,list_catalog_items,entity=PortalMenuDefinitions,sampled
+PortalMenuDefinitions,GET /api/PortalMenuDefinitions/{key},get,参数匹配,get_catalog_item,entity=PortalMenuDefinitions,verified/verified
+PortalMenuDefinitions,GET /api/PortalMenuDefinitions/$count,count,参数匹配,count_catalog_items,entity=PortalMenuDefinitions,positive
+PortalMenuDefinitions,POST /api/PortalMenuDefinitions,create,参数匹配,create_catalog_item,entity=PortalMenuDefinitions description name notes,仅核实契约
+PortalMenuDefinitions,POST /api/PortalMenuDefinitions/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=PortalMenuDefinitions,sampled
+PortalMenuDefinitions,PUT /api/PortalMenuDefinitions/{key},update,参数匹配,update_catalog_item,entity=PortalMenuDefinitions description notes,仅核实契约
+ProcessLists,DELETE /api/ProcessLists/{key},delete,受限,,基类查询返回 2424886，按实际任务清单子类维护。,受限
+ProcessLists,GET /api/ProcessLists,list,参数匹配,list_catalog_items,entity=ProcessLists,nonpersistent_field
+ProcessLists,GET /api/ProcessLists/{key},get,参数匹配,get_catalog_item,entity=ProcessLists,no_sample/no_sample
+ProcessLists,GET /api/ProcessLists/$count,count,参数匹配,count_catalog_items,entity=ProcessLists,nonpersistent_field
+ProcessLists,PATCH /api/ProcessLists,revise,受限,,通用任务清单无法核实源 ROR 与任务继承，请核对实际 TaskLists 或 MfgOrderTaskLists 子类。,受限
+ProcessLists,POST /api/ProcessLists,create,受限,,基类查询返回 2424886，按实际任务清单子类维护。,受限
+ProcessLists,POST /api/ProcessLists/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=ProcessLists,nonpersistent_field
+ProcessLists,PUT /api/ProcessLists/{key},update,受限,,基类查询返回 2424886，按实际任务清单子类维护。,受限
+ReworkReasons,DELETE /api/ReworkReasons/{key},delete,受限,,工序、原因组和历史事务关联尚未完整核实。,受限
+ReworkReasons,GET /api/ReworkReasons/$count,count,参数匹配,count_catalog_items,entity=ReworkReasons,positive
+ReworkReasons,POST /api/ReworkReasons,create,参数匹配,create_catalog_item,entity=ReworkReasons description name notes,仅核实契约
+ReworkReasons,POST /api/ReworkReasons/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=ReworkReasons,sampled
+ReworkReasons,PUT /api/ReworkReasons/{key},update,参数匹配,update_catalog_item,entity=ReworkReasons description notes,仅核实契约
+SMTPTransports,DELETE /api/SMTPTransports/{key},delete,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限
+SMTPTransports,GET /api/SMTPTransports,list,参数匹配,list_catalog_items,entity=SMTPTransports,sampled
+SMTPTransports,GET /api/SMTPTransports/{key},get,参数匹配,get_catalog_item,entity=SMTPTransports,verified/verified
+SMTPTransports,GET /api/SMTPTransports/$count,count,参数匹配,count_catalog_items,entity=SMTPTransports,positive
+SMTPTransports,POST /api/SMTPTransports,create,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限
+SMTPTransports,POST /api/SMTPTransports/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=SMTPTransports,sampled
+SMTPTransports,PUT /api/SMTPTransports/{key},update,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限
+SPCChartDefGroups,DELETE /api/SPCChartDefGroups/{key},delete,受限,,尚未核实图分组变动对现有采集计划和隔离测试图的影响。,受限
+SPCChartDefGroups,GET /api/SPCChartDefGroups,list,参数匹配,list_catalog_items,entity=SPCChartDefGroups,sampled
+SPCChartDefGroups,GET /api/SPCChartDefGroups/{key},get,参数匹配,get_catalog_item,entity=SPCChartDefGroups,verified/verified
+SPCChartDefGroups,GET /api/SPCChartDefGroups/$count,count,参数匹配,count_catalog_items,entity=SPCChartDefGroups,positive
+SPCChartDefGroups,POST /api/SPCChartDefGroups,create,受限,,尚未核实图分组变动对现有采集计划和隔离测试图的影响。,受限
+SPCChartDefGroups,POST /api/SPCChartDefGroups/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=SPCChartDefGroups,sampled
+SPCChartDefGroups,PUT /api/SPCChartDefGroups/{key},update,受限,,尚未核实图分组变动对现有采集计划和隔离测试图的影响。,受限
+SPCControls,GET /api/SPCControls/$count,count,受限,,现场计数返回 2424886，缺少持久化名称字段,受限
+SPCViolations,DELETE /api/SPCViolations/{key},delete,受限,,未核实违例参数继承及规则关联，生产越限登记使用专用事务。,受限
+SPCViolations,GET /api/SPCViolations,list,参数匹配,list_catalog_items,entity=SPCViolations,sampled
+SPCViolations,GET /api/SPCViolations/{key},get,参数匹配,get_catalog_item,entity=SPCViolations,verified/verified
+SPCViolations,GET /api/SPCViolations/$count,count,参数匹配,count_catalog_items,entity=SPCViolations,positive
+SPCViolations,POST /api/SPCViolations,create,受限,,未核实违例参数继承及规则关联，生产越限登记使用专用事务。,受限
+SPCViolations,POST /api/SPCViolations/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=SPCViolations,sampled
+SPCViolations,PUT /api/SPCViolations/{key},update,受限,,未核实违例参数继承及规则关联，生产越限登记使用专用事务。,受限
+SampleDataPoints,DELETE /api/SampleDataPoints/{key},delete,受限,,抽检定义关联检验批和执行历史，专用变更流程未开放删除,受限
+SampleDataPoints,GET /api/SampleDataPoints/$count,count,参数匹配,count_catalog_items,entity=SampleDataPoints,positive
+SampleDataPoints,POST /api/SampleDataPoints/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=SampleDataPoints,sampled
+SampleTests,DELETE /api/SampleTests/{key},delete,受限,,抽检定义关联检验批和执行历史，专用变更流程未开放删除,受限
+SampleTests,GET /api/SampleTests/$count,count,参数匹配,count_catalog_items,entity=SampleTests,positive
+SampleTests,POST /api/SampleTests/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=SampleTests,sampled
+SamplingPlans,DELETE /api/SamplingPlans/{key},delete,受限,,抽检定义关联检验批和执行历史，专用变更流程未开放删除,受限
+SamplingPlans,GET /api/SamplingPlans/$count,count,参数匹配,count_catalog_items,entity=SamplingPlans,positive
+SamplingPlans,POST /api/SamplingPlans/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=SamplingPlans,sampled
+TargetSystems,DELETE /api/TargetSystems/{key},delete,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限
+TargetSystems,GET /api/TargetSystems,list,参数匹配,list_catalog_items,entity=TargetSystems,empty
+TargetSystems,GET /api/TargetSystems/{key},get,参数匹配,get_catalog_item,entity=TargetSystems,no_sample/no_sample
+TargetSystems,GET /api/TargetSystems/$count,count,参数匹配,count_catalog_items,entity=TargetSystems,zero
+TargetSystems,POST /api/TargetSystems,create,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限
+TargetSystems,POST /api/TargetSystems/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=TargetSystems,empty
+TargetSystems,PUT /api/TargetSystems/{key},update,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限
+UIPageFlows,DELETE /api/UIPageFlows/{key},delete,受限,,界面布局、规则与门户依赖未完全核实。,受限
+UIPageFlows,GET /api/UIPageFlows,list,参数匹配,list_catalog_items,entity=UIPageFlows,sampled
+UIPageFlows,GET /api/UIPageFlows/{key},get,参数匹配,get_catalog_item,entity=UIPageFlows,verified/verified
+UIPageFlows,GET /api/UIPageFlows/$count,count,参数匹配,count_catalog_items,entity=UIPageFlows,positive
+UIPageFlows,POST /api/UIPageFlows,create,受限,,界面布局及子项配置未核实。,受限
+UIPageFlows,POST /api/UIPageFlows/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=UIPageFlows,sampled
+UIPageFlows,PUT /api/UIPageFlows/{key},update,参数匹配,update_catalog_item,entity=UIPageFlows description notes,仅核实契约
+UIPreferences,DELETE /api/UIPreferences/{key},delete,受限,,界面布局、规则与门户依赖未完全核实。,受限
+UIPreferences,GET /api/UIPreferences,list,参数匹配,list_catalog_items,entity=UIPreferences,empty
+UIPreferences,GET /api/UIPreferences/{key},get,参数匹配,get_catalog_item,entity=UIPreferences,no_sample/no_sample
+UIPreferences,GET /api/UIPreferences/$count,count,参数匹配,count_catalog_items,entity=UIPreferences,zero
+UIPreferences,POST /api/UIPreferences,create,受限,,界面布局及子项配置未核实。,受限
+UIPreferences,POST /api/UIPreferences/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=UIPreferences,empty
+UIPreferences,PUT /api/UIPreferences/{key},update,参数匹配,update_catalog_item,entity=UIPreferences description notes,仅核实契约
+UIVirtualPages,DELETE /api/UIVirtualPages/{key},delete,受限,,界面布局、规则与门户依赖未完全核实。,受限
+UIVirtualPages,GET /api/UIVirtualPages,list,参数匹配,list_catalog_items,entity=UIVirtualPages,sampled
+UIVirtualPages,GET /api/UIVirtualPages/{key},get,参数匹配,get_catalog_item,entity=UIVirtualPages,verified/verified
+UIVirtualPages,GET /api/UIVirtualPages/$count,count,参数匹配,count_catalog_items,entity=UIVirtualPages,positive
+UIVirtualPages,POST /api/UIVirtualPages,create,受限,,界面布局及子项配置未核实。,受限
+UIVirtualPages,POST /api/UIVirtualPages/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=UIVirtualPages,sampled
+UIVirtualPages,PUT /api/UIVirtualPages/{key},update,参数匹配,update_catalog_item,entity=UIVirtualPages description notes,仅核实契约
+WebServiceTransports,DELETE /api/WebServiceTransports/{key},delete,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限
+WebServiceTransports,GET /api/WebServiceTransports,list,参数匹配,list_catalog_items,entity=WebServiceTransports,empty
+WebServiceTransports,GET /api/WebServiceTransports/{key},get,参数匹配,get_catalog_item,entity=WebServiceTransports,no_sample/no_sample
+WebServiceTransports,GET /api/WebServiceTransports/$count,count,参数匹配,count_catalog_items,entity=WebServiceTransports,zero
+WebServiceTransports,POST /api/WebServiceTransports,create,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限
+WebServiceTransports,POST /api/WebServiceTransports/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,entity=WebServiceTransports,empty
+WebServiceTransports,PUT /api/WebServiceTransports/{key},update,受限,,传输和目标系统配置需要独立的凭据与连接验证。,受限

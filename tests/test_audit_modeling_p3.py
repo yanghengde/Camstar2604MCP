@@ -55,7 +55,8 @@ def test_index_only_get_and_explicit_error(mapper):
     ('Employees', 'POST', '/RequestSelectionValues', '受限', ''),
     ('SPCControls', 'GET', '', '受限', ''),
     ('Download', 'GET', '/{documentName}/{revision}', '业务入口', 'download_document_file'),
-    ('Download', 'GET', '/Service/{serviceName}/{documentName}', '待核实', ''),
+    ('Download', 'GET', '/Service/{serviceName}/{documentName}', '受限', ''),
+    ('Download', 'GET', '/{documentName}', '业务入口', 'download_document_file'),
     ('NumberingRules', 'GET', '/$count', '业务入口', 'get_numbering_rules_count'),
     ('ReworkReasonGroups', 'DELETE', '/{key}', '受限', ''),
     ('NoSuchEntity', 'GET', '', '未见映射', ''),
@@ -102,3 +103,17 @@ def test_published_matrix_balances():
     assert {(r['分组'], r['归一化操作'], r['判定']) for r in review} == {
         k for k in keys if k[2] in p3.OTHER}
     assert all(bool(r['工具']) == (r['判定'] in p3.ENTRY) for r in operations)
+
+
+def test_p3_2_review_matches_normalized_operations():
+    from scripts.validate_modeling_p3_2 import included
+
+    def key(row):
+        return tuple(row[k] for k in ('分组', '归一化操作', '动作', '判定', '工具'))
+
+    expected = {key(row) for row in p3.load_rows('modeling-p3-operations.csv')
+                if included(row['分组'], row['动作'])}
+    report = p3.load_rows('modeling-p3-2-review.csv')
+    assert len(report) == len(expected) == 158
+    assert {key(row) for row in report} == expected
+    assert all(row['抽查结果'] for row in report)

@@ -98,3 +98,27 @@ def test_document_download_query_loads_only_read_tools():
     names={t['function']['name'] for t in selected}
     assert 'download_document_file' in names
     assert all(TOOL_POLICIES[n].effect=='read' for n in names)
+
+
+@pytest.mark.parametrize('changed', [False, True])
+def test_current_version_is_pinned_and_checked_again(env, monkeypatch, changed):
+    resolve, folder = env
+    initial = {**resolve.return_value, 'IsRevOfRcd': True}
+    resolve.side_effect = [initial, {**initial, 'Revision': '2'} if changed else initial]
+    calls = install(monkeypatch, httpx.Response(200, content=b'checked',
+                    headers={'Content-Disposition': 'attachment; filename=Doc.txt'}))
+    result = json.loads(asyncio.run(d.download_document_file('Doc.txt', use_ror=True)))
+    assert len(calls) == 1 and resolve.await_count == 2
+    assert resolve.await_args.args == ('Documents', {'Name': 'Doc.txt', 'UseROR': True})
+    if changed:
+        assert not result['complete'] and 'local_path' not in result
+        assert not list((folder / 'downloads').glob('*'))
+    else:
+        assert result['complete'] and result['ror_verified'] and result['document']['Revision'] == '1'
+
+
+@pytest.mark.parametrize('args', [{}, {'revision': '1', 'use_ror': True}])
+def test_no_implicit_or_ambiguous_revision(env, args):
+    result = json.loads(asyncio.run(d.download_document_file('Doc.txt', **args)))
+    assert not result['complete']
+    env[0].assert_not_awaited()

@@ -13,6 +13,20 @@ NamedRead = Literal[
     'UIProviderComponents', 'UserCodeGroups', 'UserCodeWithWMs', 'UserCodes', 'UserConstants', 'UserLabels',
     'V4_SystemSecurityGroups', 'WebParts',
 ]
-ReadEntity = NamedRead | VersionedRead
-VERSIONED = frozenset(get_args(VersionedRead))
-READ_ENTITIES = VERSIONED.union(get_args(NamedRead))
+# Keep the original P3-1 audit cohort stable for its acceptance scripts.
+READ_ENTITIES = frozenset(get_args(VersionedRead)).union(get_args(NamedRead))
+ReferenceRead = Literal[
+    'CommentTypes', 'DataTransports', 'DocumentViewers', 'EMailDistributions', 'EMailMessages',
+    'ESigCosignReasons', 'EmailGroups', 'LogEntryTypeGroups', 'PortalMenuDefinitions', 'ProcessLists',
+    'SMTPTransports', 'SPCChartDefGroups', 'SPCViolations', 'TargetSystems', 'UIPageFlows', 'UIPreferences',
+    'UIVirtualPages', 'WebServiceTransports',
+]
+ReasonMaintenance = Literal['ContainerDefectReasons', 'ReworkReasons']
+QualitySelection = Literal['AQLLevels', 'InspectionLevels', 'SampleDataPoints', 'SampleTests', 'SamplingPlans']
+ReadEntity = NamedRead | VersionedRead | ReferenceRead
+VERSIONED = frozenset(get_args(VersionedRead)) | {'ProcessLists'}
+REFERENCE_READS = frozenset(get_args(ReferenceRead))
+REASON_MAINTENANCE = frozenset(get_args(ReasonMaintenance))
+QUALITY_SELECTIONS = frozenset(get_args(QualitySelection))
+PROJECTED = READ_ENTITIES | REFERENCE_READS | REASON_MAINTENANCE
+FORM_PROJECTIONS = PROJECTED | QUALITY_SELECTIONS

@@ -10,12 +10,14 @@ from tools.production_reporting import query_rows, sql_boolean, sql_number
 from tools.site_policy_catalog import EXTRA_GROUPS
 
 Deletable = Literal[
+    'CommentTypes', 'LogEntryTypeGroups',
     'Occupations', 'PriorityCodes', 'CARSeverities', 'KPITypes', 'KPITimeframes', 'LogEntryTypes',
     'BonusReasons', 'BuyReasons', 'RollupReasons', 'SellReasons',
     'BonusReasonGroups', 'BuyReasonGroups', 'RollupReasonGroups', 'SellReasonGroups',
 ]
 ENABLED = frozenset(get_args(Deletable))
 REVISION_LIMITS = {
+    'ProcessLists': '通用任务清单无法核实源 ROR 与任务继承，请核对实际 TaskLists 或 MfgOrderTaskLists 子类。',
     'Bills': 'BillBase 名称查询失败，无法核实源 ROR、目标版本和物料行继承。标准 BOM 使用 prepare_bom_change。',
     'MaintenanceReqs': '基类详情拒绝授权，须先核实具体 DateReqs、RecurringDateReqs 或 ThruputReqs 子类。',
     'RevisionedObjectEntitySubEntities': '通用版本基类无法核实具体类型、源 ROR 及子表继承。',
@@ -23,6 +25,12 @@ REVISION_LIMITS = {
 }
 LIMITS = {
     **catalog_changes.BLOCKED,
+    **dict.fromkeys(('ContainerDefectReasons', 'ReworkReasons'), '工序、原因组和历史事务关联尚未完整核实。'),
+    'ESigCosignReasons': '未核实联签历史和签名要求的反向引用。',
+    'PortalMenuDefinitions': '未核实终端、用户及门户菜单的引用。',
+    'DocumentViewers': '未核实所有文档及查看器关联。',
+    **dict.fromkeys(('EMailDistributions', 'EMailMessages'), '未核实通知、变更管理及 SPC 引用。'),
+    **dict.fromkeys(('UIPageFlows', 'UIPreferences', 'UIVirtualPages'), '界面布局、规则与门户依赖未完全核实。'),
     **dict.fromkeys(('ActionsMenus', 'MenuDefinitions', 'PortalTabs', 'WebParts'),
                     '未核实门户导航、菜单和个性化配置引用。'),
     **dict.fromkeys(('Dictionaries', 'MessageCategoryLabels', 'UserLabels'),
@@ -43,6 +51,7 @@ COMMON = ('CPModelingInstance.ObjectInstanceId', 'ModelingInstanceLock.ParentId'
           'AttachDocumentHistory.ObjectInstanceId', 'NamedObjectGroupEntries.EntriesId',
           'UserCodeGroupEntries.EntriesId')
 LINKS = {
+    'CommentTypes': ('EventLog.CommentTypeId', 'EventLogHistoryDetail.CommentTypeId'),
     'Occupations': ('EventCheckBoxFieldData.OccupationId', 'EventCheckBoxFieldHistDetail.OccupationId',
                     'EventData.OccupationId', 'EventDataHistoryDetail.OccupationId'),
     'PriorityCodes': ('Container.PriorityCodeId', 'StartHistoryDetail.PriorityCodeId',
@@ -58,6 +67,12 @@ GROUP_LINKS = ('NamedObjectGroupGroups.GroupsId', 'UserCodeGroupGroups.GroupsId'
                'NamedObjectGroupEntries.NamedObjectGroupId', 'UserCodeGroupEntries.InstanceId',
                'NamedObjGrpDftForObjTypes.NamedObjectGroupId', 'DataPoint.ObjectGroupId')
 for group, member in EXTRA_GROUPS.items():
+    if group == 'LogEntryTypeGroups':
+        LINKS[group] = GROUP_LINKS + ('ShopFloorSettings.DefaultLogEntryTypeGroupId', 'OperatorLog.LogEntryTypeGroupId',
+                                      'LogEntryTypeGroupEntries.LogEntryTypeGroupId', 'LogEntryTypeGroupGroups.GroupsId',
+                                      'LogEntryTypeGroupGroups.LogEntryTypeGroupId',
+                                      'LogEntryTypeGroupDefaultForObj.LogEntryTypeGroupId')
+        continue
     links = ('Operation.' + member + 'Id',) if member != 'RollupReasons' else ()
     LINKS[group] = GROUP_LINKS + links
     LINKS[member] = ('QtyHistoryDetails.ReasonCodeId',) + links + (
