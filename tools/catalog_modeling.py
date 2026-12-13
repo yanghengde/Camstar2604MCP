@@ -382,7 +382,7 @@ def _native_service(entity):
 
 def _error(exc):
     if isinstance(exc, write_checks.Blocked):
-        return raw_json({'submission_state': 'not_submitted', 'error_code': exc.code, 'error': str(exc)})
+        return raw_json({'submission_state': 'not_submitted', 'error_code': exc.code, 'error': str(exc), **exc.evidence})
     return raw_json({'submission_state': 'not_submitted', 'error': str(exc)})
 
 
@@ -2546,10 +2546,10 @@ async def _write_preflight(entity, operation, options):
                 report['duplicate_check'] = 'clear'
         report['status'] = 'sample_readable' if report['scope'] == 'sample' else 'checks_passed'
     except write_checks.Blocked as exc:
-        report.update(error_code=exc.code, error=str(exc))
+        report.update(error_code=exc.code, error=str(exc), **exc.evidence)
     except (ValueError, TypeError, KeyError, OSError) as exc:
         failure = write_checks.read_failure(entity, exc)
-        report.update(error_code=failure.code, error=str(failure))
+        report.update(error_code=failure.code, error=str(failure), **failure.evidence)
     return report
 
 

@@ -29,9 +29,10 @@ GUARDED = {**PREFLIGHT, **{child: PREFLIGHT[base] for child, base in WRITE_BASE.
 
 
 class Blocked(ValueError):
-    def __init__(self, code, message):
+    def __init__(self, code, message, issue=None):
         super().__init__(message)
         self.code = code
+        self.evidence = {k: issue[k] for k in ('native_error_code', 'service_label') if issue and k in issue}
 
 
 def read_failure(entity, error):
@@ -43,7 +44,7 @@ def read_failure(entity, error):
         return Blocked('2424886', f'{base} 非持久化字段无法核实目标或查重（2424886）。请按实际具体类型核对。')
     issue = catalog_reads.problem(entity, 'get', error)
     if issue:
-        return Blocked(issue['error_code'], issue['error'])
+        return Blocked(issue['error_code'], issue['error'], issue)
     return Blocked('unverified', f'{entity} 无法核实目标身份、权限或回读条件。')
 
 

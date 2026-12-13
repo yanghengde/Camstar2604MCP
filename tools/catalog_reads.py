@@ -12,6 +12,17 @@ from tools.production_reporting import identifier
 # Explicitly reviewed read routes. No lookup by untrusted type name or implicit fan-out.
 SUBTYPES = json.loads((Path(__file__).resolve().parents[1] / 'core' / 'catalog_subtypes.json').read_text(encoding='utf8'))
 MAINTENANCE_BASES = {'JobControls', 'ProcessObjectTemplates', 'ProductionProcesses'}
+SERVICE_LABELS = {
+    'DataTransports': 'Data Transport Maintenance',
+    'MaintenanceReqs': 'Maintenance Req Maint',
+    'RolePermissionses': 'Role Permissions Maint',
+}
+
+
+class ReadIssue(ValueError):
+    def __init__(self, issue):
+        super().__init__(issue['error'])
+        self.issue = issue
 
 
 def children(entity, action, maintenance=False):
@@ -33,11 +44,22 @@ def read_entity(entity, concrete, action, maintenance=False):
 
 
 def problem(entity, action, message, maintenance=False):
+    if isinstance(message, ReadIssue):
+        return message.issue
     text = str(message)
-    if ('权限不足' in text or 'not authorized to perform the service' in text.lower()
+    if entity in SERVICE_LABELS and re.match(r'❌ HTTP 401\b', text):
+        return dict(complete=False, error_code='authentication_required',
+                    error=f'{entity} HTTP 401，请核实登录会话和认证配置。')
+    native = entity in SERVICE_LABELS and re.search(r"""['"]ErrorCode['"]\s*:\s*['"]?13369354\b""", text)
+    if (native or '权限不足' in text or 'not authorized to perform the service' in text.lower()
             or re.match(r'❌ HTTP 403\b', text)):
-        return dict(complete=False, error_code='permission_denied',
-                    error=f'{entity} 服务权限不足，请核对当前账号的读取权限。')
+        issue = dict(complete=False, error_code='permission_denied',
+                     error=f'{entity} 服务权限不足，请核对当前账号的读取权限。')
+        if native:
+            issue['native_error_code'] = '13369354'
+            if SERVICE_LABELS[entity] in text:
+                issue['service_label'] = SERVICE_LABELS[entity]
+        return issue
     choices = children(entity, action, maintenance)
     if choices and ('2424886' in text or 'non-persistent field' in text.lower()):
         return dict(complete=False, error_code='2424886',
@@ -107,6 +129,8 @@ async def read(ctx, entity, params, key=None):
 
 def read_error(entity, message):
     # Never echo an upstream error body, URL or connection details.
+    if entity in SERVICE_LABELS and (issue := problem(entity, 'get', message)):
+        return ReadIssue(issue)
     status = re.match(r'❌ HTTP (\d{3})\b', message)
     if status and status[1] == '400':
         if 'not authorized to perform the service' in message.lower():

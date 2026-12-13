@@ -1,5 +1,19 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-4 服务权限排查与虚拟机交接（2026-12-13）
+
+**本轮定位到 3 个按 ID 读取详情时被拒绝的维护服务。** 同一连接下，列表均有样本，最小身份字段详情均返回 HTTP 400 和 MES 13369354。尚需在虚拟机核实实际登录身份、有效角色和服务授权。未修改 MES 权限或提交业务写入。
+
+| 实体 | MES 返回的服务名 | 当前影响 |
+|---|---|---|
+| DataTransports | Data Transport Maintenance | 详情不可读。连接配置相关写入仍按既有工具限制处理。 |
+| MaintenanceReqs | Maintenance Req Maint | 基类详情不可读。具体保养要求的权限需分别核实。 |
+| RolePermissionses | Role Permissions Maint | 创建的样本回读、修改与删除的目标检查受阻，三项预查均未提交。 |
+
+将 [虚拟机操作单](modeling-p5-4-vm-handoff.md) 全文转交给虚拟机内 ChatGPT。初次 [请求证据](modeling-p5-4-review.csv) 中的请求号由客户端生成。服务端未返回可核实的关联号。后续涉及本机修复时，沿用独立操作单，包含复现条件、现场证据、待核实事项、变更范围、验收、回退和脱敏回传要求。
+
+收到回传后运行 `python scripts/validate_modeling_p5_4.py` 更新 CSV。对每个 `identity_verified` 的实体再用原 MCP 身份调用 `get_catalog_item` 验证常规字段。对 RolePermissionses 分别重跑创建、修改和删除的只读预查。仅当原身份复验通过，才关闭对应读取问题。写入权限另行验证。
+
 ## P5-3 具体持久化类型写入路径适配（2026-12-13）
 
 **P5-2 的 7 个基类操作对应 9 个具体类型、30 条现场 Swagger 路径。** 9 项创建预查均能按名称查重，21 项修改、删除或升版预查均无可见样本。未执行 MES 写入，写权限及实际提交效果尚未验证。基类直接查询的 2424886 限制仍在，RolePermissionses 的 3 项详情权限问题另行跟进。

@@ -1,0 +1,7 @@
+﻿实体,操作,选择字段,HTTP,状态,MES错误码,服务显示名,开始UTC,完成UTC,客户端X-Request-ID,响应关联号
+DataTransports,list,"InstanceID,Name",200,sample_found,,,2026-12-13T12:18:12.598786+00:00,2026-12-13T12:18:12.846370+00:00,f121b900-24c7-4bbf-ac0e-41bcca45c652,
+DataTransports,get,"InstanceID,Name",400,permission_denied,13369354,Data Transport Maintenance,2026-12-13T12:18:12.846453+00:00,2026-12-13T12:18:12.860310+00:00,3165387f-4bcb-41c9-917d-66a7fa45c8a5,
+MaintenanceReqs,list,"InstanceID,Name,Revision",200,sample_found,,,2026-12-13T12:18:12.860562+00:00,2026-12-13T12:18:12.974469+00:00,f2fb9e4f-16ea-492b-835c-27322fb698b1,
+MaintenanceReqs,get,"InstanceID,Name,Revision",400,permission_denied,13369354,Maintenance Req Maint,2026-12-13T12:18:12.974535+00:00,2026-12-13T12:18:12.989596+00:00,7b97a4a9-9871-4aa7-b9d8-e6b774b539c5,
+RolePermissionses,list,"InstanceID,Name",200,sample_found,,,2026-12-13T12:18:12.989699+00:00,2026-12-13T12:18:13.126860+00:00,2adc00bc-34e0-4433-afbe-3d467717c023,
+RolePermissionses,get,"InstanceID,Name",400,permission_denied,13369354,Role Permissions Maint,2026-12-13T12:18:13.126929+00:00,2026-12-13T12:18:13.143589+00:00,de481f90-532a-4c7d-b6bd-22f1d689fb40,
