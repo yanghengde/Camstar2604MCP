@@ -1,5 +1,30 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P4-6 原生事件目标绑定（2026-12-13）
+
+**已修复客户端按实例调用时可能省略 ObjectToChange 的问题。ProcessTimerMaint 的服务端目标仍未核实，原生写入继续关闭。** 本次只获准对隔离对象 `P44-MCP-20261213-TIMER` 的 B 版执行 Load 诊断。两次请求均使用同一份 data.objectToChange，明确名称、实例 ID、版本 B 和 useROR=false。以下为客户端时间（UTC+8）。
+
+| 时间 | Load 键格式 | 结果 |
+|---|---|---|
+| 19:13:46 | 路径 /{key}/PerformEvent | HTTP 400，错误码 13500645。提示找不到名为 21 的计时器的当前版本，和 P4-5 相同。显式引用未消除定位错误。 |
+| 19:14:04 | 带引号的 OData 键 ('{key}')/PerformEvent | 返回维护对象，InstanceID 为空字符串，ObjectToChange 为 null。无法确认加载了 B。 |
+
+两次诊断前后均按原实例指纹核查。A 仍是当前版，两版均未冻结或锁定，变更包和锁记录为 0。未执行冻结、解冻、保存或包变更。下一步按时间、路由和错误码核对 MES 服务端日志中的键解析及实际加载实例。未取得服务端证据前，不能断言名称 21 的来源或将 OData 回执视为完成现场验收。
+
+### 现有工具的行为变化
+
+- 目录、Spec、Operation 的原生普通及高级事件工具默认 `key_format="auto"`。指定实例时选择带引号的 OData 键，集合事件沿用无键路径。显式 path、odata 参数保留。每次只发一个事件请求，失败后不换键重发。PUT、选择值和普通实体 CRUD 保持原路由。查询对应契约时可显式指定 `key_format="odata"`。
+- 按实例执行事件前，工具先从详情核实目标，再向 data 或 beforeEventData 填入名称与 ID。版本对象同时指定版本并禁用 ROR 代选。显式传入的 afterEventData.objectToChange 同样要与目标一致。冲突或空引用在本地拦截。冻结、解冻必须指定实例。
+- target_echo 表示回执中目标引用的匹配情况。matched 表示身份完整一致，missing 表示证据不足，conflict 表示冲突并将提交状态置为 unknown。维护对象根 ID 不能证明目标身份。事件效果仍需独立核验。
+
+### 契约排查
+
+现场读取 299 份 Swagger。238 个名称引用和 47 个版本引用通过两种键与两类事件共 1,140 次本地请求构造，覆盖已有工具的 14 个维护服务。9 个子实体引用、1 个基础对象引用及 4 个未声明目标引用的服务不套用该结构。未据此新增写入口或推断其他服务也出现相同运行时错误。
+
+[诊断记录](modeling-p4-6-review.json) · [逐服务清单](modeling-p4-6-binding.csv) · [只读复验脚本](../scripts/validate_modeling_p4_6.py) · [回归测试](../tests/test_modeling_p4_6.py)
+
+运行 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p4_6.py` 读取 Swagger 并生成清单，不会重放现场 Load 请求。
+
 ## P4-5 版本切换、冻结与变更包（2026-12-13）
 
 **ROR 往返切换通过，冻结现场验收未通过。** 隔离环境中的 ProcessTimers 测试对象 `P44-MCP-20261213-TIMER` 已恢复 A 为当前版本。客户端时间为 UTC+8。

@@ -1,0 +1,45 @@
+{
+  "entity": "ProcessTimers",
+  "name": "P44-MCP-20261213-TIMER",
+  "revision": "B",
+  "event": "Load",
+  "explicit_object_to_change": true,
+  "useROR": false,
+  "attempts": [
+    {
+      "key_format": "path",
+      "client_time": "2026-12-13T19:13:46+08:00",
+      "requests": 1,
+      "http_status": 400,
+      "error_code": "13500645",
+      "reported_timer_name": "21"
+    },
+    {
+      "key_format": "odata",
+      "client_time": "2026-12-13T19:14:04+08:00",
+      "requests": 1,
+      "acknowledged": true,
+      "target_echo": "missing",
+      "empty_service_id": true
+    }
+  ],
+  "server_binding_verified": false,
+  "freeze_requests": 0,
+  "package_mutations": 0,
+  "final_recheck": {
+    "A": {
+      "IsRevOfRcd": true,
+      "TimerType": 1,
+      "MinTime": 1,
+      "PackageRows": 0,
+      "LockRows": 0
+    },
+    "B": {
+      "IsRevOfRcd": false,
+      "TimerType": 1,
+      "MinTime": 2,
+      "PackageRows": 0,
+      "LockRows": 0
+    }
+  }
+}

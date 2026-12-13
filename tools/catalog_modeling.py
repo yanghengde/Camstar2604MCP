@@ -2894,11 +2894,11 @@ async def update_catalog_maintenance(
 async def perform_catalog_maintenance_event(
     entity: MaintenanceEntity, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
     instance_id: str | None = None, expected_name: str | None = None, expected_revision: str | None = None,
-    key_format: native.KeyFormat = 'path', advanced: bool = False, second_event_name: str | None = None,
+    key_format: native.EventKeyFormat = 'auto', advanced: bool = False, second_event_name: str | None = None,
     second_parameters: list[dict] | None = None, before_event_data: dict | None = None,
     after_event_data: dict | None = None,
 ) -> str:
-    """调用明确的现场原生维护事件。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
+    """调用明确的现场原生维护事件。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
     try:
         service = _native_service(entity)
         for context in (fields, before_event_data, after_event_data):

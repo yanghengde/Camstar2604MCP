@@ -131,7 +131,12 @@ def test_keyed_routes(camstar, module, key_format, segment, operation, suffix, m
         ))
         data = http.call_args.kwargs['body']['beforeEventData']
         assert http.call_args.kwargs['body']['secondEvent'] == {'eventName': 'SecondEvent'}
-    assert data == {'objectToChange': {k.lower(): v for k, v in body['ObjectToChange'].items()}}
+    expected = {k.lower(): v for k, v in body['ObjectToChange'].items()}
+    if operation != 'update':
+        expected['instanceId'] = ID
+        if module.SERVICE.revisioned:
+            expected['useROR'] = False
+    assert data == {'objectToChange': expected}
     path = base + segment + suffix
     assert http.call_args.args == (method, path)
     assert result['route'] == path

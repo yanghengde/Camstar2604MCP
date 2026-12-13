@@ -19,6 +19,8 @@ class MaintenanceService:
 
 
 KeyFormat = Literal['path', 'odata']
+EventKeyFormat = Literal['auto', 'path', 'odata']
+EVENT_OPERATIONS = ('perform_event', 'advanced_event')
 MaintenanceOperation = Literal['perform_event', 'advanced_event', 'selection_values', 'update']
 ROUTES = {
     'perform_event': ('POST', '/PerformEvent'),
@@ -30,6 +32,8 @@ SECRET_FIELDS = {'password', 'passwd', 'passphrase', 'esignaturepassword', 'toke
 
 
 def _route(service, operation, instance_id, key_format):
+    if key_format not in ('path', 'odata'):
+        raise ValueError('不支持的维护服务键格式。')
     method, suffix = ROUTES[operation]
     key = ''
     if instance_id is not None:
@@ -112,11 +116,56 @@ def _check_target(body, target):
         ref = context.get('objectToChange')
         if target is None or ref is None:
             continue
-        if ref.get('useROR') is True or any(
+        if not isinstance(ref, dict) or ref.get('useROR') is True or any(
             ref.get(key) is not None and ref[key] != target.get(field)
             for key, field in (('name', 'Name'), ('revision', 'Revision'), ('instanceId', 'InstanceID'))
         ):
             raise ValueError('请求体 ObjectToChange 与路径指定的目标不一致。')
+
+
+def bind_event_target(service, operation, body, target, schema, schemas):
+    """Bind only keyed events, after resolving the exact entity and canonicalizing caller fields."""
+    _check_target(body, target)
+    ref = {'instanceId': target['InstanceID'], 'name': target['Name']}
+    if service.revisioned:
+        ref.update(revision=target['Revision'], useROR=False)
+    if any(not isinstance(v, str) or not v.strip() for k, v in ref.items() if k != 'useROR'):
+        raise ValueError('原生事件的目标身份不完整。')
+    bound = dict(body)
+    contexts = ('data',) if operation == 'perform_event' else ('beforeEventData', 'afterEventData')
+    for key in contexts:
+        context = body.get(key, {})
+        if not isinstance(context, dict):
+            raise ValueError('事件上下文须为对象。')
+        if key == 'afterEventData' and 'objectToChange' not in context:
+            continue
+        supplied = context.get('objectToChange', {})
+        if not isinstance(supplied, dict) or any(k in supplied and supplied[k] != v for k, v in ref.items()):
+            raise ValueError('事件目标不能使用空引用或冲突的身份字段。')
+        bound[key] = {**context, 'objectToChange': {**supplied, **ref}}
+    return normalize_modeling_payload(service.name, bound, schema, schemas, strict=True, allow_object_to_change=True)
+
+
+def event_target_echo(response, target, revisioned):
+    """The root InstanceID belongs to the maintenance service, not the edited entity."""
+    try:
+        data = json.loads(response)
+    except (ValueError, TypeError):
+        return 'missing'
+    if not isinstance(data, dict):
+        return 'missing'
+    refs = [v for k, v in data.items() if k.casefold() == 'objecttochange']
+    if not refs or refs == [None]:
+        return 'missing'
+    if len(refs) != 1 or not isinstance(refs[0], dict):
+        return 'conflict'
+    ref = {k.casefold(): v for k, v in refs[0].items()}
+    fields = ('InstanceID', 'Name', 'Revision') if revisioned else ('InstanceID', 'Name')
+    if len(ref) != len(refs[0]) or ('useror' in ref and ref['useror'] is not False) or any(
+        ref.get(k.casefold()) not in (None, '', target[k]) for k in fields
+    ):
+        return 'conflict'
+    return 'matched' if all(ref.get(k.casefold()) == target[k] for k in fields) else 'missing'
 
 
 def _error(error):
@@ -154,6 +203,8 @@ async def invoke(service, operation, payload, instance_id=None, expected_name=No
     if service.name == 'ProcessTimerMaint' and operation != 'selection_values':
         return _error('ProcessTimerMaint 原生写入仅供核对契约，事件目标绑定尚未验证。')
     try:
+        if key_format == 'auto' and operation in EVENT_OPERATIONS:
+            key_format = 'odata' if instance_id is not None else 'path'
         method, template = _route(service, operation, instance_id, key_format)
         op, schema, schemas = await _contract(service, method, template)
         body = None
@@ -164,15 +215,23 @@ async def invoke(service, operation, payload, instance_id=None, expected_name=No
             )
         target = None
         if instance_id is not None:
-            if not expected_name or (service.revisioned and not expected_revision):
+            if not (expected_name and expected_name.strip()) or (
+                service.revisioned and not (expected_revision and expected_revision.strip())
+            ):
                 required = '当前名称和明确版本' if service.revisioned else '当前名称'
                 raise ValueError(f'按 ID 执行时须提供目标的{required}。')
             ref = {'InstanceID': instance_id, 'Name': expected_name}
             if service.revisioned:
                 ref['Revision'] = expected_revision
             target = await ReadContext(1).resolve(service.entity, ref, revisioned=service.revisioned)
-        if body is not None:
+        keyed_event = operation in EVENT_OPERATIONS and target is not None
+        if keyed_event:
+            body = bind_event_target(service, operation, body, target, schema, schemas)
+        elif body is not None:
             _check_target(body, target)
+            if target is None and any(str((body.get(k) or {}).get('eventName', '')).casefold()
+                                      in ('freeze', 'unfreeze') for k in ('event', 'firstEvent', 'secondEvent')):
+                raise ValueError('冻结或解冻事件须指定明确的实例。')
         params = None
         if selection_values_expression is not None:
             if not any(p.get('name') == 'selectionValuesExpression' and p.get('in') == 'query'
@@ -199,11 +258,17 @@ async def invoke(service, operation, payload, instance_id=None, expected_name=No
               'note': '回执和对象回读不证明事件效果，须核对原事务与审计记录，不能自动重发。'}
     if package:
         result['package_before'] = before
+    if keyed_event:
+        result['target_echo'] = 'missing'
     try:
         response = await request(method, path, body=body, params=params, response_formatter=raw_json)
         result['mes_response'] = response
         if _acknowledged(response, method):
             result['submission_state'] = 'acknowledged'
+            if keyed_event:
+                result['target_echo'] = event_target_echo(response, target, service.revisioned)
+                if result['target_echo'] == 'conflict':
+                    result.update(submission_state='unknown', readback_error='事件回执目标冲突，请核对原事务，不要重发。')
             if target is not None:
                 result[f'{service.result_prefix}_after'] = await ReadContext(1).resolve(
                     service.entity, ref, revisioned=service.revisioned)
@@ -221,8 +286,15 @@ async def get_contract(service, operation, keyed, key_format, schema_name):
         op, schema, schemas = await _contract(service, method, path)
         result = {'method': method, 'path': path, 'parameters': op.get('parameters', []),
                   'schema': schemas[schema_name] if schema_name else schema}
+        fields = schemas.get(service.name, {}).get('properties', {})
+        ref_type = fields.get('objectToChange', {}).get('$ref', '').rsplit('/', 1)[-1]
+        if use_key and operation in EVENT_OPERATIONS and ref_type in ('NamedObjectRef', 'RevisionedObjectRef'):
+            result['target_binding'] = {'context': 'data' if operation == 'perform_event' else 'beforeEventData',
+                                        'reference': 'objectToChange', 'default_event_key_format': 'odata',
+                                        'identity_fields': ['name', 'instanceId'] + (
+                                            ['revision', 'useROR'] if ref_type == 'RevisionedObjectRef' else [])}
         if service.name == 'ProcessTimerMaint' and operation != 'selection_values':
-            result.update(write_enabled=False, support_note='原生事件目标绑定尚未验证。切换 ROR 使用 revise_catalog_item。')
+            result.update(write_enabled=False, support_note='路径键 Load 定位错误，OData 键 Load 未回显目标。切换 ROR 使用 revise_catalog_item。')
             if operation == 'perform_event':
                 result['declared_lifecycle_events'] = op.get('declared_lifecycle_events', [])
         return raw_json(result)
