@@ -1,4 +1,4 @@
-"""Entities exposed only for projected Modeling collection and keyed GETs."""
+"""Entities exposed only for projected reads, counts and ordinary form selections."""
 from typing import Literal, get_args
 
 VersionedRead = Literal['Bills', 'MaintenanceReqs', 'RevisionedObjectEntitySubEntities', 'isImages']

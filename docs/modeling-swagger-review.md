@@ -1,8 +1,24 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P3-1-2 目录计数与普通表单选择值（2026-12-13）
+
+[51 个实体](../core/catalog_reads.py)复用 `count_catalog_items` 和 `request_catalog_selection_values`，新增 102 项参数匹配。保持原有 398 个工具及写入边界。选择值 POST 只读取普通表单候选，不调用维护事件。
+
+```python
+count_catalog_items(entity="PriorityCodes")
+request_catalog_selection_values(entity="PriorityCodes", selection_values_expression="ObjectToChange")
+request_catalog_selection_values(entity="MaintenanceReqs", selection_values_expression="DataCollectionDef")
+```
+
+- 总数直接读取 `$count`，校验非负整数。需要选择表单中的对象时显式传 `ObjectToChange`。关联字段须为 Swagger 声明的 NamedObjectRef 或 RevisionedObjectRef。使用单个字段名，不支持路径、多个表达式或 maintenance 模式。
+- 省略 fields 时发送空对象。上下文限于名称、实例 ID 和适用版本。响应保留目标字段下的 SelectionValuesEx 及服务返回的 RecordCount、RowCount，过滤编辑人、描述及其他非身份字段。若 RecordCount 大于返回行数，当前结果仅覆盖部分候选。候选受上下文影响，不可替代实体总数。
+- 现场通过本地认证 MCP 调用全部 51 组。43 组计数和 ObjectToChange 均成功，其中 10 组计数为正且有候选，33 组计数为零且候选为空。其余 8 组与 P3-1-1 记录相同，两类请求均返回 HTTP 400 和错误码 2424886。这 16 项保留为现场未通过。另查 Bills.BillType 返回空候选，MaintenanceReqs.DataCollectionDef 返回非空候选。两次抽查不重复计入接口总数。
+
+[实现](../tools/catalog_reads.py) · [离线测试](../tests/test_catalog_forms.py) · [现场验收脚本](../scripts/validate_catalog_forms.py)。运行 `venv/Scripts/python.exe scripts/validate_catalog_forms.py` 会生成本机逐实体状态文件 `docs/modeling-p3-1-2-validation.json`。只保存校验结果，不保存业务记录。任一查询失败或候选不完整时退出码为 1。
+
 ## P3-1-1 只读目录列表和详情（2026-12-13）
 
-已将 P3-0 的 [51 个未映射实体](../core/catalog_reads.py) 接入现有两个工具，增加 102 项参数匹配。读权限沿用现场账号。计数、选择值、原生维护和写入均未扩展。
+已将 P3-0 的 [51 个未映射实体](../core/catalog_reads.py) 接入现有两个工具，增加 102 项参数匹配。读权限沿用现场账号。计数和选择值见 P3-1-2。
 
 ```python
 list_catalog_items(entity="PriorityCodes", offset=0, limit=20)
@@ -22,29 +38,29 @@ get_catalog_item(entity="Bills", name="示例清单", revision="1")
 
 ## P3-0 全量接口盘点与最新映射（2026-12-13）
 
-**现场 586 个 Swagger 分组均读取成功。** 5,585 条 HTTP 方法与路径记录归并为 3,836 项操作。P3-0 基线有 1,736 项找到入口、998 项未见映射。P3-1-1 使用同一份契约缓存重算后，1,838 项找到业务入口、原生入口或参数匹配，1,998 项进入复核清单。后者含 896 项未见映射。原 17 个对象的 127 项逐操作评审作为历史依据保留。
+**现场 586 个 Swagger 分组均读取成功。** 5,585 条 HTTP 方法与路径记录归并为 3,836 项操作。P3-0 基线有 1,736 项找到入口、998 项未见映射。P3-1-2 使用同一份契约缓存重算后，1,940 项找到业务入口、原生入口或参数匹配，1,896 项进入复核清单。后者含 794 项未见映射。原 17 个对象的 127 项逐操作评审作为历史依据保留。
 
 [逐接口矩阵](modeling-p3-operations.csv) · [分组统计](modeling-p3-groups.csv) · [待复核清单](modeling-p3-review.csv) · [统计及未映射分组名称](modeling-p3-summary.json) · [生成脚本](../scripts/audit_modeling_p3.py) · [测试](../tests/test_audit_modeling_p3.py)
 
 | 契约类别 | 分组 | 归一操作 | 业务入口 | 原生入口 | 参数匹配 | 仅契约 | 受限 | 待核实 | 未见映射 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 实体 | 284 | 2,035 | 198 | 0 | 1,393 | 0 | 31 | 154 | 259 |
+| 实体 | 284 | 2,035 | 198 | 0 | 1,495 | 0 | 31 | 154 | 157 |
 | 文件 | 3 | 7 | 2 | 0 | 0 | 0 | 0 | 4 | 1 |
 | 维护服务 | 299 | 1,794 | 0 | 245 | 0 | 895 | 12 | 6 | 636 |
-| 合计 | 586 | 3,836 | 200 | 245 | 1,393 | 895 | 43 | 164 | 896 |
+| 合计 | 586 | 3,836 | 200 | 245 | 1,495 | 895 | 43 | 164 | 794 |
 
 ### 如何使用矩阵
 
 - 原始行按分组、HTTP 方法、路径区分。汇总仅合并同组同方法的 `({key})` 与 `/{key}`。保留集合和单项事件的区别。原始路径共享同一业务映射，不保证每种键写法均可调用。单个 PerformEvent 路径可以承载多个事件，本表不对每个事件的执行效果计数。
-- 业务入口依据原逐项评审、专项工具或业务参数映射，部分写入需要准备和执行两个工具。原生入口包括专用服务、目录维护事件、维护更新和维护表单选择值。参数匹配依据工具注册的实体范围和已知路由限制，仍需核对具体字段与运行条件。三类合计占 47.9%，仅表示找到入口线索。
+- 业务入口依据原逐项评审、专项工具或业务参数映射，部分写入需要准备和执行两个工具。原生入口包括专用服务、目录维护事件、维护更新和维护表单选择值。参数匹配依据工具注册的实体范围和已知路由限制，仍需核对具体字段与运行条件。三类合计占 50.6%，仅表示找到入口线索。
 - 仅契约表示可通过 get_catalog_contract 查看维护契约。受限表示已有明确限制或沿用子类。待核实表示存在分组或内部引用线索。未见映射表示本轮规则没有匹配到入口。上述四类都纳入复核清单，不能直接按行数估算新增工具数。
 - 本地 Agent 和认证 HTTP MCP 均列出 398 个工具，矩阵引用 103 个不同工具，均在两侧存在。默认隐藏的 create_document_with_file 在矩阵单独标记。未对远端 MCP 部署、全部业务权限、请求参数或 MES 写入逐项验收。MfgLines 缺少现场契约，历史 7 项未计入本次分母。
 
 ### 后续开发范围
 
-1. **P3-1** 在复核清单筛选“实体”和“未见映射”，余下 51 组 259 项。P3-1-2 核对 102 项计数及选择值，后续评估 153 项增改删及 4 项 PATCH。Upload 单列文件流程评估。
+1. **P3-1** 在复核清单筛选“实体”和“未见映射”，余下 51 组 157 项。P3-1-3 核对 102 项增改，P3-1-4 评估 51 项删除及 4 项 PATCH。Upload 单列文件流程评估。
 2. **P3-2** 对 154 项待核实实体操作查找已有业务流程、内部引用和替代入口。文件下载及创建的 4 项变体另查实际路径和身份要求。
-3. **P3-3** 核实 1,393 项参数匹配的实际字段、权限和回读条件，复核受限操作。保留原业务限制。
+3. **P3-3** 核实 1,495 项参数匹配的实际字段、权限和回读条件，复核受限操作。保留原业务限制。
 4. **P3-4 至 P3-6** 对维护服务按实际事件和独立业务效果去重，优先调查 106 组未见映射服务。原 58 组非 Maint 后缀缺口含 51 个实体、Upload 和 6 个有 PerformEvent 的服务。后六个为 Maintenance、SubentityMaintenance 和四个 V4 安全服务，本次归入维护服务。再按业务需要开发并回归验收。
 
 在仓库根目录运行 `venv/Scripts/python.exe scripts/audit_modeling_p3.py`。脚本只 GET 索引和各组 Swagger，缓存方法、路径、请求模型名称和哈希。追加 `--cached` 可使用本地 `tmp/mreview/p3.json` 重算。契约拉取失败时分组表记录错误并返回非零退出码，失败组不计作零缺口。重新生成后运行 `venv/Scripts/python.exe -m pytest -q tests/test_audit_modeling_p3.py` 检查统计一致性。

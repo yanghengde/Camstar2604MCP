@@ -59,16 +59,76 @@ async def read(ctx, entity, params, key=None):
     try:
         return await ctx.get(entity, key, params=params)
     except (ValueError, TypeError, OSError) as exc:
-        # The upstream error may contain an unprojected object or connection information.
-        message = str(exc)
-        status = re.match(r'❌ HTTP (\d{3})\b', message)
-        if status and status[1] == '400':
-            if 'not authorized to perform the service' in message.lower():
-                raise ValueError(f'{entity} HTTP 400 服务权限不足。') from None
-            if 'Non-persistent field' in message and '2424886' in message:
-                raise ValueError(f'{entity} HTTP 400 服务不支持非持久化字段查询（2424886）。') from None
-        code = f' HTTP {status[1]}' if status else ''
-        raise ValueError(f'{entity} 读取失败{code}，请核实对象可用性与权限。') from None
+        raise read_error(entity, str(exc)) from None
+
+
+def read_error(entity, message):
+    # Never echo an upstream error body, URL or connection details.
+    status = re.match(r'❌ HTTP (\d{3})\b', message)
+    if status and status[1] == '400':
+        if 'not authorized to perform the service' in message.lower():
+            return ValueError(f'{entity} HTTP 400 服务权限不足。')
+        if 'Non-persistent field' in message and '2424886' in message:
+            return ValueError(f'{entity} HTTP 400 服务不支持非持久化字段查询（2424886）。')
+    code = f' HTTP {status[1]}' if status else ''
+    return ValueError(f'{entity} 读取失败{code}，请核实对象可用性与权限。')
+
+
+def check_selection(entity, expression, context, schema):
+    props = schema.get('properties', {})
+    field = next((v for k, v in props.items() if k.casefold() == expression.casefold()), {})
+    if field.get('$ref') not in ('#/components/schemas/NamedObjectRef', '#/components/schemas/RevisionedObjectRef'):
+        raise ValueError('只读目录仅支持契约声明的对象引用字段，例如 ObjectToChange。')
+    allowed = {'name', 'instanceid'}
+    if entity in VERSIONED:
+        allowed.add('revision')
+    for k, v in context.items():
+        if not isinstance(k, str) or k.casefold() not in allowed or not isinstance(v, str) or not v.strip():
+            raise ValueError('只读表单上下文仅支持名称、实例 ID 及版本化对象的版本。')
+        if k.casefold() == 'instanceid':
+            instance(v)
+
+
+def selection_result(data, expression):
+    """Keep the Camstar envelope and identity columns, discarding unrelated returned fields."""
+    invalid = ValueError('选择值响应缺少有效记录或数量不一致。')
+    def valid(obj):
+        return isinstance(obj, dict) and not any(k.casefold() in ('error', 'errorcode') for k in obj)
+
+    if not valid(data):
+        raise invalid
+    direct = expression.casefold() == 'objecttochange'
+    parent = data if direct else data.get('ObjectChanges')
+    if not valid(parent):
+        raise invalid
+    keys = [k for k in parent if k.casefold() == expression.casefold()]
+    if len(keys) != 1 or not valid(parent[keys[0]]):
+        raise invalid
+    selection = parent[keys[0]]
+    rows = selection.get('SelectionValuesEx')
+    if not isinstance(rows, list):
+        raise invalid
+    result = {}
+    for key in ('RecordCount', 'RowCount'):
+        if key in selection:
+            n = selection[key]
+            if type(n) is not int or n < len(rows) or (key == 'RowCount' and n != len(rows)):
+                raise invalid
+            result[key] = n
+    projected = []
+    for row in rows:
+        if not valid(row) or not isinstance(row.get('Name'), str) or not row['Name'].strip():
+            raise invalid
+        item = {k: row[k] for k in ('Name', 'InstanceId', 'InstanceID', 'Revision', 'RevOfRcd', 'IsFrozen') if k in row}
+        if any(isinstance(v, (dict, list)) for v in item.values()):
+            raise invalid
+        for key in ('InstanceId', 'InstanceID'):
+            if key in item:
+                instance(item[key])
+        projected.append(item)
+    result['SelectionValuesEx'] = projected
+    envelope = {keys[0]: result}
+    return envelope if direct else {'ObjectChanges': envelope}
 
 
 def project(row, selected, expected):

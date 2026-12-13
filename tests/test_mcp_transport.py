@@ -88,7 +88,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         for tool in ('list_catalog_items', 'get_catalog_item', 'create_catalog_item', 'update_catalog_item',
                      'revise_catalog_item', 'delete_catalog_item', 'count_catalog_items', 'request_catalog_selection_values'):
             allowed = choices(listed_tools[tool]['properties']['entity'])
-            if tool in ('list_catalog_items', 'get_catalog_item'):
+            if tool in ('list_catalog_items', 'get_catalog_item', 'count_catalog_items', 'request_catalog_selection_values'):
                 assert READ_ENTITIES <= allowed
             else:
                 assert READ_ENTITIES.isdisjoint(allowed)

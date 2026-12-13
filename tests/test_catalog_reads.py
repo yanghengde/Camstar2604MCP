@@ -50,7 +50,7 @@ def test_projected_reads_only(entity, http):
     assert http.await_args_list[1].kwargs['params']['$filter'] == (
         "Name eq 'A''B'" + (" and Revision eq '1'" if entity in VERSIONED else ''))
     assert entity not in catalog.EntityService
-    for op in ('count', 'selection_values', 'create', 'update', 'revise', 'delete'):
+    for op in ('create', 'update', 'revise', 'delete'):
         with pytest.raises(ValueError):
             catalog._route(entity, op)
 
@@ -98,7 +98,7 @@ def test_error_redaction(http, message, hint):
 
 def test_registration_routing():
     assert len(READ_ENTITIES) == 51 and len(VERSIONED) == 4
-    names = {'list_catalog_items', 'get_catalog_item'}
+    names = {'list_catalog_items', 'get_catalog_item', 'count_catalog_items', 'request_catalog_selection_values'}
     tools = [{'function': {'name': n}} for n in names]
     for text in ('查看职业目录', '查询优先级代码', *READ_ENTITIES):
         selected = select_tools(tools, [{'role': 'user', 'content': text}])

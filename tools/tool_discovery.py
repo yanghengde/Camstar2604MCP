@@ -250,6 +250,8 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'preview_component_distribution': '模式2一源2–8个目标，默认只读核对各目标首次完整需求和来源余额。prepare_plan=true 生成原生分配计划，确认后一次提交并逐目标核对历史。扩展写入待现场验收。',
         'get_employee_training_records': '按明确员工和固定培训要求版本读取持久培训记录。TrainingRecordStatuses 使用目录工具维护，TrainingRecordMaint 可通过 get_catalog_contract 核对事件契约。',
         'list_catalog_items': '目录覆盖业务流程、活动、业务规则、计划规则、动作与切换规则，也支持作业指导、设备、排程及质量等主数据。职业、优先级代码等只读目录仅返回身份字段。员工、权限、签名及现场设置列表返回名称和实例 ID。',
+        'count_catalog_items': '直接读取目录 $count，按现场权限返回总数。失败时不可用选择值数量代替。',
+        'request_catalog_selection_values': '只读目录的普通表单使用 ObjectToChange 或契约声明的引用字段，候选范围受表单上下文影响。',
         'get_catalog_item': '职业、优先级代码等只读目录仅提供基础字段。用 include_details 展开作业指导、保养检查表、质量模板、查询参数、历史视图、终端界面、法规报告映射和主数据目录明细。培训要求组和查询组可读取 Entries、Groups 和继承后的 ResolvedEntries。',
         'get_catalog_contract': '查看目录实体的现场字段、引用和可展开明细。支持查询维修工单 JobOrders、维修模型 JobModels、阶段、控制、原因码和现象码的契约。',
         'update_catalog_item': '按实际 ID 和名称维护目录。支持员工角色、员工组与签名角色组成员、权限及签名规则。按原集合核对增量目标，写入后返回 field_checks 和 collection_checks。',

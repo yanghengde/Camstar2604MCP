@@ -646,9 +646,10 @@ def _managed_delta_verified(rows, delta, original):
 
 def _route(entity, operation):
     if entity in READ_ENTITIES:
-        if operation not in ('list', 'get'):
-            raise ValueError('此实体仅开放只读列表和基础详情。')
-        return 'GET', f'/api/{entity}' + ('/{key}' if operation == 'get' else '')
+        if operation not in ('list', 'get', 'count', 'selection_values'):
+            raise ValueError('此实体仅开放目录查询、计数和普通表单选择值。')
+        method, suffix = ROUTES[operation]
+        return method, f'/api/{entity}{suffix}'
     if entity in site_policy.DEFECT_CATALOG and operation in ('delete', 'revise'):
         raise ValueError('该原因或原因组未开放删除或升版。')
     if entity in FORM_QUERY_ENTITIES:
@@ -2416,8 +2417,8 @@ async def get_catalog_contract(
 
 
 @mcp.tool
-async def count_catalog_items(entity: CountableEntity) -> str:
-    """读取 BOM、目录、计量单位、资源或采集定义的现场总数。采集定义按指定实体单独计数。"""
+async def count_catalog_items(entity: CountableEntity | ReadEntity) -> str:
+    """读取 BOM、目录、计量单位、资源或采集定义的现场总数。只读目录如 PriorityCodes 直接查询 $count。采集定义按指定实体单独计数。"""
     try:
         if entity in query_report.QUERY_TYPES:
             return raw_json(await query_report.count_queries(entity))
@@ -2425,7 +2426,7 @@ async def count_catalog_items(entity: CountableEntity) -> str:
             return raw_json(await facility.count_notifications(entity))
         method, path, _, _ = await _contract(entity, 'count')
         raw = await request(method, path, response_formatter=raw_json)
-        if entity not in FORM_QUERY_ENTITIES and entity not in site_policy.DEFECT_CATALOG:
+        if entity not in FORM_QUERY_ENTITIES and entity not in site_policy.DEFECT_CATALOG and entity not in READ_ENTITIES:
             return raw
         # The deployed $count returns an integer despite an array schema.
         count = _query_result(raw, entity)
@@ -2470,6 +2471,8 @@ def _query_result(raw, entity):
     try:
         return json.loads(raw)
     except (ValueError, TypeError):
+        if entity in READ_ENTITIES:
+            raise catalog_reads.read_error(entity, str(raw)) from None
         reason = str(raw).splitlines()[0] if raw and str(raw).startswith('❌ HTTP ') else '未取得有效 JSON 响应'
         raise ValueError(f'{entity} 查询失败，{reason}') from None
 
@@ -2486,12 +2489,13 @@ def _check_form_selection(raw, entity, expression):
 
 @mcp.tool
 async def request_catalog_selection_values(
-    entity: CatalogEntity | FormQueryEntity, selection_values_expression: str | None = None, fields: dict | None = None,
+    entity: CatalogEntity | FormQueryEntity | ReadEntity, selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
 ) -> str:
-    """读取目录选择值。计量单位、资源及三类采集定义只支持普通表单，必填单个字段表达式，例如 ObjectToChange、资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。fields 可提供表单上下文。产品及产品类型的普通表单沿用专用入口。"""
+    """读取目录选择值。只读目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
-        form_query = entity in FORM_QUERY_ENTITIES or (entity in site_policy.DEFECT_CATALOG and not maintenance)
+        form_query = (entity in FORM_QUERY_ENTITIES or entity in READ_ENTITIES
+                      or (entity in site_policy.DEFECT_CATALOG and not maintenance))
         if form_query:
             if maintenance:
                 raise ValueError('此实体不支持目录原生维护查询。')
@@ -2521,6 +2525,8 @@ async def request_catalog_selection_values(
             schema = native.request_body_schema(op, schemas, method, path)
             if expression.casefold() not in {k.casefold() for k in schema.get('properties', {})}:
                 raise ValueError('现场契约未声明该表单字段。')
+            if entity in READ_ENTITIES:
+                catalog_reads.check_selection(entity, expression, fields, schema)
         body = _body(entity, fields, contract) if fields is not None else None
         params = None
         if selection_values_expression is not None:
@@ -2535,6 +2541,8 @@ async def request_catalog_selection_values(
                 raise ValueError('未能读取站点选择值。')
             return result
         raw = await request(method, path, body=body, params=params, response_formatter=raw_json)
+        if entity in READ_ENTITIES:
+            return raw_json(catalog_reads.selection_result(_query_result(raw, entity), expression))
         return _check_form_selection(raw, entity, expression) if form_query else raw
     except (ValueError, KeyError, TypeError) as exc:
         return _error(exc)
