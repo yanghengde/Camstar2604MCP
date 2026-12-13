@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 
+from core.response import MAX_RESPONSE_LENGTH
 from core.catalog_reads import PROJECTED, VERSIONED
 from tools.catalog_changes import UPDATABLE
 from tools.modeling_details import _has_next_link
@@ -206,6 +207,50 @@ def selection_result(data, expression):
     result['SelectionValuesEx'] = projected
     envelope = {keys[0]: result}
     return envelope if direct else {'ObjectChanges': envelope}
+
+
+def choice_page(data, offset=0):
+    """Preserve small responses and page identity columns within the normal text budget."""
+    full = json.dumps(data, ensure_ascii=False, indent=2)
+    if offset == 0 and len(full) <= MAX_RESPONSE_LENGTH:
+        return full
+    try:
+        result = selection_result(data, 'ObjectToChange')
+    except (ValueError, TypeError, KeyError):
+        return json.dumps({'error': '无法核实候选列表。', 'complete': False}, ensure_ascii=False)
+    key, values = next(iter(result.items()))
+    rows = values['SelectionValuesEx']
+    total = values.get('RecordCount', len(rows))
+    if offset and offset >= len(rows):
+        return json.dumps({'error': '候选偏移量超出当前响应。', 'complete': False}, ensure_ascii=False)
+    page = [{k: v for k, v in row.items() if k in ('Name', 'InstanceId', 'InstanceID', 'Revision')}
+            for row in rows[offset:offset + 100]]
+    server_complete = total == len(rows) and not _has_next_link(data)
+    while page or not rows:
+        end = offset + len(page)
+        output = {key: {'SelectionValuesEx': page, 'RecordCount': total, 'RowCount': len(page)},
+                  'offset': offset, 'next_offset': end if end < len(rows) else None,
+                  'complete': server_complete and offset == 0 and end == total}
+        text = json.dumps(output, ensure_ascii=False, separators=(',', ':'))
+        if len(text) <= MAX_RESPONSE_LENGTH:
+            return text
+        if not page:
+            break
+        page.pop()
+    return json.dumps({'error': '单条候选超过输出上限。', 'complete': False}, ensure_ascii=False)
+
+
+async def request_choices(request, entity, expression, body_json, offset):
+    direct = expression == 'ObjectToChange'
+    if type(offset) is not int or offset < 0 or (offset and not direct):
+        return json.dumps({'error': 'choice_offset 仅适用于 ObjectToChange，须为非负整数。'}, ensure_ascii=False)
+    try:
+        payload = json.loads(body_json) if body_json else None
+    except json.JSONDecodeError as exc:
+        return f'❌ Invalid body_json: {exc}'
+    params = {'selectionValuesExpression': expression} if expression else None
+    options = {'response_formatter': lambda data: choice_page(data, offset)} if direct else {}
+    return await request('POST', f'/api/{entity}/RequestSelectionValues', body=payload, params=params, **options)
 
 
 def project(row, selected, expected):

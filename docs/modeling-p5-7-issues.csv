@@ -1,0 +1,16 @@
+﻿分组,归一化操作,动作,工具,范围,参数类型,已调用,结果,验收分层
+ContainerAutoHoldReqs,GET /api/ContainerAutoHoldReqs/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+DataCollectionDefs,GET /api/DataCollectionDefs/{key},get,get_data_collection_details,其他业务,"kind=base, instance_id",True,身份一致但详情不完整,待复核
+DelegationReasonCodes,GET /api/DelegationReasonCodes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+Dispositions,GET /api/Dispositions/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+DocumentSets,GET /api/DocumentSets/{key},get,get_catalog_item,其他业务,未取到同组样本,False,无样本,缺少样本
+FailureActionTypes,GET /api/FailureActionTypes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+FailureModes,GET /api/FailureModes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+FailureSeverities,GET /api/FailureSeverities/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+MfgOrderTaskLists,GET /api/MfgOrderTaskLists/{key},get,get_catalog_item,其他业务,未取到同组样本,False,无样本,缺少样本
+NCRCauseCodes,GET /api/NCRCauseCodes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+NCRFailureCodes,GET /api/NCRFailureCodes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+NCRFailureTypes,GET /api/NCRFailureTypes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+NCRResolutionCodes,GET /api/NCRResolutionCodes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+QualityResolutionCodes,GET /api/QualityResolutionCodes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+Resources,GET /api/Resources/{key},get,get_resource_details,其他业务,instance_id,True,身份一致但详情不完整,待复核

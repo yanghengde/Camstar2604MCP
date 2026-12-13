@@ -205,8 +205,10 @@ async def get_operations_count() -> str:
 async def request_operation_selection_values(
     selection_values_expression: Optional[str] = None,
     body_json: Optional[str] = None,
+    choice_offset: int = 0,
 ) -> str:
     """
+    ObjectToChange 超长时仅返回候选身份，按 next_offset 传 choice_offset 读取后续页。
     Request selection (dropdown / LOV) values for an Operation entity.
     POST /api/Operations/RequestSelectionValues
 
@@ -215,16 +217,5 @@ async def request_operation_selection_values(
     body_json: A JSON string representing a partial OperationEntity whose
         context drives the selection value resolution (optional request body).
     """
-    params = {}
-    if selection_values_expression:
-        params["selectionValuesExpression"] = selection_values_expression
-
-    payload = None
-    if body_json:
-        try:
-            payload = json.loads(body_json)
-        except json.JSONDecodeError as e:
-            return f"❌ Invalid body_json: {e}"
-
-    return await request("POST", "/api/Operations/RequestSelectionValues",
-                         body=payload, params=params or None)
+    from tools.catalog_reads import request_choices
+    return await request_choices(request, 'Operations', selection_values_expression, body_json, choice_offset)

@@ -1,0 +1,135 @@
+﻿分组,归一化操作,动作,工具,范围,参数类型,已调用,结果,验收分层
+AQLLevels,GET /api/AQLLevels,list,list_quality_references,质量参考,"kind=aql_level, limit",True,有样本,查询通过
+BOMs,GET /api/BOMs,list,list_catalog_items,其他业务,"entity=BOMs, limit",True,有样本,查询通过
+Classifications,GET /api/Classifications,list,list_quality_references,质量参考,"kind=classification, limit",True,有样本,查询通过
+ComponentDefectReasons,GET /api/ComponentDefectReasons,list,list_production_reasons,生产原因,"kind=component_defect, top",True,空列表,空响应通过
+ContainerAutoHoldReqs,GET /api/ContainerAutoHoldReqs,list,list_quality_references,质量参考,"kind=auto_hold, limit",True,空列表,空响应通过
+ContainerDefectReasons,GET /api/ContainerDefectReasons,list,list_production_reasons,生产原因,"kind=container_defect, top",True,有样本,查询通过
+ContainerLevels,GET /api/ContainerLevels,list,list_container_levels,其他业务,"top, select",True,有样本,查询通过
+DataCollectionDefs,GET /api/DataCollectionDefs,list,list_data_collections,其他业务,"kind=base, limit",True,有样本,查询通过
+DataPointCollectionDefs,GET /api/DataPointCollectionDefs,list,list_data_collections,其他业务,"kind=point, limit",True,有样本,查询通过
+DelegationReasonCodes,GET /api/DelegationReasonCodes,list,list_quality_references,质量参考,"kind=delegation_reason, limit",True,空列表,空响应通过
+Dispositions,GET /api/Dispositions,list,list_quality_references,质量参考,"kind=disposition, limit",True,空列表,空响应通过
+DocumentSets,GET /api/DocumentSets,list,list_catalog_items,其他业务,"entity=DocumentSets, limit",True,空列表,空响应通过
+FailureActionTypes,GET /api/FailureActionTypes,list,list_quality_references,质量参考,"kind=failure_action, limit",True,空列表,空响应通过
+FailureModes,GET /api/FailureModes,list,list_quality_references,质量参考,"kind=failure_mode, limit",True,空列表,空响应通过
+FailureSeverities,GET /api/FailureSeverities,list,list_quality_references,质量参考,"kind=failure_severity, limit",True,空列表,空响应通过
+HoldReasons,GET /api/HoldReasons,list,list_production_reasons,生产原因,"kind=hold, top",True,有样本,查询通过
+InspectionLevels,GET /api/InspectionLevels,list,list_quality_references,质量参考,"kind=inspection_level, limit",True,有样本,查询通过
+IssueConditions,GET /api/IssueConditions,list,list_production_reasons,生产原因,"kind=issue_condition, top",True,空列表,空响应通过
+IssueDifferenceReasons,GET /api/IssueDifferenceReasons,list,list_production_reasons,生产原因,"kind=issue_difference, top",True,有样本,查询通过
+IssueReasons,GET /api/IssueReasons,list,list_production_reasons,生产原因,"kind=issue, top",True,空列表,空响应通过
+LocalReworkReasons,GET /api/LocalReworkReasons,list,list_production_reasons,生产原因,"kind=local_rework, top",True,空列表,空响应通过
+LossReasonGroups,GET /api/LossReasonGroups,list,list_quality_references,质量参考,"kind=loss_reason_group, limit",True,有样本,查询通过
+LossReasons,GET /api/LossReasons,list,list_quality_references,质量参考,"kind=loss_reason, limit",True,有样本,查询通过
+MfgOrderTaskLists,GET /api/MfgOrderTaskLists,list,list_catalog_items,其他业务,"entity=MfgOrderTaskLists, limit",True,空列表,空响应通过
+MfgOrders,GET /api/MfgOrders,list,list_mfgorders,其他业务,"top, select",True,有样本,查询通过
+NCRCauseCodes,GET /api/NCRCauseCodes,list,list_quality_references,质量参考,"kind=ncr_cause, limit",True,空列表,空响应通过
+NCRFailureCodes,GET /api/NCRFailureCodes,list,list_quality_references,质量参考,"kind=ncr_failure, limit",True,空列表,空响应通过
+NCRFailureTypes,GET /api/NCRFailureTypes,list,list_quality_references,质量参考,"kind=ncr_type, limit",True,空列表,空响应通过
+NCRResolutionCodes,GET /api/NCRResolutionCodes,list,list_quality_references,质量参考,"kind=ncr_resolution, limit",True,空列表,空响应通过
+NumberingRules,GET /api/NumberingRules,list,list_numbering_rules,其他业务,"top, select",True,有样本,查询通过
+Operations,GET /api/Operations,list,list_operations,其他业务,"top, select",True,有样本,查询通过
+Organizations,GET /api/Organizations,list,list_quality_references,质量参考,"kind=organization, limit",True,有样本,查询通过
+PauseReasons,GET /api/PauseReasons,list,list_production_reasons,生产原因,"kind=pause, top",True,有样本,查询通过
+PriorityLevels,GET /api/PriorityLevels,list,list_quality_references,质量参考,"kind=priority, limit",True,有样本,查询通过
+ProductTypes,GET /api/ProductTypes,list,list_producttypes,其他业务,"top, select",True,有样本,查询通过
+Products,GET /api/Products,list,list_products,其他业务,"top, select",True,有样本,查询通过
+QtyAdjustReasons,GET /api/QtyAdjustReasons,list,list_production_reasons,生产原因,"kind=quantity_adjust, top",True,有样本,查询通过
+QualityResolutionCodes,GET /api/QualityResolutionCodes,list,list_quality_references,质量参考,"kind=quality_resolution, limit",True,空列表,空响应通过
+ReleaseReasons,GET /api/ReleaseReasons,list,list_production_reasons,生产原因,"kind=release, top",True,有样本,查询通过
+RemovalReasons,GET /api/RemovalReasons,list,list_production_reasons,生产原因,"kind=removal, top",True,有样本,查询通过
+RemoveDifferenceReasons,GET /api/RemoveDifferenceReasons,list,list_production_reasons,生产原因,"kind=remove_difference, top",True,空列表,空响应通过
+ReplaceReasons,GET /api/ReplaceReasons,list,list_production_reasons,生产原因,"kind=replace, top",True,有样本,查询通过
+ReprintReasons,GET /api/ReprintReasons,list,list_production_reasons,生产原因,"kind=reprint, top",True,空列表,空响应通过
+ResourceGroups,GET /api/ResourceGroups,list,list_factory_modeling_objects,其他业务,"entity=ResourceGroups, limit",True,有样本,查询通过
+Resources,GET /api/Resources,list,list_resources,其他业务,limit,True,有样本,查询通过
+ReworkReasons,GET /api/ReworkReasons,list,list_production_reasons,生产原因,"kind=rework, top",True,有样本,查询通过
+SPCChartDefs,GET /api/SPCChartDefs,list,list_quality_references,质量参考,"kind=spc_chart, limit",True,有样本,查询通过
+SampleDataPoints,GET /api/SampleDataPoints,list,list_quality_references,质量参考,"kind=sample_data_point, limit",True,有样本,查询通过
+SampleTests,GET /api/SampleTests,list,list_quality_references,质量参考,"kind=sample_test, limit",True,有样本,查询通过
+SamplingPlans,GET /api/SamplingPlans,list,list_quality_references,质量参考,"kind=sampling_plan, limit",True,有样本,查询通过
+ScrapReasons,GET /api/ScrapReasons,list,list_production_reasons,生产原因,"kind=scrap, top",True,有样本,查询通过
+ShippingReasons,GET /api/ShippingReasons,list,list_production_reasons,生产原因,"kind=shipping, top",True,空列表,空响应通过
+Specs,GET /api/Specs,list,list_specs,其他业务,"top, select",True,有样本,查询通过
+SubClassifications,GET /api/SubClassifications,list,list_quality_references,质量参考,"kind=subclassification, limit",True,有样本,查询通过
+UOMs,GET /api/UOMs,list,list_uoms,其他业务,limit,True,有样本,查询通过
+UserDataCollectionDefs,GET /api/UserDataCollectionDefs,list,list_data_collections,其他业务,"kind=user, limit",True,有样本,查询通过
+Workflows,GET /api/Workflows,list,list_workflows,其他业务,"top, select",True,有样本,查询通过
+AQLLevels,GET /api/AQLLevels/{key},get,get_quality_reference_details,质量参考,"kind=aql_level, instance_id",True,身份一致,查询通过
+BOMs,GET /api/BOMs/{key},get,get_bom_details,其他业务,instance_id,True,身份一致,查询通过
+Classifications,GET /api/Classifications/{key},get,get_quality_reference_details,质量参考,"kind=classification, instance_id",True,身份一致,查询通过
+ContainerAutoHoldReqs,GET /api/ContainerAutoHoldReqs/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+ContainerDefectReasons,GET /api/ContainerDefectReasons/{key},get,get_quality_reference_details,质量参考,"kind=defect_reason, instance_id",True,身份一致,查询通过
+ContainerLevels,GET /api/ContainerLevels/{key},get,get_container_level,其他业务,key,True,身份一致,查询通过
+DataCollectionDefs,GET /api/DataCollectionDefs/{key},get,get_data_collection_details,其他业务,"kind=base, instance_id",True,身份一致但详情不完整,待复核
+DataPointCollectionDefs,GET /api/DataPointCollectionDefs/{key},get,get_data_collection_details,其他业务,"kind=point, instance_id",True,身份一致,查询通过
+DelegationReasonCodes,GET /api/DelegationReasonCodes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+Dispositions,GET /api/Dispositions/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+DocumentSets,GET /api/DocumentSets/{key},get,get_catalog_item,其他业务,未取到同组样本,False,无样本,缺少样本
+FailureActionTypes,GET /api/FailureActionTypes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+FailureModes,GET /api/FailureModes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+FailureSeverities,GET /api/FailureSeverities/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+HoldReasons,GET /api/HoldReasons/{key},get,get_quality_reference_details,质量参考,"kind=hold_reason, instance_id",True,身份一致,查询通过
+InspectionLevels,GET /api/InspectionLevels/{key},get,get_quality_reference_details,质量参考,"kind=inspection_level, instance_id",True,身份一致,查询通过
+LossReasonGroups,GET /api/LossReasonGroups/{key},get,get_quality_reference_details,质量参考,"kind=loss_reason_group, instance_id",True,身份一致,查询通过
+LossReasons,GET /api/LossReasons/{key},get,get_quality_reference_details,质量参考,"kind=loss_reason, instance_id",True,身份一致,查询通过
+MfgOrderTaskLists,GET /api/MfgOrderTaskLists/{key},get,get_catalog_item,其他业务,未取到同组样本,False,无样本,缺少样本
+MfgOrders,GET /api/MfgOrders/{key},get,get_mfgorder,其他业务,key,True,身份一致,查询通过
+NCRCauseCodes,GET /api/NCRCauseCodes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+NCRFailureCodes,GET /api/NCRFailureCodes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+NCRFailureTypes,GET /api/NCRFailureTypes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+NCRResolutionCodes,GET /api/NCRResolutionCodes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+NumberingRules,GET /api/NumberingRules/{key},get,get_numbering_rule,其他业务,key,True,身份一致,查询通过
+Operations,GET /api/Operations/{key},get,get_operation,其他业务,key,True,身份一致,查询通过
+Organizations,GET /api/Organizations/{key},get,get_quality_reference_details,质量参考,"kind=organization, instance_id",True,身份一致,查询通过
+PriorityLevels,GET /api/PriorityLevels/{key},get,get_quality_reference_details,质量参考,"kind=priority, instance_id",True,身份一致,查询通过
+ProductTypes,GET /api/ProductTypes/{key},get,get_producttype,其他业务,key,True,身份一致,查询通过
+Products,GET /api/Products/{key},get,get_product,其他业务,key,True,身份一致,查询通过
+QualityResolutionCodes,GET /api/QualityResolutionCodes/{key},get,get_quality_reference_details,质量参考,未取到同组样本,False,无样本,缺少样本
+ReleaseReasons,GET /api/ReleaseReasons/{key},get,get_quality_reference_details,质量参考,"kind=release_reason, instance_id",True,身份一致,查询通过
+ResourceGroups,GET /api/ResourceGroups/{key},get,get_factory_modeling_object,其他业务,"entity=ResourceGroups, instance_id",True,身份一致,查询通过
+Resources,GET /api/Resources/{key},get,get_resource_details,其他业务,instance_id,True,身份一致但详情不完整,待复核
+ReworkReasons,GET /api/ReworkReasons/{key},get,get_quality_reference_details,质量参考,"kind=rework_reason, instance_id",True,身份一致,查询通过
+SPCChartDefs,GET /api/SPCChartDefs/{key},get,get_quality_reference_details,质量参考,"kind=spc_chart, instance_id",True,身份一致,查询通过
+SampleDataPoints,GET /api/SampleDataPoints/{key},get,get_quality_reference_details,质量参考,"kind=sample_data_point, instance_id",True,身份一致,查询通过
+SampleTests,GET /api/SampleTests/{key},get,get_quality_reference_details,质量参考,"kind=sample_test, instance_id",True,身份一致,查询通过
+SamplingPlans,GET /api/SamplingPlans/{key},get,get_quality_reference_details,质量参考,"kind=sampling_plan, instance_id",True,身份一致,查询通过
+Specs,GET /api/Specs/{key},get,get_spec,其他业务,key,True,身份一致,查询通过
+SubClassifications,GET /api/SubClassifications/{key},get,get_quality_reference_details,质量参考,"kind=subclassification, instance_id",True,身份一致,查询通过
+UOMs,GET /api/UOMs/{key},get,get_uom,其他业务,key,True,身份一致,查询通过
+UserDataCollectionDefs,GET /api/UserDataCollectionDefs/{key},get,get_data_collection_details,其他业务,"kind=user, instance_id",True,身份一致,查询通过
+Workflows,GET /api/Workflows/{key},get,get_workflow,其他业务,key,True,身份一致,查询通过
+BOMs,GET /api/BOMs/$count,count,count_catalog_items,其他业务,entity=BOMs,True,非负整数,查询通过
+ContainerLevels,GET /api/ContainerLevels/$count,count,get_container_levels_count,其他业务,无参数,True,非负整数,查询通过
+DataCollectionDefs,GET /api/DataCollectionDefs/$count,count,count_catalog_items,其他业务,entity=DataCollectionDefs,True,非负整数,查询通过
+DataPointCollectionDefs,GET /api/DataPointCollectionDefs/$count,count,count_catalog_items,其他业务,entity=DataPointCollectionDefs,True,非负整数,查询通过
+DocumentSets,GET /api/DocumentSets/$count,count,count_catalog_items,其他业务,entity=DocumentSets,True,非负整数,查询通过
+MfgOrderTaskLists,GET /api/MfgOrderTaskLists/$count,count,count_catalog_items,其他业务,entity=MfgOrderTaskLists,True,非负整数,查询通过
+MfgOrders,GET /api/MfgOrders/$count,count,get_mfgorders_count,其他业务,无参数,True,非负整数,查询通过
+NumberingRules,GET /api/NumberingRules/$count,count,get_numbering_rules_count,其他业务,无参数,True,非负整数,查询通过
+Operations,GET /api/Operations/$count,count,get_operations_count,其他业务,无参数,True,非负整数,查询通过
+ProductTypes,GET /api/ProductTypes/$count,count,get_producttypes_count,其他业务,无参数,True,非负整数,查询通过
+Products,GET /api/Products/$count,count,get_products_count,其他业务,无参数,True,非负整数,查询通过
+ResourceGroups,GET /api/ResourceGroups/$count,count,count_factory_modeling_objects,其他业务,entity=ResourceGroups,True,非负整数,查询通过
+Resources,GET /api/Resources/$count,count,count_catalog_items,其他业务,entity=Resources,True,非负整数,查询通过
+Specs,GET /api/Specs/$count,count,get_specs_count,其他业务,无参数,True,非负整数,查询通过
+UOMs,GET /api/UOMs/$count,count,count_catalog_items,其他业务,entity=UOMs,True,非负整数,查询通过
+UserDataCollectionDefs,GET /api/UserDataCollectionDefs/$count,count,count_catalog_items,其他业务,entity=UserDataCollectionDefs,True,非负整数,查询通过
+Workflows,GET /api/Workflows/$count,count,get_workflows_count,其他业务,无参数,True,非负整数,查询通过
+BOMs,POST /api/BOMs/RequestSelectionValues,selection_values,request_catalog_selection_values,其他业务,"entity=BOMs, selection_values_expression=ObjectToChange, fields",True,有候选,查询通过
+ContainerLevels,POST /api/ContainerLevels/RequestSelectionValues,selection_values,request_container_level_selection_values,其他业务,"selection_values_expression=ObjectToChange, body_json",True,有候选,查询通过
+DataCollectionDefs,POST /api/DataCollectionDefs/RequestSelectionValues,selection_values,request_catalog_selection_values,其他业务,"entity=DataCollectionDefs, selection_values_expression=ObjectToChange, fields",True,有候选,查询通过
+DataPointCollectionDefs,POST /api/DataPointCollectionDefs/RequestSelectionValues,selection_values,request_catalog_selection_values,其他业务,"entity=DataPointCollectionDefs, selection_values_expression=ObjectToChange, fields",True,有候选,查询通过
+DocumentSets,POST /api/DocumentSets/RequestSelectionValues,selection_values,request_catalog_selection_values,其他业务,"entity=DocumentSets, selection_values_expression=ObjectToChange, fields",True,空候选,空响应通过
+MfgOrderTaskLists,POST /api/MfgOrderTaskLists/RequestSelectionValues,selection_values,request_catalog_selection_values,其他业务,"entity=MfgOrderTaskLists, selection_values_expression=ObjectToChange, fields",True,空候选,空响应通过
+MfgOrders,POST /api/MfgOrders/RequestSelectionValues,selection_values,request_mfgorder_selection_values,其他业务,"selection_values_expression=ObjectToChange, body_json",True,有候选,查询通过
+Operations,POST /api/Operations/RequestSelectionValues,selection_values,request_operation_selection_values,其他业务,"selection_values_expression=ObjectToChange, body_json",True,有候选,查询通过
+ProductTypes,POST /api/ProductTypes/RequestSelectionValues,selection_values,request_producttype_selection_values,其他业务,"selection_values_expression=ObjectToChange, body_json",True,有候选,查询通过
+Products,POST /api/Products/RequestSelectionValues,selection_values,request_product_selection_values,其他业务,"selection_values_expression=ObjectToChange, body_json",True,有候选,查询通过
+ResourceGroups,POST /api/ResourceGroups/RequestSelectionValues,selection_values,request_factory_modeling_selection_values,其他业务,"entity=ResourceGroups, selection_values_expression=ObjectToChange, fields",True,有候选,查询通过
+Resources,POST /api/Resources/RequestSelectionValues,selection_values,request_catalog_selection_values,其他业务,"entity=Resources, selection_values_expression=ObjectToChange, fields",True,有候选,查询通过
+Specs,POST /api/Specs/RequestSelectionValues,selection_values,request_selection_values,其他业务,"selection_values_expression=ObjectToChange, body_json",True,有候选,查询通过
+UOMs,POST /api/UOMs/RequestSelectionValues,selection_values,request_catalog_selection_values,其他业务,"entity=UOMs, selection_values_expression=ObjectToChange, fields",True,有候选,查询通过
+UserDataCollectionDefs,POST /api/UserDataCollectionDefs/RequestSelectionValues,selection_values,request_catalog_selection_values,其他业务,"entity=UserDataCollectionDefs, selection_values_expression=ObjectToChange, fields",True,有候选,查询通过
+Workflows,POST /api/Workflows/RequestSelectionValues,selection_values,request_workflow_selection_values,其他业务,"selection_values_expression=ObjectToChange, body_json",True,有候选,查询通过
