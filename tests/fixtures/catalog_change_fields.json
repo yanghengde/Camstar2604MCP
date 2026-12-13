@@ -192,11 +192,46 @@
     "Computations": {
       "type": "object",
       "properties": {
+        "computationExpression": {
+          "type": "string"
+        },
+        "decimalScale": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
         "description": {
           "type": "string",
           "nullable": true
         },
+        "displayLimits": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "lowerLimit": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
         "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "resultDataType": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "resultName": {
+          "type": "string"
+        },
+        "roundingRule": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "upperLimit": {
           "type": "string",
           "nullable": true
         }
@@ -405,13 +440,30 @@
     "PortalMessageCategories": {
       "type": "object",
       "properties": {
+        "categoryNotificationMap": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/CategoryNotificationMapChanges"
+          }
+        },
         "description": {
           "type": "string",
           "nullable": true
         },
+        "name": {
+          "type": "string"
+        },
         "notes": {
           "type": "string",
           "nullable": true
+        },
+        "yellowMaxRange": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "yellowMinRange": {
+          "type": "integer",
+          "format": "int32"
         }
       },
       "required": [
@@ -675,12 +727,31 @@
     "UserConstants": {
       "type": "object",
       "properties": {
+        "dataType": {
+          "type": "integer",
+          "format": "int32"
+        },
         "description": {
           "type": "string",
           "nullable": true
         },
+        "name": {
+          "type": "string"
+        },
         "notes": {
           "type": "string",
+          "nullable": true
+        },
+        "unresolvedValue": {
+          "type": "string",
+          "nullable": true
+        },
+        "variableExpression": {
+          "type": "string"
+        },
+        "variableUsage": {
+          "type": "integer",
+          "format": "int32",
           "nullable": true
         }
       },
@@ -1040,6 +1111,39 @@
         }
       },
       "additionalProperties": false
+    },
+    "CategoryNotificationMapChanges": {
+      "type": "object",
+      "required": [
+        "messageCategoryLabel",
+        "notificationTypes",
+        "notificationTypes-Expanded"
+      ],
+      "properties": {
+        "displayInConcierge": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "displayInMessageCenter": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "messageCategoryLabel": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "notificationTypes": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "sequence": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      }
     }
   }
 }

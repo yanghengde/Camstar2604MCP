@@ -11,7 +11,7 @@ from core import maintenance_catalog as review
 from core.modeling_payload import normalize_modeling_payload
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business
-from tools import catalog_context_choices as context_choices
+from tools import catalog_context_choices as context_choices, catalog_definitions as definitions
 from tools import change_management as change
 from tools import equipment_status_catalog as equipment_status
 from tools import facility_catalog as facility
@@ -775,7 +775,7 @@ def _body(entity, fields, contract, *, require_fields=False, password_secret=Non
     payload = normalize_modeling_payload(entity, fields, schema, schemas, strict=True,
                                          odata_deltas=bool(collections) or entity in PROCESS_CONFIGURATION)
     if entity in PROJECTED and require_fields:
-        catalog_changes.validate(entity, method, payload, schema)
+        catalog_changes.validate(entity, method, payload, schema, schemas)
         if entity in site_policy.EXTRA_GROUPS:
             _validate_site_policy(entity, payload, method, schema, schemas)
     if (entity == 'TrainingRecordStatuses' and 'permission' in payload
@@ -839,6 +839,8 @@ def _body(entity, fields, contract, *, require_fields=False, password_secret=Non
         _validate_facility_definition(entity, payload, method, schema, schemas)
     if require_fields and method in ('POST', 'PATCH'):
         present = supplied(payload)
+        if entity == definitions.PORTAL and definitions.MAP in present:
+            present.add(definitions.MAP + '-Expanded')
         if password_secret is not None:
             present.add('password')
         elif entity == 'SPCConnections' and 'password' in schema.get('required', ()):
@@ -2304,6 +2306,8 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             if entity == 'SPCConnections':
                 connection = await _read_spc_connection(ref)
                 result['readback'] = spc.public_connection(connection)
+            elif entity in definitions.ENTITIES and method == 'POST':
+                result['readback'], definition = await definitions.readback(entity, body, name)
             elif entity == 'EMailMessages' and method == 'POST':
                 mail_fields = [v for k, v in catalog_changes.MAIL_FIELDS.items() if k in body]
                 mail = await catalog_reads.detail(entity, name, None, None, mail_check=mail_fields)
@@ -2341,6 +2345,8 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                 actual = connection if entity == 'SPCConnections' else result['readback']
                 if entity == 'EMailMessages' and method == 'POST':
                     actual = mail['data']
+                if entity in definitions.ENTITIES and method == 'POST':
+                    actual = definition
                 checks = _definition_readback_checks(entity, body, actual, originals or {})
                 if not result.get('readback_details_complete', True):
                     result['readback_required'] = True
@@ -2614,7 +2620,7 @@ async def get_catalog_contract(
 ) -> str:
     """读取现场 Swagger。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
-        basic_create = entity in catalog_changes.NEW_CREATE and operation == 'create'
+        basic_create = entity in catalog_changes.PREFLIGHT_CREATE and operation == 'create'
         supported = (basic_create or operation in write_checks.GUARDED.get(entity, ())) and not maintenance and not schema_name
         if preflight is not None and (not supported or key_format != 'path'):
             raise ValueError('该预查仅支持指定目录的普通写入根契约和实际写入路径。')
@@ -2641,12 +2647,14 @@ async def get_catalog_contract(
             out = {'method': method, 'path': path, 'parameters': op.get('parameters', []),
                    'schema': schemas[schema_name] if schema_name else schema,
                    'copy_preview_supported': operation == 'create' and entity in write_checks.COPYABLE,
-                   **catalog_changes.scope(entity, method, schema)}
+                   **catalog_changes.scope(entity, method, schema, schemas)}
             if basic_create and supported and key_format == 'path':
                 out.update(preflight_supported=True, preflight_input='fields')
                 if preflight is not None:
                     body = _body(entity, preflight, (method, path, op, schemas), require_fields=True)
                     name = _nonempty(body.get('name'), 'name')
+                    if entity == definitions.PORTAL:
+                        await definitions.bind_labels(body)
                     report = await _write_preflight(entity, operation, {'name': name})
                     out['preflight'] = dict(report, validated_fields=sorted(body))
                     if report['status'] == 'blocked':
@@ -2886,12 +2894,26 @@ async def request_catalog_selection_values(
     maintenance: bool = False,
     concrete_entity: str | None = None, choice_offset: int = 0,
 ) -> str:
-    """管理目录（不含 RolePermissionses）、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。按服务名查询须 maintenance=true。保养关联、培训、角色、委托、在制消息和班次使用 get_catalog_contract 返回的 selection_scope，父对象仅允许指定类型的 parentDataObject.instanceId，不保证按父对象过滤。其他服务仅支持 ObjectToChange 和空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
+    """管理目录（不含 RolePermissionses）、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。UserConstants 的 DataType、VariableUsage，Computations 的 ResultDataType、RoundingRule 和 PortalMessageCategories 的 CategoryNotificationMap.NotificationTypes 使用普通空表单，返回整数枚举。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。按服务名查询须 maintenance=true。保养关联、培训、角色、委托、在制消息和班次使用 get_catalog_contract 返回的 selection_scope，父对象仅允许指定类型的 parentDataObject.instanceId，不保证按父对象过滤。其他服务仅支持 ObjectToChange 和空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
         scoped = entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None
         entity = catalog_reads.read_entity(entity, concrete_entity, 'selection_values', maintenance)
         if type(choice_offset) is not int or choice_offset < 0 or (choice_offset and not identity_selection(entity, maintenance)):
             raise ValueError('choice_offset 仅支持身份候选分页，须为非负整数。')
+        if not maintenance and selection_values_expression in definitions.ENUMS.get(entity, {}):
+            if fields not in (None, {}):
+                raise ValueError('枚举查询仅支持空表单。')
+            method, path, op, schemas = await _contract(entity, 'selection_values')
+            schema = native.request_body_schema(op, schemas, method, path)
+            expr = selection_values_expression
+            field = expr.split('.')[0]
+            if (field[0].lower() + field[1:] not in schema['properties']
+                    or not any(p.get('name') == 'selectionValuesExpression' and p.get('in') == 'query'
+                               for p in op.get('parameters', []))):
+                raise ValueError('现场枚举契约已变化。')
+            raw = await request(method, path, body={}, params={'selectionValuesExpression': expr},
+                                response_formatter=raw_json)
+            return raw_json(definitions.enum_result(entity, expr, raw))
         if entity in context_choices.FIELDS:
             return await context_choices.query(entity, selection_values_expression, fields, maintenance)
         if identity_selection(entity, maintenance):
@@ -2977,7 +2999,7 @@ async def request_catalog_selection_values(
 @mcp.tool
 async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Create, fields: dict,
                               password_secret: str | None = None, copy_from: dict | None = None) -> str:
-    """按现场契约创建目录实体。EMailMessages 传 name、sender、subject，可选 message，不发信。基础分组、查看器、邮件分发和 UI 目录仅创建名称、描述、备注。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
+    """按现场契约创建目录实体。用户常量、计算及门户分类请先查看 required_fields 和 selection_values；表达式不在本地执行，通知映射用消息分类标签名称。EMailMessages 传 name、sender、subject，可选 message，不发信。基础分组、查看器、邮件分发和 UI 目录仅创建名称、描述、备注。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
     try:
         if copy_from is not None:
             if password_secret is not None or entity not in write_checks.COPYABLE:
@@ -2998,6 +3020,8 @@ async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Cr
                 raise write_checks.Blocked('duplicate', '目标名称已存在。')
             if entity == 'RolePermissionses':
                 await _check_role_readback(body)
+        if entity == definitions.PORTAL:
+            await definitions.bind_labels(body)
         await _check_catalog_references(entity, body)
         if entity not in write_checks.GUARDED and await _find(entity, name):
             raise ValueError('目标名称已存在，请查询现有对象或使用显式升版。')

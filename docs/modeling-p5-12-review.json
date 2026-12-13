@@ -1,0 +1,44 @@
+{
+  "checked_at": "2026-12-13T16:39:42+00:00",
+  "tools": 398,
+  "operations": [
+    {
+      "entity": "UserConstants",
+      "route": "POST /api/UserConstants",
+      "tool": "create_catalog_item",
+      "enum_counts": {
+        "DataType": 7,
+        "VariableUsage": 4
+      },
+      "status": "checks_passed",
+      "error_code": null,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "entity": "Computations",
+      "route": "POST /api/Computations",
+      "tool": "create_catalog_item",
+      "enum_counts": {
+        "ResultDataType": 7,
+        "RoundingRule": 3
+      },
+      "status": "checks_passed",
+      "error_code": null,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "entity": "PortalMessageCategories",
+      "route": "POST /api/PortalMessageCategories",
+      "tool": "create_catalog_item",
+      "enum_counts": {
+        "CategoryNotificationMap.NotificationTypes": 5
+      },
+      "status": "checks_passed",
+      "error_code": null,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    }
+  ]
+}

@@ -153,7 +153,7 @@ def probe_fields(g, a, contract, is_factory):
         fields.pop('description')
     allowed = ''
     if g in catalog.PROJECTED:
-        scope = catalog.catalog_changes.scope(g, method, schema)
+        scope = catalog.catalog_changes.scope(g, method, schema, schemas)
         if not scope['write_enabled']:
             raise ValueError('未开放')
         allowed = ' '.join(scope['writable_fields'])
@@ -228,7 +228,7 @@ def verify_scope(mapper, groups):
     restricted = [r for r in audit.load_rows('modeling-p3-review.csv') if r['判定'] == '受限']
     for r in restricted:
         decision = mapper.match(r['分组'], r['归一化操作'], r['动作'])
-        if (r['动作'] == 'create' and r['分组'] in mapper.catalog.catalog_changes.NEW_CREATE
+        if (r['动作'] == 'create' and r['分组'] in mapper.catalog.catalog_changes.PREFLIGHT_CREATE
                 and decision[:2] == ('参数匹配', 'create_catalog_item')):
             continue
         if r['动作'] == 'selection_values':

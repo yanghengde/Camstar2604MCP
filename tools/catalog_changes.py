@@ -2,14 +2,14 @@
 from typing import Literal, get_args
 
 from core.catalog_reads import PROJECTED, ReasonMaintenance
-from tools import site_policy_catalog as policy
+from tools import site_policy_catalog as policy, catalog_definitions as definitions
 
 BasicCreate = Literal['NamedObjectGroups', 'RevisionedObjectGroups', 'UserCodeGroups', 'DocumentViewers',
                       'EMailDistributions', 'UIPageFlows', 'UIPreferences', 'UIVirtualPages']
 BASIC_CREATE = frozenset(get_args(BasicCreate))
 NEW_CREATE = BASIC_CREATE | {'EMailMessages'}
 MAIL_FIELDS = {'sender': 'Sender', 'subject': 'Subject', 'message': 'Message'}
-Create = ReasonMaintenance | BasicCreate | Literal[
+Create = ReasonMaintenance | BasicCreate | definitions.Definition | Literal[
     'EMailMessages',
     'CommentTypes', 'ESigCosignReasons', 'LogEntryTypeGroups', 'PortalMenuDefinitions',
     'ActionsMenus', 'ActivityTmpltDisps', 'BonusReasonGroups', 'BonusReasons', 'BuyReasonGroups',
@@ -17,9 +17,10 @@ Create = ReasonMaintenance | BasicCreate | Literal[
     'LogEntryTypes', 'MenuDefinitions', 'MessageCategoryLabels', 'Occupations', 'PortalTabs', 'PriorityCodes',
     'RollupReasonGroups', 'RollupReasons', 'SellReasonGroups', 'SellReasons', 'TextVariables', 'UserLabels', 'WebParts',
 ]
-MetadataOnly = Literal['Computations', 'PortalMessageCategories', 'SummaryTableDefs', 'UserConstants']
+MetadataOnly = Literal['SummaryTableDefs']
 Update = Create | MetadataOnly
 CREATABLE = frozenset(value for part in get_args(Create) for value in get_args(part))
+PREFLIGHT_CREATE = NEW_CREATE | definitions.ENTITIES
 UPDATABLE = CREATABLE.union(get_args(MetadataOnly))
 LABELS = {'MessageCategoryLabels', 'UserLabels'}
 BLOCKED = {
@@ -43,10 +44,7 @@ BLOCKED = {
                     '连接配置需要专用地址、凭据及脱敏回读校验。'),
 }
 CREATE_LIMITS = {
-    'Computations': '需核实计算表达式、结果类型及参数。',
-    'UserConstants': '需核实变量表达式和数据类型。',
     'SummaryTableDefs': '创建需要 SQL 与目标表，当前仅支持修改描述和备注。',
-    'PortalMessageCategories': '创建需要通知映射及区间校验。',
 }
 
 
@@ -68,6 +66,7 @@ def writable(entity, method):
     allowed = {'description', 'notes'}
     if method == 'POST':
         allowed.add('name')
+        allowed.update(definitions.FIELDS.get(entity, {}))
         if entity == 'EMailMessages':
             allowed.update(MAIL_FIELDS)
     if entity in policy.EXTRA_GROUPS:
@@ -79,7 +78,7 @@ def writable(entity, method):
     return allowed
 
 
-def scope(entity, method, schema):
+def scope(entity, method, schema, schemas=None):
     props = schema['properties']
     fields = sorted(k for k in writable(entity, method) if k in props and not props[k].get('readOnly'))
     note = reason(entity, method)
@@ -92,16 +91,28 @@ def scope(entity, method, schema):
             hint = '创建邮件模板须提供 name、sender、subject，可选 message。不会发送邮件。'
         if not required.issubset(fields) or any(props[k].get('type') != 'string' for k in fields):
             note = '现场创建契约缺少预期的文本字段。'
-    if not note and method == 'POST' and set(schema.get('required', ())) - set(fields):
+    extra = {}
+    supported = set(fields)
+    if method == 'POST' and entity in definitions.ENTITIES:
+        note = definitions.contract(entity, schema, fields, schemas or {})
+        extra = definitions.describe(entity)
+        if entity == definitions.PORTAL:
+            supported.add(definitions.MAP + '-Expanded')
+            hint = '使用原始 categoryNotificationMap 和 notificationTypes 数组，不同时提交展开字段。'
+        else:
+            hint = '仅保存表达式文本，不在本地执行或验证运行结果。'
+    if not note and method == 'POST' and set(schema.get('required', ())) - supported:
         note = '现场契约新增了尚未支持的必填字段。'
     return {'write_enabled': bool(fields) and not note, 'writable_fields': fields if not note else [],
-            'support_note': note or hint}
+            'support_note': note or hint, **extra}
 
 
-def validate(entity, method, body, schema):
-    rule = scope(entity, method, schema)
+def validate(entity, method, body, schema, schemas=None):
+    rule = scope(entity, method, schema, schemas)
     if not rule['write_enabled'] or body.keys() - set(rule['writable_fields']):
         raise ValueError('此操作仅开放 ' + ', '.join(rule['writable_fields']) + '。')
+    if method == 'POST' and entity in definitions.ENTITIES:
+        definitions.validate(entity, body)
     if method == 'POST' and entity == 'EMailMessages':
         for key in ('sender', 'subject'):
             value = body.get(key)

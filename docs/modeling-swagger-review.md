@@ -1,5 +1,69 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-12 用户常量、计算定义与门户消息分类（2026-12-14）
+
+新增三条创建路径，均使用 `create_catalog_item`。按 P5-6 的 3,836 项 Swagger 快照重算，已映射 2,246 项（58.55%），余 1,590 项。工具数保持 398。另支持 5 个枚举字段的选择值查询，复用已映射的选择值路径，不重复计数。
+
+| 新增 POST 路径 | 必填业务字段，另需 name | 限制 |
+|---|---|---|
+| /api/UserConstants | dataType、variableExpression | 可选 variableUsage、unresolvedValue |
+| /api/Computations | resultDataType、resultName、computationExpression | 数值结果可选 decimalScale、roundingRule、lowerLimit、upperLimit、displayLimits。上下限用十进制字符串。不支持参数子表、容器属性写入和越限覆盖 |
+| /api/PortalMessageCategories | yellowMinRange、yellowMaxRange、categoryNotificationMap | 逐个核实 MessageCategoryLabels 引用。原始数组与 Expanded 为同一集合的两种表示，创建只传原始数组 |
+
+### 使用示例
+
+下列三段均为 **只读预查**，工具名为 `get_catalog_contract`。移除 preflight 可查看整份契约。确认需要实际写入时，调用 `create_catalog_item`，保留 entity，把 preflight 对象改作 fields，移除 operation。写入入口会再次校验并查重。示例中的标签须替换为现场已存在的唯一名称，可同时给出 instanceId。
+
+```json
+{
+  "entity": "UserConstants",
+  "operation": "create",
+  "preflight": {"name": "BatchSize", "dataType": 1, "variableExpression": "42", "variableUsage": 1}
+}
+```
+
+```json
+{
+  "entity": "Computations",
+  "operation": "create",
+  "preflight": {
+    "name": "TotalExample", "resultName": "Total", "resultDataType": 9,
+    "computationExpression": "1 + 2", "decimalScale": 2, "roundingRule": 3,
+    "lowerLimit": "0", "upperLimit": "10", "displayLimits": true
+  }
+}
+```
+
+```json
+{
+  "entity": "PortalMessageCategories",
+  "operation": "create",
+  "preflight": {
+    "name": "QualityInbox", "yellowMinRange": 0, "yellowMaxRange": 2,
+    "categoryNotificationMap": [
+      {"messageCategoryLabel": {"name": "ExistingLabel"}, "notificationTypes": [1],
+       "sequence": 1, "displayInMessageCenter": true, "displayInConcierge": false}
+    ]
+  }
+}
+```
+
+使用 `request_catalog_selection_values` 读取现场枚举，传 entity 和下表中的一个 selection_values_expression，省略 fields 和 maintenance。参数区分大小写。结果中的 Value 为整数。新增枚举值或名称发生变化时停止返回未经核实的映射。
+
+| entity | selection_values_expression | 本轮候选数 |
+|---|---|---|
+| UserConstants | DataType、VariableUsage | 7、4 |
+| Computations | ResultDataType、RoundingRule | 7、3 |
+| PortalMessageCategories | CategoryNotificationMap.NotificationTypes | 5 |
+
+两种数据类型均支持 1 整数、2 浮点、3 定点、4 字符串、6 时间戳、7 布尔、9 十进制。现场候选未包含 5 对象。表达式按文本校验并保存，工具不执行表达式，也不保证 MES 运行时语法或计算结果。门户映射拒绝重复标签、重复通知类型、重复顺序和倒置区间。提交后只返回身份和逐字段核对结果，不回显表达式及完整通知配置。超时或核对不完整时保留 unknown，不自动重发。
+
+### 验收边界
+
+3 个创建入口通过认证 MCP 的只读预查、模拟提交和回读。现场已核实 5 个枚举和一条已有门户分类的 4 条映射。用户常量和计算定义未取到可见样本。未在 MES 创建记录，写权限和实际运行效果未验证。本轮没有开放这三类对象的业务字段更新或删除。
+
+[现场预查结果](modeling-p5-12-review.json) · [复核脚本](../scripts/validate_modeling_p5_12.py) · [创建规则](../tools/catalog_definitions.py) · [模拟验收](../tests/test_modeling_p5_12.py)
+
 ## P5-11 新增 9 条创建路径及写入与文件专项复核（2026-12-14）
 
 ### 本轮实际开发
@@ -47,7 +111,7 @@
 
 [87 项明细](modeling-p5-11-review.csv) · [39 项预查](modeling-p5-11-preflight.csv) · [汇总](modeling-p5-11-summary.json) · [只读复核脚本](../scripts/validate_modeling_p5_11.py) · [模拟测试](../tests/test_modeling_p5_11.py)
 
-后续开发优先补齐尚未覆盖的业务操作。建议 P5-12 从 UserConstants、Computations、PortalMessageCategories 的创建入口入手，分别核对数据类型、表达式和通知区间，补齐字段校验、只读预查、单次提交和回读。SummaryTableDefs 涉及 SQL 和目标表，单独评审。
+后续的 SummaryTableDefs 创建涉及 SQL 和目标表，单独评审。
 
 ## P5-10 上下文依赖型选择值适配（2026-12-14）
 

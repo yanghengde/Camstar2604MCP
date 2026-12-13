@@ -43,12 +43,18 @@ def test_create_then_read_by_name_and_id(io, g):
     body = {'name': 'A', 'description': 'd'}
     if g == 'EMailMessages':
         body.update(sender='sender@example.invalid', subject='Test', message='Body')
+    if g in changes.definitions.ENTITIES:
+        from scripts.validate_modeling_p5_12 import examples
+        body.update(examples({'name': 'Label', 'instanceId': MEMBER})[g])
     if g in changes.LABELS:
         body['labelValue'] = 'label'
     if g == 'PriorityCodes':
         body['relativePriority'] = 0
     after = record(g, **{k[0].upper()+k[1:]: v for k, v in body.items()})
-    get.side_effect = [{'value': []}, {'value': [after]}, after]
+    reads = [{'value': []}, {'value': [after]}, after]
+    if g == changes.definitions.PORTAL:
+        reads.insert(0, record('MessageCategoryLabels', Name='Label', InstanceID=MEMBER))
+    get.side_effect = reads
     result = run(catalog.create_catalog_item(g, body))
     assert result.get('submission_state') == 'acknowledged', result
     assert all(result['field_checks'].values()) and 'hidden' not in str(result)
