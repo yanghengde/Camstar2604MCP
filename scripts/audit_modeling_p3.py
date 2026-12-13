@@ -1,0 +1,314 @@
+"""GET-only Modeling Swagger inventory. Cache endpoint metadata, never bodies or credentials."""
+import argparse
+import asyncio
+from collections import Counter
+import csv
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+import httpx
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.audit_modeling_p0 import index_diff
+from config import CAMSTAR_BASE_URL, CAMSTAR_TRUST_ENV
+from core.http_client import get_headers
+
+DOCS = ROOT / 'docs'
+CACHE = ROOT / 'tmp/mreview/p3.json'
+METHODS = {'get', 'post', 'put', 'patch', 'delete', 'options', 'head', 'trace'}
+
+
+def parse(group, raw):
+    doc = json.loads(raw)
+    ops = []
+    for path, methods in doc['paths'].items():
+        if not re.fullmatch(r'/api/[\w.$/(){}-]+', path):
+            raise ValueError('unexpected path')
+        for method, op in methods.items():
+            if method not in METHODS:
+                continue
+            schema = op.get('requestBody', {}).get('content', {}).get('application/json', {}).get('schema', {})
+            model = schema.get('$ref', '').split('/')[-1]
+            if model and not re.fullmatch(r'[\w.-]+', model):
+                raise ValueError('unexpected schema')
+            ops.append([method.upper(), path, model])
+    if not ops or not any(re.match('/api/' + re.escape(group) + r'($|/|\()', p) for _, p, _ in ops):
+        raise ValueError('missing group')
+    return dict(sha256=hashlib.sha256(raw).hexdigest(), operations=sorted(ops))
+
+
+async def collect(client):
+    index = await client.get('swagger/index.html')
+    index.raise_for_status()
+    groups = index_diff(index, set())['added']
+    limit = asyncio.Semaphore(4)
+
+    async def fetch(group):
+        if not re.fullmatch(r'[a-zA-Z_]\w*', group):
+            raise ValueError('invalid group')
+        for attempt in range(3):
+            try:
+                async with limit:
+                    response = await client.get(f'swagger/{group}/swagger.json')
+                if response.status_code == 200:
+                    return parse(group, response.content)
+                error = str(response.status_code)
+                if response.status_code < 500 and response.status_code != 429:
+                    break
+            except httpx.HTTPError as exc:
+                error = type(exc).__name__
+            except (KeyError, ValueError, TypeError, AttributeError) as exc:
+                return {'error': type(exc).__name__}
+            if attempt < 2:
+                await asyncio.sleep(2 ** attempt)
+        return {'error': error}
+
+    data = await asyncio.gather(*(fetch(g) for g in groups))
+    return dict(checked_at=datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                groups=dict(zip(groups, data)))
+
+
+async def inventory():
+    async with httpx.AsyncClient(base_url=CAMSTAR_BASE_URL.rstrip('/') + '/', headers=get_headers(),
+                                 timeout=20, trust_env=CAMSTAR_TRUST_ENV, verify=False) as client:
+        data = await collect(client)
+    CACHE.parent.mkdir(exist_ok=True, parents=True)
+    CACHE.write_text(json.dumps(data), encoding='utf-8')
+    return data
+
+
+def action_of(group, method, path, native=None):
+    path = path.replace('({key})', '/{key}')
+    root = '/api/' + group
+    if not path.startswith(root):
+        return 'other'
+    suffix = path[len(root):]
+    if group == 'Download' and method == 'GET':
+        if suffix.startswith('/Service/'):
+            return 'service_download'
+        return 'download' if suffix == '/{documentName}/{revision}' else 'download_by_name'
+    if group == 'CreateDocuments' and suffix == '/Service/{serviceName}':
+        return 'service_create'
+    if group == 'Upload' and method == 'POST':
+        return 'upload'
+    if native is None:
+        native = group.endswith('Maint')
+    if native and method == 'POST':
+        for name, action in [('PerformEvent', 'event'), ('AdvancedPerformEvent', 'advanced')]:
+            if suffix in ('/' + name, '/{key}/' + name):
+                return action
+    return {('GET', ''): 'list', ('GET', '/{key}'): 'get', ('GET', '/$count'): 'count',
+            ('POST', '/RequestSelectionValues'): 'selection_values', ('POST', ''): 'create',
+            ('PUT', '/{key}'): 'native_update' if native else 'update',
+            ('PATCH', ''): 'revise', ('DELETE', '/{key}'): 'delete'}.get((method, suffix), 'other')
+
+
+CATALOG = dict(list='list_catalog_items', get='get_catalog_item', count='count_catalog_items',
+               selection_values='request_catalog_selection_values', create='create_catalog_item',
+               update='update_catalog_item', delete='delete_catalog_item', revise='revise_catalog_item')
+FACTORY = dict(list='list_factory_modeling_objects', get='get_factory_modeling_object',
+               count='count_factory_modeling_objects', selection_values='request_factory_modeling_selection_values',
+               create='create_factory_modeling_object', update='update_factory_modeling_object',
+               delete='delete_factory_modeling_object')
+
+
+def choices(schema):
+    values = set(schema.get('enum', []))
+    if 'const' in schema:
+        values.add(schema['const'])
+    for child in schema.get('anyOf', []):
+        values.update(choices(child))
+    return values
+
+
+def load_rows(filename):
+    with (DOCS / filename).open(encoding='utf-8-sig', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+class Mapper:
+    def __init__(self, tools):
+        from tools import catalog_modeling as catalog
+        from tools.production_basics import REASONS
+        from tools.quality import REFERENCES
+        self.catalog = catalog
+        self.reasons = {v: k for k, v in REASONS.items()}
+        self.quality = {v[0]: k for k, v in REFERENCES.items()}
+        self.services = {s: e for e, s in catalog.EntityService.items()}
+        self.tools = {t['function']['name']: t['function']['parameters']['properties'] for t in tools}
+        self.old = {(r['分组'], r['归一化操作']): r for r in load_rows('modeling-operations-review.csv')}
+        self.groups = {r['Swagger分组']: r for r in load_rows('modeling-groups-review.csv')}
+
+    def accepts(self, name, value, key='entity'):
+        return value in choices(self.tools.get(name, {}).get(key, {}))
+
+    def native(self, g, a):
+        if g in self.catalog.READ_ONLY_NATIVE_CONTRACTS and self.accepts('get_catalog_contract', g):
+            return '仅契约', '', 'get_catalog_contract entity=' + g
+        if g in ('OperationMaint', 'SpecMaint'):
+            noun = g[:-5].lower()
+            tool = {'selection_values': f'request_{noun}_maintenance_selection_values',
+                    'native_update': f'update_{noun}_maintenance', 'event': f'perform_{noun}_maintenance_event',
+                    'advanced': f'perform_{noun}_maintenance_advanced_event'}.get(a)
+            if tool:
+                return '原生入口', tool, '专用维护服务'
+        entity = self.services.get(g)
+        if entity:
+            tool = {'native_update': 'update_catalog_maintenance', 'event': 'perform_catalog_maintenance_event',
+                    'advanced': 'perform_catalog_maintenance_event',
+                    'selection_values': 'request_catalog_selection_values'}.get(a)
+            if tool and self.accepts(tool, entity):
+                if a == 'selection_values' and self.selection_blocked(entity, True):
+                    return '受限', '', '维护选择值受限'
+                flag = {'advanced': ',advanced=true', 'selection_values': ',maintenance=true'}.get(a, '')
+                return '原生入口', tool, 'entity=' + entity + flag
+            if self.accepts('get_catalog_contract', entity):
+                return '仅契约', '', 'get_catalog_contract entity=' + entity
+        return self.unresolved(g)
+
+    def selection_blocked(self, entity, native=False):
+        c = self.catalog
+        return (entity in c.IDENTITY_ENTITIES or entity in c.READ_ONLY_NATIVE_CONTRACTS
+                or entity in ('SPCControls', 'SPCConnections') or (native and entity == 'Sites'))
+
+    def unresolved(self, g):
+        hint = self.groups.get(g, {}).get('证据类型')
+        if hint and hint != '未见直接映射':
+            return '待核实', '', '分组线索仅供复核 ' + hint
+        return '未见映射', '', '未匹配当前规则'
+
+    def match(self, g, op, a):
+        old = self.old.get((g, op))
+        if old:
+            if old['主入口']:
+                return '业务入口', old['主入口'], '原逐项评审'
+            return '受限', '', old['评审']
+        if g.endswith('Maint') or a in ('event', 'advanced', 'native_update'):
+            return self.native(g, a)
+        if g == 'NumberingRules' and a in ('get', 'list', 'count'):
+            return '业务入口', {'get': 'get_numbering_rule', 'list': 'list_numbering_rules',
+                              'count': 'get_numbering_rules_count'}[a], '编号规则专用查询'
+        if g in self.catalog.site_policy.DEFECT_CATALOG and a in ('delete', 'revise'):
+            return '受限', '', '原因及组不开放删除和升版'
+        if g in ('SPCControls', 'ProcessObjectTemplates') and a in ('create', 'update', 'delete', 'revise'):
+            return '受限', '', '目录契约标记 write_enabled=false'
+        if g == 'SPCControls' and a in ('get', 'list'):
+            return '受限', '', '质量参考查询返回 supported=false'
+        if (g, a) == ('CreateDocuments', 'create'):
+            return '业务入口', 'create_document_with_file', '文档上传'
+        if a == 'download':
+            return '业务入口', 'download_document_file', '文件下载'
+        if a == 'list' and g in self.reasons and self.accepts('list_production_reasons', self.reasons[g], 'kind'):
+            return '业务入口', 'list_production_reasons', 'kind=' + self.reasons[g]
+        if g in self.quality:
+            kind = self.quality[g]
+            if a in ('list', 'get'):
+                tool = 'list_quality_references' if a == 'list' else 'get_quality_reference_details'
+                if self.accepts(tool, kind, 'kind'):
+                    return '业务入口', tool, 'kind=' + kind
+            if g in ('SampleTests', 'SampleDataPoints', 'SamplingPlans') and a in ('create', 'update', 'revise'):
+                return '业务入口', 'prepare_inspection_definition execute_quality_transaction', 'definition_kind=' + kind
+            if g in ('AQLLevels', 'InspectionLevels') and a in ('create', 'update'):
+                return '业务入口', 'prepare_sampling_reference_definition execute_quality_transaction', 'reference_kind=' + kind
+        for table in (FACTORY, CATALOG):
+            name = table.get(a)
+            if not name or not self.accepts(name, g):
+                continue
+            if table is CATALOG:
+                c = self.catalog
+                if a == 'selection_values' and self.selection_blocked(g):
+                    return '受限', '', '目录选择值被显式拒绝'
+                if a in ('create', 'update', 'delete') and g not in c.IDENTITY_ENTITIES | c.WRITABLE_CATALOG_ENTITIES:
+                    return '受限', '', '目录未开放写入'
+                try:
+                    if c._route(g, a) != tuple(op.split(' ', 1)):
+                        return self.unresolved(g)
+                except (KeyError, ValueError):
+                    return self.unresolved(g)
+            return '参数匹配', name, 'entity=' + g
+        return self.unresolved(g)  # no verified route
+
+
+ENTRY = ('业务入口', '原生入口', '参数匹配')
+OTHER = ('仅契约', '受限', '待核实', '未见映射')
+COLUMNS = ['分组', '类别', 'HTTP', '原始路径', '归一化操作', '动作', '请求模型', '判定', '工具', '依据', '默认隐藏工具']
+
+
+def evaluate(data, mapper, hidden):
+    matrix, groups, todo = [], [], []
+    statuses, raw, actions = Counter(), Counter(), Counter()
+    for group, item in sorted(data['groups'].items()):
+        native = any(p.endswith('/PerformEvent') for _, p, _ in item.get('operations', []))
+        family = ('未知' if 'error' in item else '维护服务' if native else
+                  '文件' if group in ('Download', 'Upload', 'CreateDocuments') else '实体')
+        result = {}
+        for method, path, model in item.get('operations', []):
+            op = method + ' ' + path.replace('({key})', '/{key}')
+            action = action_of(group, method, path, native)
+            status, names, evidence = mapper.match(group, op, action)
+            if names and not set(names.split()) <= mapper.tools.keys():
+                status, names, evidence = '待核实', '', '注册缺失 ' + names
+            private = ' '.join(n for n in names.split() if n in hidden)
+            matrix.append([group, family, method, path, op, action, model, status, names, evidence, private])
+            raw[status] += 1
+            if op not in result:
+                result[op] = status
+                statuses[status] += 1
+                actions[action] += 1
+                if status in OTHER:
+                    todo.append([group, family, op, action, status, evidence])
+        counts = Counter(result.values())
+        groups.append([group, family, item.get('error', '200'), len(item.get('operations', [])), len(result),
+                       *(counts[k] for k in ENTRY + OTHER), item.get('sha256', '')])
+    errors = {g: v['error'] for g, v in data['groups'].items() if 'error' in v}
+    old = set(mapper.groups)
+    live = set(data['groups'])
+    summary = dict(checked_at=data['checked_at'], groups=len(groups), contracts=len(groups)-len(errors),
+                   errors=errors, added=sorted(live-old), removed=sorted(old-live),
+                   registered_all=len(mapper.tools), referenced_tools=len({n for r in matrix for n in r[8].split()}),
+                   raw_operations=len(matrix), raw_status=dict(raw), normalized_operations=sum(statuses.values()),
+                   normalized_status=dict(statuses), actions=dict(actions), review_rows=len(todo))
+    summary['families'] = {}
+    for family in sorted({row[1] for row in groups}):
+        rows = [row for row in groups if row[1] == family]
+        summary['families'][family] = dict(
+            groups=len(rows), normalized=sum(r[4] for r in rows),
+            status={key: sum(r[i] for r in rows) for i, key in enumerate(ENTRY + OTHER, 5)},
+            unmapped_groups=[r[0] for r in rows if r[4] and r[4] == r[-2]])
+    return summary, groups, matrix, todo
+
+
+def write_csv(filename, header, data):
+    with (DOCS / filename).open('w', encoding='utf-8-sig', newline='') as f:
+        writer = csv.writer(f, lineterminator='\n')
+        writer.writerow(header)
+        writer.writerows(data)
+
+
+async def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--cached', action='store_true', help='Reuse local endpoint inventory without network calls')
+    args = parser.parse_args()
+    data = json.loads(CACHE.read_text(encoding='utf-8')) if args.cached else await inventory()
+    from agent.llm_client import register_tools
+    from core.tool_catalog import TOOL_POLICIES
+    mapper = Mapper(await register_tools())
+    hidden = {n for n, policy in TOOL_POLICIES.items() if not policy.default_visible}
+    summary, groups, matrix, todo = evaluate(data, mapper, hidden)
+    write_csv('modeling-p3-groups.csv', ['分组', '类别', '契约状态', '原始操作', '归一操作',
+                                       *ENTRY, *OTHER, 'SHA256'], groups)
+    write_csv('modeling-p3-operations.csv', COLUMNS, matrix)
+    write_csv('modeling-p3-review.csv', ['分组', '类别', '归一化操作', '动作', '判定', '依据'], todo)
+    output = json.dumps(summary, ensure_ascii=False, indent=2)
+    (DOCS / 'modeling-p3-summary.json').write_text(output + '\n', encoding='utf-8')
+    print(output)
+    return int(bool(summary['errors']))
+
+
+if __name__ == '__main__':
+    sys.exit(asyncio.run(main()))
