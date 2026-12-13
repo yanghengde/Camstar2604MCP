@@ -114,14 +114,20 @@ async def list_factory_modeling_objects(
 @mcp.tool
 async def get_factory_modeling_object(
     entity: FactoryEntity, name: str = '', instance_id: str | None = None,
-    view: Literal['details', 'shift_window', 'where_used'] = 'details',
+    view: Literal['details', 'shift_window', 'where_used', 'change_package_impact'] = 'details',
     shift_start: str = '', shift_end: str = '',
 ) -> str:
-    """只读工厂建模详情。where_used 按字段统计直接引用行，资源组反查用 get_resource_group_details。MfgCalendars 的 shift_window 视图需要同一 UTC 偏移的 ISO 时间 shift_start、shift_end，按开始时间左闭右开筛选，另列跨界排班、重叠和关联工厂。"""
+    """只读工厂建模详情。change_package_impact 统计变更包明细与锁记录。where_used 按字段统计直接引用行，资源组反查用 get_resource_group_details。MfgCalendars 的 shift_window 视图需要同一 UTC 偏移的 ISO 时间 shift_start、shift_end，按开始时间左闭右开筛选，另列跨界排班、重叠和关联工厂。"""
     try:
         _entity_path(entity)
         if instance_id is not None:
             _check_instance_id(instance_id)
+        if view == 'change_package_impact':
+            from tools import catalog_write_checks
+            if shift_start or shift_end:
+                raise ValueError('变更包预查不接受班次窗口。')
+            return raw_json(await catalog_write_checks.package_impact(
+                entity, lambda: get_factory_modeling_object(entity, name, instance_id)))
         if view == 'where_used':
             from tools import modeling_usage
             if entity not in modeling_usage.FACTORY:

@@ -131,6 +131,11 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
                      'get_quality_reference_details'):
             usage_view = listed_tools[name]['properties']['view']
             assert usage_view['default'] == 'details' and 'where_used' in usage_view['enum']
+        assert 'copy_preview' in listed_tools['get_catalog_item']['properties']['view']['enum']
+        for name in ('get_catalog_item', 'get_factory_modeling_object'):
+            assert 'change_package_impact' in listed_tools[name]['properties']['view']['enum']
+        assert 'copy_from' in listed_tools['create_catalog_item']['properties']
+        assert 'copy_from' not in listed_tools['create_catalog_item'].get('required', [])
         calendar_view = listed_tools['get_factory_modeling_object']['properties']['view']
         assert calendar_view['default'] == 'details' and 'shift_window' in calendar_view['enum']
         assert "'ReleaseReasons'" in str(listed_tools["count_catalog_items"]["properties"]["entity"])

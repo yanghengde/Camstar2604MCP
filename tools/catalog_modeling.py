@@ -8,7 +8,7 @@ from core.catalog_reads import (ReadEntity, PROJECTED, ReasonMaintenance, REASON
 from core.http_client import request
 from core import maintenance_catalog as review
 from core.modeling_payload import normalize_modeling_payload
-from tools import catalog_changes, catalog_deletion, catalog_reads, mcp, modeling_maintenance as native
+from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business
 from tools import change_management as change
 from tools import equipment_status_catalog as equipment_status
@@ -2154,15 +2154,13 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                                                   ca_variable=facility.SITE_CA_VARIABLE)
     elif password_secret is not None:
         response = await spc.submit_with_password(method, path, body, password_secret)
-    elif entity in PROJECTED:
+    else:
         try:
             response = await request(method, path, body=body, response_formatter=raw_json)
         except (OSError, ValueError, TypeError):
             response = '❌'
         if not isinstance(response, str):
             response = '❌'
-    else:
-        response = await request(method, path, body=body, response_formatter=raw_json)
     result = {'entity': entity, 'instance_id': instance_id, 'route': path, 'mes_response': response}
     if entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites') or entity in PROJECTED:
         result.pop('mes_response')
@@ -2178,8 +2176,9 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
     acknowledged = response.startswith(f'✅ {method} succeeded (HTTP ') or (
         isinstance(data, dict) and not (data.get('error') or data.get('ErrorCode'))
     )
-    if entity in PROJECTED and isinstance(data, dict) and any(
-            k.casefold() in ('error', 'errorcode') for k in data):
+    if isinstance(data, dict) and any(
+            (k.casefold() in ('error', 'errorcode') and (entity in PROJECTED or v))
+            or (k.casefold() in ('ok', 'success') and v is False) for k, v in data.items()):
         acknowledged = False
     result['submission_state'] = 'acknowledged' if acknowledged else 'unknown'
     if not acknowledged:
@@ -2249,7 +2248,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                     )
                     if not result['notification_readback_complete']:
                         result['readback_required'] = True
-    except (ValueError, KeyError, TypeError) as exc:
+    except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
         result['readback_error'] = str(exc)
         result['readback_required'] = True
     if entity in PROJECTED and result.get('readback_required'):
@@ -2308,11 +2307,20 @@ async def list_catalog_items(
 async def get_catalog_item(
     entity: DetailEntity | ReadEntity, name: str = '', revision: str | None = None, instance_id: str | None = None,
     include_details: bool = False, detail_fields: list[str] | None = None,
-    view: Literal['details', 'deletion_impact', 'where_used'] = 'details',
+    view: Literal['details', 'deletion_impact', 'where_used', 'copy_preview', 'change_package_impact'] = 'details',
 ) -> str:
-    """读取目录实体详情。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。deletion_impact 只读检查支持的非版本目录引用，不执行删除。"""
+    """读取目录实体详情。copy_preview 预览可复制的基础字段，change_package_impact 统计变更包明细与锁记录。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。deletion_impact 只读检查支持的非版本目录引用，不执行删除。"""
     try:
         _route(entity, 'get')
+        if view in ('copy_preview', 'change_package_impact'):
+            if include_details or detail_fields is not None:
+                raise ValueError('预查不能同时展开明细。')
+            if view == 'copy_preview':
+                if revision is not None:
+                    raise ValueError('基础字段复制不接受版本。')
+                return raw_json(await write_checks.copy_preview(entity, name, instance_id))
+            return raw_json(await write_checks.package_impact(
+                entity, lambda: get_catalog_item(entity, name, revision, instance_id)))
         if view == 'where_used':
             from tools import modeling_usage
             if entity not in modeling_usage.CATALOG:
@@ -2421,6 +2429,7 @@ async def get_catalog_contract(
                                  'support_note': catalog_deletion.REVISION_LIMITS[entity]})
             return raw_json({'method': method, 'path': path, 'parameters': op.get('parameters', []),
                              'schema': schemas[schema_name] if schema_name else schema,
+                             'copy_preview_supported': operation == 'create' and entity in write_checks.COPYABLE,
                              **catalog_changes.scope(entity, method, schema)})
         if entity in review.REVIEW_SERVICES:
             if not maintenance or operation not in native.ROUTES:
@@ -2664,9 +2673,14 @@ async def request_catalog_selection_values(
 
 
 @mcp.tool
-async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Create, fields: dict, password_secret: str | None = None) -> str:
-    """按现场契约创建目录实体。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
+async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Create, fields: dict,
+                              password_secret: str | None = None, copy_from: dict | None = None) -> str:
+    """按现场契约创建目录实体。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
     try:
+        if copy_from is not None:
+            if password_secret is not None or entity not in write_checks.COPYABLE:
+                raise ValueError('此操作不能使用基础字段复制。')
+            fields = await write_checks.copy_payload(entity, fields, copy_from)
         if entity in IDENTITY_ENTITIES:
             _identity_fields(entity, fields, creating=True)
         else:
@@ -2681,6 +2695,12 @@ async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Cr
         if await _find(entity, name):
             raise ValueError('目标名称已存在，请查询现有对象或使用显式升版。')
         method, path, _, _ = contract
+        if copy_from is not None:
+            fresh = await write_checks.copy_payload(entity, {'name': name}, copy_from)
+            if body != fresh:
+                raise ValueError('源字段或契约发生变化。')
+            raw = await _submit(entity, method, path, body, name=name)
+            return raw_json(write_checks.copy_result(raw, copy_from, body))
         if entity in IDENTITY_ENTITIES:
             await _check_personnel_references(entity, body)
             return await _submit_managed(entity, method, path, body, {'Name': name})
@@ -2776,11 +2796,13 @@ async def revise_catalog_item(
     entity: RevisionEntity, action: Literal['create_revision', 'set_current'], name: str, revision: str,
     instance_id: str, expected_revision: str, fields: dict | None = None,
 ) -> str:
-    """显式创建后续版本或设为 ROR。创建时 instance_id 指当前源 ROR，fields 指新区明确配置。切换时 ID 和版本指现有目标。"""
+    """显式创建后续版本或设为 ROR。创建时 instance_id 指当前源 ROR，fields 指新版本明确配置。用 revision_verified 核实回读身份和当前版本。切换时 ID 和版本指现有目标。"""
     try:
         revision = _nonempty(revision, 'revision')
         if entity in PROJECTED:
             raise ValueError(catalog_deletion.REVISION_LIMITS.get(entity, '该目录不支持升版或切换 ROR。'))
+        if action not in ('create_revision', 'set_current') or entity not in get_args(RevisionEntity):
+            raise ValueError('未开放的版本操作或实体。')
         target = await _target(entity, instance_id, name, expected_revision)
         if action == 'create_revision':
             if target.get('IsRevOfRcd') is not True or revision.casefold() == expected_revision.casefold():
@@ -2799,15 +2821,19 @@ async def revise_catalog_item(
             if await _find(entity, name, revision):
                 raise ValueError('目标版本已存在。')
             method, path, _, _ = contract
-            return await _submit(entity, method, path, body, name=name, revision=revision)
+            raw = await _submit(entity, method, path, body, name=name, revision=revision)
+            return raw_json(await write_checks.revision_result(raw, entity, action, target, name, revision))
         if expected_revision != revision or fields is not None:
             raise ValueError('切换 ROR 时版本须与目标实例一致，fields 应省略。')
         if target.get('IsRevOfRcd') is True:
             return raw_json({'submission_state': 'not_needed', 'readback': target})
+        if target.get('IsRevOfRcd') is not False:
+            raise ValueError('目标当前版本状态不明确。')
         contract = await _contract(entity, 'update')
         body = _body(entity, {'isRevOfRcd': True}, contract, require_fields=True)
         method, path, _, _ = contract
-        return await _submit(entity, method, path.format(key=instance_id), body, instance_id=instance_id, revision=revision)
+        raw = await _submit(entity, method, path.format(key=instance_id), body, instance_id=instance_id, revision=revision)
+        return raw_json(await write_checks.revision_result(raw, entity, action, target, name, revision))
     except (ValueError, KeyError, TypeError) as exc:
         return _error(exc)
 

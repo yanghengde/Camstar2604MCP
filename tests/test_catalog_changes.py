@@ -143,3 +143,85 @@ def test_spc_chart_group_members_read_only(io):
     assert view['data']['Entries'] == [] and view['data']['ResolvedEntries'] == [member]
     assert 'error' in run(catalog.update_catalog_item(g, ID, 'A', {'description': 'new'}))
     submit.assert_not_awaited()
+
+
+@pytest.fixture
+def packages(monkeypatch):
+    from tools import catalog_write_checks
+    rows = AsyncMock(return_value=[{'PackageRows': '0', 'LockRows': 0}])
+    monkeypatch.setattr(catalog_write_checks, 'query_rows', rows)
+    return rows
+
+
+@pytest.mark.parametrize('g', sorted(catalog.write_checks.COPYABLE))
+def test_copy_reviewed_fields_once(io, packages, g):
+    get, submit = io
+    source = record(g, Description='D', Notes='N', RelativePriority=0, Private='hidden')
+    target = dict(source, InstanceID=MEMBER, Name='B')
+    get.side_effect = [source, source, {'value': []}, source, {'value': [target]}, target]
+    preview = run(catalog.get_catalog_item(g, instance_id=ID, view='copy_preview'))
+    assert preview['has_values'] and 'hidden' not in str(preview)
+    result = run(catalog.create_catalog_item(g, {'name': 'B'}, copy_from=preview['copy_from']))
+    assert result['copy_verified'] and result['instance_id'] == MEMBER
+    submit.assert_awaited_once()
+    expected = {'name': 'B', 'description': 'D', 'notes': 'N'}
+    if g == 'PriorityCodes':
+        expected['relativePriority'] = 0
+    assert submit.await_args.kwargs['body'] == expected
+    assert submit.await_args.args == ('POST', f'/api/{g}')
+    assert packages.await_count == 3
+
+
+def test_copy_rejects_stale_or_protected_source(io, packages):
+    get, submit = io
+    g = 'Occupations'
+    src = record(g, Description='a')
+    get.return_value = src
+    proof = run(catalog.get_catalog_item(g, instance_id=ID, view='copy_preview'))['copy_from']
+
+    def copy(fields=None):
+        return run(catalog.create_catalog_item(g, fields or {'name': 'B'}, copy_from=proof))
+
+    assert 'error' in copy({'name': 'a'})
+    assert 'error' in copy({'name': 'B', 'description': 'replace'})
+    for patch in [{'InstanceLocked': True}, {'IsFrozen': True}, {'Description': 'changed'}, {'Description': ''}]:
+        get.return_value = {**src, **patch}
+        assert 'error' in copy()
+    get.return_value = src
+    for rows in ([], [{'PackageRows': 1, 'LockRows': 0}], [{'PackageRows': 0, 'LockRows': 1}]):
+        packages.return_value = rows
+        assert 'error' in copy()
+    packages.return_value = [{'PackageRows': 0, 'LockRows': 0}]
+    get.side_effect = [src, {'value': []}, {**src, 'Notes': 'changed'}]
+    assert 'error' in copy()
+    submit.assert_not_awaited()
+
+
+@pytest.mark.parametrize('reply', ['❌ HTTP 500 Error', '{"ok":false}', OSError('lost'), '{"ok":true}'])
+def test_copy_unverified_no_retry(io, packages, reply):
+    get, submit = io
+    src = record('Occupations', Description='a')
+    wrong = dict(src, Name='B')
+    get.side_effect = [src, src, {'value': []}, src, {'value': [wrong]}, wrong]
+    proof = run(catalog.get_catalog_item('Occupations', instance_id=ID, view='copy_preview'))['copy_from']
+    submit.side_effect = [reply]
+    result = run(catalog.create_catalog_item('Occupations', {'name': 'B'}, copy_from=proof))
+    assert not result['copy_verified'] and result['submission_state'] == 'unknown' and result['readback_required']
+    submit.assert_awaited_once()
+
+
+def test_package_counts_are_stable_or_unknown(io, packages):
+    get, submit = io
+    get.return_value = record('Occupations')
+    links = [{'PackageRows': 1, 'LockRows': '0'}]
+    packages.return_value = links
+
+    def check():
+        return run(catalog.get_catalog_item('Occupations', instance_id=ID, view='change_package_impact'))
+
+    assert check()['counts'] == {'PackageRows': 1, 'LockRows': 0}
+    for last in ([], [{'PackageRows': -1, 'LockRows': 0}], ValueError('secret'), [{'PackageRows': 2, 'LockRows': 0}]):
+        packages.side_effect = [links, last]
+        result = check()
+        assert result['status'] == 'unknown' and 'counts' not in result and 'secret' not in str(result)
+    submit.assert_not_awaited()

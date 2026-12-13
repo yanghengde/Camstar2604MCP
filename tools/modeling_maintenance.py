@@ -119,6 +119,32 @@ def _error(error):
     return raw_json({'submission_state': 'not_submitted', 'error': str(error)})
 
 
+def _package_action(body):
+    if not body:
+        return False
+    for key in ('event', 'firstEvent', 'secondEvent'):
+        event = body.get(key) or {}
+        if str(event.get('eventName', '')).casefold() in ('assignchangepackage', 'removechangepackages'):
+            return True
+    return any(isinstance(ctx, dict) and any(k in ctx for k in (
+        'changePackageToAssign', 'changePackagesToRemove', 'changePackagesToRemove-Expanded'))
+        for ctx in (body, body.get('data'), body.get('beforeEventData'), body.get('afterEventData')))
+
+
+def _acknowledged(response, method):
+    if not isinstance(response, str):
+        return False
+    if response.startswith(f'✅ {method} succeeded (HTTP '):
+        return True
+    try:
+        data = json.loads(response)
+    except ValueError:
+        return False
+    return (isinstance(data, dict) and bool(data)
+            and not any(k.casefold() in ('error', 'errorcode') or
+                        (k.casefold() in ('ok', 'success') and v is False) for k, v in data.items()))
+
+
 async def invoke(service, operation, payload, instance_id=None, expected_name=None, expected_revision=None,
                  key_format='path', selection_values_expression=None):
     try:
@@ -147,6 +173,12 @@ async def invoke(service, operation, payload, instance_id=None, expected_name=No
                        for p in op.get('parameters', [])):
                 raise ValueError('现场契约未声明选择值表达式参数。')
             params = {'selectionValuesExpression': selection_values_expression}
+        package = operation != 'selection_values' and _package_action(body)
+        if package:
+            from tools.catalog_write_checks import package_counts
+            if target is None:
+                raise ValueError('变更包操作需要明确目标实例。')
+            before = await package_counts(instance_id)
         path = template
         if instance_id is not None:
             key = f"'{instance_id}'" if key_format == 'odata' else instance_id
@@ -154,17 +186,25 @@ async def invoke(service, operation, payload, instance_id=None, expected_name=No
     except (ValueError, KeyError, TypeError) as exc:
         return _error(exc)
 
-    response = await request(method, path, body=body, params=params, response_formatter=raw_json)
     if operation == 'selection_values':
-        return response
-    result = {'route': path, f'{service.result_prefix}_instance_id': instance_id, 'mes_response': response}
-    if target is not None and not response.startswith(('❌', 'Error')):
-        try:
-            result[f'{service.result_prefix}_after'] = await ReadContext(1).resolve(
-                service.entity, {'InstanceID': instance_id}, revisioned=service.revisioned,
-            )
-        except ValueError as exc:
-            result['readback_error'] = str(exc)
+        return await request(method, path, body=body, params=params, response_formatter=raw_json)
+    result = {'route': path, f'{service.result_prefix}_instance_id': instance_id,
+              'submission_state': 'unknown', 'effect_verified': False, 'readback_required': True,
+              'note': '回执和对象回读不证明事件效果，须核对原事务与审计记录，不能自动重发。'}
+    if package:
+        result['package_before'] = before
+    try:
+        response = await request(method, path, body=body, params=params, response_formatter=raw_json)
+        result['mes_response'] = response
+        if _acknowledged(response, method):
+            result['submission_state'] = 'acknowledged'
+            if target is not None:
+                result[f'{service.result_prefix}_after'] = await ReadContext(1).resolve(
+                    service.entity, ref, revisioned=service.revisioned)
+                if package:
+                    result['package_after'] = await package_counts(instance_id)
+    except (OSError, ValueError, KeyError, TypeError):
+        result.update(submission_state='unknown', readback_error='未能确认提交回执或原目标回读。')
     return raw_json(result)
 
 

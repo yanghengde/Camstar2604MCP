@@ -1,5 +1,34 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P3-6 基础字段复制、版本回读与变更包检查（2026-12-13）
+
+**299 份维护服务 Swagger 已逐组检查。** 295 份声明 NewCopy、SaveAs、ExecuteAddRev、变更包关联与移除、冻结与解冻，同时包含变更包、数据版本和电子签名要求字段。只有 47 份声明 NewRev、NewRevCopy 和 SaveAsRev。按 ObjectChanges 目标类型与实际实体 PATCH 路由核对，未将 ExecuteAddRev 单独计为版本能力。
+
+[逐服务写入核对表](modeling-p3-6-maintenance.csv) · [11 类复制范围与预览抽查](modeling-p3-6-copy.csv) · [写入核对实现](../tools/catalog_write_checks.py) · [只读复验脚本](../scripts/validate_modeling_p3_6.py) · [回归测试](../tests/test_catalog_write_checks.py)
+
+### 基础字段复制
+
+1. 用 `get_catalog_contract(entity="Occupations", operation="create")` 确认 write_enabled 和 copy_preview_supported。再按实际来源调用 `get_catalog_item(entity="Occupations", instance_id="<源实例ID>", view="copy_preview")`，检查 copy_fields 和 has_values。
+2. 支持职业、评论类型、优先级代码、CAR 严重程度、KPI 类型与时间段、日志条目类型、Bonus、Buy、Rollup 和 Sell 原因。仅复制非空描述、备注及优先级代码的 relativePriority。集合、权限、版本、变更包和历史不随新记录创建。
+3. 明确新名称并按原创建策略确认后，调用 `create_catalog_item(entity="Occupations", fields={"name":"<新名称>"}, copy_from=<预览返回的copy_from对象>)`。工具按 ID 与原名称重读来源，比较预览摘要、冻结、锁定和包关联，检查重名后再次核对来源，只提交一次普通实体 POST。摘要用于识别字段变化，不代表用户授权。
+4. 仅当回执、目标新 ID、名称与全部复制字段一致时返回 `copy_verified=true`。源数据为空、变动、受保护或查询不完整时不复制。读取与写入之间没有事务快照保证。
+
+### 版本与变更包
+
+| 范围 | 处理方式 |
+|---|---|
+| 34 个目录版本对象 | 沿用 revise_catalog_item。create_revision 创建明确配置的新版本，复核新 ID、版本及原 ROR 保持。set_current 复核原目标 ID、版本和 ROR 唯一定位。检查 revision_verified，已是 ROR 时返回 not_needed。 |
+| 7 个专用版本对象 | 标准 BOM、Spec、3 类抽检定义和 2 类采集定义沿用原准备与执行流程。 |
+| 6 个受限目标 | Bills、DataCollectionDefs、MaintenanceReqs、ProcessLists、RevisionedObjectEntitySubEntities、isImages 保留既有限制。 |
+| 变更包预查 | get_catalog_item 和 get_factory_modeling_object 使用 `view="change_package_impact"`。两次核对详情身份及 CPModelingInstance 和 ModelingInstanceLock 的行数。零记录仅代表所查实例在检查范围内未发现明细或锁。 |
+| 已有原生维护更新和事件 | 变更包关联或移除需明确实例，提交前检查关联与锁计数，获得回执后按原身份回读并附计数。计数变化不能证明确切的包归属、审批或签名结果。effect_verified=false 时需另核实原事务与审计记录。 |
+
+本轮沿用 398 个 MCP Tools 和现有确认策略。未新增原生复制、批量变更、冻结解冻或审批入口。组合能力未增加归一化路径数，入口匹配率仍为 57.5%。提交超时、回执不明或版本与复制结果无法核实时，按原目标取证，禁止自动重发。
+
+### 现场验证边界
+
+运行 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p3_6.py` 可复查契约和基础字段预览。脚本仅执行 Swagger、Modeling 查询与固定的只读计数，报表不保留业务行。11 类创建契约均通过字段核对。10 类无可见样本，CommentTypes 抽取的记录无可复制字段。认证 MCP 已验证工厂和评论类型的包关联预查。现场 CPModelingInstance 无可见记录。所有写入与故障用模拟响应验证，未在 MES 创建、升版、切换 ROR、关联或移除变更包。真实权限、签名与持久化效果仍需隔离环境验收。
+
 ## P3-5 直接引用反查（2026-12-13）
 
 **4 个现有工具新增 `view="where_used"`，支持 24 类对象、69 个固定引用字段。** 通过 Modeling 确认身份，再用 Query/AdHoc 只读统计直接关联行。未新增工具名，未调用维护事件或写入 MES。该组合查询没有新增 Swagger 路径映射，全量入口匹配率仍为 57.5%。
@@ -218,7 +247,7 @@ get_catalog_item(entity="Bills", name="示例清单", revision="1")
 3. **P3-3** 已完成 1,673 项参数匹配的查询抽查或写入契约核对。继续跟踪 200 项未核实查询、59 项专用参数及现场写入验收。
 4. **P3-4** 已复核 107 组服务，88 个原生候选查询可调用，其余 554 项可查契约。
 5. **P3-5** 已核对维护服务与目标类型的事件声明并接入 24 类对象的直接引用反查。仍有 4 类缺少可见样本。
-6. **P3-6** 按独立业务效果评估复制、版本管理和专用写入，核实目标身份、授权、确认、审计及回读，沿用已有业务入口。
+6. **P3-6** 已实现基础字段复制预览及受控创建、版本回读和变更包检查。后续用隔离样本验收复制、ROR、实际包归属、授权与审计，继续单列 Upload。
 
 在仓库根目录运行 `venv/Scripts/python.exe scripts/audit_modeling_p3.py`。脚本只 GET 索引和各组 Swagger，缓存方法、路径、请求模型名称和哈希。追加 `--cached` 可使用本地 `tmp/mreview/p3.json` 重算。契约拉取失败时分组表记录错误并返回非零退出码，失败组不计作零缺口。重新生成后运行 `venv/Scripts/python.exe -m pytest -q tests/test_audit_modeling_p3.py` 检查统计一致性。
 

@@ -1,0 +1,12 @@
+﻿实体,可复制字段,包关联预查,复制预览
+BonusReasons,description notes,无可见样本,无可见样本
+BuyReasons,description notes,无可见样本,无可见样本
+CARSeverities,description notes,无可见样本,无可见样本
+CommentTypes,description notes,no_findings_in_scope,无可复制字段
+KPITimeframes,description notes,无可见样本,无可见样本
+KPITypes,description notes,无可见样本,无可见样本
+LogEntryTypes,description notes,无可见样本,无可见样本
+Occupations,description notes,无可见样本,无可见样本
+PriorityCodes,description notes relativePriority,无可见样本,无可见样本
+RollupReasons,description notes,无可见样本,无可见样本
+SellReasons,description notes,无可见样本,无可见样本
