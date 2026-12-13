@@ -381,6 +381,8 @@ def _native_service(entity):
 
 
 def _error(exc):
+    if isinstance(exc, write_checks.Blocked):
+        return raw_json({'submission_state': 'not_submitted', 'error_code': exc.code, 'error': str(exc)})
     return raw_json({'submission_state': 'not_submitted', 'error': str(exc)})
 
 
@@ -409,6 +411,8 @@ async def _identity_record(entity, ref, fields, collections=()):
         data = await ctx.get(entity, instance_id, params)
     if not isinstance(data, dict):
         raise ValueError('目录项响应须为对象。')
+    if entity == 'RolePermissionses' and _has_next_link(data):
+        raise write_checks.Blocked('incomplete', '角色权限明细分页不完整。')
     actual_id = identifier(data.get('InstanceID'))
     if (not data.get('Name') or ref.get('Name', data['Name']) != data['Name']
             or instance_id is not None and actual_id != instance_id or not set(fields) <= data.keys()):
@@ -461,7 +465,16 @@ async def _managed_target(entity, instance_id, expected_name, expected_revision,
     if expected_revision is not None:
         raise ValueError('该管理资料按名称管理。')
     target = {'InstanceID': identifier(instance_id), 'Name': _nonempty(expected_name, 'expected_name')}
-    before = await _identity_record(entity, target, (*IDENTITY_FIELDS, 'IsFrozen', 'InstanceLocked', *fields), collections)
+    if entity == 'RolePermissionses':
+        catalog_reads.instance(instance_id)
+    try:
+        before = await _identity_record(entity, target, (*IDENTITY_FIELDS, 'IsFrozen', 'InstanceLocked', *fields), collections)
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        if entity == 'RolePermissionses':
+            raise write_checks.read_failure(entity, exc) from None
+        raise
+    if entity == 'RolePermissionses':
+        write_checks.check_state(entity, before)
     if before['IsFrozen'] is not False or before['InstanceLocked'] is not False:
         raise ValueError('该对象已冻结、锁定或状态未知。')
     return before
@@ -483,6 +496,8 @@ async def _update_identity_item(entity, instance_id, expected_name, fields, expe
     edited = tuple(field for key, field in IDENTITY_COLLECTIONS.get(entity, {}).items()
                    if any((item.get('listItemAction') or 'change') != 'add'
                           for item in body.get(key + '-Expanded') or ()))
+    if entity == 'RolePermissionses':
+        edited = collections
     before = await _managed_target(entity, instance_id, expected_name, expected_revision, changes, edited)
     if entity == 'ShopFloorSettingses':
         await _check_foundation_references(entity, body)
@@ -499,16 +514,25 @@ async def _update_identity_item(entity, instance_id, expected_name, fields, expe
 
 async def _submit_managed(entity, method, path, body, target, *, targets=None):
     changes, collections = _managed_write_fields(entity, body)
-    response = await request(method, path, body=body, response_formatter=raw_json)
     outcome = {'entity': entity, 'instance_id': target.get('InstanceID'), 'route': path,
                'submission_state': 'unknown', 'verified': False}
-    if response.startswith(('❌', 'Error')):
+    try:
+        response = await request(method, path, body=body, response_formatter=raw_json)
+    except (OSError, ValueError, TypeError):
+        response = None
+    if not isinstance(response, str) or response.startswith(('❌', 'Error')):
         return raw_json({**outcome, 'readback_required': True})
     try:
         after = await _identity_record(entity, target, (*IDENTITY_FIELDS, *changes), collections)
+        if entity == 'RolePermissionses' and 'InstanceID' not in target:
+            # A collection match alone does not establish that the keyed detail is readable.
+            after = await _identity_record(entity, {**target, 'InstanceID': catalog_reads.instance(after['InstanceID'])},
+                                           (*IDENTITY_FIELDS, *changes), collections)
         checks = {key: _catalog_value_matches(after[key], value) for key, value in changes.items()}
         ack = response.startswith(f'✅ {method} succeeded (HTTP ')
-        if not ack:
+        if entity == 'RolePermissionses':
+            ack = native._acknowledged(response, method)
+        elif not ack:
             envelope = json.loads(response)
             ack = isinstance(envelope, dict) and not (envelope.get('error') or envelope.get('ErrorCode'))
         outcome.update(instance_id=after['InstanceID'], readback=after, field_checks=checks,
@@ -522,8 +546,10 @@ async def _submit_managed(entity, method, path, body, target, *, targets=None):
                            and all(verified_collections.get(field) is True for field in collections))
         if not outcome['verified']:
             outcome['readback_required'] = True
-    except (ValueError, KeyError, TypeError, AttributeError):
+    except (ValueError, KeyError, TypeError, AttributeError, OSError):
         outcome['readback_required'] = True
+    if entity == 'RolePermissionses' and not outcome['verified']:
+        outcome.update(submission_state='unknown', readback_required=True)
     return raw_json(outcome)
 
 
@@ -1976,7 +2002,9 @@ async def _find(entity, name, revision=None):
         params['$select'] = ','.join(IDENTITY_FIELDS)
     try:
         result = await ReadContext(1).get(entity, params=params)
-    except ValueError:
+    except (ValueError, OSError, TypeError, KeyError) as exc:
+        if entity in write_checks.PREFLIGHT:
+            raise write_checks.read_failure(entity, exc) from None
         if entity in ('SPCConnections', 'Sites'):
             raise ValueError(f'未能核实 {entity} 目录中的同名对象。') from None
         raise
@@ -2039,12 +2067,21 @@ async def _read_update_record(ctx, entity, ref):
 
 async def _target(entity, instance_id, name, revision):
     ref = {'InstanceID': identifier(instance_id), 'Name': _nonempty(name, 'expected_name')}
+    if entity in write_checks.PREFLIGHT:
+        catalog_reads.instance(instance_id)
     if entity in REVISIONED:
         ref['Revision'] = _nonempty(revision, 'expected_revision')
-    elif entity in CHECKED_DEFINITIONS and revision is not None:
+    elif (entity in CHECKED_DEFINITIONS or entity in write_checks.PREFLIGHT) and revision is not None:
         raise ValueError('该实体按名称管理，无版本参数。')
-    row = (await _read_spc_connection(ref) if entity == 'SPCConnections'
-           else await _read_update_record(ReadContext(1), entity, ref))
+    try:
+        row = (await _read_spc_connection(ref) if entity == 'SPCConnections'
+               else await _read_update_record(ReadContext(1), entity, ref))
+    except (ValueError, OSError, TypeError, KeyError) as exc:
+        if entity in write_checks.PREFLIGHT:
+            raise write_checks.read_failure(entity, exc) from None
+        raise
+    if entity in write_checks.PREFLIGHT:
+        write_checks.check_state(entity, row)
     if entity in PROJECTED and (row.get('IsFrozen') is not False or row.get('InstanceLocked') is not False):
         raise ValueError('对象已冻结、锁定或状态无法确认。')
     if entity in spc.SERVICES:
@@ -2180,7 +2217,8 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
         if not isinstance(response, str):
             response = '❌'
     result = {'entity': entity, 'instance_id': instance_id, 'route': path, 'mes_response': response}
-    if entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites') or entity in PROJECTED:
+    if (entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites')
+            or entity in PROJECTED or entity in write_checks.PREFLIGHT):
         result.pop('mes_response')
     if password_secret is not None:
         result['credential_readback_verified'] = False
@@ -2198,12 +2236,14 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             (k.casefold() in ('error', 'errorcode') and (entity in PROJECTED or v))
             or (k.casefold() in ('ok', 'success') and v is False) for k, v in data.items()):
         acknowledged = False
+    if entity in write_checks.PREFLIGHT and method == 'DELETE':
+        acknowledged = native._acknowledged(response, method)
     result['submission_state'] = 'acknowledged' if acknowledged else 'unknown'
     if not acknowledged:
         result['readback_required'] = True
     try:
         if method == 'DELETE':
-            if entity in ('SPCConnections', 'Sites'):
+            if entity in ('SPCConnections', 'Sites', 'RolePermissionses'):
                 readback = await request('GET', path, params={'$select': 'InstanceID,Name'}, response_formatter=raw_json)
             else:
                 readback = await request('GET', path, response_formatter=raw_json)
@@ -2280,7 +2320,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
     except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
         result['readback_error'] = str(exc)
         result['readback_required'] = True
-    if entity in PROJECTED and result.get('readback_required'):
+    if (entity in PROJECTED or entity in write_checks.PREFLIGHT) and result.get('readback_required'):
         result['submission_state'] = 'unknown'
         result['readback_error'] = '未完整核实写入结果，请按目标身份复核，不要自动重发。'
     return raw_json(result)
@@ -2444,14 +2484,84 @@ async def get_catalog_item(
         return raw_json(issue) if issue else _error(exc)
 
 
+async def _check_role_readback(body):
+    changes, collections = _managed_write_fields('RolePermissionses', body)
+    try:
+        sample = await write_checks.sample_identity('RolePermissionses')
+        detail = await _identity_record('RolePermissionses', sample, (*IDENTITY_FIELDS, *changes), collections)
+        if _has_next_link(detail):
+            raise write_checks.Blocked('incomplete', '角色权限明细分页不完整。')
+    except write_checks.Blocked:
+        raise
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        raise write_checks.read_failure('RolePermissionses', exc) from None
+
+
+async def _write_preflight(entity, operation, options):
+    """Probe identity and visibility. Never return sampled names, IDs or permissions."""
+    report = {'submission_state': 'not_submitted', 'write_permission': 'unverified',
+              'status': 'blocked', 'scope': 'target'}
+    permitted = {'name'} if operation == 'create' else {'name', 'instance_id'}
+    if entity == 'ProductionProcesses':
+        permitted.add('revision')
+        if operation == 'revise':
+            permitted.add('new_revision')
+    try:
+        sample_only = operation != 'create' and options == {}
+        if not sample_only and (not isinstance(options, dict) or options.keys() != permitted
+                                or any(not isinstance(v, str) or not v.strip() for v in options.values())):
+            raise write_checks.Blocked('invalid_input', '预查须完整提供 ' + ', '.join(sorted(permitted)))
+        if operation == 'create':
+            name = _nonempty(options.get('name'), 'name')
+            if entity == 'ProductionProcesses':
+                _nonempty(options.get('revision'), 'revision')
+            if await _find(entity, name):
+                raise write_checks.Blocked('duplicate', '目标名称已存在。')
+            report['duplicate_check'] = 'clear'
+            if entity == 'RolePermissionses':
+                await _check_role_readback({})
+                report['detail_probe'] = 'sample_only'
+        else:
+            if sample_only:
+                report['scope'] = 'sample'
+                sample = await write_checks.sample_identity(entity)
+                name, key, revision = sample['Name'], sample['InstanceID'], sample.get('Revision')
+            else:
+                name = _nonempty(options.get('name'), 'name')
+                try:
+                    key = catalog_reads.instance(options['instance_id'])
+                except ValueError:
+                    raise write_checks.Blocked('invalid_input', '预查实例 ID 无效。') from None
+                revision = options.get('revision')
+            read = _managed_target if entity == 'RolePermissionses' else _target
+            target = await read(entity, key, name, revision)
+            if operation == 'revise' and options:
+                new = _nonempty(options.get('new_revision'), 'new_revision')
+                if not target['IsRevOfRcd'] or revision.casefold() == new.casefold():
+                    raise write_checks.Blocked('invalid_source', '升版须指定当前 ROR 源和不同的新版本。')
+                if await _find(entity, name, new):
+                    raise write_checks.Blocked('duplicate', '目标版本已存在。')
+                report['duplicate_check'] = 'clear'
+        report['status'] = 'sample_readable' if report['scope'] == 'sample' else 'checks_passed'
+    except write_checks.Blocked as exc:
+        report.update(error_code=exc.code, error=str(exc))
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        failure = write_checks.read_failure(entity, exc)
+        report.update(error_code=failure.code, error=str(failure))
+    return report
+
+
 @mcp.tool
 async def get_catalog_contract(
     entity: CatalogEntity | ReadEntity | ReasonMaintenance | review.ReviewService, operation: CatalogOperation | native.MaintenanceOperation,
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
-    schema_name: str = '',
+    schema_name: str = '', preflight: dict | None = None,
 ) -> str:
-    """读取现场 Swagger。基类查询的 concrete_entities 列出可指定的具体类型。基础目录用 create、update、delete 或 revise 查询 write_enabled、support_note 和可写字段。maintenance=true 查看原生维护服务。直接按服务名如 FactoryMaint 查询时仅供核对契约，keyed=false 查看集合事件。"""
+    """读取现场 Swagger，concrete_entities 列出具体类型。JobControls、ProductionProcesses、RolePermissionses 普通写入可用 preflight 只读预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        supported = operation in write_checks.PREFLIGHT.get(entity, ()) and not maintenance and not schema_name
+        if preflight is not None and (not supported or key_format != 'path'):
+            raise ValueError('该预查仅支持指定目录的普通写入根契约和实际写入路径。')
         choices = catalog_reads.children(entity, operation, maintenance)
         if entity in PROJECTED and not choices:
             if maintenance or operation not in ('create', 'update', 'delete', 'revise'):
@@ -2500,6 +2610,12 @@ async def get_catalog_contract(
             return contract
         method, path, op, schemas = await _contract(entity, operation, key_format)
         out = {'method': method, 'path': path, 'parameters': op.get('parameters', [])}
+        if supported and key_format == 'path':
+            out['preflight_supported'] = True
+            if preflight is not None:
+                out['preflight'] = await _write_preflight(entity, operation, preflight)
+                if out['preflight']['status'] == 'blocked':
+                    out['write_enabled'] = False
         if choices:
             out['concrete_entities'] = choices
         if entity == 'ProcessObjectTemplates':
@@ -2768,8 +2884,13 @@ async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Cr
         if entity in spc.SERVICES:
             spc.require_formal_target(entity, name)
         revision = _nonempty(_value(body, 'revision'), 'revision') if entity in REVISIONED else None
+        if entity in write_checks.PREFLIGHT:
+            if await _find(entity, name):
+                raise write_checks.Blocked('duplicate', '目标名称已存在。')
+            if entity == 'RolePermissionses':
+                await _check_role_readback(body)
         await _check_catalog_references(entity, body)
-        if await _find(entity, name):
+        if entity not in write_checks.PREFLIGHT and await _find(entity, name):
             raise ValueError('目标名称已存在，请查询现有对象或使用显式升版。')
         method, path, _, _ = contract
         if copy_from is not None:

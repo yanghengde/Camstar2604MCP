@@ -1,0 +1,11 @@
+﻿实体,操作,目标路径,预查范围,查重,状态,错误分类,写权限,提交状态
+JobControls,delete,DELETE /api/JobControls/{key},sample,,blocked,2424886,unverified,not_submitted
+JobControls,create,POST /api/JobControls,target,,blocked,2424886,unverified,not_submitted
+JobControls,update,PUT /api/JobControls/{key},sample,,blocked,2424886,unverified,not_submitted
+ProductionProcesses,delete,DELETE /api/ProductionProcesses/{key},sample,,blocked,2424886,unverified,not_submitted
+ProductionProcesses,revise,PATCH /api/ProductionProcesses,sample,,blocked,2424886,unverified,not_submitted
+ProductionProcesses,create,POST /api/ProductionProcesses,target,,blocked,2424886,unverified,not_submitted
+ProductionProcesses,update,PUT /api/ProductionProcesses/{key},sample,,blocked,2424886,unverified,not_submitted
+RolePermissionses,delete,DELETE /api/RolePermissionses/{key},sample,,blocked,permission_denied,unverified,not_submitted
+RolePermissionses,create,POST /api/RolePermissionses,target,clear,blocked,permission_denied,unverified,not_submitted
+RolePermissionses,update,PUT /api/RolePermissionses/{key},sample,,blocked,permission_denied,unverified,not_submitted

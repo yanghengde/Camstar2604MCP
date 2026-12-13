@@ -13,6 +13,53 @@ COPYABLE = frozenset({
     'LogEntryTypes', 'BonusReasons', 'BuyReasons', 'RollupReasons', 'SellReasons',
 })
 
+PREFLIGHT = {
+    'JobControls': ('create', 'update', 'delete'),
+    'ProductionProcesses': ('create', 'update', 'delete', 'revise'),
+    'RolePermissionses': ('create', 'update', 'delete'),
+}
+
+
+class Blocked(ValueError):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+def read_failure(entity, error):
+    if isinstance(error, Blocked):
+        return error
+    text = str(error)
+    if entity in ('JobControls', 'ProductionProcesses') and ('2424886' in text or 'non-persistent field' in text.lower()):
+        base = 'ProductionProcessBase' if entity == 'ProductionProcesses' else 'JobControl'
+        return Blocked('2424886', f'{base} 非持久化字段无法核实目标或查重（2424886）。请按实际具体类型核对。')
+    issue = catalog_reads.problem(entity, 'get', error)
+    if issue:
+        return Blocked(issue['error_code'], issue['error'])
+    return Blocked('unverified', f'{entity} 无法核实目标身份、权限或回读条件。')
+
+
+async def sample_identity(entity):
+    """Probe one visible identity only, never substitute it for a requested write target."""
+    fields = ['InstanceID', 'Name']
+    if entity == 'ProductionProcesses':
+        fields.append('Revision')
+    data = await ReadContext(1).get(entity, params={'$select': ','.join(fields), '$top': 1})
+    rows = data.get('value')
+    if rows == [] and not _has_next_link(data):
+        raise Blocked('no_sample', '没有可用于核对详情读取能力的可见实例。')
+    if not isinstance(rows, list) or len(rows) != 1:
+        raise Blocked('unverified', '无法获取有效的身份样本。')
+    return catalog_reads.project(rows[0], fields, {})
+
+
+def check_state(entity, row):
+    if (row.get('IsFrozen') is not False or row.get('InstanceLocked') is not False
+            or _has_next_link(row)):
+        raise Blocked('state_unverified', '对象冻结、锁定、状态未知或详情分页未完整读取。')
+    if entity == 'ProductionProcesses' and type(row.get('IsRevOfRcd')) is not bool:
+        raise Blocked('state_unverified', '无法确认当前版本标记。')
+
 
 async def package_counts(key):
     key = catalog_reads.instance(key)

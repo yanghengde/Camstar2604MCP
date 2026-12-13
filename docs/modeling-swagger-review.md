@@ -1,5 +1,28 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-2 写入前置检查与权限验证（2026-12-13）
+
+**P4-8 的 10 项写入风险均已接入只读预查。本次 3 项创建检查与 7 项样本检查全部受阻，未提交 MES 写入。** 现场结果见 [逐项记录](modeling-p5-2-review.csv)。用当前账号运行 `python scripts/validate_modeling_p5_2.py` 可按 P4-8 清单重新核对 Swagger 路径并更新记录。
+
+| 实体 | 检查范围 | 本次阻断原因 | 解除条件 |
+|---|---|---|---|
+| JobControls | 创建、修改、删除 | 创建查重及列表取样返回 2424886 | 核实实际持久化类型、查重范围和可回读的实例 ID |
+| ProductionProcesses | 创建、修改、删除、升版 | 创建查重及列表取样返回 2424886 | 核实具体类型、源版本身份、ROR 和目标版本唯一性 |
+| RolePermissionses | 创建、修改、删除 | 探测名称查重通过，样本按 ID 读取详情被拒绝 | 核对账号详情读取权限及所需权限明细的可见性 |
+
+### 如何使用
+
+沿用只读工具 `get_catalog_contract`。省略 `preflight` 时仅查询契约。创建预查按名称查重，版本对象还需提供 `revision`。例如可传入
+
+```json
+{"entity":"RolePermissionses","operation":"create","preflight":{"name":"P52_READ_ONLY_PROBE"}}
+```
+
+修改、删除或升版传 `preflight={}` 仅检查一个可见样本。样本失败无法判定所有实例的访问权限。指定目标时传 `name` 和 `instance_id`，ProductionProcesses 还需 `revision`，升版加 `new_revision`。不会把样本用于实际提交，也不会自动换成具体类型写入。
+
+- `blocked` 表示当前预查受阻，返回 `write_enabled=false` 和错误分类。`sample_readable` 仅说明样本可读，`checks_passed` 仅说明指定参数通过了本轮检查。三种状态均保留 `write_permission=unverified`。
+- 实际提交会重新检查查重或目标身份、冻结与锁定状态。角色权限创建还会用样本核对提交字段的读取能力，提交后按名称定位，再按 ID 回读。提交结果不明时应先复核，避免重发。
+
 ## P5-1 非持久化基类查询与取样复核（2026-12-13）
 
 **P4-8 的 54 项查询异常中，46 项通过具体类型取得预期响应，其中 13 项为空列表或空候选。** 5 项没有可见详情样本，3 项仍需核对读取权限。基类直接访问仍可能返回 MES 2424886。替代查询只覆盖选定类型，保留原基类接口的限制与 P4-8 历史数据。
