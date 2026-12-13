@@ -1,5 +1,28 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-1 非持久化基类查询与取样复核（2026-12-13）
+
+**P4-8 的 54 项查询异常中，46 项通过具体类型取得预期响应，其中 13 项为空列表或空候选。** 5 项没有可见详情样本，3 项仍需核对读取权限。基类直接访问仍可能返回 MES 2424886。替代查询只覆盖选定类型，保留原基类接口的限制与 P4-8 历史数据。
+
+| P4-8 原结果 | 数量 | 本轮验证 |
+|---|---:|---|
+| 非持久化字段 | 39 | 12 项列表、12 项计数、12 项普通候选和 3 项原生候选均取得有效响应。 |
+| 详情取样失败 | 12 | 7 项按真实 ID 核对名称及适用版本。ChangeMgtApplications、JobModels、TaskLists、ActivityTemplates、ElectronicProcedures 暂无可见样本。 |
+| 详情权限不足 | 3 | DataTransports、MaintenanceReqs、RolePermissionses 仍拒绝详情读取，未切换身份或改道重试。 |
+
+### 查询示例
+
+1. 用 `get_catalog_contract(entity="ProcessLists", operation="list")` 查看 `concrete_entities`。遇到 2424886 时也可从错误结果查看当前操作可选的具体类型。
+2. 用 `list_catalog_items(entity="ProcessLists", concrete_entity="TaskLists")` 或 `count_catalog_items(entity="ProcessLists", concrete_entity="TaskLists")` 查询指定类型。计数仅包含 TaskLists。
+3. 用 `get_catalog_item(entity="RevisionedObjectEntitySubEntities", concrete_entity="ProcessTimers", name="P44-MCP-20261213-TIMER", revision="B")` 读取 B 版。标准 BOM 沿用 `get_bom_details(instance_id=实际实例ID)`。
+4. 用 `request_catalog_selection_values(entity="JobControls", concrete_entity="JobModels", maintenance=true, selection_values_expression="ObjectToChange")` 查询具体维护服务的候选。普通表单省略 maintenance。
+
+现场元数据核对了 12 个基类的 272 条基类与具体类型关系。每个基类选择一个代表类型复验，并未逐个实测全部组合。未指定具体类型时沿用原路径，不跨类型扫描或合并结果。该参数不用于写入、复制、删除影响或变更包预查。写入前的基类查重与回读风险仍按 P4-8 清单保留。
+
+[54 项逐条复验](modeling-p5-1-review.csv) · [具体类型清单](../core/catalog_subtypes.json) · [复验脚本](../scripts/validate_modeling_p5_1.py) · [回归测试](../tests/test_modeling_p5_1.py)
+
+运行 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p5_1.py` 读取现场元数据、列表、详情、计数和候选值，重新生成清单。脚本不保存业务行，不调用维护事件。
+
 ## P4-8 全量覆盖率与交付结论（2026-12-13）
 
 **建议按操作分批上线。** 本次盘点中 3,836 项操作有 2,207 项找到 MCP 入口，映射率 **57.53%**。实体操作映射率为 **91.94%**。入口统计包括参数匹配、受控流程和等效业务路径，不能据此推断端到端验收已通过。

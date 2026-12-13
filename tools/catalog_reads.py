@@ -1,4 +1,6 @@
 """Allowlisted projections for catalog entities, including connection definitions."""
+import json
+from pathlib import Path
 import re
 
 from core.catalog_reads import PROJECTED, VERSIONED
@@ -6,6 +8,43 @@ from tools.catalog_changes import UPDATABLE
 from tools.modeling_details import _has_next_link
 from tools.process_context import ReadContext
 from tools.production_reporting import identifier
+
+# Explicitly reviewed read routes. No lookup by untrusted type name or implicit fan-out.
+SUBTYPES = json.loads((Path(__file__).resolve().parents[1] / 'core' / 'catalog_subtypes.json').read_text(encoding='utf8'))
+MAINTENANCE_BASES = {'JobControls', 'ProcessObjectTemplates', 'ProductionProcesses'}
+
+
+def children(entity, action, maintenance=False):
+    if action not in ('list', 'get', 'count', 'selection_values'):
+        return []
+    if maintenance and (action != 'selection_values' or entity not in MAINTENANCE_BASES):
+        return []
+    return [name for name in SUBTYPES.get(entity, ()) if not (action == 'get' and name == 'BOMs')]
+
+
+def read_entity(entity, concrete, action, maintenance=False):
+    if concrete is None:
+        return entity
+    if action == 'get' and concrete == 'BOMs' and concrete in SUBTYPES.get(entity, ()):
+        raise ValueError('标准 BOM 详情使用 get_bom_details。')
+    if concrete not in children(entity, action, maintenance):
+        raise ValueError('concrete_entity 必须是当前基类和操作已开放的具体实体。')
+    return concrete
+
+
+def problem(entity, action, message, maintenance=False):
+    text = str(message)
+    if ('权限不足' in text or 'not authorized to perform the service' in text.lower()
+            or re.match(r'❌ HTTP 403\b', text)):
+        return dict(complete=False, error_code='permission_denied',
+                    error=f'{entity} 服务权限不足，请核对当前账号的读取权限。')
+    choices = children(entity, action, maintenance)
+    if choices and ('2424886' in text or 'non-persistent field' in text.lower()):
+        return dict(complete=False, error_code='2424886',
+                    error=f'{entity} 非持久化字段不可查询（2424886）。请指定 concrete_entity，结果仅限所选类型。',
+                    concrete_entities=choices)
+    return None
+
 
 RESTRICTED = {
     'DataTransports', 'SMTPTransports', 'WebServiceTransports', 'TargetSystems', 'EmailGroups',

@@ -2302,9 +2302,11 @@ def _readback_matches(key, actual, requested):
 @mcp.tool
 async def list_catalog_items(
     entity: BrowsableEntity | ReadEntity, name: str = '', revision: str | None = None, offset: int = 0, limit: int = 20,
+    concrete_entity: str | None = None,
 ) -> str:
-    """分页查询 Modeling 目录。基础目录如 Occupations、PriorityCodes 返回身份字段，版本对象附版本和 ROR。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。已支持成员展开的组用 get_catalog_item(include_details=true)。"""
+    """基类报 2424886 时从 concrete_entities 选择 concrete_entity，仅查询该具体类型。分页查询 Modeling 目录。基础目录如 Occupations、PriorityCodes 返回身份字段，版本对象附版本和 ROR。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。已支持成员展开的组用 get_catalog_item(include_details=true)。"""
     try:
+        entity = catalog_reads.read_entity(entity, concrete_entity, 'list')
         _route(entity, 'list')
         if entity in PROJECTED:
             return raw_json(await catalog_reads.page(ReadContext(1), entity,
@@ -2329,9 +2331,15 @@ async def list_catalog_items(
             return raw_json({'source': f'Modeling/{entity}', 'rows': rows[:limit], 'offset': offset,
                              'limit': limit, 'has_more': more, 'next_offset': offset + limit if more else None,
                              'complete': not more and offset == 0, 'warnings': []})
-        return await _list_configuration(entity, 'rows', name, offset, limit, revision=revision)
+        raw = await _list_configuration(entity, 'rows', name, offset, limit, revision=revision)
+        if entity in catalog_reads.SUBTYPES:
+            issue = catalog_reads.problem(entity, 'list', json.loads(raw).get('warnings', []))
+            if issue:
+                return raw_json(issue)
+        return raw
     except (ValueError, TypeError) as exc:
-        return _error(exc)
+        issue = catalog_reads.problem(entity, 'list', exc)
+        return raw_json(issue) if issue else _error(exc)
 
 
 @mcp.tool
@@ -2339,9 +2347,13 @@ async def get_catalog_item(
     entity: DetailEntity | ReadEntity, name: str = '', revision: str | None = None, instance_id: str | None = None,
     include_details: bool = False, detail_fields: list[str] | None = None,
     view: Literal['details', 'deletion_impact', 'where_used', 'copy_preview', 'change_package_impact'] = 'details',
+    concrete_entity: str | None = None,
 ) -> str:
-    """读取目录实体详情。copy_preview 预览可复制的基础字段，change_package_impact 统计变更包明细与锁记录。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。deletion_impact 只读检查支持的非版本目录引用，不执行删除。"""
+    """仅 details 可用 concrete_entity 指定具体类型。读取目录实体详情。copy_preview 预览可复制的基础字段，change_package_impact 统计变更包明细与锁记录。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。deletion_impact 只读检查支持的非版本目录引用，不执行删除。"""
     try:
+        if concrete_entity is not None and view != 'details':
+            raise ValueError('concrete_entity 仅用于 details 详情查询。')
+        entity = catalog_reads.read_entity(entity, concrete_entity, 'get')
         _route(entity, 'get')
         if view in ('copy_preview', 'change_package_impact'):
             if include_details or detail_fields is not None:
@@ -2428,7 +2440,8 @@ async def get_catalog_item(
             data = await _expand_catalog_details(ctx, entity, data, fields, collection_read=collection_read)
         return raw_json({'entity': entity, 'data': data, 'complete': not _has_next_link(data)})
     except (ValueError, TypeError) as exc:
-        return _error(exc)
+        issue = catalog_reads.problem(entity, 'get', exc)
+        return raw_json(issue) if issue else _error(exc)
 
 
 @mcp.tool
@@ -2437,9 +2450,10 @@ async def get_catalog_contract(
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '',
 ) -> str:
-    """读取现场 Swagger。基础目录用 create、update、delete 或 revise 查询 write_enabled、support_note 和可写字段。maintenance=true 查看原生维护服务。直接按服务名如 FactoryMaint 查询时仅供核对契约，keyed=false 查看集合事件。"""
+    """读取现场 Swagger。基类查询的 concrete_entities 列出可指定的具体类型。基础目录用 create、update、delete 或 revise 查询 write_enabled、support_note 和可写字段。maintenance=true 查看原生维护服务。直接按服务名如 FactoryMaint 查询时仅供核对契约，keyed=false 查看集合事件。"""
     try:
-        if entity in PROJECTED:
+        choices = catalog_reads.children(entity, operation, maintenance)
+        if entity in PROJECTED and not choices:
             if maintenance or operation not in ('create', 'update', 'delete', 'revise'):
                 raise ValueError('此目录仅支持普通 REST 写入契约查询。')
             if operation == 'revise' and entity not in catalog_deletion.REVISION_LIMITS:
@@ -2479,11 +2493,15 @@ async def get_catalog_contract(
             return raw_json({**json.loads(contract), 'write_enabled': False, 'scope': scope, 'support_note': note})
         if maintenance:
             contract = await native.get_contract(_native_service(entity), operation, keyed, key_format, schema_name)
+            if choices:
+                return raw_json({**json.loads(contract), 'concrete_entities': choices})
             if entity == 'SPCControls':
                 return raw_json({**json.loads(contract), 'write_enabled': False, 'support_note': spc.CONTROL_NOTE})
             return contract
         method, path, op, schemas = await _contract(entity, operation, key_format)
         out = {'method': method, 'path': path, 'parameters': op.get('parameters', [])}
+        if choices:
+            out['concrete_entities'] = choices
         if entity == 'ProcessObjectTemplates':
             out.update(write_enabled=False, support_note=quality_modeling.BASE_READ_ERROR)
         if entity == 'SPCControls':
@@ -2553,15 +2571,23 @@ async def get_catalog_contract(
 
 
 @mcp.tool
-async def count_catalog_items(entity: CountableEntity | ReadEntity | ReasonMaintenance | QualitySelection | DelegationReasonEntity) -> str:
-    """读取 BOM、目录、计量单位、资源或采集定义的现场总数。基础目录如 PriorityCodes 直接查询 $count。采集定义按指定实体单独计数。"""
+async def count_catalog_items(
+    entity: CountableEntity | ReadEntity | ReasonMaintenance | QualitySelection | DelegationReasonEntity,
+    concrete_entity: str | None = None,
+) -> str:
+    """基类报 2424886 时从 concrete_entities 选择 concrete_entity，仅查询该具体类型。读取 BOM、目录、计量单位、资源或采集定义的现场总数。基础目录如 PriorityCodes 直接查询 $count。采集定义按指定实体单独计数。"""
     try:
+        entity = catalog_reads.read_entity(entity, concrete_entity, 'count')
         if entity in query_report.QUERY_TYPES:
             return raw_json(await query_report.count_queries(entity))
         if entity in facility.NOTIFICATION_TYPES:
             return raw_json(await facility.count_notifications(entity))
         method, path, _, _ = await _contract(entity, 'count')
         raw = await request(method, path, response_formatter=raw_json)
+        if raw.startswith('❌'):
+            issue = catalog_reads.problem(entity, 'count', raw)
+            if issue:
+                return raw_json(issue)
         if entity not in FORM_QUERY_ENTITIES and entity not in site_policy.DEFECT_CATALOG and entity not in FORM_PROJECTIONS and entity != 'DelegationReasonCodes':
             return raw
         # The deployed $count returns an integer despite an array schema.
@@ -2646,9 +2672,11 @@ async def request_catalog_selection_values(
     entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService,
     selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
+    concrete_entity: str | None = None,
 ) -> str:
-    """读取目录选择值。直接使用维护服务名时须 maintenance=true、表达式 ObjectToChange、空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
+    """基类报 2424886 时从 concrete_entities 选择 concrete_entity，仅查询该具体类型。读取目录选择值。直接使用维护服务名时须 maintenance=true、表达式 ObjectToChange、空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
+        entity = catalog_reads.read_entity(entity, concrete_entity, 'selection_values', maintenance)
         if entity in review.REVIEW_SERVICES:
             if entity not in review.SELECTION_TYPES:
                 raise ValueError(review.CONTRACT_ONLY[entity])
@@ -2674,8 +2702,15 @@ async def request_catalog_selection_values(
         if maintenance:
             if entity == 'Sites':
                 raise ValueError('站点选择值使用普通目录契约。')
-            return await native.invoke(_native_service(entity), 'selection_values', fields,
-                                       selection_values_expression=selection_values_expression)
+            if concrete_entity is not None and fields is None:
+                fields = {}
+            raw = await native.invoke(_native_service(entity), 'selection_values', fields,
+                                      selection_values_expression=selection_values_expression)
+            if raw.startswith('❌'):
+                issue = catalog_reads.problem(entity, 'selection_values', raw, True)
+                if issue:
+                    return raw_json(issue)
+            return raw
         existing = {'Products': 'request_product_selection_values', 'ProductTypes': 'request_producttype_selection_values',
                     'Workflows': 'request_workflow_selection_values'}
         if entity in existing:
@@ -2703,6 +2738,10 @@ async def request_catalog_selection_values(
                 raise ValueError('未能读取站点选择值。')
             return result
         raw = await request(method, path, body=body, params=params, response_formatter=raw_json)
+        if raw.startswith('❌'):
+            issue = catalog_reads.problem(entity, 'selection_values', raw)
+            if issue:
+                return raw_json(issue)
         if entity in FORM_PROJECTIONS:
             return raw_json(catalog_reads.selection_result(_query_result(raw, entity), expression))
         return _check_form_selection(raw, entity, expression) if form_query else raw
