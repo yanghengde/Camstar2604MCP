@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-12-13T03:04:42+00:00",
+  "shift_start": "2026-12-13T00:00:00+08:00",
+  "shift_end": "2026-12-14T00:00:00+08:00",
+  "calendars": [
+    {
+      "assignment_count": 0,
+      "shift_master_count": 2,
+      "factory_count": 2,
+      "overlap_count": 0,
+      "protection_unknown": [
+        "locked",
+        "frozen"
+      ],
+      "factories": 0,
+      "selected": 0,
+      "carry_in": 0
+    }
+  ]
+}

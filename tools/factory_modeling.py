@@ -114,12 +114,19 @@ async def list_factory_modeling_objects(
 @mcp.tool
 async def get_factory_modeling_object(
     entity: FactoryEntity, name: str = '', instance_id: str | None = None,
+    view: Literal['details', 'shift_window'] = 'details',
+    shift_start: str = '', shift_end: str = '',
 ) -> str:
-    """读取工厂建模主数据详情。名称匹配须唯一，必要时用列表返回的实际 InstanceID。"""
+    """只读工厂建模详情。MfgCalendars 的 shift_window 视图需要同一 UTC 偏移的 ISO 时间 shift_start、shift_end，按开始时间左闭右开筛选，另列跨界排班、重叠和关联工厂。"""
     try:
         _entity_path(entity)
         if instance_id is not None:
             _check_instance_id(instance_id)
+        if view == 'shift_window' and entity == 'MfgCalendars':
+            from tools.calendar_window import inspect_window
+            return raw_json(await inspect_window(reference(name, instance_id), shift_start, shift_end))
+        if view != 'details' or shift_start or shift_end:
+            raise ValueError('班次窗口参数仅用于 MfgCalendars 的 shift_window 视图。')
         data = await ReadContext(2).resolve(entity, reference(name, instance_id), revisioned=False)
         return raw_json({'source': f'Modeling/{entity}', 'data': data, 'complete': not _has_next_link(data)})
     except ValueError as exc:
