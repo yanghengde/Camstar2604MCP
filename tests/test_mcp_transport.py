@@ -83,6 +83,15 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         )
         assert listed.status_code == 200
         listed_tools = {tool["name"]: tool["inputSchema"] for tool in listed.json()["result"]["tools"]}
+        from core.catalog_reads import READ_ENTITIES
+        from scripts.audit_modeling_p3 import choices
+        for tool in ('list_catalog_items', 'get_catalog_item', 'create_catalog_item', 'update_catalog_item',
+                     'revise_catalog_item', 'delete_catalog_item', 'count_catalog_items', 'request_catalog_selection_values'):
+            allowed = choices(listed_tools[tool]['properties']['entity'])
+            if tool in ('list_catalog_items', 'get_catalog_item'):
+                assert READ_ENTITIES <= allowed
+            else:
+                assert READ_ENTITIES.isdisjoint(allowed)
         tool_names = listed_tools.keys()
         assert "container_start" in tool_names
         assert "get_mcp_server_status" in tool_names

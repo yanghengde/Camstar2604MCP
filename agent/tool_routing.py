@@ -3,6 +3,7 @@ import json
 import re
 
 from core.tool_catalog import TOOL_POLICIES
+from core.catalog_reads import READ_ENTITIES
 from agent.prompts import MODELING_UPDATE_RULE, MOVEMENT_RULE, CONTAINER_LEVEL_RULE
 
 BUSINESS_MODELING_TERMS = (
@@ -89,11 +90,14 @@ GROUP_TERMS['quality'] += r'|' + QUALITY_MODELING_TERMS
 GROUP_TERMS['quality'] += r'|自动冻结|containerautoholdreqs?|损失原因|lossreasons?'
 GROUP_TERMS['reference'] += r'|' + PRODUCTION_REASON_TERMS
 GROUP_TERMS['resource'] += r'|' + MAINTENANCE_ASSIGNMENT_TERMS
+GROUP_TERMS['material'] += (r'|职业|优先级代码|优先级码|保养要求|用户代码|用户常量|用户标签|汇总表定义|过滤标签|操作员日志'
+                            r'|(?<![a-z0-9_])(?:' + '|'.join(sorted(g.lower() for g in READ_ENTITIES)) + r')(?![a-z0-9_])')
 WRITE_TERMS = re.compile(r"保存草稿|补齐|补充资料|正式提交|提交事件|提交草稿|转派|委托给|(?:角色替代|角色授权).{0,20}(?:批准|拒绝|签批)|(?:批准|拒绝|签批).{0,20}(?:角色替代|角色授权)|挂接审批|挂接检查表|挂审批|重提|重新提交审批|发起审批|路由|取消审批|撤回审批|开启|重开|重新分派|分派|reassign|reopen|损失|扣量|报废|scrap|loss|冻结|解冻|关闭|登记|创建|新建|新增|修改|更新|调整|调到|变更|改成|改为|删除|重建|绑定|解绑|升版|导入|启动|开工|移站|过站|进站|出站|返工|不良|投料|补投|确认|继续执行|(?:停止|暂停).{0,8}计时|stoptimer|pausetasktimer|挂起|释放|create|update|delete|patch|start|move|rework|import", re.I)
 # Exact original paragraphs, tagged by the domains whose tools need them.
 # Empty domains are global discovery/safety rules. Keep the full constant for
 # diagnostics and compatibility; runtime requests use routing_instructions().
 ROUTING_SECTIONS = [
+    (('material',), "职业 Occupations、优先级代码 PriorityCodes 等只读目录用 list_catalog_items 和 get_catalog_item。Bills、MaintenanceReqs、RevisionedObjectEntitySubEntities、isImages 按实例 ID 或名称加版本定位。只读目录不支持明细展开，不把读取失败当成空列表。"),
     (("container",), "整棵活动子树装箱沿用prepare_container_association，明确要求保留已有子容器时才传allow_nested_children=true。核对完整范围、取得父容器及所选子树根，要求同工艺步骤和主/第二单位，最多8个容器。确认页展示原ID及预期父关系、主数量和第二数量；提交后用reconcile_container_transfer_plan只读核对。跨产品、工序或单位合批保持原生限制。"),
     (("container",), "用get_container_auxiliary_history(kind=timers, include_active_timers=true, include_timer_readiness=true)读取当前计时及任务限制。停止明确计时器用prepare_container_auxiliary_action(action=stop_timer)，任务启动的计时器须另给task_instance_id。用户明确要求暂停任务时使用pause_task_timer，须有唯一运行计时器、原任务和暂停原因。并行、签名或培训要求不满足时保留暂停限制，不能自动改成StopTimer。确认后单次执行，并用原生历史及原ID核实。"),
     (("quality",), "给独立Active质量事件首次挂接检查表用prepare_quality_event_checklist_assignment，须明确模板名称和固定版本。关闭已保存且必填完整的检查表事件用prepare_quality_event_closure(allow_completed_checklist=true)。逻辑删除独立未提交Pending草稿用prepare_quality_event_draft_deletion，须核对原事件ID及说明。三项均经系统确认单次提交。召回编号和RMA编号用已有prepare_quality_event_data_update。任意自定义资料、草稿分类和检查表响应写入避免套用这些入口。"),

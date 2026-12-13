@@ -3,9 +3,10 @@ import json
 from datetime import datetime
 from typing import Literal, get_args
 
+from core.catalog_reads import ReadEntity, READ_ENTITIES
 from core.http_client import request
 from core.modeling_payload import normalize_modeling_payload
-from tools import mcp, modeling_maintenance as native
+from tools import catalog_reads, mcp, modeling_maintenance as native
 from tools import business_modeling as business
 from tools import change_management as change
 from tools import equipment_status_catalog as equipment_status
@@ -644,6 +645,10 @@ def _managed_delta_verified(rows, delta, original):
 
 
 def _route(entity, operation):
+    if entity in READ_ENTITIES:
+        if operation not in ('list', 'get'):
+            raise ValueError('此实体仅开放只读列表和基础详情。')
+        return 'GET', f'/api/{entity}' + ('/{key}' if operation == 'get' else '')
     if entity in site_policy.DEFECT_CATALOG and operation in ('delete', 'revise'):
         raise ValueError('该原因或原因组未开放删除或升版。')
     if entity in FORM_QUERY_ENTITIES:
@@ -2229,11 +2234,14 @@ def _readback_matches(key, actual, requested):
 
 @mcp.tool
 async def list_catalog_items(
-    entity: BrowsableEntity, name: str = '', revision: str | None = None, offset: int = 0, limit: int = 20,
+    entity: BrowsableEntity | ReadEntity, name: str = '', revision: str | None = None, offset: int = 0, limit: int = 20,
 ) -> str:
-    """分页查询 Modeling 目录。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。成员用 get_catalog_item(include_details=true) 读取。"""
+    """分页查询 Modeling 目录。只读目录如 Occupations、PriorityCodes 返回身份字段，版本对象附版本和 ROR。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。已支持成员展开的组用 get_catalog_item(include_details=true)。"""
     try:
         _route(entity, 'list')
+        if entity in READ_ENTITIES:
+            return raw_json(await catalog_reads.page(ReadContext(1), entity,
+                                                     catalog_reads.filters(entity, name, revision), offset, limit))
         if revision is not None and entity not in REVISIONED:
             raise ValueError('该实体按名称管理，无版本筛选。')
         # Collection GET can return empty member arrays even for non-empty groups.
@@ -2261,12 +2269,16 @@ async def list_catalog_items(
 
 @mcp.tool
 async def get_catalog_item(
-    entity: DetailEntity, name: str = '', revision: str | None = None, instance_id: str | None = None,
+    entity: DetailEntity | ReadEntity, name: str = '', revision: str | None = None, instance_id: str | None = None,
     include_details: bool = False, detail_fields: list[str] | None = None,
 ) -> str:
-    """读取目录实体详情。版本化实体须明确名称及版本，或使用真实 InstanceID。include_details 展开已接入的明细，detail_fields 可指定原生明细字段。"""
+    """读取目录实体详情。版本化实体须明确名称及版本，或使用真实 InstanceID。只读目录仅提供白名单基础字段。include_details 和 detail_fields 仅用于已接入的明细。"""
     try:
         _route(entity, 'get')
+        if entity in READ_ENTITIES:
+            if include_details or detail_fields is not None:
+                raise ValueError('此目录仅提供基础详情，不支持展开或自选字段。')
+            return raw_json(await catalog_reads.detail(entity, name, revision, instance_id))
         if entity == 'ProcessObjectTemplates' and instance_id is None:
             raise ValueError(quality_modeling.BASE_READ_ERROR)
         if entity in CHECKED_DEFINITIONS and entity not in REVISIONED and revision is not None:

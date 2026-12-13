@@ -1,30 +1,50 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
-## P3-0 全量接口盘点（2026-12-13）
+## P3-1-1 只读目录列表和详情（2026-12-13）
 
-**现场 586 个 Swagger 分组均读取成功。** 5,585 条 HTTP 方法与路径记录归并为 3,836 项操作。1,736 项找到业务入口、原生入口或参数匹配，2,100 项进入复核清单。后者含 998 项未见映射。原 17 个对象的 127 项逐操作评审作为历史依据保留。
+已将 P3-0 的 [51 个未映射实体](../core/catalog_reads.py) 接入现有两个工具，增加 102 项参数匹配。读权限沿用现场账号。计数、选择值、原生维护和写入均未扩展。
+
+```python
+list_catalog_items(entity="PriorityCodes", offset=0, limit=20)
+get_catalog_item(entity="PriorityCodes", name="示例优先级")
+get_catalog_item(entity="Bills", name="示例清单", revision="1")
+```
+
+列表按名称和 ID 排序，limit 为 1 到 100，续页用 next_offset。详情可传列表返回的 instance_id，或按唯一名称查询。Bills、MaintenanceReqs、RevisionedObjectEntitySubEntities、isImages 按名称定位时须同时给出版本。详情只返回允许的基础字段，例如 PriorityCodes 的 RelativePriority。此批不支持 include_details 或 detail_fields。请求和返回均限制字段，避免暴露凭据、连接信息或脚本。complete 只适用于本次字段范围。
+
+### 现场验收
+
+在本地认证 MCP 下对每个实体读取首条记录，有样本时按 ID 查询详情，再按名称复核。43 个列表请求成功，其中 33 个为空。10 个有样本的实体中，9 个按两种方式定位结果一致。另 1 个 MaintenanceReqs 详情返回 HTTP 400，服务明确拒绝授权。4 个版本化实体均未完成非空详情现场验收。
+
+另 8 个列表返回 HTTP 400，错误码 2424886，服务端不支持查询非持久化 Name 字段。仅选择 InstanceID 复测时仍返回同一错误。受影响对象为 Applications、Bills、NamedDataObjectEntitySubEntities、ObjectGroups、RevisionedObjectEntitySubEntities、UIProviderComponents、UserCodeWithWMs、UserCodes。错误不计为空列表。这些对象的详情尚无真实 ID 可验证。
+
+[读取逻辑](../tools/catalog_reads.py) · [离线测试](../tests/test_catalog_reads.py) · [只读验收脚本](../scripts/validate_catalog_reads.py)。在项目根目录执行 `venv/Scripts/python.exe scripts/validate_catalog_reads.py` 可生成本地逐组结果 `docs/modeling-p3-1-1-validation.json`，仅保存状态和统计。已知服务拒绝单列，脚本退出码为零只表示没有未分类异常。
+
+## P3-0 全量接口盘点与最新映射（2026-12-13）
+
+**现场 586 个 Swagger 分组均读取成功。** 5,585 条 HTTP 方法与路径记录归并为 3,836 项操作。P3-0 基线有 1,736 项找到入口、998 项未见映射。P3-1-1 使用同一份契约缓存重算后，1,838 项找到业务入口、原生入口或参数匹配，1,998 项进入复核清单。后者含 896 项未见映射。原 17 个对象的 127 项逐操作评审作为历史依据保留。
 
 [逐接口矩阵](modeling-p3-operations.csv) · [分组统计](modeling-p3-groups.csv) · [待复核清单](modeling-p3-review.csv) · [统计及未映射分组名称](modeling-p3-summary.json) · [生成脚本](../scripts/audit_modeling_p3.py) · [测试](../tests/test_audit_modeling_p3.py)
 
 | 契约类别 | 分组 | 归一操作 | 业务入口 | 原生入口 | 参数匹配 | 仅契约 | 受限 | 待核实 | 未见映射 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 实体 | 284 | 2,035 | 198 | 0 | 1,291 | 0 | 31 | 154 | 361 |
+| 实体 | 284 | 2,035 | 198 | 0 | 1,393 | 0 | 31 | 154 | 259 |
 | 文件 | 3 | 7 | 2 | 0 | 0 | 0 | 0 | 4 | 1 |
 | 维护服务 | 299 | 1,794 | 0 | 245 | 0 | 895 | 12 | 6 | 636 |
-| 合计 | 586 | 3,836 | 200 | 245 | 1,291 | 895 | 43 | 164 | 998 |
+| 合计 | 586 | 3,836 | 200 | 245 | 1,393 | 895 | 43 | 164 | 896 |
 
 ### 如何使用矩阵
 
 - 原始行按分组、HTTP 方法、路径区分。汇总仅合并同组同方法的 `({key})` 与 `/{key}`。保留集合和单项事件的区别。原始路径共享同一业务映射，不保证每种键写法均可调用。单个 PerformEvent 路径可以承载多个事件，本表不对每个事件的执行效果计数。
-- 业务入口依据原逐项评审、专项工具或业务参数映射，部分写入需要准备和执行两个工具。原生入口包括专用服务、目录维护事件、维护更新和维护表单选择值。参数匹配依据工具注册的实体范围和已知路由限制，仍需核对具体字段与运行条件。三类合计占 45.3%，仅表示找到入口线索。
+- 业务入口依据原逐项评审、专项工具或业务参数映射，部分写入需要准备和执行两个工具。原生入口包括专用服务、目录维护事件、维护更新和维护表单选择值。参数匹配依据工具注册的实体范围和已知路由限制，仍需核对具体字段与运行条件。三类合计占 47.9%，仅表示找到入口线索。
 - 仅契约表示可通过 get_catalog_contract 查看维护契约。受限表示已有明确限制或沿用子类。待核实表示存在分组或内部引用线索。未见映射表示本轮规则没有匹配到入口。上述四类都纳入复核清单，不能直接按行数估算新增工具数。
 - 本地 Agent 和认证 HTTP MCP 均列出 398 个工具，矩阵引用 103 个不同工具，均在两侧存在。默认隐藏的 create_document_with_file 在矩阵单独标记。未对远端 MCP 部署、全部业务权限、请求参数或 MES 写入逐项验收。MfgLines 缺少现场契约，历史 7 项未计入本次分母。
 
 ### 后续开发范围
 
-1. **P3-1** 在复核清单筛选“实体”和“未见映射”，得到 51 组 361 项。先核实 204 项列表、详情、计数和选择值，再评估 153 项增改删及 4 项 PATCH。建议优先核对 Occupations、PriorityCodes 和生产原因组。MaintenanceReqs 保留既有权限缺口。Upload 单列文件流程评估。
+1. **P3-1** 在复核清单筛选“实体”和“未见映射”，余下 51 组 259 项。P3-1-2 核对 102 项计数及选择值，后续评估 153 项增改删及 4 项 PATCH。Upload 单列文件流程评估。
 2. **P3-2** 对 154 项待核实实体操作查找已有业务流程、内部引用和替代入口。文件下载及创建的 4 项变体另查实际路径和身份要求。
-3. **P3-3** 核实 1,291 项参数匹配的实际字段、权限和回读条件，复核受限操作。保留原业务限制。
+3. **P3-3** 核实 1,393 项参数匹配的实际字段、权限和回读条件，复核受限操作。保留原业务限制。
 4. **P3-4 至 P3-6** 对维护服务按实际事件和独立业务效果去重，优先调查 106 组未见映射服务。原 58 组非 Maint 后缀缺口含 51 个实体、Upload 和 6 个有 PerformEvent 的服务。后六个为 Maintenance、SubentityMaintenance 和四个 V4 安全服务，本次归入维护服务。再按业务需要开发并回归验收。
 
 在仓库根目录运行 `venv/Scripts/python.exe scripts/audit_modeling_p3.py`。脚本只 GET 索引和各组 Swagger，缓存方法、路径、请求模型名称和哈希。追加 `--cached` 可使用本地 `tmp/mreview/p3.json` 重算。契约拉取失败时分组表记录错误并返回非零退出码，失败组不计作零缺口。重新生成后运行 `venv/Scripts/python.exe -m pytest -q tests/test_audit_modeling_p3.py` 检查统计一致性。
