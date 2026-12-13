@@ -1,0 +1,439 @@
+﻿范围,分组,归一化操作,P3结果,本次复查,工具或依据
+查询,AIServers,GET /api/AIServers/{key},无样本,无样本,get_catalog_item
+写入契约,ActionRules,POST /api/ActionRules,需专用参数复核,需专用参数复核,expression name
+写入契约,Actions,POST /api/Actions,需专用参数复核,需专用参数复核,name uiAction
+查询,ActionsMenus,GET /api/ActionsMenus/{key},无样本,无样本,get_catalog_item
+查询,ActivitySpecs,GET /api/ActivitySpecs/{key},无样本,无样本,get_catalog_item
+写入契约,ActivitySpecs,PATCH /api/ActivitySpecs,需专用参数复核,需专用参数复核,name operation revision
+写入契约,ActivitySpecs,POST /api/ActivitySpecs,需专用参数复核,需专用参数复核,name operation revision
+查询,ActivityTemplateInvestigations,GET /api/ActivityTemplateInvestigations/{key},无样本,无样本,get_catalog_item
+查询,ActivityTemplates,GET /api/ActivityTemplates/{key},无样本,无样本,get_catalog_item
+查询,ActivityTmpltDisps,GET /api/ActivityTmpltDisps/{key},无样本,无样本,get_catalog_item
+查询,ActivityWorkflows,GET /api/ActivityWorkflows/{key},无样本,无样本,get_catalog_item
+查询,Applications,GET /api/Applications,非持久化字段,非持久化字段,list_catalog_items
+查询,Applications,GET /api/Applications/{key},取样失败,取样失败,get_catalog_item
+查询,Applications,GET /api/Applications/$count,非持久化字段,非持久化字段,count_catalog_items
+查询,Applications,POST /api/Applications/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,ApprovalDecisionLists,GET /api/ApprovalDecisionLists/{key},无样本,无样本,get_catalog_item
+写入契约,ApprovalDecisionLists,POST /api/ApprovalDecisionLists,需专用参数复核,需专用参数复核,approvalDecisions approvalDecisions-Expanded name
+查询,ApprovalSheetTemplates,GET /api/ApprovalSheetTemplates/{key},无样本,无样本,get_catalog_item
+写入契约,ApprovalSheetTemplates,POST /api/ApprovalSheetTemplates,需专用参数复核,需专用参数复核,approvalDecisionList name
+查询,BillOfProcesses,GET /api/BillOfProcesses/{key},无样本,无样本,get_catalog_item
+写入契约,BillOfProcesses,PATCH /api/BillOfProcesses,需专用参数复核,需专用参数复核,billOfProcessOverrides billOfProcessOverrides-Expanded name revision
+写入契约,BillOfProcesses,POST /api/BillOfProcesses,需专用参数复核,需专用参数复核,billOfProcessOverrides billOfProcessOverrides-Expanded name revision
+查询,BillTypes,GET /api/BillTypes/{key},无样本,无样本,get_catalog_item
+查询,Bills,GET /api/Bills,非持久化字段,非持久化字段,list_catalog_items
+查询,Bills,GET /api/Bills/{key},取样失败,取样失败,get_catalog_item
+查询,Bills,GET /api/Bills/$count,非持久化字段,非持久化字段,count_catalog_items
+查询,Bills,POST /api/Bills/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,BonusReasonGroups,GET /api/BonusReasonGroups/{key},无样本,无样本,get_catalog_item
+查询,BonusReasons,GET /api/BonusReasons/{key},无样本,无样本,get_catalog_item
+查询,BuyReasonGroups,GET /api/BuyReasonGroups/{key},无样本,无样本,get_catalog_item
+查询,BuyReasons,GET /api/BuyReasons/{key},无样本,无样本,get_catalog_item
+查询,CARSeverities,GET /api/CARSeverities/{key},无样本,无样本,get_catalog_item
+查询,CarrierFamilies,GET /api/CarrierFamilies/{key},无样本,无样本,get_catalog_item
+查询,CarrierGroups,GET /api/CarrierGroups/{key},无样本,无样本,get_catalog_item
+写入契约,CarrierStatusCodes,POST /api/CarrierStatusCodes,需专用参数复核,需专用参数复核,availability name
+查询,CarrierStatusReasons,GET /api/CarrierStatusReasons/{key},无样本,无样本,get_catalog_item
+查询,ChangeMgtApplications,GET /api/ChangeMgtApplications/{key},无样本,无样本,get_catalog_item
+查询,ChangePackagePriorities,GET /api/ChangePackagePriorities/{key},无样本,无样本,get_catalog_item
+查询,ChangePackageReasons,GET /api/ChangePackageReasons/{key},无样本,无样本,get_catalog_item
+查询,ChangeStatusReasons,GET /api/ChangeStatusReasons/{key},无样本,无样本,get_catalog_item
+查询,ChecklistTemplates,GET /api/ChecklistTemplates/{key},无样本,无样本,get_catalog_item
+写入契约,ChecklistTemplates,PATCH /api/ChecklistTemplates,需专用参数复核,需专用参数复核,checklistEntries checklistEntries-Expanded name revision
+写入契约,ChecklistTemplates,POST /api/ChecklistTemplates,需专用参数复核,需专用参数复核,checklistEntries checklistEntries-Expanded name revision
+查询,CollaboratorTemplates,GET /api/CollaboratorTemplates/{key},无样本,无样本,get_catalog_item
+查询,CompDefectReasonGroups,GET /api/CompDefectReasonGroups/{key},无样本,无样本,get_catalog_item
+查询,ComponentDefectReasons,GET /api/ComponentDefectReasons/{key},无样本,无样本,get_catalog_item
+查询,Computations,GET /api/Computations/{key},无样本,无样本,get_catalog_item
+查询,ContainerGroups,GET /api/ContainerGroups/{key},无样本,无样本,get_catalog_item
+查询,Customers,GET /api/Customers/{key},无样本,无样本,get_catalog_item
+查询,DataTransports,GET /api/DataTransports/{key},权限不足,权限不足,get_catalog_item
+写入契约,DateReqs,PATCH /api/DateReqs,需专用参数复核,需专用参数复核,maintenanceReason name revision scheduleDate
+写入契约,DateReqs,POST /api/DateReqs,需专用参数复核,需专用参数复核,maintenanceReason name revision scheduleDate
+查询,Dictionaries,GET /api/Dictionaries/{key},无样本,无样本,get_catalog_item
+查询,DispatchRules,GET /api/DispatchRules/{key},无样本,无样本,get_catalog_item
+查询,DocumentViewers,GET /api/DocumentViewers/{key},无样本,无样本,get_catalog_item
+查询,Documents,GET /api/Documents/{key},无样本,无样本,get_catalog_item
+查询,DynamicNumberingRules,GET /api/DynamicNumberingRules/{key},无样本,无样本,get_catalog_item
+写入契约,DynamicNumberingRules,POST /api/DynamicNumberingRules,需专用参数复核,需专用参数复核,lastAssignedSequence lastAssignedSequenceHex name numberingRuleType sequenceLength
+查询,EMailDistributions,GET /api/EMailDistributions/{key},无样本,无样本,get_catalog_item
+查询,EMailNotifications,GET /api/EMailNotifications/{key},无样本,无样本,get_catalog_item
+写入契约,EMailNotifications,POST /api/EMailNotifications,需专用参数复核,需专用参数复核,name recipient
+查询,ERPBOMs,GET /api/ERPBOMs/{key},无样本,无样本,get_catalog_item
+查询,ERPRoutes,GET /api/ERPRoutes/{key},无样本,无样本,get_catalog_item
+查询,ESigCosignReasons,GET /api/ESigCosignReasons/{key},无样本,无样本,get_catalog_item
+查询,ESigMeanings,GET /api/ESigMeanings/{key},无样本,无样本,get_catalog_item
+查询,ESigRequirements,GET /api/ESigRequirements/{key},无样本,无样本,get_catalog_item
+查询,ESigRoleGroups,GET /api/ESigRoleGroups/{key},无样本,无样本,get_catalog_item
+查询,ElectronicProcedures,GET /api/ElectronicProcedures/{key},无样本,无样本,get_catalog_item
+写入契约,ElectronicProcedures,PATCH /api/ElectronicProcedures,需专用参数复核,需专用参数复核,eProcedureDetails eProcedureDetails-Expanded executionMode name revision
+写入契约,ElectronicProcedures,POST /api/ElectronicProcedures,需专用参数复核,需专用参数复核,eProcedureDetails eProcedureDetails-Expanded executionMode name revision
+查询,EmailGroups,GET /api/EmailGroups/{key},无样本,无样本,get_catalog_item
+查询,FTPTransports,GET /api/FTPTransports/{key},无样本,无样本,get_catalog_item
+查询,FailureActionTypeGroups,GET /api/FailureActionTypeGroups/{key},无样本,无样本,get_catalog_item
+查询,FilterTags,GET /api/FilterTags/{key},无样本,无样本,get_catalog_item
+写入契约,HistoryViews,POST /api/HistoryViews,需专用参数复核,需专用参数复核,histViewHistMainlineDtl name
+查询,IssueConditions,GET /api/IssueConditions/{key},无样本,无样本,get_catalog_item
+查询,IssueReasons,GET /api/IssueReasons/{key},无样本,无样本,get_catalog_item
+查询,JobCauseCodes,GET /api/JobCauseCodes/{key},无样本,无样本,get_catalog_item
+查询,JobControls,GET /api/JobControls,非持久化字段,非持久化字段,list_catalog_items
+查询,JobControls,GET /api/JobControls/{key},取样失败,取样失败,get_catalog_item
+查询,JobControls,GET /api/JobControls/$count,非持久化字段,非持久化字段,count_catalog_items
+查询,JobControls,POST /api/JobControls/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,JobModels,GET /api/JobModels/{key},无样本,无样本,get_catalog_item
+查询,JobOrders,GET /api/JobOrders/{key},无样本,无样本,get_catalog_item
+写入契约,JobOrders,POST /api/JobOrders,需专用参数复核,需专用参数复核,jobModel name
+查询,JobRepairCodes,GET /api/JobRepairCodes/{key},无样本,无样本,get_catalog_item
+查询,JobStages,GET /api/JobStages/{key},无样本,无样本,get_catalog_item
+查询,JobSymptomCodes,GET /api/JobSymptomCodes/{key},无样本,无样本,get_catalog_item
+查询,KPIMatrixs,GET /api/KPIMatrixs/{key},无样本,无样本,get_catalog_item
+查询,KPITimeframes,GET /api/KPITimeframes/{key},无样本,无样本,get_catalog_item
+查询,KPITypes,GET /api/KPITypes/{key},无样本,无样本,get_catalog_item
+查询,LocalReworkReasonGroups,GET /api/LocalReworkReasonGroups/{key},无样本,无样本,get_catalog_item
+查询,LocalReworkReasons,GET /api/LocalReworkReasons/{key},无样本,无样本,get_catalog_item
+查询,LogEntryTypeGroups,GET /api/LogEntryTypeGroups/{key},无样本,无样本,get_catalog_item
+查询,LogEntryTypes,GET /api/LogEntryTypes/{key},无样本,无样本,get_catalog_item
+查询,MSMQTransports,GET /api/MSMQTransports/{key},无样本,无样本,get_catalog_item
+查询,MaintenanceClasses,GET /api/MaintenanceClasses/{key},无样本,无样本,get_catalog_item
+查询,MaintenanceReqs,GET /api/MaintenanceReqs/{key},权限不足,权限不足,get_catalog_item
+查询,MasterDataCatalogs,GET /api/MasterDataCatalogs/{key},无样本,无样本,get_catalog_item
+查询,MasterRecipes,GET /api/MasterRecipes/{key},无样本,无样本,get_catalog_item
+写入契约,MasterRecipes,PATCH /api/MasterRecipes,需专用参数复核,需专用参数复核,eProcedureDetails eProcedureDetails-Expanded executionMode name revision
+写入契约,MasterRecipes,POST /api/MasterRecipes,需专用参数复核,需专用参数复核,eProcedureDetails eProcedureDetails-Expanded executionMode name revision
+查询,MenuDefinitions,GET /api/MenuDefinitions/{key},无样本,无样本,get_catalog_item
+查询,MfgOrderProcedures,GET /api/MfgOrderProcedures/{key},无样本,无样本,get_catalog_item
+写入契约,MfgOrderProcedures,PATCH /api/MfgOrderProcedures,需专用参数复核,需专用参数复核,eProcedureDetails eProcedureDetails-Expanded executionMode name revision
+写入契约,MfgOrderProcedures,POST /api/MfgOrderProcedures,需专用参数复核,需专用参数复核,eProcedureDetails eProcedureDetails-Expanded executionMode name revision
+查询,ModelingESigReqs,GET /api/ModelingESigReqs/{key},无样本,无样本,get_catalog_item
+查询,NCRCauseCodeGroups,GET /api/NCRCauseCodeGroups/{key},无样本,无样本,get_catalog_item
+查询,NCRFailureCodeGroups,GET /api/NCRFailureCodeGroups/{key},无样本,无样本,get_catalog_item
+查询,NCRResolutionCodeGroups,GET /api/NCRResolutionCodeGroups/{key},无样本,无样本,get_catalog_item
+查询,NamedDataObjectEntitySubEntities,GET /api/NamedDataObjectEntitySubEntities,非持久化字段,非持久化字段,list_catalog_items
+查询,NamedDataObjectEntitySubEntities,GET /api/NamedDataObjectEntitySubEntities/{key},取样失败,取样失败,get_catalog_item
+查询,NamedDataObjectEntitySubEntities,GET /api/NamedDataObjectEntitySubEntities/$count,非持久化字段,非持久化字段,count_catalog_items
+查询,NamedDataObjectEntitySubEntities,POST /api/NamedDataObjectEntitySubEntities/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,NotificationTargets,GET /api/NotificationTargets/{key},无样本,无样本,get_catalog_item
+写入契约,NumberingRules,POST /api/NumberingRules,需专用参数复核,需专用参数复核,lastAssignedSequence lastAssignedSequenceHex name numberingRuleType sequenceLength
+查询,ObjectGroups,GET /api/ObjectGroups,非持久化字段,非持久化字段,list_catalog_items
+查询,ObjectGroups,GET /api/ObjectGroups/{key},取样失败,取样失败,get_catalog_item
+查询,ObjectGroups,GET /api/ObjectGroups/$count,非持久化字段,非持久化字段,count_catalog_items
+查询,ObjectGroups,POST /api/ObjectGroups/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,Occupations,GET /api/Occupations/{key},无样本,无样本,get_catalog_item
+写入契约,OnlineQuerySetups,POST /api/OnlineQuerySetups,需专用参数复核,需专用参数复核,name queryText
+查询,OperatorLogs,GET /api/OperatorLogs/{key},无样本,无样本,get_catalog_item
+查询,PackageCreationTemplates,GET /api/PackageCreationTemplates/{key},无样本,无样本,get_catalog_item
+查询,PackageTypes,GET /api/PackageTypes/{key},无样本,无样本,get_catalog_item
+查询,PartFamilies,GET /api/PartFamilies/{key},无样本,无样本,get_catalog_item
+查询,Parts,GET /api/Parts/{key},无样本,无样本,get_catalog_item
+写入契约,Parts,POST /api/Parts,需专用参数复核,需专用参数复核,name partQty product
+查询,PauseReasonGroups,GET /api/PauseReasonGroups/{key},无样本,无样本,get_catalog_item
+查询,PhaseTemplateDispositions,GET /api/PhaseTemplateDispositions/{key},无样本,无样本,get_catalog_item
+查询,PhaseTemplates,GET /api/PhaseTemplates/{key},无样本,无样本,get_catalog_item
+查询,PhysicalPositions,GET /api/PhysicalPositions/{key},无样本,无样本,get_catalog_item
+查询,PlanTemplateDispositions,GET /api/PlanTemplateDispositions/{key},无样本,无样本,get_catalog_item
+查询,PlanTemplates,GET /api/PlanTemplates/{key},无样本,无样本,get_catalog_item
+查询,PortalTabs,GET /api/PortalTabs/{key},无样本,无样本,get_catalog_item
+查询,PrintQueues,GET /api/PrintQueues/{key},无样本,无样本,get_catalog_item
+写入契约,PrintQueues,POST /api/PrintQueues,需专用参数复核,需专用参数复核,name printQueue
+查询,PrinterLabelDefinitions,GET /api/PrinterLabelDefinitions/{key},无样本,无样本,get_catalog_item
+写入契约,PrinterLabelDefinitions,PATCH /api/PrinterLabelDefinitions,需专用参数复核,需专用参数复核,labelTemplate name revision
+写入契约,PrinterLabelDefinitions,POST /api/PrinterLabelDefinitions,需专用参数复核,需专用参数复核,labelTemplate name revision
+查询,PriorityCodes,GET /api/PriorityCodes/{key},无样本,无样本,get_catalog_item
+查询,ProcessLists,GET /api/ProcessLists,非持久化字段,非持久化字段,list_catalog_items
+查询,ProcessLists,GET /api/ProcessLists/{key},取样失败,取样失败,get_catalog_item
+查询,ProcessLists,GET /api/ProcessLists/$count,非持久化字段,非持久化字段,count_catalog_items
+查询,ProcessLists,POST /api/ProcessLists/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,ProcessModelTemplates,GET /api/ProcessModelTemplates/{key},无样本,无样本,get_catalog_item
+查询,ProcessObjectTemplates,GET /api/ProcessObjectTemplates,非持久化字段,非持久化字段,list_catalog_items
+查询,ProcessObjectTemplates,GET /api/ProcessObjectTemplates/{key},取样失败,取样失败,get_catalog_item
+查询,ProcessObjectTemplates,GET /api/ProcessObjectTemplates/$count,非持久化字段,非持久化字段,count_catalog_items
+查询,ProcessObjectTemplates,POST /api/ProcessObjectTemplates/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,ProcessTimerTypes,GET /api/ProcessTimerTypes/{key},无样本,无样本,get_catalog_item
+查询,ProcessTimers,GET /api/ProcessTimers/{key},无样本,无样本,get_catalog_item
+写入契约,ProcessTimers,PATCH /api/ProcessTimers,需专用参数复核,需专用参数复核,name revision timerType
+写入契约,ProcessTimers,POST /api/ProcessTimers,需专用参数复核,需专用参数复核,name revision timerType
+查询,ProductionProcesses,GET /api/ProductionProcesses,非持久化字段,非持久化字段,list_catalog_items
+查询,ProductionProcesses,GET /api/ProductionProcesses/{key},取样失败,取样失败,get_catalog_item
+查询,ProductionProcesses,GET /api/ProductionProcesses/$count,非持久化字段,非持久化字段,count_catalog_items
+写入契约,ProductionProcesses,PATCH /api/ProductionProcesses,需专用参数复核,需专用参数复核,eProcedureDetails eProcedureDetails-Expanded executionMode name revision
+写入契约,ProductionProcesses,POST /api/ProductionProcesses,需专用参数复核,需专用参数复核,eProcedureDetails eProcedureDetails-Expanded executionMode name revision
+查询,ProductionProcesses,POST /api/ProductionProcesses/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,RecipeLists,GET /api/RecipeLists/{key},无样本,无样本,get_catalog_item
+写入契约,RecipeLists,PATCH /api/RecipeLists,需专用参数复核,需专用参数复核,executionMode name revision tasks tasks-Expanded
+写入契约,RecipeLists,POST /api/RecipeLists,需专用参数复核,需专用参数复核,executionMode name revision tasks tasks-Expanded
+查询,Recipes,GET /api/Recipes/{key},无样本,无样本,get_catalog_item
+查询,RecurringDateReqs,GET /api/RecurringDateReqs/{key},无样本,无样本,get_catalog_item
+写入契约,RecurringDateReqs,PATCH /api/RecurringDateReqs,需专用参数复核,需专用参数复核,frequency maintenanceReason name recurringDatePattern revision
+写入契约,RecurringDateReqs,POST /api/RecurringDateReqs,需专用参数复核,需专用参数复核,frequency maintenanceReason name recurringDatePattern revision
+写入契约,RegulatoryAgencies,POST /api/RegulatoryAgencies,需专用参数复核,需专用参数复核,decisionTreePageFlow name
+查询,RemoveDifferenceReasons,GET /api/RemoveDifferenceReasons/{key},无样本,无样本,get_catalog_item
+写入契约,ReportMappingConfigs,POST /api/ReportMappingConfigs,需专用参数复核,需专用参数复核,name reportMappingConfigFile reportTemplate
+查询,ReportTemplates,GET /api/ReportTemplates/{key},无样本,无样本,get_catalog_item
+查询,ReprintReasons,GET /api/ReprintReasons/{key},无样本,无样本,get_catalog_item
+查询,ResStatusReasonGroups,GET /api/ResStatusReasonGroups/{key},无样本,无样本,get_factory_modeling_object
+查询,ResourceBOMs,GET /api/ResourceBOMs/{key},无样本,无样本,get_catalog_item
+查询,ResourceLayouts,GET /api/ResourceLayouts/{key},无样本,无样本,get_factory_modeling_object
+查询,ResourceMaterialParts,GET /api/ResourceMaterialParts/{key},无样本,无样本,get_catalog_item
+写入契约,ResourceStatusCodes,POST /api/ResourceStatusCodes,需专用参数复核,需专用参数复核,availability name
+写入契约,ResourceStatusModels,POST /api/ResourceStatusModels,需专用参数复核,需专用参数复核,initStatusCodes name
+查询,ResponseSets,GET /api/ResponseSets/{key},无样本,无样本,get_catalog_item
+查询,ReturnedEquipmentActions,GET /api/ReturnedEquipmentActions/{key},无样本,无样本,get_catalog_item
+查询,RevisionedObjectEntitySubEntities,GET /api/RevisionedObjectEntitySubEntities,非持久化字段,非持久化字段,list_catalog_items
+查询,RevisionedObjectEntitySubEntities,GET /api/RevisionedObjectEntitySubEntities/{key},取样失败,取样失败,get_catalog_item
+查询,RevisionedObjectEntitySubEntities,GET /api/RevisionedObjectEntitySubEntities/$count,非持久化字段,非持久化字段,count_catalog_items
+查询,RevisionedObjectEntitySubEntities,POST /api/RevisionedObjectEntitySubEntities/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,RevisionedObjectGroups,GET /api/RevisionedObjectGroups/{key},无样本,无样本,get_catalog_item
+查询,RolePermissionses,GET /api/RolePermissionses/{key},权限不足,权限不足,get_catalog_item
+查询,RollupReasonGroups,GET /api/RollupReasonGroups/{key},无样本,无样本,get_catalog_item
+查询,RollupReasons,GET /api/RollupReasons/{key},无样本,无样本,get_catalog_item
+写入契约,SPCChartDefs,POST /api/SPCChartDefs,需专用参数复核,需专用参数复核,chartVariable name spcChartDisplayOption
+查询,SPCConnections,GET /api/SPCConnections/{key},无样本,无样本,get_catalog_item
+写入契约,SPCConnections,POST /api/SPCConnections,需专用参数复核,需专用参数复核,dsn name password username
+写入契约,SPCQueries,POST /api/SPCQueries,需专用参数复核,需专用参数复核,name queryText
+查询,SalesOrders,GET /api/SalesOrders/{key},无样本,无样本,get_catalog_item
+查询,ScaleFamilies,GET /api/ScaleFamilies/{key},无样本,无样本,get_catalog_item
+查询,ScaleGroups,GET /api/ScaleGroups/{key},无样本,无样本,get_catalog_item
+写入契约,ScaleStatusCodes,POST /api/ScaleStatusCodes,需专用参数复核,需专用参数复核,availability name
+查询,ScaleStatusReasons,GET /api/ScaleStatusReasons/{key},无样本,无样本,get_catalog_item
+查询,Scales,GET /api/Scales/{key},无样本,无样本,get_catalog_item
+写入契约,Scales,POST /api/Scales,需专用参数复核,需专用参数复核,name uom workingRangeMax workingRangeMin
+写入契约,ScheduledBusinessRules,POST /api/ScheduledBusinessRules,需专用参数复核,需专用参数复核,executionContextId executionContextType name onExecute
+查询,SchedulingRoutes,GET /api/SchedulingRoutes/{key},无样本,无样本,get_catalog_item
+查询,SellReasonGroups,GET /api/SellReasonGroups/{key},无样本,无样本,get_catalog_item
+查询,SellReasons,GET /api/SellReasons/{key},无样本,无样本,get_catalog_item
+查询,SetupAccesses,GET /api/SetupAccesses/{key},无样本,无样本,get_catalog_item
+查询,ShipmentDestinationGrps,GET /api/ShipmentDestinationGrps/{key},无样本,无样本,get_catalog_item
+查询,ShipmentDestinations,GET /api/ShipmentDestinations/{key},无样本,无样本,get_catalog_item
+查询,ShippingReasonGroups,GET /api/ShippingReasonGroups/{key},无样本,无样本,get_catalog_item
+查询,ShippingReasons,GET /api/ShippingReasons/{key},无样本,无样本,get_catalog_item
+查询,SignalRConfigurations,GET /api/SignalRConfigurations/{key},无样本,无样本,get_catalog_item
+查询,Sites,GET /api/Sites/{key},无样本,无样本,get_catalog_item
+写入契约,Sites,POST /api/Sites,需专用参数复核,需专用参数复核,name password url user
+查询,SmartScanRules,GET /api/SmartScanRules/{key},无样本,无样本,get_catalog_item
+查询,SwitchingRules,GET /api/SwitchingRules/{key},无样本,无样本,get_catalog_item
+写入契约,SwitchingRules,PATCH /api/SwitchingRules,需专用参数复核,需专用参数复核,name revision switchingRuleDetails switchingRuleDetails-Expanded
+写入契约,SwitchingRules,POST /api/SwitchingRules,需专用参数复核,需专用参数复核,name revision switchingRuleDetails switchingRuleDetails-Expanded
+查询,TargetSystems,GET /api/TargetSystems/{key},无样本,无样本,get_catalog_item
+查询,TaskLists,GET /api/TaskLists/{key},无样本,无样本,get_catalog_item
+写入契约,TaskLists,PATCH /api/TaskLists,需专用参数复核,需专用参数复核,executionMode name revision tasks tasks-Expanded
+写入契约,TaskLists,POST /api/TaskLists,需专用参数复核,需专用参数复核,executionMode name revision tasks tasks-Expanded
+查询,Teams,GET /api/Teams/{key},无样本,无样本,get_catalog_item
+查询,Terminals,GET /api/Terminals/{key},无样本,无样本,get_catalog_item
+写入契约,Terminals,POST /api/Terminals,需专用参数复核,需专用参数复核,ipAddress name
+查询,ThruputReqs,GET /api/ThruputReqs/{key},无样本,无样本,get_catalog_item
+写入契约,ThruputReqs,PATCH /api/ThruputReqs,需专用参数复核,需专用参数复核,maintenanceReason name qty revision uom
+写入契约,ThruputReqs,POST /api/ThruputReqs,需专用参数复核,需专用参数复核,maintenanceReason name qty revision uom
+查询,ToolFamilies,GET /api/ToolFamilies/{key},无样本,无样本,get_catalog_item
+查询,ToolGroups,GET /api/ToolGroups/{key},无样本,无样本,get_catalog_item
+查询,ToolPlans,GET /api/ToolPlans/{key},无样本,无样本,get_catalog_item
+查询,Tools,GET /api/Tools/{key},无样本,无样本,get_catalog_item
+查询,TrainingPlans,GET /api/TrainingPlans/{key},无样本,无样本,get_catalog_item
+查询,TrainingRecordStatuses,GET /api/TrainingRecordStatuses/{key},无样本,无样本,get_catalog_item
+写入契约,TrainingRecordStatuses,POST /api/TrainingRecordStatuses,需专用参数复核,需专用参数复核,name permission
+查询,TrainingReqGroups,GET /api/TrainingReqGroups/{key},无样本,无样本,get_catalog_item
+查询,TrainingRequirements,GET /api/TrainingRequirements/{key},无样本,无样本,get_catalog_item
+写入契约,TrainingRequirements,PATCH /api/TrainingRequirements,需专用参数复核,需专用参数复核,name revision trainers trainers-Expanded
+写入契约,TrainingRequirements,POST /api/TrainingRequirements,需专用参数复核,需专用参数复核,name revision trainers trainers-Expanded
+查询,TriageSpecs,GET /api/TriageSpecs/{key},无样本,无样本,get_catalog_item
+查询,UIPreferences,GET /api/UIPreferences/{key},无样本,无样本,get_catalog_item
+查询,UIProviderComponents,GET /api/UIProviderComponents,非持久化字段,非持久化字段,list_catalog_items
+查询,UIProviderComponents,GET /api/UIProviderComponents/{key},取样失败,取样失败,get_catalog_item
+查询,UIProviderComponents,GET /api/UIProviderComponents/$count,非持久化字段,非持久化字段,count_catalog_items
+查询,UIProviderComponents,POST /api/UIProviderComponents/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,UserCodeGroups,GET /api/UserCodeGroups/{key},无样本,无样本,get_catalog_item
+查询,UserCodeWithWMs,GET /api/UserCodeWithWMs,非持久化字段,非持久化字段,list_catalog_items
+查询,UserCodeWithWMs,GET /api/UserCodeWithWMs/{key},取样失败,取样失败,get_catalog_item
+查询,UserCodeWithWMs,GET /api/UserCodeWithWMs/$count,非持久化字段,非持久化字段,count_catalog_items
+查询,UserCodeWithWMs,POST /api/UserCodeWithWMs/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,UserCodes,GET /api/UserCodes,非持久化字段,非持久化字段,list_catalog_items
+查询,UserCodes,GET /api/UserCodes/{key},取样失败,取样失败,get_catalog_item
+查询,UserCodes,GET /api/UserCodes/$count,非持久化字段,非持久化字段,count_catalog_items
+查询,UserCodes,POST /api/UserCodes/RequestSelectionValues,非持久化字段,非持久化字段,request_catalog_selection_values
+查询,UserConstants,GET /api/UserConstants/{key},无样本,无样本,get_catalog_item
+写入契约,UserQueries,POST /api/UserQueries,需专用参数复核,需专用参数复核,name queryText
+查询,UserQueryGroups,GET /api/UserQueryGroups/{key},无样本,无样本,get_catalog_item
+查询,V4_SystemSecurityGroups,GET /api/V4_SystemSecurityGroups/{key},无样本,无样本,get_catalog_item
+查询,Vendors,GET /api/Vendors/{key},无样本,无样本,get_catalog_item
+查询,WebServiceTransports,GET /api/WebServiceTransports/{key},无样本,无样本,get_catalog_item
+查询,WhereUsedConfigs,GET /api/WhereUsedConfigs/{key},无样本,无样本,get_catalog_item
+查询,isImages,GET /api/isImages/{key},无样本,无样本,get_catalog_item
+限制,AIServers,DELETE /api/AIServers/{key},受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,AIServers,POST /api/AIServers,受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,AIServers,PUT /api/AIServers/{key},受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,AQLLevels,DELETE /api/AQLLevels/{key},受限,路径存在，保留限制,抽检定义关联检验批和执行历史，专用变更流程未开放删除
+限制,ActionsMenus,DELETE /api/ActionsMenus/{key},受限,路径存在，保留限制,未核实门户导航、菜单和个性化配置引用。
+限制,ActivityTmpltDisps,DELETE /api/ActivityTmpltDisps/{key},受限,路径存在，保留限制,未核实活动模板及执行历史引用。
+限制,Applications,DELETE /api/Applications/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,Applications,POST /api/Applications,受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,Applications,PUT /api/Applications/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,Bills,DELETE /api/Bills/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,Bills,PATCH /api/Bills,受限,路径存在，保留限制,BillBase 名称查询失败，无法核实源 ROR、目标版本和物料行继承。标准 BOM 使用 prepare_bom_change。
+限制,Bills,POST /api/Bills,受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,Bills,PUT /api/Bills/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,CompDefectReasonGroups,DELETE /api/CompDefectReasonGroups/{key},受限,路径存在，保留限制,原因及组不开放删除和升版
+限制,ComponentDefectReasons,DELETE /api/ComponentDefectReasons/{key},受限,路径存在，保留限制,原因及组不开放删除和升版
+限制,Computations,DELETE /api/Computations/{key},受限,路径存在，保留限制,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+限制,Computations,POST /api/Computations,受限,路径存在，保留限制,需核实计算表达式、结果类型及参数。
+限制,ContDefectReasonGroups,DELETE /api/ContDefectReasonGroups/{key},受限,路径存在，保留限制,原因及组不开放删除和升版
+限制,ContainerDefectReasons,DELETE /api/ContainerDefectReasons/{key},受限,路径存在，保留限制,工序、原因组和历史事务关联尚未完整核实。
+限制,CreateDocuments,POST /api/CreateDocuments/Service/{serviceName},受限,路径存在，保留限制,未核实 serviceName 范围、服务授权和文件归属
+限制,DataCollectionDefs,DELETE /api/DataCollectionDefs/{key},受限,路径存在，保留限制,P2 不开放基类写入，沿用子类
+限制,DataCollectionDefs,PATCH /api/DataCollectionDefs,受限,路径存在，保留限制,P2 不开放基类写入，沿用子类
+限制,DataCollectionDefs,POST /api/DataCollectionDefs,受限,路径存在，保留限制,P2 不开放基类写入，沿用子类
+限制,DataCollectionDefs,PUT /api/DataCollectionDefs/{key},受限,路径存在，保留限制,P2 不开放基类写入，沿用子类
+限制,DataTransports,DELETE /api/DataTransports/{key},受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,DataTransports,POST /api/DataTransports,受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,DataTransports,PUT /api/DataTransports/{key},受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,Dictionaries,DELETE /api/Dictionaries/{key},受限,路径存在，保留限制,未核实语言、标签编号及界面引用。
+限制,DocumentViewers,DELETE /api/DocumentViewers/{key},受限,路径存在，保留限制,未核实所有文档及查看器关联。
+限制,DocumentViewers,POST /api/DocumentViewers,受限,路径存在，保留限制,未核实查看器命令行与工作目录部署条件。
+限制,Download,GET /api/Download/Service/{serviceName}/{documentName},受限,路径存在，保留限制,未核实 serviceName 范围、服务授权和文件归属
+限制,Download,GET /api/Download/Service/{serviceName}/{documentName}/{revision},受限,路径存在，保留限制,未核实 serviceName 范围、服务授权和文件归属
+限制,EMailDistributions,DELETE /api/EMailDistributions/{key},受限,路径存在，保留限制,未核实通知、变更管理及 SPC 引用。
+限制,EMailDistributions,POST /api/EMailDistributions,受限,路径存在，保留限制,员工、角色及外部收件人尚未完成组合校验。
+限制,EMailMessages,DELETE /api/EMailMessages/{key},受限,路径存在，保留限制,未核实通知、变更管理及 SPC 引用。
+限制,EMailMessages,POST /api/EMailMessages,受限,路径存在，保留限制,须单独核实发件人、主题与模板字段。
+限制,ESigCosignReasons,DELETE /api/ESigCosignReasons/{key},受限,路径存在，保留限制,未核实联签历史和签名要求的反向引用。
+限制,ESigMeaningMaint,POST /api/ESigMeaningMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,ESigMeanings,POST /api/ESigMeanings/RequestSelectionValues,受限,路径存在，保留限制,目录选择值被显式拒绝
+限制,ESigRequirementMaint,POST /api/ESigRequirementMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,ESigRequirements,POST /api/ESigRequirements/RequestSelectionValues,受限,路径存在，保留限制,目录选择值被显式拒绝
+限制,ESigRoleGroupMaint,POST /api/ESigRoleGroupMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,ESigRoleGroups,POST /api/ESigRoleGroups/RequestSelectionValues,受限,路径存在，保留限制,目录选择值被显式拒绝
+限制,EmailGroups,DELETE /api/EmailGroups/{key},受限,路径存在，保留限制,收件人和邮件传输引用未完成身份与回读校验。
+限制,EmailGroups,POST /api/EmailGroups,受限,路径存在，保留限制,收件人和邮件传输引用未完成身份与回读校验。
+限制,EmailGroups,PUT /api/EmailGroups/{key},受限,路径存在，保留限制,收件人和邮件传输引用未完成身份与回读校验。
+限制,EmployeeGroupMaint,POST /api/EmployeeGroupMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,EmployeeGroups,POST /api/EmployeeGroups/RequestSelectionValues,受限,路径存在，保留限制,目录选择值被显式拒绝
+限制,EmployeeMaint,POST /api/EmployeeMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,Employees,POST /api/Employees/RequestSelectionValues,受限,路径存在，保留限制,目录选择值被显式拒绝
+限制,ExternalPermissions,DELETE /api/ExternalPermissions/{key},受限,路径存在，保留限制,外部授权配置缺少权限变更及回读验证。
+限制,ExternalPermissions,POST /api/ExternalPermissions,受限,路径存在，保留限制,外部授权配置缺少权限变更及回读验证。
+限制,ExternalPermissions,PUT /api/ExternalPermissions/{key},受限,路径存在，保留限制,外部授权配置缺少权限变更及回读验证。
+限制,FTPTransports,DELETE /api/FTPTransports/{key},受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,FTPTransports,POST /api/FTPTransports,受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,FTPTransports,PUT /api/FTPTransports/{key},受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,FilterTags,DELETE /api/FilterTags/{key},受限,路径存在，保留限制,标签可能按文本保存在多个实体中，未核实全部关联。
+限制,InspectionLevels,DELETE /api/InspectionLevels/{key},受限,路径存在，保留限制,抽检定义关联检验批和执行历史，专用变更流程未开放删除
+限制,KPIMatrixs,DELETE /api/KPIMatrixs/{key},受限,路径存在，保留限制,未核实矩阵明细及其工艺配置引用。
+限制,LocalReworkReasonGroups,DELETE /api/LocalReworkReasonGroups/{key},受限,路径存在，保留限制,原因及组不开放删除和升版
+限制,LocalReworkReasons,DELETE /api/LocalReworkReasons/{key},受限,路径存在，保留限制,原因及组不开放删除和升版
+限制,MSMQTransports,DELETE /api/MSMQTransports/{key},受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,MSMQTransports,POST /api/MSMQTransports,受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,MSMQTransports,PUT /api/MSMQTransports/{key},受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,MaintenanceReqs,DELETE /api/MaintenanceReqs/{key},受限,路径存在，保留限制,基类详情被拒绝，请使用实际保养要求子类。
+限制,MaintenanceReqs,PATCH /api/MaintenanceReqs,受限,路径存在，保留限制,基类详情拒绝授权，须先核实具体 DateReqs、RecurringDateReqs 或 ThruputReqs 子类。
+限制,MaintenanceReqs,POST /api/MaintenanceReqs,受限,路径存在，保留限制,基类详情被拒绝，请使用实际保养要求子类。
+限制,MaintenanceReqs,PUT /api/MaintenanceReqs/{key},受限,路径存在，保留限制,基类详情被拒绝，请使用实际保养要求子类。
+限制,MenuDefinitions,DELETE /api/MenuDefinitions/{key},受限,路径存在，保留限制,未核实门户导航、菜单和个性化配置引用。
+限制,MessageCategoryLabels,DELETE /api/MessageCategoryLabels/{key},受限,路径存在，保留限制,未核实语言、标签编号及界面引用。
+限制,ModelingESigReqs,DELETE /api/ModelingESigReqs/{key},受限,路径存在，保留限制,电子签名要求涉及继承及审批控制，未核实专用维护语义。
+限制,ModelingESigReqs,POST /api/ModelingESigReqs,受限,路径存在，保留限制,电子签名要求涉及继承及审批控制，未核实专用维护语义。
+限制,ModelingESigReqs,PUT /api/ModelingESigReqs/{key},受限,路径存在，保留限制,电子签名要求涉及继承及审批控制，未核实专用维护语义。
+限制,NamedDataObjectEntitySubEntities,DELETE /api/NamedDataObjectEntitySubEntities/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,NamedDataObjectEntitySubEntities,POST /api/NamedDataObjectEntitySubEntities,受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,NamedDataObjectEntitySubEntities,PUT /api/NamedDataObjectEntitySubEntities/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,NamedObjectGroups,DELETE /api/NamedObjectGroups/{key},受限,路径存在，保留限制,通用分组的成员类型、继承和反向引用尚未核实。
+限制,NamedObjectGroups,POST /api/NamedObjectGroups,受限,路径存在，保留限制,未确定成员的具体命名对象类型。
+限制,ObjectGroups,DELETE /api/ObjectGroups/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,ObjectGroups,POST /api/ObjectGroups,受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,ObjectGroups,PUT /api/ObjectGroups/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,OperatorLogs,DELETE /api/OperatorLogs/{key},受限,路径存在，保留限制,操作日志关联业务实例，未核实审计记录维护语义。
+限制,OperatorLogs,POST /api/OperatorLogs,受限,路径存在，保留限制,操作日志关联业务实例，未核实审计记录维护语义。
+限制,OperatorLogs,PUT /api/OperatorLogs/{key},受限,路径存在，保留限制,操作日志关联业务实例，未核实审计记录维护语义。
+限制,PortalMenuDefinitions,DELETE /api/PortalMenuDefinitions/{key},受限,路径存在，保留限制,未核实终端、用户及门户菜单的引用。
+限制,PortalMessageCategories,DELETE /api/PortalMessageCategories/{key},受限,路径存在，保留限制,未核实通知映射与消息历史。
+限制,PortalMessageCategories,POST /api/PortalMessageCategories,受限,路径存在，保留限制,创建需要通知映射及区间校验。
+限制,PortalTabs,DELETE /api/PortalTabs/{key},受限,路径存在，保留限制,未核实门户导航、菜单和个性化配置引用。
+限制,ProcessLists,DELETE /api/ProcessLists/{key},受限,路径存在，保留限制,基类查询返回 2424886，按实际任务清单子类维护。
+限制,ProcessLists,PATCH /api/ProcessLists,受限,路径存在，保留限制,通用任务清单无法核实源 ROR 与任务继承，请核对实际 TaskLists 或 MfgOrderTaskLists 子类。
+限制,ProcessLists,POST /api/ProcessLists,受限,路径存在，保留限制,基类查询返回 2424886，按实际任务清单子类维护。
+限制,ProcessLists,PUT /api/ProcessLists/{key},受限,路径存在，保留限制,基类查询返回 2424886，按实际任务清单子类维护。
+限制,ProcessObjectTemplates,DELETE /api/ProcessObjectTemplates/{key},受限,路径存在，保留限制,目录契约标记 write_enabled=false
+限制,ProcessObjectTemplates,POST /api/ProcessObjectTemplates,受限,路径存在，保留限制,目录契约标记 write_enabled=false
+限制,ProcessObjectTemplates,PUT /api/ProcessObjectTemplates/{key},受限,路径存在，保留限制,目录契约标记 write_enabled=false
+限制,RemoveDifferenceReasons,DELETE /api/RemoveDifferenceReasons/{key},受限,路径存在，保留限制,原因及组不开放删除和升版
+限制,Resources,DELETE /api/Resources/{key},受限,路径存在，保留限制,P2 暂缓设备删除
+限制,RevisionedObjectEntitySubEntities,DELETE /api/RevisionedObjectEntitySubEntities/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,RevisionedObjectEntitySubEntities,PATCH /api/RevisionedObjectEntitySubEntities,受限,路径存在，保留限制,通用版本基类无法核实具体类型、源 ROR 及子表继承。
+限制,RevisionedObjectEntitySubEntities,POST /api/RevisionedObjectEntitySubEntities,受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,RevisionedObjectEntitySubEntities,PUT /api/RevisionedObjectEntitySubEntities/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,RevisionedObjectGroups,DELETE /api/RevisionedObjectGroups/{key},受限,路径存在，保留限制,通用分组的成员类型、继承和反向引用尚未核实。
+限制,RevisionedObjectGroups,POST /api/RevisionedObjectGroups,受限,路径存在，保留限制,未确定版本化成员类型及 ROR 语义。
+限制,ReworkReasonGroups,DELETE /api/ReworkReasonGroups/{key},受限,路径存在，保留限制,原因及组不开放删除和升版
+限制,ReworkReasons,DELETE /api/ReworkReasons/{key},受限,路径存在，保留限制,工序、原因组和历史事务关联尚未完整核实。
+限制,RoleMaint,POST /api/RoleMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,RolePermissionsMaint,POST /api/RolePermissionsMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,RolePermissionses,POST /api/RolePermissionses/RequestSelectionValues,受限,路径存在，保留限制,目录选择值被显式拒绝
+限制,Roles,POST /api/Roles/RequestSelectionValues,受限,路径存在，保留限制,目录选择值被显式拒绝
+限制,SMTPTransports,DELETE /api/SMTPTransports/{key},受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,SMTPTransports,POST /api/SMTPTransports,受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,SMTPTransports,PUT /api/SMTPTransports/{key},受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,SPCChartDefGroups,DELETE /api/SPCChartDefGroups/{key},受限,路径存在，保留限制,尚未核实图分组变动对现有采集计划和隔离测试图的影响。
+限制,SPCChartDefGroups,POST /api/SPCChartDefGroups,受限,路径存在，保留限制,尚未核实图分组变动对现有采集计划和隔离测试图的影响。
+限制,SPCChartDefGroups,PUT /api/SPCChartDefGroups/{key},受限,路径存在，保留限制,尚未核实图分组变动对现有采集计划和隔离测试图的影响。
+限制,SPCConnectionMaint,POST /api/SPCConnectionMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,SPCConnections,POST /api/SPCConnections/RequestSelectionValues,受限,路径存在，保留限制,目录选择值被显式拒绝
+限制,SPCControlMaint,POST /api/SPCControlMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,SPCControls,DELETE /api/SPCControls/{key},受限,路径存在，保留限制,目录契约标记 write_enabled=false
+限制,SPCControls,GET /api/SPCControls,受限,路径存在，保留限制,质量参考查询返回 supported=false
+限制,SPCControls,GET /api/SPCControls/{key},受限,路径存在，保留限制,质量参考查询返回 supported=false
+限制,SPCControls,GET /api/SPCControls/$count,受限,路径存在，保留限制,现场计数返回 2424886，缺少持久化名称字段
+限制,SPCControls,POST /api/SPCControls,受限,路径存在，保留限制,目录契约标记 write_enabled=false
+限制,SPCControls,POST /api/SPCControls/RequestSelectionValues,受限,路径存在，保留限制,目录选择值被显式拒绝
+限制,SPCControls,PUT /api/SPCControls/{key},受限,路径存在，保留限制,目录契约标记 write_enabled=false
+限制,SPCViolations,DELETE /api/SPCViolations/{key},受限,路径存在，保留限制,未核实违例参数继承及规则关联，生产越限登记使用专用事务。
+限制,SPCViolations,POST /api/SPCViolations,受限,路径存在，保留限制,未核实违例参数继承及规则关联，生产越限登记使用专用事务。
+限制,SPCViolations,PUT /api/SPCViolations/{key},受限,路径存在，保留限制,未核实违例参数继承及规则关联，生产越限登记使用专用事务。
+限制,SampleDataPoints,DELETE /api/SampleDataPoints/{key},受限,路径存在，保留限制,抽检定义关联检验批和执行历史，专用变更流程未开放删除
+限制,SampleTests,DELETE /api/SampleTests/{key},受限,路径存在，保留限制,抽检定义关联检验批和执行历史，专用变更流程未开放删除
+限制,SamplingPlans,DELETE /api/SamplingPlans/{key},受限,路径存在，保留限制,抽检定义关联检验批和执行历史，专用变更流程未开放删除
+限制,SetSessionFilterTags,DELETE /api/SetSessionFilterTags/{key},受限,路径存在，保留限制,契约将名称及描述标为只读，涉及会话状态。
+限制,SetSessionFilterTags,POST /api/SetSessionFilterTags,受限,路径存在，保留限制,契约将名称及描述标为只读，涉及会话状态。
+限制,SetSessionFilterTags,PUT /api/SetSessionFilterTags/{key},受限,路径存在，保留限制,契约将名称及描述标为只读，涉及会话状态。
+限制,SetupAccessMaint,POST /api/SetupAccessMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,SetupAccesses,POST /api/SetupAccesses/RequestSelectionValues,受限,路径存在，保留限制,目录选择值被显式拒绝
+限制,ShopFloorSettingsMaint,POST /api/ShopFloorSettingsMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,ShopFloorSettingses,POST /api/ShopFloorSettingses/RequestSelectionValues,受限,路径存在，保留限制,目录选择值被显式拒绝
+限制,SignalRConfigurations,DELETE /api/SignalRConfigurations/{key},受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,SignalRConfigurations,POST /api/SignalRConfigurations,受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,SignalRConfigurations,PUT /api/SignalRConfigurations/{key},受限,路径存在，保留限制,连接配置需要专用地址、凭据及脱敏回读校验。
+限制,SiteMaint,POST /api/SiteMaint/RequestSelectionValues,受限,路径存在，保留限制,维护选择值受限
+限制,SummaryTableDefs,DELETE /api/SummaryTableDefs/{key},受限,路径存在，保留限制,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+限制,SummaryTableDefs,POST /api/SummaryTableDefs,受限,路径存在，保留限制,创建需要 SQL 与目标表，当前仅支持修改描述和备注。
+限制,TargetSystems,DELETE /api/TargetSystems/{key},受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,TargetSystems,POST /api/TargetSystems,受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,TargetSystems,PUT /api/TargetSystems/{key},受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,TextVariables,DELETE /api/TextVariables/{key},受限,路径存在，保留限制,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+限制,UIPageFlows,DELETE /api/UIPageFlows/{key},受限,路径存在，保留限制,界面布局、规则与门户依赖未完全核实。
+限制,UIPageFlows,POST /api/UIPageFlows,受限,路径存在，保留限制,界面布局及子项配置未核实。
+限制,UIPreferences,DELETE /api/UIPreferences/{key},受限,路径存在，保留限制,界面布局、规则与门户依赖未完全核实。
+限制,UIPreferences,POST /api/UIPreferences,受限,路径存在，保留限制,界面布局及子项配置未核实。
+限制,UIProviderComponents,DELETE /api/UIProviderComponents/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,UIProviderComponents,POST /api/UIProviderComponents,受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,UIProviderComponents,PUT /api/UIProviderComponents/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,UIVirtualPages,DELETE /api/UIVirtualPages/{key},受限,路径存在，保留限制,界面布局、规则与门户依赖未完全核实。
+限制,UIVirtualPages,POST /api/UIVirtualPages,受限,路径存在，保留限制,界面布局及子项配置未核实。
+限制,UserCodeGroups,DELETE /api/UserCodeGroups/{key},受限,路径存在，保留限制,通用分组的成员类型、继承和反向引用尚未核实。
+限制,UserCodeGroups,POST /api/UserCodeGroups,受限,路径存在，保留限制,成员目录 UserCodes 现场查询不可用。
+限制,UserCodeWithWMs,DELETE /api/UserCodeWithWMs/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,UserCodeWithWMs,POST /api/UserCodeWithWMs,受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,UserCodeWithWMs,PUT /api/UserCodeWithWMs/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,UserCodes,DELETE /api/UserCodes/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,UserCodes,POST /api/UserCodes,受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,UserCodes,PUT /api/UserCodes/{key},受限,路径存在，保留限制,现场查询返回 2424886，无法可靠查重及定位。
+限制,UserConstants,DELETE /api/UserConstants/{key},受限,路径存在，保留限制,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+限制,UserConstants,POST /api/UserConstants,受限,路径存在，保留限制,需核实变量表达式和数据类型。
+限制,UserLabels,DELETE /api/UserLabels/{key},受限,路径存在，保留限制,未核实语言、标签编号及界面引用。
+限制,V4_SystemSecurityGroups,DELETE /api/V4_SystemSecurityGroups/{key},受限,路径存在，保留限制,安全组涉及域身份和权限映射，未核实变更效果。
+限制,V4_SystemSecurityGroups,POST /api/V4_SystemSecurityGroups,受限,路径存在，保留限制,安全组涉及域身份和权限映射，未核实变更效果。
+限制,V4_SystemSecurityGroups,PUT /api/V4_SystemSecurityGroups/{key},受限,路径存在，保留限制,安全组涉及域身份和权限映射，未核实变更效果。
+限制,WebParts,DELETE /api/WebParts/{key},受限,路径存在，保留限制,未核实门户导航、菜单和个性化配置引用。
+限制,WebServiceTransports,DELETE /api/WebServiceTransports/{key},受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,WebServiceTransports,POST /api/WebServiceTransports,受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,WebServiceTransports,PUT /api/WebServiceTransports/{key},受限,路径存在，保留限制,传输和目标系统配置需要独立的凭据与连接验证。
+限制,isImages,DELETE /api/isImages/{key},受限,路径存在，保留限制,涉及文件与版本关联，未核实文件持久化及回读。
+限制,isImages,PATCH /api/isImages,受限,路径存在，保留限制,现场无版本样本，尚未验证文件继承、存储引用和新版本回读。
+限制,isImages,POST /api/isImages,受限,路径存在，保留限制,涉及文件与版本关联，未核实文件持久化及回读。
+限制,isImages,PUT /api/isImages/{key},受限,路径存在，保留限制,涉及文件与版本关联，未核实文件持久化及回读。

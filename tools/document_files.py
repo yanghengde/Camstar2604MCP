@@ -5,10 +5,12 @@ import binascii
 import hashlib
 import json
 import mimetypes
+import re
 import sqlite3
 import uuid
 from contextlib import nullcontext
 from pathlib import Path
+from typing import Literal
 from urllib.parse import quote
 
 import httpx
@@ -16,6 +18,7 @@ import httpx
 from tools import mcp
 from tools.boms import encode
 from tools.modeling_details import _has_next_link
+from tools.modeling_maintenance import read_operation_contract
 from tools.process_context import ReadContext
 from core.http_client import get_client, get_headers
 from core.transfer_attempt_lock import AttemptBusy, attempt_lock
@@ -138,22 +141,75 @@ async def verify_uploaded_document(names, checksum):
     return readback['document']
 
 
+def _submitted_checksums(names):
+    if not UPLOAD_DB.is_file():
+        return []
+    with sqlite3.connect(UPLOAD_DB.resolve().as_uri() + '?mode=ro', uri=True) as journal:
+        return [journal.execute('SELECT sha256 FROM submitted WHERE environment=? AND name=?',
+                                (CAMSTAR_BASE_URL.rstrip('/'), alias)).fetchone()
+                for alias in {name.casefold() for name in names}]
+
+
+async def _file_contract(group, field):
+    path = '/api/' + group
+    op, schemas = await read_operation_contract(group, 'POST', path)
+    schema = op['requestBody']['content']['multipart/form-data']['schema']
+    if '$ref' in schema:
+        schema = schemas[schema['$ref'].split('/')[-1]]
+    prop = schema['properties'][field]
+    item = prop['items']
+    if (schema.get('type') != 'object' or prop.get('type') != 'array'
+            or item.get('type') != 'string' or item.get('format') != 'binary'
+            or set(schema.get('required', [])) - {field} or '200' not in op['responses']
+            or any(p.get('required') for p in op.get('parameters', []))):
+        raise ValueError('上传契约与预期不符。')
+    return {'method': 'POST', 'path': path, 'multipart_field': field, 'format': 'binary[]',
+            'operation': 'create_document_with_file' if group == 'CreateDocuments' else 'contract_only'}
+
+
+async def _upload_preflight(filename):
+    out = {'filename': filename, 'view': 'preflight', 'complete': False, 'state': 'unknown',
+           'submission_state': 'not_submitted', 'contracts': {}, 'max_bytes': MAX_BYTES,
+           'server_storage_verified': False, 'write_permission_verified': False,
+           'note': '仅核对契约、文档名称与本地日志。上传目录、写权限和下载内容须实际提交后另验。独立 Upload 不作为重试路径。'}
+    stage = 'filename'
+    try:
+        names = upload_names(filename)
+        for group, field in (('Upload', 'files'), ('CreateDocuments', 'Documents')):
+            stage = group
+            out['contracts'][group] = await _file_contract(group, field)
+        stage = 'Download'
+        path = '/api/Download/{documentName}/{revision}'
+        op, _ = await read_operation_contract('Download', 'GET', path)
+        if ('200' not in op['responses'] or
+                {p['name'] for p in op.get('parameters', []) if p.get('required')} != {'documentName', 'revision'}):
+            raise ValueError('下载契约变化。')
+        out['contracts']['Download'] = {'method': 'GET', 'path': path}
+        stage = 'journal'
+        out['prior_submission'] = any(_submitted_checksums(names))
+        stage = 'Documents'
+        out['name_exists'] = bool(await document_name_matches(names))
+        out.update(complete=True, state='blocked' if out['prior_submission'] or out['name_exists']
+                   else 'no_conflicts_detected')
+    except (KeyError, IndexError, AttributeError, TypeError, ValueError, sqlite3.Error, OSError, httpx.HTTPError):
+        out.update(failed_stage=stage, error='预查未完成，请核实文件名、契约、服务权限和本地提交记录。')
+    return encode(out)
+
+
 @mcp.tool
-async def verify_document_upload(filename: str) -> str:
-    """按原始上传文件名和本地提交日志，只读核对当前MES中的版本1文档及下载SHA256。适用于上传响应丢失；匹配仅证明当前文件内容一致，不重传或清除原提交记录。"""
+async def verify_document_upload(filename: str, view: Literal['verify', 'preflight'] = 'verify') -> str:
+    """只读。preflight 查看 Upload、CreateDocuments、下载契约及重名和日志冲突，不传输文件。verify 按原始文件名、提交日志和版本1下载SHA256核对，不重传或清除记录。"""
+    if view == 'preflight':
+        return await _upload_preflight(filename)
+    if view != 'verify':
+        return encode({'state': 'unverified', 'verified': False, 'error': '不支持的上传核对视图。'})
     out = {'filename': filename, 'state': 'unverified', 'verified': False,
            'original_request_attribution_verified': False}
     try:
         names = upload_names(filename)
-        aliases = {name.casefold() for name in names}
-        if not UPLOAD_DB.is_file():
+        checksums = _submitted_checksums(names)
+        if not checksums:
             raise ValueError('当前部署没有该文件的上传日志。')
-        with sqlite3.connect(UPLOAD_DB.resolve().as_uri() + '?mode=ro', uri=True) as journal:
-            checksums = [
-                journal.execute('SELECT sha256 FROM submitted WHERE environment=? AND name=?',
-                                (CAMSTAR_BASE_URL.rstrip('/'), alias)).fetchone()
-                for alias in aliases
-            ]
         if any(row is None for row in checksums) or len(set(checksums)) != 1:
             raise ValueError('当前部署没有与原文件名匹配的完整上传日志。')
         checksum = checksums[0][0]
@@ -162,6 +218,25 @@ async def verify_document_upload(filename: str) -> str:
     except (ValueError, TypeError, KeyError, OSError, sqlite3.Error, httpx.HTTPError) as exc:
         out['error'] = str(exc) if isinstance(exc, ValueError) else '上传日志或MES文档证据读取失败。'
     return encode(out)
+
+
+def upload_diagnostic(response):
+    # Do not return the raw response, server paths, cookies or echoed business data.
+    info = {'http_status': response.status_code, 'response_sha256': hashlib.sha256(response.content).hexdigest()}
+    try:
+        data = response.json()
+    except (ValueError, UnicodeError):
+        data = {}
+    if isinstance(data, dict):
+        code = data.get('errorCode', data.get('ErrorCode'))
+        if type(code) in (str, int) and re.fullmatch(r'[0-9]{1,10}', str(code)):
+            info['mes_error_code'] = str(code)
+    for header in ('x-request-id', 'request-id', 'x-correlation-id'):
+        value = response.headers.get(header, '')
+        if re.fullmatch(r'[a-fA-F0-9]{32}|[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}', value):
+            info['request_id'] = value
+            break
+    return info
 
 
 @mcp.tool
@@ -198,6 +273,8 @@ async def create_document_with_file(filename: str, content_base64: str) -> str:
             response = await get_client().post(environment + '/api/CreateDocuments', headers=headers,
                 files={'Documents': (filename, content, content_type)}, timeout=60, follow_redirects=False)
             out['http_status'] = response.status_code
+            if response.status_code != 200:
+                out['diagnostic'] = upload_diagnostic(response)
             if response.status_code == 400 and "upload folder doesn't exist" in response.text.casefold():
                 if not await document_name_matches(names):
                     journal.executemany('DELETE FROM submitted WHERE environment=? AND name=?',

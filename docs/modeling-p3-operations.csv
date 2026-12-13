@@ -5231,7 +5231,7 @@ UOMs,实体,POST,/api/UOMs,POST /api/UOMs,create,UOMEntity,业务入口,create_u
 UOMs,实体,POST,/api/UOMs/RequestSelectionValues,POST /api/UOMs/RequestSelectionValues,selection_values,UOMEntity,业务入口,request_catalog_selection_values,原逐项评审,
 UOMs,实体,PUT,/api/UOMs({key}),PUT /api/UOMs/{key},update,UOMEntity,业务入口,update_uom,原逐项评审,
 UOMs,实体,PUT,/api/UOMs/{key},PUT /api/UOMs/{key},update,UOMEntity,业务入口,update_uom,原逐项评审,
-Upload,文件,POST,/api/Upload,POST /api/Upload,upload,,未见映射,,未匹配当前规则,
+Upload,文件,POST,/api/Upload,POST /api/Upload,upload,,仅契约,,verify_document_upload view=preflight，独立暂存文件的归属与核实方式未明确,
 UserCodeGroupMaint,维护服务,POST,/api/UserCodeGroupMaint({key})/AdvancedPerformEvent,POST /api/UserCodeGroupMaint/{key}/AdvancedPerformEvent,advanced,UserCodeGroupMaintAdvancedPerformEventModel,仅契约,,"get_catalog_contract entity=UserCodeGroupMaint,maintenance=true",
 UserCodeGroupMaint,维护服务,POST,/api/UserCodeGroupMaint({key})/PerformEvent,POST /api/UserCodeGroupMaint/{key}/PerformEvent,event,UserCodeGroupMaintPerformEventWithKeyModel,仅契约,,"get_catalog_contract entity=UserCodeGroupMaint,maintenance=true",
 UserCodeGroupMaint,维护服务,POST,/api/UserCodeGroupMaint/AdvancedPerformEvent,POST /api/UserCodeGroupMaint/AdvancedPerformEvent,advanced,UserCodeGroupMaintAdvancedPerformEventModel,仅契约,,"get_catalog_contract entity=UserCodeGroupMaint,maintenance=true",

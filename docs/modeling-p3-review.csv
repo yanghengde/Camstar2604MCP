@@ -1498,7 +1498,7 @@ UOMMaint,维护服务,POST /api/UOMMaint/{key}/PerformEvent,event,仅契约,"get
 UOMMaint,维护服务,POST /api/UOMMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UOMMaint,maintenance=true"
 UOMMaint,维护服务,POST /api/UOMMaint/PerformEvent,event,仅契约,"get_catalog_contract entity=UOMMaint,maintenance=true"
 UOMMaint,维护服务,PUT /api/UOMMaint/{key},native_update,仅契约,"get_catalog_contract entity=UOMMaint,maintenance=true"
-Upload,文件,POST /api/Upload,upload,未见映射,未匹配当前规则
+Upload,文件,POST /api/Upload,upload,仅契约,verify_document_upload view=preflight，独立暂存文件的归属与核实方式未明确
 UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/{key}/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserCodeGroupMaint,maintenance=true"
 UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/{key}/PerformEvent,event,仅契约,"get_catalog_contract entity=UserCodeGroupMaint,maintenance=true"
 UserCodeGroupMaint,维护服务,POST /api/UserCodeGroupMaint/AdvancedPerformEvent,advanced,仅契约,"get_catalog_contract entity=UserCodeGroupMaint,maintenance=true"

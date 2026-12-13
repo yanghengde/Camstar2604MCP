@@ -57,6 +57,7 @@ def test_index_only_get_and_explicit_error(mapper):
     ('Download', 'GET', '/{documentName}/{revision}', '业务入口', 'download_document_file'),
     ('Download', 'GET', '/Service/{serviceName}/{documentName}', '受限', ''),
     ('Download', 'GET', '/{documentName}', '业务入口', 'download_document_file'),
+    ('Upload', 'POST', '', '仅契约', ''),
     ('NumberingRules', 'GET', '/$count', '业务入口', 'get_numbering_rules_count'),
     ('ReworkReasonGroups', 'DELETE', '/{key}', '受限', ''),
     ('NoSuchEntity', 'GET', '', '未见映射', ''),

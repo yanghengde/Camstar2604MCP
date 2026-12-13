@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-13T12:55:22+08:00",
+  "filename": "P4-MCP-20261213-7c31fa.txt",
+  "size_bytes": 76,
+  "sha256": "2628d43d5ce250cc4c4b0e32089ff7e2cf6d30acd329dc64070f5ef8ded4043f",
+  "endpoint": "/api/CreateDocuments",
+  "preflight": "no_conflicts_detected",
+  "submission_state": "unknown",
+  "http_status": 400,
+  "verified": false,
+  "visible_matches": 0,
+  "readback": "checked",
+  "submissions": 1,
+  "independent_upload_attempts": 0,
+  "document_base_matches": 0,
+  "download_verified": false,
+  "journal_present": true,
+  "preflight_after": "blocked",
+  "verify_after": "unverified",
+  "cause_confirmed": false
+}

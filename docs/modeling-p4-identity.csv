@@ -1,0 +1,13 @@
+﻿实体,仅InstanceID,InstanceID及Name
+Applications,非持久化字段,非持久化字段
+Bills,非持久化字段,非持久化字段
+JobControls,非持久化字段,非持久化字段
+NamedDataObjectEntitySubEntities,非持久化字段,非持久化字段
+ObjectGroups,非持久化字段,非持久化字段
+ProcessLists,非持久化字段,非持久化字段
+ProcessObjectTemplates,非持久化字段,非持久化字段
+ProductionProcesses,非持久化字段,非持久化字段
+RevisionedObjectEntitySubEntities,非持久化字段,非持久化字段
+UIProviderComponents,非持久化字段,非持久化字段
+UserCodeWithWMs,非持久化字段,非持久化字段
+UserCodes,非持久化字段,非持久化字段

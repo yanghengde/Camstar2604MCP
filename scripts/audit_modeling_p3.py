@@ -207,6 +207,8 @@ class Mapper:
             return '受限', '', '目录契约标记 write_enabled=false'
         if g == 'SPCControls' and a in ('get', 'list'):
             return '受限', '', '质量参考查询返回 supported=false'
+        if (g, a) == ('Upload', 'upload') and self.accepts('verify_document_upload', 'preflight', 'view'):
+            return '仅契约', '', 'verify_document_upload view=preflight，独立暂存文件的归属与核实方式未明确'
         if (g, a) == ('CreateDocuments', 'create'):
             return '业务入口', 'create_document_with_file', '文档上传'
         if g in self.catalog.PROJECTED and a in ('create', 'update'):
