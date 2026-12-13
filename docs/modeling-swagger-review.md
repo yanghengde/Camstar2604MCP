@@ -1,5 +1,22 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P4-4 现场创建与升版（2026-12-13）
+
+**ProcessTimers 的创建、升版和回读已通过现场验收。** 在隔离 MES 保留 `P44-MCP-20261213-TIMER` 两个版本。提交前按名称查询无冲突。通过 create_catalog_item 创建 A 后，核对其为当前版、未冻结且未锁定，变更包明细与锁记录均为 0，再调用 revise_catalog_item 创建 B。两个操作各提交一次，无重发。时间为 UTC+8。
+
+| 回执时间 | 操作 | 版本 | 当前 ROR | TimerType | MinTime | 变更包明细行 | 锁记录 |
+|---|---|---|---|---:|---:|---:|---:|
+| 19:03:28 | POST | A | 是 | 1 | 1 | 0 | 0 |
+| 19:03:41 | PATCH | B | 否 | 1 | 2 | 0 | 0 |
+
+认证 MCP 分别按版本读取详情，核对实例、名称、版本、说明、计时类型与时长。现场列表中的 TimerType 和 MinTime 为空，验收以实例详情为准。原提交时的 field_checks 未包含 MinTime，本次通过独立回读核实，并在工具中补充最小、最大时长与两项预警时长的检查。再次按 UseROR 读取时仍为 A。
+
+本轮未切换 ROR、未分配或移除变更包、未审批、未删除、未重传文件。P4-1 原文件仍未找到唯一可核验的版本 1。故障恢复使用模拟测试。上述现场结论限于本次 ProcessTimers 样例。
+
+[现场记录](modeling-p4-4-review.json) · [只读复验](../scripts/validate_modeling_p4_4.py) · [回归测试](../tests/test_modeling_p4_4.py)
+
+运行 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p4_4.py` 按原实例指纹、详情、ROR、变更包和锁记录复查，并单独复查旧文件。任一项未通过时退出码为 1。当前 timer_verified 为 true，upload_verified 为 false。遇到异常先查原记录和服务日志，不自动重提。
+
 ## P4-3 专用写入参数与回读验收（2026-12-13）
 
 **43 项创建和 16 项升版已通过本地契约验证。** 现场仅 GET 读取 Swagger。59 项样例都通过工具请求构造，21 项集合同时验证了普通数组与 `-Expanded` 的 add 写法。逐个删去必填字段后，189 个顶层缺项和 51 个子项缺失均被拦截。详见[逐操作字段清单](modeling-p4-3-review.csv)和[复验脚本](../scripts/validate_modeling_p4_3.py)。

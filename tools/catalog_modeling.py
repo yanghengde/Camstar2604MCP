@@ -2236,7 +2236,8 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             if entity == 'Parts':
                 fields['partQty'] = 'PartQty'
             if entity == 'ProcessTimers':
-                fields['timerType'] = 'TimerType'
+                fields.update(timerType='TimerType', minTime='MinTime', maxTime='MaxTime',
+                              minWarningTime='MinWarningTime', maxWarningTime='MaxWarningTime')
             if entity in MAINTENANCE_ENTITIES:
                 fields.update(MAINTENANCE_READBACK_FIELDS)
             if entity in EQUIPMENT_ENTITIES:
@@ -2286,6 +2287,8 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
 
 
 def _readback_matches(key, actual, requested):
+    if key in ('timerType', 'minTime', 'maxTime', 'minWarningTime', 'maxWarningTime'):
+        return _catalog_detail_matches(actual, requested)
     if key in ('scheduleDate', 'seedDate', 'endDate') and actual is not None and requested is not None:
         try:
             return _maintenance_datetime(actual, key) == _maintenance_datetime(requested, key)

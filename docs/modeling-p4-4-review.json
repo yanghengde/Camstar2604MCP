@@ -1,0 +1,65 @@
+{
+  "name": "P44-MCP-20261213-TIMER",
+  "timer_verified": true,
+  "filename": "P4-MCP-20261213-7c31fa.txt",
+  "upload_verified": false,
+  "versions": {
+    "A": {
+      "IsRevOfRcd": true,
+      "TimerType": 1,
+      "MinTime": 1,
+      "PackageRows": 0,
+      "LockRows": 0
+    },
+    "B": {
+      "IsRevOfRcd": false,
+      "TimerType": 1,
+      "MinTime": 2,
+      "PackageRows": 0,
+      "LockRows": 0
+    }
+  },
+  "upload_state": "unverified",
+  "checked_at": "2026-12-13T19:04:43+08:00",
+  "submissions": [
+    {
+      "revision": "A",
+      "method": "POST",
+      "requests": 1,
+      "received_at": "2026-12-13T19:03:28+08:00",
+      "submission_state": "acknowledged",
+      "field_checks": {
+        "Name": true,
+        "Revision": true,
+        "IsRevOfRcd": true,
+        "Description": true,
+        "TimerType": true
+      }
+    },
+    {
+      "revision": "B",
+      "method": "PATCH",
+      "requests": 1,
+      "received_at": "2026-12-13T19:03:41+08:00",
+      "submission_state": "acknowledged",
+      "field_checks": {
+        "Name": true,
+        "Revision": true,
+        "IsRevOfRcd": true,
+        "Description": true,
+        "TimerType": true
+      },
+      "revision_verified": true,
+      "current_revision": "A"
+    }
+  ],
+  "before_revision_counts": {
+    "PackageRows": 0,
+    "LockRows": 0
+  },
+  "authenticated_mcp_detail_verified": [
+    "A",
+    "B"
+  ],
+  "upload_attempts_in_p4_4": 0
+}
