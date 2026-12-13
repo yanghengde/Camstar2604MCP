@@ -22,12 +22,12 @@ EXAMPLES = {
 }
 
 
-def verify_metadata(content):
+def verify_metadata(content, mapping=None):
     root = ElementTree.fromstring(content)
     parents = {x.get('Name'): x.get('BaseType', '').split('.')[-1] for x in root.findall('.//{*}EntityType')}
     entities = {x.get('Name'): x.get('EntityType').split('.')[-1].removesuffix('Entity')
                 for x in root.findall('.//{*}EntitySet')}
-    for base, choices in scope.SUBTYPES.items():
+    for base, choices in (scope.SUBTYPES if mapping is None else mapping).items():
         for choice in choices:
             current = entities[choice]
             seen = set()
@@ -95,12 +95,16 @@ async def review():
     return rows
 
 
-async def main():
+async def check_site_metadata(mapping=None):
     async with httpx.AsyncClient(base_url=audit.CAMSTAR_BASE_URL.rstrip('/') + '/', headers=audit.get_headers(),
                                  trust_env=audit.CAMSTAR_TRUST_ENV, verify=False, timeout=60) as client:
         response = await client.get('api/$metadata')
         response.raise_for_status()
-        verify_metadata(response.content)
+        verify_metadata(response.content, mapping)
+
+
+async def main():
+    await check_site_metadata()
     rows = await review()
     audit.write_csv('modeling-p5-1-review.csv',
                     ['分组', '原操作', '原结果', '工具', 'entity', 'concrete_entity', 'maintenance', '本次结果'], rows)

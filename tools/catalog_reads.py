@@ -56,17 +56,18 @@ def problem(entity, action, message, maintenance=False):
     if isinstance(message, ReadIssue):
         return message.issue
     text = str(message)
-    if entity in SERVICE_LABELS and re.match(r'❌ HTTP 401\b', text):
+    classified = entity in SERVICE_LABELS or entity in IDENTITY_CHILDREN
+    if classified and re.match(r'❌ HTTP 401\b', text):
         return dict(complete=False, error_code='authentication_required',
                     error=f'{entity} HTTP 401，请核实登录会话和认证配置。')
-    native = entity in SERVICE_LABELS and re.search(r"""['"]ErrorCode['"]\s*:\s*['"]?13369354\b""", text)
+    native = classified and re.search(r"""['"]ErrorCode['"]\s*:\s*['"]?13369354\b""", text)
     if (native or '权限不足' in text or 'not authorized to perform the service' in text.lower()
             or re.match(r'❌ HTTP 403\b', text)):
         issue = dict(complete=False, error_code='permission_denied',
                      error=f'{entity} 服务权限不足，请核对当前账号的读取权限。')
         if native:
             issue['native_error_code'] = '13369354'
-            if SERVICE_LABELS[entity] in text:
+            if entity in SERVICE_LABELS and SERVICE_LABELS[entity] in text:
                 issue['service_label'] = SERVICE_LABELS[entity]
         return issue
     choices = children(entity, action, maintenance)

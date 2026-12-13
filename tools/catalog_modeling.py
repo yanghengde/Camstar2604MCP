@@ -2346,7 +2346,7 @@ async def list_catalog_items(
     entity: BrowsableEntity | ReadEntity, name: str = '', revision: str | None = None, offset: int = 0, limit: int = 20,
     concrete_entity: str | None = None,
 ) -> str:
-    """可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。分页查询 Modeling 目录。基础目录如 Occupations、PriorityCodes 返回身份字段，版本对象附版本和 ROR。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。已支持成员展开的组用 get_catalog_item(include_details=true)。"""
+    """可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。分页查询 Modeling 目录。基础目录如 Occupations、PriorityCodes 返回身份字段，版本对象通常附版本和 ROR。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。已支持成员展开的组用 get_catalog_item(include_details=true)。"""
     try:
         identity_only = entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None
         entity = catalog_reads.read_entity(entity, concrete_entity, 'list')
@@ -2566,7 +2566,7 @@ async def get_catalog_contract(
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None,
 ) -> str:
-    """读取现场 Swagger。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。上述基类、具体类型及 RolePermissionses 可用 preflight 只读预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
+    """读取现场 Swagger。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。仅 JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 可用 preflight 只读预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
         supported = operation in write_checks.GUARDED.get(entity, ()) and not maintenance and not schema_name
         if preflight is not None and (not supported or key_format != 'path'):

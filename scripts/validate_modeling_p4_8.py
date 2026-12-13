@@ -169,7 +169,7 @@ def save(summary, rows, gaps):
     print(summary['mapped'], summary['gaps'], summary['evidence'])
 
 
-async def main():
+async def scan():
     from agent.llm_client import register_tools
     tools = await register_tools()
     mapper = audit.Mapper(tools)
@@ -182,7 +182,11 @@ async def main():
     reads = await p33.batch({g: ops for g, ops in groups.items() if any(a in p33.READS for a in ops)}, p33.reads)
     native = await p33.batch({r['分组']: True for r in audit.load_rows('modeling-p3-operations.csv')
                               if r['判定'] == '原生入口' and r['动作'] == 'selection_values'}, native_probe)
-    save(*build(data, tools, reads, native))
+    return build(data, tools, reads, native)
+
+
+async def main():
+    save(*await scan())
 
 
 if __name__ == '__main__':
