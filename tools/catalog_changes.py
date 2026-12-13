@@ -3,7 +3,7 @@ from typing import Literal, get_args
 
 from core.catalog_reads import PROJECTED, ReasonMaintenance
 from tools import site_policy_catalog as policy, catalog_definitions as definitions
-from tools import catalog_members as members
+from tools import catalog_members as members, catalog_connections as connections
 
 BasicCreate = Literal['NamedObjectGroups', 'RevisionedObjectGroups', 'UserCodeGroups', 'DocumentViewers',
                       'EMailDistributions', 'UIPageFlows', 'UIPreferences', 'UIVirtualPages']
@@ -12,7 +12,7 @@ NEW_CREATE = BASIC_CREATE | {'EMailMessages'}
 MAIL_FIELDS = {'sender': 'Sender', 'subject': 'Subject', 'message': 'Message'}
 SPCDefinition = Literal['SPCChartDefGroups', 'SPCViolations']
 SPC = frozenset(get_args(SPCDefinition))
-Create = SPCDefinition | ReasonMaintenance | BasicCreate | definitions.Definition | Literal[
+Create = connections.Entity | SPCDefinition | ReasonMaintenance | BasicCreate | definitions.Definition | Literal[
     'EMailMessages', 'EmailGroups',
     'CommentTypes', 'ESigCosignReasons', 'LogEntryTypeGroups', 'PortalMenuDefinitions',
     'ActionsMenus', 'ActivityTmpltDisps', 'BonusReasonGroups', 'BonusReasons', 'BuyReasonGroups',
@@ -28,8 +28,7 @@ UPDATABLE = CREATABLE.union(get_args(MetadataOnly))
 LABELS = {'MessageCategoryLabels', 'UserLabels'}
 BLOCKED = {
     'ProcessLists': '基类查询返回 2424886，按实际任务清单子类维护。',
-    **dict.fromkeys(('DataTransports', 'SMTPTransports', 'TargetSystems', 'WebServiceTransports'),
-                    '传输和目标系统配置需要独立的凭据与连接验证。'),
+    'DataTransports': '传输和目标系统配置需要独立的凭据与连接验证。',
     **dict.fromkeys(('Applications', 'Bills', 'NamedDataObjectEntitySubEntities', 'ObjectGroups',
                      'RevisionedObjectEntitySubEntities', 'UIProviderComponents', 'UserCodes', 'UserCodeWithWMs'),
                     '现场查询返回 2424886，无法可靠查重及定位。'),
@@ -39,8 +38,6 @@ BLOCKED = {
     'ExternalPermissions': '外部授权配置缺少权限变更及回读验证。',
     'V4_SystemSecurityGroups': '安全组涉及域身份和权限映射，未核实变更效果。',
     'OperatorLogs': '操作日志关联业务实例，未核实审计记录维护语义。',
-    **dict.fromkeys(('AIServers', 'FTPTransports', 'MSMQTransports', 'SignalRConfigurations'),
-                    '连接配置需要专用地址、凭据及脱敏回读校验。'),
 }
 CREATE_LIMITS = {
     'isImages': '涉及文件与版本关联，未核实文件持久化及回读。',
@@ -81,6 +78,8 @@ def writable(entity, method):
 
 
 def scope(entity, method, schema, schemas=None):
+    if entity in connections.ENTITIES:
+        return connections.scope(entity, method, schema)
     props = schema['properties']
     fields = sorted(k for k in writable(entity, method) if k in props and not props[k].get('readOnly'))
     note = reason(entity, method)
@@ -132,6 +131,8 @@ def scope(entity, method, schema, schemas=None):
 
 
 def validate(entity, method, body, schema, schemas=None):
+    if entity in connections.ENTITIES:
+        raise ValueError('连接配置须通过绑定的服务端配置提交。')
     rule = scope(entity, method, schema, schemas)
     if not rule['write_enabled'] or body.keys() - set(rule['writable_fields']):
         raise ValueError('此操作仅开放 ' + ', '.join(rule['writable_fields']) + '。')

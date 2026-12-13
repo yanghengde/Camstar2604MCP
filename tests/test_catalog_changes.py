@@ -37,7 +37,7 @@ def io(monkeypatch):
     return get, submit
 
 
-@pytest.mark.parametrize('g', sorted(changes.CREATABLE))
+@pytest.mark.parametrize('g', sorted(changes.CREATABLE - changes.connections.ENTITIES))
 def test_create_then_read_by_name_and_id(io, g):
     get, submit = io
     body = {'name': 'A', 'description': 'd'}
@@ -62,7 +62,7 @@ def test_create_then_read_by_name_and_id(io, g):
     assert submit.await_args.kwargs['body'] == body
 
 
-@pytest.mark.parametrize('g', sorted(changes.UPDATABLE - {'isImages'}))
+@pytest.mark.parametrize('g', sorted(changes.UPDATABLE - {'isImages'} - changes.connections.ENTITIES))
 def test_sparse_update_verifies_original_identity(io, g):
     get, submit = io
     get.side_effect = [record(g), record(g, Notes='note')]

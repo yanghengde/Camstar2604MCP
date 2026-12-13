@@ -9,6 +9,7 @@ from core.http_client import request
 from core.modeling_requirements import supplied, write_requirements
 from core import maintenance_catalog as review
 from core.modeling_payload import normalize_modeling_payload
+from tools import catalog_connections as connections
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business
 from tools import catalog_context_choices as context_choices, catalog_definitions as definitions
@@ -2639,14 +2640,16 @@ async def get_catalog_contract(
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None,
 ) -> str:
-    """读取现场 Swagger。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
+    """读取现场 Swagger。连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        connection_write = entity in connections.ENTITIES and operation in ('create', 'update')
         basic_create = entity in catalog_changes.PREFLIGHT_CREATE and operation == 'create'
         image_update = entity == image_revision.ENTITY and operation == 'update'
         field_update = operation == 'update' and (
             entity in members.FIELDS or entity == 'EMailMessages' or entity in catalog_changes.SPC or image_update)
         image_patch = entity == image_revision.ENTITY and operation == 'revise'
-        supported = (basic_create or field_update or image_patch or operation in write_checks.GUARDED.get(entity, ())) and not maintenance and not schema_name
+        supported = (connection_write or basic_create or field_update or image_patch
+                     or operation in write_checks.GUARDED.get(entity, ())) and not maintenance and not schema_name
         if preflight is not None and (not supported or key_format != 'path'):
             raise ValueError('该预查仅支持指定目录的普通写入根契约和实际写入路径。')
         choices = catalog_reads.children(entity, operation, maintenance)
@@ -2687,6 +2690,13 @@ async def get_catalog_contract(
                    'schema': schemas[schema_name] if schema_name else schema,
                    'copy_preview_supported': operation == 'create' and entity in write_checks.COPYABLE,
                    **catalog_changes.scope(entity, method, schema, schemas)}
+            if connection_write and supported and key_format == 'path':
+                inputs = 'connection_profile,fields' + (',instance_id,expected_name' if method == 'PUT' else '')
+                out.update(preflight_supported=True, preflight_input=inputs)
+                if preflight is not None:
+                    out['preflight'] = await connections.change(entity, method, preflight, schema, preview=True)
+                    if out['preflight']['status'] == 'blocked':
+                        out['write_enabled'] = False
             if field_update and supported and key_format == 'path':
                 inputs = 'instance_id,expected_name,fields' + (',expected_revision' if image_update else '')
                 out.update(preflight_supported=True, preflight_input=inputs)
@@ -3058,11 +3068,24 @@ async def request_catalog_selection_values(
         return _error(exc)
 
 
+async def _connection_write(entity, operation, args):
+    method, path, op, schemas = await _contract(entity, operation)
+    schema = native.request_body_schema(op, schemas, method, path)
+    return raw_json(await connections.change(entity, method, args, schema, preview=False))
+
+
 @mcp.tool
 async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Create, fields: dict,
-                              password_secret: str | None = None, copy_from: dict | None = None) -> str:
-    """按现场契约创建目录实体。SPCChartDefGroups 和 SPCViolations 仅创建基础定义，传 name，可选 description、notes。用户常量、计算及门户分类请先查看 required_fields 和 selection_values；表达式不在本地执行，通知映射用消息分类标签名称。EMailMessages 传 name、sender、subject，可选 message，不发信。通用分组需按 entry_types 指定 entryType 和 entries，版本成员须明确 revision。EmailGroups 用 entries 指定员工，EMailDistributions 支持 employeeRecipients、roleRecipients 和 externalRecipients。不发信。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
+                              password_secret: str | None = None, copy_from: dict | None = None,
+                              connection_profile: str | None = None) -> str:
+    """按现场契约创建目录实体。连接及传输配置必须传服务端 connection_profile 别名，fields 仅 name 和可选 description、notes，不传地址、账号或口令。SPCChartDefGroups 和 SPCViolations 仅创建基础定义，传 name，可选 description、notes。用户常量、计算及门户分类请先查看 required_fields 和 selection_values；表达式不在本地执行，通知映射用消息分类标签名称。EMailMessages 传 name、sender、subject，可选 message，不发信。通用分组需按 entry_types 指定 entryType 和 entries，版本成员须明确 revision。EmailGroups 用 entries 指定员工，EMailDistributions 支持 employeeRecipients、roleRecipients 和 externalRecipients。不发信。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
     try:
+        if entity in connections.ENTITIES:
+            if password_secret is not None or copy_from is not None:
+                raise ValueError('连接配置不支持独立口令或复制。')
+            return await _connection_write(entity, 'create', dict(fields=fields, connection_profile=connection_profile))
+        if connection_profile is not None:
+            raise ValueError('该实体不适用 connection_profile。')
         if copy_from is not None:
             if password_secret is not None or entity not in write_checks.COPYABLE:
                 raise ValueError('此操作不能使用基础字段复制。')
@@ -3108,10 +3131,18 @@ async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Cr
 @mcp.tool
 async def update_catalog_item(
     entity: WritableCatalogEntity | catalog_changes.Update, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
-    password_secret: str | None = None,
+    password_secret: str | None = None, connection_profile: str | None = None,
 ) -> str:
-    """按 ID 和预期名称修改目录并回读。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
+    """按 ID 和预期名称修改目录并回读。传输和连接配置须传绑定原目标的 connection_profile，fields 可为 {} 或仅 description、notes，仍会提交绑定配置和已启用的口令。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
     try:
+        if entity in connections.ENTITIES:
+            if password_secret is not None or expected_revision is not None:
+                raise ValueError('连接配置不支持独立口令或版本。')
+            args = dict(fields=fields, connection_profile=connection_profile,
+                        instance_id=instance_id, expected_name=expected_name)
+            return await _connection_write(entity, 'update', args)
+        if connection_profile is not None:
+            raise ValueError('该实体不适用 connection_profile。')
         if entity in IDENTITY_ENTITIES:
             if password_secret is not None:
                 raise ValueError('password_secret 适用于 SPC 连接和站点。')

@@ -1316,6 +1316,275 @@
         "name",
         "revision"
       ]
+    },
+    "FTPTransports": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string",
+          "nullable": true,
+          "writeOnly": true
+        },
+        "transportType": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "nullable": true
+        },
+        "userName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name",
+        "transportType"
+      ]
+    },
+    "SMTPTransports": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string",
+          "nullable": true,
+          "writeOnly": true
+        },
+        "port": {
+          "type": "integer",
+          "nullable": true
+        },
+        "transportType": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "nullable": true
+        },
+        "userName": {
+          "type": "string",
+          "nullable": true
+        },
+        "useSSL": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name",
+        "transportType"
+      ]
+    },
+    "MSMQTransports": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "password": {
+          "type": "string",
+          "writeOnly": true
+        },
+        "userName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "transportType": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "password",
+        "transportType",
+        "url",
+        "userName"
+      ]
+    },
+    "WebServiceTransports": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "password": {
+          "type": "string",
+          "writeOnly": true
+        },
+        "userName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "transportType": {
+          "type": "string",
+          "nullable": true
+        },
+        "url": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name",
+        "password",
+        "userName"
+      ]
+    },
+    "SignalRConfigurations": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "enableLog": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "hubName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "serverURL": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "hubName",
+        "name",
+        "serverURL"
+      ]
+    },
+    "AIServers": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "password": {
+          "type": "string",
+          "nullable": true
+        },
+        "port": {
+          "type": "integer",
+          "nullable": true
+        },
+        "camstarVersion": {
+          "type": "string",
+          "nullable": true
+        },
+        "ipAddress": {
+          "type": "string",
+          "nullable": true
+        },
+        "mdbVersion": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "userName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "TargetSystems": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "camstarVersion": {
+          "type": "string"
+        },
+        "ipAddress": {
+          "type": "string"
+        },
+        "mdbVersion": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string",
+          "nullable": true
+        },
+        "port": {
+          "type": "integer",
+          "nullable": true
+        },
+        "userName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "camstarVersion",
+        "ipAddress",
+        "mdbVersion",
+        "name",
+        "userName"
+      ]
     }
   },
   "schemas": {

@@ -27,6 +27,10 @@ REVISION_LIMITS = {
 }
 LIMITS = {
     **catalog_changes.BLOCKED,
+    **dict.fromkeys(('SMTPTransports', 'TargetSystems', 'WebServiceTransports'),
+                    '传输和目标系统配置需要独立的凭据与连接验证。'),
+    **dict.fromkeys(('AIServers', 'FTPTransports', 'MSMQTransports', 'SignalRConfigurations'),
+                    '连接配置需要专用地址、凭据及脱敏回读校验。'),
     'SPCChartDefGroups': '尚未核实图分组变动对现有采集计划和隔离测试图的影响。',
     'SPCViolations': '未核实违例参数继承及规则关联，生产越限登记使用专用事务。',
     'isImages': catalog_changes.CREATE_LIMITS['isImages'],

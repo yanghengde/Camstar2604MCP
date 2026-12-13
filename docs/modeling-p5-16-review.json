@@ -1,0 +1,249 @@
+{
+  "checked_at": "2026-12-13T18:54:27+00:00",
+  "tools": 398,
+  "results": [
+    {
+      "route": "POST /api/AIServers",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "profile_fields": [
+        "camstarVersion",
+        "ipAddress",
+        "mdbVersion",
+        "port",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "PUT /api/AIServers/{key}",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "profile_fields": [
+        "camstarVersion",
+        "ipAddress",
+        "mdbVersion",
+        "port",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "POST /api/FTPTransports",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "profile_fields": [
+        "transportType",
+        "url",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "PUT /api/FTPTransports/{key}",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "profile_fields": [
+        "transportType",
+        "url",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "POST /api/MSMQTransports",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "profile_fields": [
+        "transportType",
+        "url",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "PUT /api/MSMQTransports/{key}",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "profile_fields": [
+        "transportType",
+        "url",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "POST /api/SMTPTransports",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "profile_fields": [
+        "port",
+        "transportType",
+        "url",
+        "useSSL",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "PUT /api/SMTPTransports/{key}",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "profile_fields": [
+        "port",
+        "transportType",
+        "url",
+        "useSSL",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "POST /api/SignalRConfigurations",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "profile_fields": [
+        "enableLog",
+        "hubName",
+        "serverURL"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "PUT /api/SignalRConfigurations/{key}",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "profile_fields": [
+        "enableLog",
+        "hubName",
+        "serverURL"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "POST /api/TargetSystems",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "profile_fields": [
+        "camstarVersion",
+        "ipAddress",
+        "mdbVersion",
+        "port",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "PUT /api/TargetSystems/{key}",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "profile_fields": [
+        "camstarVersion",
+        "ipAddress",
+        "mdbVersion",
+        "port",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "POST /api/WebServiceTransports",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "profile_fields": [
+        "transportType",
+        "url",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    },
+    {
+      "route": "PUT /api/WebServiceTransports/{key}",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "profile_fields": [
+        "transportType",
+        "url",
+        "userName"
+      ],
+      "edm_verified": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified"
+    }
+  ]
+}

@@ -1,5 +1,27 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-16 连接配置与数据传输维护（2026-12-14）
+
+复用 `create_catalog_item` 和 `update_catalog_item`，以下 7 个实体各新增 POST /api/{entity} 和 PUT /api/{entity}/{key}。按 P5-6 快照，已映射 2,273 / 3,836（59.25%），余 1,563 项。实体创建剩余 21 条，修改剩余 19 条。注册工具仍为 398 个。DataTransports 基类及这批对象的删除操作仍受限。
+
+| 实体 | 本轮配置范围 |
+|---|---|
+| FTPTransports | 传输类型、服务器及可选端口、账号、可选口令 |
+| SMTPTransports | 传输类型、服务器、端口、SSL、账号、可选口令 |
+| MSMQTransports | 传输类型、Direct 队列地址、账号、口令 |
+| WebServiceTransports | 传输类型、HTTPS 服务地址、账号、口令 |
+| SignalRConfigurations | HTTPS 服务地址、Hub 名称、日志开关 |
+| AIServers、TargetSystems | IP 地址、端口、账号、版本字段、可选口令。未开放数据库连接参数 |
+
+**调用方式**
+
+- 创建用 `create_catalog_item(entity, fields, connection_profile=...)`，fields 包含 name，可选 description、notes。修改用 `update_catalog_item(entity, instance_id, expected_name, fields, connection_profile=...)`，fields 仅支持 description、notes 或空字典。
+- 先用 `get_catalog_contract(entity, operation, preflight=...)`。preflight 内传 connection_profile、fields，修改另传 instance_id、expected_name。返回 changed_fields 和 password_will_be_submitted。实际执行会重新查重、检查身份和配置。**即使 fields 为空，也会提交绑定配置以及已启用的口令。**
+- 服务端配置别名绑定实体、名称及修改目标 ID。修改不可切换地址、账号、端口、传输类型或 Hub。工具不接收内联连接配置，不访问目标端点，不发邮件或投递消息。仅向已配置的 Modeling 服务提交。
+- 回读核对非口令字段，结果仅显示字段名与核对状态。unknown 时只读复核，禁止自动重发。本轮现场只核实认证 MCP 注册、Swagger 和 EDM 字段。写入、回读与异常处理使用模拟 MES。未使用真实别名，未证明现场写权限、口令持久化及连通性。
+
+[配置示例与虚拟机只读核查](modeling-p5-16-vm-handoff.md) · [现场契约结果](modeling-p5-16-review.json) · [只读复查脚本](../scripts/validate_modeling_p5_16.py) · [模拟测试](../tests/test_modeling_p5_16.py)
+
 ## P5-15 SPC 定义与外部图像元数据维护（2026-12-14）
 
 本轮在 `create_catalog_item` 和 `update_catalog_item` 增加 5 个操作，仍为 398 个注册工具。按 P5-6 快照重算，累计映射 2,259 / 3,836（58.89%），余 1,577 项。其中实体创建剩 28 条，修改剩 26 条。映射只计入口，不代表现场写权限、所有字段或服务端持久化已通过验收。
