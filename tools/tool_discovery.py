@@ -63,7 +63,7 @@ def _modeling_overview(entries, registered, group):
     if 'get_numbering_rule' in registered:
         reads['get_numbering_rule'] = {'NumberingRules'}
     return [
-        {key: entry[key] for key in ('title', 'entities', 'summary', 'limitation') if key in entry}
+        {key: entry[key] for key in ('title', 'category', 'entities', 'summary', 'limitation') if key in entry}
         for entry in entries if (group is None or group in entry['groups'])
         and set(entry['entities']) <= supported & reads.get(entry.get('detail_tool', 'get_catalog_item'), set())
     ]

@@ -6,6 +6,7 @@
   "modeling_overview": [
     {
       "title": "现场及合规配置",
+      "category": "现场、人员与报表",
       "groups": ["material", "resource", "quality"],
       "entities": ["PhysicalPositions", "Sites", "Teams", "Terminals", "NotificationTargets", "EMailNotifications", "RegulatoryAgencies", "RegulatoryReportTypes", "MasterDataCatalogs"],
       "summary": "目录工具维护现场位置、站点、班组、终端界面配置、通知目标与邮件配置、监管报告映射与时限，以及主数据目录的变更流程控制标志。",
@@ -13,6 +14,7 @@
     },
     {
       "title": "查询、追溯与报表配置",
+      "category": "现场、人员与报表",
       "groups": ["material", "query"],
       "entities": ["UserQueries", "UserQueryGroups", "OnlineQuerySetups", "WhereUsedConfigs", "HistoryViews", "ReportTemplates", "ReportMappingConfigs"],
       "summary": "目录工具查询和维护查询参数、查询组、反查明细、历史视图主线与显示字段、报表模板及映射。报表模板支持升版和设为当前版本。",
@@ -20,6 +22,7 @@
     },
     {
       "title": "培训与状态字典",
+      "category": "现场、人员与报表",
       "groups": ["material", "resource", "mfgorder"],
       "entities": ["TrainingRecordStatuses", "OrderStatuses", "MfgOrderTaskStatuses"],
       "summary": "目录工具查询、新建、修改和删除状态定义，支持培训状态权限和工单任务完成、失败标志。",
@@ -27,6 +30,7 @@
     },
     {
       "title": "设备与称重状态配置",
+      "category": "设备、工装与维修",
       "groups": ["material", "resource"],
       "entities": ["ResStatusCodeGroups", "ResStatusReasonGroups", "ScaleStatusCodes", "ScaleStatusReasons", "ReturnedEquipmentActions"],
       "summary": "目录工具维护状态码和原因组、称重状态码及原因、退回设备动作定义。可展开组成员、子组及继承成员，并按明确的状态子类型核对引用。",
@@ -34,6 +38,7 @@
     },
     {
       "title": "容器组与现场策略",
+      "category": "工艺、生产与物流",
       "groups": ["material", "container", "reference"],
       "entities": ["ContainerGroups", "DynamicNumberingRules", "SmartScanRules"],
       "summary": "目录工具维护容器组、动态编号和扫描规则，可展开组成员、子组、排除项和扫描模式。",
@@ -41,6 +46,7 @@
     },
     {
       "title": "自动冻结要求与质量原因",
+      "category": "质量与 SPC",
       "groups": ["material", "quality", "container"],
       "entities": ["ContainerAutoHoldReqs", "HoldReasons", "LossReasons", "LossReasonGroups"],
       "detail_tool": "get_quality_reference_details",
@@ -48,6 +54,7 @@
     },
     {
       "title": "普通编号规则",
+      "category": "工艺、生产与物流",
       "groups": ["material", "reference", "container"],
       "entities": ["NumberingRules"],
       "detail_tool": "get_numbering_rule",
@@ -56,12 +63,14 @@
     },
     {
       "title": "生产与物料原因及分组",
+      "category": "工艺、生产与物流",
       "groups": ["material", "reference"],
       "entities": ["IssueConditions", "IssueReasons", "IssueDifferenceReasons", "RemovalReasons", "ReplaceReasons", "ScrapReasons", "QtyAdjustReasons", "PauseReasons", "ReprintReasons", "ShippingReasons", "QtyAdjustReasonGroups", "PauseReasonGroups", "ShippingReasonGroups"],
       "summary": "目录工具维护生产原因及数量调整、暂停、发运原因组。生产原因列表沿用 list_production_reasons，配置写入待现场验收。"
     },
     {
       "title": "原生 SPC 图定义",
+      "category": "质量与 SPC",
       "groups": ["material", "quality"],
       "entities": ["SPCChartDefs"],
       "detail_tool": "get_quality_reference_details",
@@ -70,6 +79,7 @@
     },
     {
       "title": "原生 SPC 图类型、规则、查询与连接",
+      "category": "质量与 SPC",
       "groups": ["material", "quality"],
       "entities": ["SPCChartTypes", "SPCRules", "SPCQueries", "SPCConnections"],
       "summary": "目录工具查询和维护图类型参数、规则违例成员、查询参数和计算连接。连接口令使用服务端别名。",
@@ -77,6 +87,7 @@
     },
     {
       "title": "变更管理与变更包配置",
+      "category": "审批、流程与变更",
       "groups": ["material", "workflow"],
       "entities": ["ChangeMgtApplications", "ChangeMgtSpecs", "ChangeMgtWorkflows", "CollaboratorTemplates", "PackageCreationTemplates", "PackageTypes", "ChangePackagePriorities", "ChangePackageReasons", "ChangeStatusReasons"],
       "summary": "目录工具支持 9 类配置的列表、详情、创建、修改和删除。应用可展开通知及提醒，规范可展开角色和规则映射，工作流可展开步骤和路径，模板可展开协作者及目标系统。变更规范和工作流支持升版和设置当前版本。",
@@ -84,6 +95,7 @@
     },
     {
       "title": "质量字典",
+      "category": "质量与 SPC",
       "groups": ["material", "quality"],
       "entities": ["Classifications", "SubClassifications", "PriorityLevels", "Dispositions", "QualityResolutionCodes", "NCRFailureCodes", "NCRCauseCodes", "NCRResolutionCodes", "NCRFailureTypes", "FailureModes", "FailureSeverities", "FailureActionTypes"],
       "detail_tool": "get_quality_reference_details",
@@ -91,6 +103,7 @@
     },
     {
       "title": "质量代码分组与流程模板",
+      "category": "质量与 SPC",
       "groups": ["material", "quality"],
       "entities": ["NCRFailureCodeGroups", "NCRCauseCodeGroups", "NCRResolutionCodeGroups", "FailureModeGroups", "FailureActionTypeGroups", "PlanTemplates", "PhaseTemplates", "ActivityTemplateInvestigations", "PlanTemplateDispositions", "PhaseTemplateDispositions"],
       "summary": "目录工具独立查询和维护分组、计划、阶段、调查及处置模板。支持继承分组、流程明细、审批定义、检查表、规则和调查失效映射中对应实体的字段。",
@@ -98,6 +111,7 @@
     },
     {
       "title": "审批模板与决策清单",
+      "category": "审批、流程与变更",
       "groups": ["material", "quality"],
       "entities": ["ApprovalSheetTemplates", "ApprovalDecisionLists"],
       "summary": "通过目录工具维护审批模板、审批条目、决策清单及决策项。查询可展开定义明细，已有明细支持按行增删改。",
@@ -105,6 +119,7 @@
     },
     {
       "title": "业务流程与规则",
+      "category": "审批、流程与变更",
       "groups": ["material", "workflow", "spec"],
       "entities": ["BusinessProcessSpecs", "BusinessProcessWorkflows", "ActivitySpecs", "ActivityWorkflows", "BusinessRules", "BusinessRuleHandlers", "ScheduledBusinessRules", "Actions", "ActionRules", "ActionCategories", "SwitchingRules"],
       "summary": "通过目录工具独立查询、创建、修改和删除 11 类定义，展开流程步骤、规则数据、动作和切换明细。业务流程、活动和切换规则中的版本化对象可升版或设为当前版本。",
@@ -112,12 +127,14 @@
     },
     {
       "title": "工艺与作业指导",
+      "category": "工艺、生产与物流",
       "groups": ["material", "spec", "mfgorder"],
       "entities": ["ElectronicProcedures", "TaskLists", "MfgOrderProcedures", "MfgOrderTaskLists"],
       "summary": "维护作业指导、任务清单、前置任务和固定版本引用，支持明细增量及升版。"
     },
     {
       "title": "排程路线与工序配置",
+      "category": "工艺、生产与物流",
       "groups": ["material", "workflow"],
       "entities": ["SchedulingRoutes", "ERPRoutes", "BillOfProcesses", "ProductionProcesses"],
       "summary": "维护排程和 ERP 路线、路线步骤、工序覆盖项及生产过程定义。",
@@ -125,18 +142,21 @@
     },
     {
       "title": "换型与设备保养",
+      "category": "设备、工装与维修",
       "groups": ["material", "resource"],
       "entities": ["Setups", "SetupAccesses", "MaintenanceClasses", "MaintenanceReasons", "DateReqs", "RecurringDateReqs", "ThruputReqs"],
       "summary": "维护换型、保养类别与原因、日期／周期／吞吐保养要求及检查表。"
     },
     {
       "title": "载具、工装与称重",
+      "category": "设备、工装与维修",
       "groups": ["material", "resource"],
       "entities": ["Carriers", "CarrierFamilies", "CarrierGroups", "CarrierStatusCodes", "CarrierStatusReasons", "Tools", "ToolPlans", "ToolGroups", "ToolFamilies", "Scales", "ScaleGroups", "ScaleFamilies"],
       "summary": "维护资源族、组成员、载具状态原因、工装计划及称重单位与范围。"
     },
     {
       "title": "质量模板",
+      "category": "质量与 SPC",
       "groups": ["material", "quality"],
       "entities": ["ChecklistTemplates", "ResponseSets", "ProcessModelTemplates", "ActivityTemplates", "TriageSpecs"],
       "summary": "维护检查表、响应选项、流程和活动规则，以及分流配置。",
@@ -144,6 +164,7 @@
     },
     {
       "title": "人员、权限与电子签名",
+      "category": "现场、人员与报表",
       "groups": ["material", "quality"],
       "entities": ["Employees", "EmployeeGroups", "Roles", "RolePermissionses", "ESigRequirements", "ESigRoleGroups", "ESigMeanings"],
       "summary": "维护员工角色、组成员、权限、签名要求、协签角色及签名含义。",
@@ -151,12 +172,14 @@
     },
     {
       "title": "订单、发运与标签",
+      "category": "工艺、生产与物流",
       "groups": ["material", "mfgorder", "container"],
       "entities": ["SalesOrders", "Customers", "Vendors", "OrderTypes", "Owners", "ShipmentDestinations", "ShipmentDestinationGrps", "PrinterLabelDefinitions", "PrintQueues"],
       "summary": "维护销售订单、客户联系人、供应商物料、发运目的地及标签与打印队列配置。"
     },
     {
       "title": "培训与现场基础配置",
+      "category": "现场、人员与报表",
       "groups": ["material", "resource", "reference"],
       "entities": ["TrainingReqGroups", "ShopFloorSettingses", "StartReasons", "ReleaseReasons"],
       "summary": "维护培训要求组与继承成员、现场默认路线与层级、开工及释放原因。",
@@ -164,6 +187,7 @@
     },
     {
       "title": "维修工单建模",
+      "category": "设备、工装与维修",
       "groups": ["material", "resource"],
       "entities": ["JobOrders", "JobModels", "JobStages", "JobControls", "JobCauseCodes", "JobSymptomCodes"],
       "summary": "维护维修工单、模型阶段与转换、设备和技术员清单、原因码及现象码。",

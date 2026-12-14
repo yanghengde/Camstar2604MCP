@@ -48,6 +48,32 @@ def test_welcome_capabilities_button_shows_business_overview():
     ))
 
 
+def test_daily_overview_groups_configuration_and_keeps_unverified_scope():
+    raw = asyncio.run(get_capabilities())
+    data = json.loads(raw)
+    reply = capabilities.render_capability_overview('请简要介绍当前支持的系统能力，按日常业务场景说明。', raw)
+    overview, modeling, accepted, pending = reply.split('<details>')
+    for phrase in ('检查开工条件', '分次报工', '比较 BOM 版本', '录入容器采集数据', '生产事件批量标签首印'):
+        assert phrase in overview
+    assert max(len(row.split('|')[2]) for row in overview.splitlines() if row.startswith('|')) <= 65
+    entries = data['capability_gaps']['modeling_overview']
+    assert len({item['category'] for item in entries}) == 5
+    for item in entries:
+        assert modeling.count('**' + item['category'] + '**') == 1
+        assert modeling.count('**' + item['title'] + '**') == 1
+    assert '模式2首次完整投料' in accepted
+    assert '模式2单来源首次完整投料已现场验收' not in pending
+    assert '全退后补投' in pending
+    for group in data['groups']:
+        for tool in group['tools']:
+            if tool['name'] in {'issue_components', 'prepare_production_event_labels'}:
+                tool['status'] = 'disabled'
+    filtered = capabilities.render_capability_overview(QUESTION, json.dumps(data))
+    assert '生产事件批量标签首印' not in filtered
+    assert '模式2首次完整投料' not in filtered
+    assert '模式2单来源首次完整投料已现场验收' in filtered
+
+
 def test_generic_capability_reply_uses_active_tools_and_keeps_gaps_available():
     raw = asyncio.run(get_capabilities())
     data = json.loads(raw)
