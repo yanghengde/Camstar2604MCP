@@ -1,0 +1,69 @@
+﻿分组,领域,CDO ID,父 CDO ID,IsAbstract,Swagger 根必填字段,P6-28 分级,分级,核验重点,标准直接子类,Swagger SHA256
+MfgOperation,其他或需辨明语义,8841,8133,False,trackableObject,待辨明,已接入,CLF 3232 校验工单、设备、步骤，3459 写入 MfgOperationHistory；独立于设备日志,,254e0c3e979a31256074f91d336649330ef08b77475808e7327d479fc8f64b9b
+TrackTargetDeployment,变更管理,8507,1110,False,status,P3,P1,CLF 2749 回写目标部署头的状态、责任人和时间；先核对导出头和目标版本、状态迁移、锁及历史，禁止伪造交付成功,,108195d86878392932c26458f4d8efc1e4ac820e6126de8b43138f15cf7c8e95
+ActivateChangePkg,变更管理,8528,8478,False,changePackage,P3,P2,要求目标已有部署证据；核对激活范围、版本锁和远端结果,,a9551f7c8ddd90e0c94608275f45ace2178f754fdbb2bf7e40e4c3523adeac1f
+DeployChangePkg,变更管理,8526,8478,False,changePackage,P3,P2,绑定实际目标系统、变更包内容、审批终态和远端交付回执，区分部署与激活,,492c93474d2eb8259296c36bf9218a0a66204819a7cafcdf2f628809e3af984b
+RPTControlLimitsUpdate,SPC,8961,6000,False,未声明,P3,P2,CLF 3526 调用 ProcessRPTControlLimits；需固定产品步骤集合、历史窗口、原控制限及更新结果,DBRPTControlLimitsUpdate,5a054c027bea31c09c907e66132492b1e148f977d4ede1810d3d6200972c0e68
+AssignPermissions,审批与权限,8144,1110,False,objectInstanceId,P3,P3,RoleMaint 快捷权限写入，先核对原授权和增量、角色范围及审计,,ec8e05f3c87780f829d7972317d26f5250958dd4a683b74c9118480d3e811f9d
+BroadcastMessageTxn,其他或需辨明语义,8955,1110,False,groupName | message,P3,P3,SignalR 外发；须限制服务地址和接收组，区分日志与客户端收件,,6b66fe44f3b7b8895329374e17f4ef319c907ae80e0ea395fac0ff4da54a0fc7
+ContainerTxnRev,容器与生产,5440,2180,False,container,P3,P3,冲销需明确原事务、后继依赖和不可逆影响,,9e834d766615a79d91aa2797cdf08997a470238aabb96363e21e00b9e0935b2a
+Export,其他或需辨明语义,7390,7389,False,exportImportName | exportLocationURL,P3,P3,涉及文件路径、导入覆盖及异步队列，须限定来源与目标,,0564d848aae337b3eec4a14221ea8c15289c463b1558b6316553386f3143768f
+ExportImportController,其他或需辨明语义,7392,7389,False,exportImportType,P3,P3,涉及文件路径、导入覆盖及异步队列，须限定来源与目标,,a3098019d84e0b68a489dea5d3eb8a6c7a24a0c1da5c18b38b8054cd6b6ffd45
+Import,其他或需辨明语义,7391,7389,False,exportImportName | importSetName,P3,P3,涉及文件路径、导入覆盖及异步队列，须限定来源与目标,,3a847fd1ccb639ecafa5f5a8ffe84ea4a5602102a8fa63c0ebd922f91d4037c6
+InlineSPCTxn,SPC,8968,8392,False,未声明,P3,P3,CLF 3534 可触发违规记录、容器挂起、设备状态及邮件，需验证全部联动,,e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
+PLMApprovePackage,变更管理,8582,8568,False,approvalDecision | trackableObject,P3,P3,部署或外部审批，需目标系统身份、审批及异步结果,,bbffb99b5b5403a4ac0f98f3a3b18c40286bd6f1adffa0077b24df8b10003f94
+RemoteStart,容器与生产,6963,2180,False,container,P3,P3,跨站对象归属和两端事务一致性,,a6ead4aeb9c253db47e93e68511b00dbf628075866793abb94aeddd44dd3b182
+ResourceTxnRev,设备与维修,5450,2190,False,resource,P3,P3,冲销需明确原事务、后继依赖和不可逆影响,,3bf082db0d7ea394fb2069037ead1764b613a86cc518a11e9cd12ac53574b84a
+SignatureApproval,审批与权限,8568,8565,False,approvalDecision | trackableObject,P3,P3,权限、审批及电子签名需独立核实授权与原始审批表,PLMApprovePackage,0e57e6810fb353309d7838babcdcd257f98a2938c5f6d0e5d71149a8ec439d21
+ModifyProcessObject,作业与流程,8046,7688,False,未声明,契约受限,契约受限,ProcessObjectDetails 为引用，缺少明确修改明细，保留 Load,,1419fe653226b71222f31d509f19b1fb6ab4acde4ea5620398346e95ed1a3f63
+UpdateEventChecklist,质量与事件,8762,8758,False,未声明,契约受限,契约受限,当前根契约未暴露 executeChecklist，保留 Load 和草稿校验，不替代正式保存,,60a6af3e587e9da0d0da3c8a55a472570ad2b7e3d7f29c359b71e54143fc94ab
+HistoryViewTxn,其他或需辨明语义,8791,1110,False,historyView,待辨明,复用现有入口,CLF 3186 经 HistoryViewMaint 改显示字段，复用 HistoryViews 的 histViewDtls 和 uiFields，不新增写入入口,,256922e1b784a3598ae7b27245fe60a54b3f7a6d4840197cc187339c373c5dfa
+ReprintLabel,打印与文档,7311,7308,False,labelHistorySummary,待辨明,复用现有入口,已有容器、NCR、质量事件专用补印；通用表头引用不能证明生产事件补印范围,ReprintContainerLabel | ReprintNCRLabel | ReprintQualityObjectLabel,54cc60863c3544cbea3d1edfcf238cd3d2422e308db31d07192e060396d08a98
+DBAssociate,容器与生产,8816,2210,False,container,待辨明,变体,DBCLF 关联变体，核对与 Associate 的父子关系和历史差异,,cff5a94541f079ca3fb52176f35c5f6d380cd474005fc75cae627d98bf003231
+DBClose,容器与生产,8860,6996,False,container,待辨明,变体,HPE 关闭变体，先核对 Close 的等效范围和冲销约束,,9d12ce48999852c0c65ad1bffe5d82819925d362aebc1a9b1e5f0cc0b0f001f3
+DBDisassociate,容器与生产,8815,2220,False,container,待辨明,变体,DBCLF 解关联变体，核对与 Disassociate 的子容器及历史差异,,30c200dff3897b40069aec00e2af253c53b3f2f22b560f1ec493e0baabb37a2c
+DBRPTControlLimitsUpdate,SPC,8963,8961,False,未声明,P3,变体,继承 RPTControlLimitsUpdate，另有 dbrptControlLimitsToUpdate，先确认标准路径及数据库执行范围,,e97351ace13a6e68a4042f27ade27cafa7007faade45e9fcd4dadfeeebee9ae0
+DBRenameContainers,容器与生产,8866,8831,False,未声明,待辨明,变体,批量改名变体，先核对 RenameContainers 的同名冲突与结果差异,,785051f2961e5811a0e5b27f54bfc15e0913a0d0e06b4e60edf593d93cd617bb
+DBStart,容器与生产,8814,2400,False,details,待辨明,变体,HPE 开工变体，核实命名、数量、历史与既有开工差异,DBStartSimple,8e8750c3e7f90dd5f722b1f0d59bd3f907e076419b7e90aebd8ef80ff3a5997f
+DBStartSimple,容器与生产,8825,8814,False,details,待辨明,变体,与 DBStart 根字段集合相同且同需 details；先核实简化执行的约束和独立效果,,df1aabcfdf68aad629d585480efaccd56ada1249fb8733608cc53817d044596c
+AutoHold,容器与生产,6921,6898,False,container,待辨明,内部或弃用,标准说明为自动触发且跳过 WIP 消息；人工挂起沿用 Hold，不作替代,,984e51a8e77b641f75d91b93f0ba64fd7b6f92b3fb445f00c639fbaf88fdea08
+RemoteReceive,容器与生产,6975,6000,False,containerStatus,P3,内部或弃用,远端接收为从属事务，须与源站移交和目标确认成对核验,,bb1b69ceaacadf14c08488dec5e5d34a802b5bfa1f02b5270caa437296b1f123
+V4_ChangeAttribute,其他或需辨明语义,2630,2180,False,container,待辨明,内部或弃用,标准模型已弃用，按字段使用 ContainerMaint 或现有属性维护,,db260e270d73083fb7be6240e38e0fbc453cab64741838b4afbe57bcfb37062c
+ActivityTxn,作业与流程,9023,2180,False,container,待辨明,框架父类,按具体子类核实；未确认独立提交效果,ActivityComplete | ActivityEndProcessing | ActivityNext | ActivitySetStatus | ActivityStart,68ea99e3dfc0f3f08aa5e12aab3efbde674db7382f2457e327060169a7cbcc4c
+ContainerStatusChanges,容器与生产,8387,8226,False,未声明,待辨明,框架父类,按具体子类核实；未确认独立提交效果,Closes | Opens,06d874e39c0036aa236972eaa642f6c260ec39f29479986db330c21223c87690
+ContainersTxn,容器与生产,8226,1110,False,未声明,待辨明,框架父类,按具体子类核实；未确认独立提交效果,ContainerStatusChanges | HoldStatusTxns | MoveTxns,53fbbf6724490ba5d7cee8814edaa2dd72fd67e00a94aadb10362caab77f7112
+GenericTxn,其他或需辨明语义,8133,1110,False,trackableObject,待辨明,框架父类,按具体子类核实；未确认独立提交效果,AssignChecklist | AttachDocument | BusinessProcessTxn | CollectDataPoints | CurrentSamplingStatusUpdate | DelegateTask | ExecuteChecklist | MfgOperation,f1ec7ac985cf04d3e554958fe2219b7582fdb46c821100fc076e19df4edf961a
+HoldStatusTxns,容器与生产,8230,8226,False,未声明,待辨明,框架父类,按具体子类核实；未确认独立提交效果,Holds | Releases,bc9d7dd69f9a9184735218b6defdff2ce88ca9aea0cd2a115b794121f264cd51
+JobTxn,设备与维修,4752113,2190,False,jobOrder | resource,待辨明,框架父类,按具体子类核实；未确认独立提交效果,JobAcknowledge | JobAssign | JobCancel | JobClockOff | JobClockOn | JobComplete | JobCreate | JobProgress,d192d00cf2da2b22bc670002b1b55d03602bdbf24d230bc81c04736f6df601e2
+LogTxn,其他或需辨明语义,9001,1110,False,operatorLog,待辨明,框架父类,按具体子类核实；未确认独立提交效果,RecordLogEntry,2aff222b920a0a202afc790f4380378ca727e21abfbcaf31d25330f24ecd4ce5
+MfgOrderTxn,其他或需辨明语义,8915,1110,False,未声明,待辨明,框架父类,按具体子类核实；未确认独立提交效果,ExecuteMfgOrdertask,2bf1af3bfd2c061cde022f0474691feb26b65dd8fb0ca8d59af5e0e9ad4d456d
+MoveTxns,容器与生产,8390,8226,False,未声明,待辨明,框架父类,按具体子类核实；未确认独立提交效果,MoveNonStds,c112cf3c5cc25fa4eb8a673f63cd71d8736630624b6fd487a678b6766e8f1e90
+PrintLabelTxn,打印与文档,7308,1110,False,未声明,待辨明,框架父类,按具体子类核实；未确认独立提交效果,PrintContainerLabel | PrintNCRLabel | PrintPELabel | PrintQualityObjectLabel | ReprintLabel,066dad7ab525578894fbf3507e05e89943d87c89f57e0de5ede01e8f225ba43f
+QualityTxn,质量与事件,7490,1110,False,未声明,待辨明,框架父类,按具体子类核实；未确认独立提交效果,AssignChecklistToEvent | CancelApprovalSheet | ChangeCategory | ChangeOwner | CloseQualityObject | CompleteRiskAssessment | CreateCAPA | CreateEvent | DeleteQualityObject | OpenQualityObject | ProcessObjectTxn | RecordDecisionTree | RouteApprovalSheet | SignApproval | TriageQualityObject | UpdateCAPA | UpdateEvent | UpdateEventDetails,866c296ec2474c143a95c4b537538fb514fbedc52e3ae7980b536f913d2e72ce
+ApprovalTxn,审批与权限,8565,1110,True,trackableObject,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,CancelApproval | RouteApproval | SignatureApproval,bbd943d2e825083a55cbbb9d2742869e06d33da5768c93648f4825cfb76996f3
+BPMoveTxn,作业与流程,8499,8497,True,trackableObject,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,BPMoveNonStd | BPMoveStd,062a365ebbb8db38038e01eda3988d0805d959c4035cac4ffb9b1e433b35fcf9
+BPStartTxn,作业与流程,8498,8497,True,trackableObject,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,StartChangePkg,72b45a77d7533071dc99d2b8a68058c0d5709ea8fb1e7aff52824e9e719086e0
+BusinessProcessTxn,作业与流程,8497,8133,True,trackableObject,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,BPMoveTxn | BPStartTxn,d96f7dda1a7c312e01d9676fd8d2f067fdeadf588816b660e11bc5656d50969c
+ChangeMgtTxn,变更管理,8478,1110,True,未声明,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,ActivateChangePkg | AssignChangePkgContent | ChangeStatusTxn | DeployChangePkg | UpdateChangePkg,4eafac6274e86544465a3b7083b4ec34c08abdbb1477731c8546d46e66780740
+ChangeMgtTxns,变更管理,8722,1110,True,changePackages,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,ChangeStatusTxns,bc96c70dd76a183b441b897a9cac9e34d94b1cd32343de868218669227519788
+ChangeStatusTxn,其他或需辨明语义,8707,8478,True,changePackage,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,CloseCPStatus | OpenCPStatus | VoidCPStatus,f683bb73a6ad91e18f7f2716f668a897a85ebc9aacdd45b0493c78b576e97879
+ChangeStatusTxns,其他或需辨明语义,8723,8722,True,changePackages,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,CloseCPStatuses | OpenCPStatuses | VoidCPStatuses,1abf1da40bedc6f413f0ff472905277021c7d8b7548c093cc1f89f3b3709178b
+ChgContainerAttribute,容器与生产,7104,2180,True,container,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,ContainerMaint | ContainerRename,a012598ff494d1ae4031dc896e5caa54173bafa3cc8582c37a8c68bb10e2d5cd
+CompoundTxn,其他或需辨明语义,6000,1110,True,未声明,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,MoveOut | MoveWithThruput | RPTControlLimitsUpdate | RemoteReceive | RenameContainers,05a6006e74f8c16a56f0715974a0ec5e4c489e268ddbd416f81b08f629efec86
+ContainerStatusChange,容器与生产,6994,2180,True,container,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,Close | Open,9f8d409046fac0820534f3dbcae38aaf595118f9d129d8b6b82c50140f330c59
+ContainerTxn,容器与生产,2180,1110,True,container,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,ActivityTxn | Associate | ChangeQty | ChgContainerAttribute | CollectData | CollectSamplingData | Combine | ComponentDistribute | ComponentIssue | ComponentRemove | ComponentReplace | ContainerAttrMaint | ContainerStatusChange | ContainerTxnRev | Defect | Disassociate | ExecuteProductionProcess | HVComponentIssue | HVComponentRemove | HoldStatusTxn | MoveIn | MoveTxn | PauseTaskTimer | RemoteStart | Serialize | Split | Start | StopTimer | Thruput | V4_ChangeAttribute,d05b3e611ab2de00f2ae0b6f68a3360b697297fe34b44717dc73922c57ddf521
+ExecuteProductionProcess,作业与流程,7219,2180,True,container | task | taskList,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,ExecuteRecipeTask | ExecuteTask,d1c700b3df878db4bbe1b2c9260f30a3a170d002028d83448a47a8a4fbf55bd6
+ExportImportTxns,其他或需辨明语义,7389,1100,True,未声明,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,Export | ExportImportController | Import,f7c97ad69f041860bcc483176dc2e5c42a69dc4d8d49ece05c4a73e0c3277583
+GenericTxns,其他或需辨明语义,8685,1110,True,未声明,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,DelegateTasks,ca021b7aeb709a29d14153196899b5de86b086d41092bef30e5885913504cdf2
+HoldStatusTxn,容器与生产,6897,2180,True,container,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,Hold | Release,e028aee6b79223c857acea4af3cad645f08eee23ecdd89bcbc4af06f6ff390c0
+MaintenanceReqTxn,设备与维修,8243,1110,True,maintenanceReq,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,MaintClassActivation | ResourceActivation,97d2aac00423e99706ddab0c59f4be14438567a504d277acaa9c6a71c82368dd
+MoveTxn,容器与生产,2880,2180,True,container,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,MoveNonStd | MoveStd | Rework,aceaf10bc80c79f6e1906a35a051f83b1b5ed1238b2a1211c27f1d3c0e3b02bd
+NCRTxn,质量与事件,7185,1110,True,nonconformanceReport,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,NCRCreate | NCREscalate | NCRUpdate,185d4a9f99e9987ccae3ed106e2338b1bff0275b1d4d9c1f73c473560e1c3d52
+PartTxn,设备与维修,4752114,2190,True,requestOrder | resource,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,PartCreate | PartRequest | PartRequestAcknowledge | PartRequestAssign | PartRequestCancel | PartRequestCancelAcknowledge | PartRequestComplete | PartRequestIssue | PartRequestUpdate | PartScrap,84d70b0959c477280265a4279a77afee352609b0fe44da698e01f788611db063
+PrintLabelsTxn,打印与文档,8347,1110,True,未声明,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,PrintPELabels,ba01d4bc3b3974d9095ed797408cf07a2878629c2c8442ac095b4d34e36b2dbc
+ProcessObjectTxn,作业与流程,7688,7490,True,未声明,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,Assignment | ChangeProcess | CompleteActivity | CompleteProcessObject | DesignateProcessObject | EndCollaboration | ModifyProcessObject | OpenProcessObject | ReorderProcessObject | ReprocessActivity | RouteProcessObject | VoidProcessObject,8eae33100c3f9e95897943a6cbc72ae16629ffd4338d3fe5e996170319d51df9
+ResourceTxn,设备与维修,2190,1110,True,resource,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,CollectResourceData | CompleteMaintenance | HVResourceSetup | JobTxn | PartTxn | ResourceSetup | ResourceThruput | ResourceTxnRev,593db4c1da2b6ddd93f9a3b19f7c28fae36e1d16dc3024f530f144cd579fa4a0
+SPCTxn,SPC,8392,1110,True,未声明,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,AddSPCAnnotation | InlineSPCTxn | RecordSPCViolation,24f2ff85b3fe50a76706202e9ab7976083ad610658a79b6ba50dcab6df610797
+SamplingLotTxn,质量与事件,8588,1110,True,未声明,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,CreateSamplingLot | ExecuteSamplingLot | UpdateSamplingLot,306a967036dd92428cae4f867c5b863392b2f196404221e04c4619311aeb6eb5
+ShopFloor,其他或需辨明语义,1110,1100,True,未声明,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,ApprovalTxn | AssignPermissions | BroadcastMessageTxn | ChangeMgtTxn | ChangeMgtTxns | CompoundTxn | ContainerTxn | ContainersTxn | DocAttachmentsTxn | GenericTxn | GenericTxns | HistoryViewTxn | HoldManagementTxn | LogTxn | MaintenanceReqTxn | MfgOrderTxn | NCRTxn | PrintLabelTxn | PrintLabelsTxn | QualityTxn | ResourceTxn | SPCTxn | SamplingLotTxn | TrackTargetDeployment,ab48fd7f0a96248147031dc27cd47a16f89cd1666aa9f70b10a7ccc9656e4c53
+UpdateEventDetails,质量与事件,8758,7490,True,未声明,抽象,抽象,标准模型为抽象类型，按现场具体子类评估,UpdateEventChecklist | UpdateEventCrossRefs | UpdateEventData | UpdateEventDispositions | UpdateEventFailureActions | UpdateEventFailureCauses | UpdateEventFailures | UpdateEventLogs | UpdateEventLots,ff2793f33e234edfaf674ef38d0ea2769ab3ccc79f1a6d5ce56de400b0d7bc47

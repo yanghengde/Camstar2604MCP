@@ -1,8 +1,8 @@
 # Shopfloor Swagger 与 MCP 封装评审
 
-2026-12-15，P6-31 后共注册 435 个 MCP 工具。249 个 Shopfloor 主事务中，181 个找到调用链，68 个未发现封装，接入率 72.69%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
+2026-12-15，P6-32 后共注册 437 个 MCP 工具。249 个 Shopfloor 主事务中，182 个找到调用链，67 个未发现封装，接入率 73.09%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
 
-[68 个主事务缺口](shopfloor-primary-gaps.csv) · [全部路径与代表工具](shopfloor-operations-review.csv) · [P6-2 组件缺陷与返工](shopfloor-p6-2.md)
+[67 个主事务缺口](shopfloor-primary-gaps.csv) · [全部路径与代表工具](shopfloor-operations-review.csv) · [P6-2 组件缺陷与返工](shopfloor-p6-2.md)
 
 [P6-3 生产任务与检查表](shopfloor-p6-3.md)
 
@@ -55,6 +55,7 @@
 [P6-29 NCR 与生产事件标签](shopfloor-p6-29.md)
 [P6-30 批量生产事件标签与对象挂起](shopfloor-p6-30.md)
 [P6-31 变更包审批流程路由与撤销](shopfloor-p6-31.md)
+[P6-32 缺口重新分级与生产准备备注](shopfloor-p6-32.md)
 
 ## 建议的 P6 开发顺序
 
@@ -63,20 +64,20 @@
 | 2 | UpdateEventChecklist | 已接入固定 Load，根模型缺少 executeChecklist，事件保存仍待接入。 |
 | 3 | ChgContainerAttribute | 根模型没有公开属性修改明细，用户属性维护使用 ContainerAttrMaint。 |
 
-上表为早期候选中的两项。P6-13 分级表中 11 个 P1 均已有受限调用链，P6-16 已接入 5 项设备备件 P2 服务。排序按现有能力可复用程度与业务闭环判断。另核对了 JobClockOn、JobClockOff 的 jobOrder、resource 必填项。未发现封装的分组也包含基类、批量变体和可能等效的服务，需逐项判断业务效果，不能据此直接安排 68 个新工具。
+上表为早期候选中的两项。P6-13 分级表中 11 个 P1 均已有受限调用链，P6-16 已接入 5 项设备备件 P2 服务。排序按现有能力可复用程度与业务闭环判断。另核对了 JobClockOn、JobClockOff 的 jobOrder、resource 必填项。未发现封装的分组也包含基类、批量变体和可能等效的服务，需逐项判断业务效果，不能据此直接安排 67 个新工具。
 
 ## 操作口径
 
 | 归一化操作 | 总数 | 已有入口或限定调用 | 未发现封装 |
 | --- | ---: | ---: | ---: |
-| POST 主事务 | 249 | 181 | 68 |
+| POST 主事务 | 249 | 182 | 67 |
 | RequestSelectionValues | 249 | 10 | 239 |
 | PerformEvent | 249 | 39 | 210 |
 | AdvancedPerformEvent 无键 | 249 | 0 | 249 |
 | AdvancedPerformEvent 带键 | 249 | 0 | 249 |
 | PUT 带键 | 249 | 0 | 249 |
 | DocAttachmentsTxn/Download | 1 | 0 | 1 |
-| 合计 | 1,495 | 230 | 1,265 |
+| 合计 | 1,495 | 231 | 1,264 |
 
 原始操作 1,993 条。按方法及路径合并 249 对 PUT 和 249 对带键高级事件的括号键与斜杠键，检查请求模型一致性。无键和带键操作分别统计。候选值覆盖 Start、ComponentIssue、CloseQualityObject、ResolveCAR、Defect 以及 P6-12 的 5 个质量服务。普通事件仅计实际调用的 Load、LoadESigDetails 或 GetAttributes，不能任意指定事件。Modeling 文档下载不计入 Shopfloor 附件下载。
 
@@ -95,7 +96,7 @@
 | 物料与库存 | 0 | 已接入受限调用路径，待现场验收 |
 | 审批与权限 | 3 | ApprovalTxn、AssignPermissions、SignatureApproval |
 | SPC | 4 | InlineSPCTxn、RPTControlLimitsUpdate |
-| 其他或需辨明语义 | 16 | GenericTxn、ShopFloor、CompoundTxn |
+| 其他或需辨明语义 | 15 | GenericTxn、ShopFloor、CompoundTxn |
 
 ## 证据与复核方法
 

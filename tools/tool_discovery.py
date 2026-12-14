@@ -313,6 +313,8 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'prepare_change_package_status': '准备单个空变更包重开、关闭、作废，保持原流程步骤。',
         'prepare_change_package_status_batch': '准备批量空变更包重开、关闭、作废，保持原流程步骤。',
         'prepare_business_process_move': '空包通用移站或含直接成员的变更包专用标准、非标准相邻流转。',
+        'get_mfg_operation_comments': '按工单、设备及流程步骤查询生产准备备注。',
+        'prepare_mfg_operation_comment': '追加生产准备备注并绑定原历史。',
         'prepare_resource_log_entry': '向设备操作日志追加纯文本记录。',
         'prepare_part_lifecycle': 'Shopfloor 零件创建、设置同产品总量和部分报废。',
         'prepare_resource_part_request': '准备设备备件申请、确认、首次分配数量、修改申请总数、取消、取消确认、领用及完结。',

@@ -337,6 +337,9 @@ def verify_collection_echo(body, data, extra):
 
 
 async def build(args,*,binding=None):
+    if args['kind']=='mfg_operation':
+        from tools.mfg_operation import snapshot
+        return await snapshot(args,binding)
     if args['kind']=='package_approval':
         from tools.package_approval import snapshot
         return await snapshot(args,binding)
@@ -547,6 +550,25 @@ async def prepare_business_process_move(action:Literal['standard','nonstandard',
     空包用 standard 或 nonstandard。有直接成员的打开包用 package_standard 或 package_nonstandard 并注明原因。
     标准流转使用默认路径，非标准须指定其他已配置的相邻路径并注明原因。确认后 execute_resource_change，再 reconcile_resource_change。"""
     return await prepare(dict(kind='business_move',**locals()))
+
+
+@mcp.tool
+async def get_mfg_operation_comments(mfg_order_id:str,resource_id:str,workflow_step_id:str,limit:int=10)->str:
+    """按工单、设备和流程步骤 ID 查询最近 1 至 50 条生产准备备注及 latest_history_id。"""
+    from tools.mfg_operation import history
+    try:
+        return encode(await history(dict(locals()),limit))
+    except (ValueError,TypeError,KeyError,AttributeError,asyncio.TimeoutError) as exc:
+        return encode(dict(error=str(exc) or '备注查询失败。'))
+
+
+@mcp.tool
+async def prepare_mfg_operation_comment(mfg_order_name:str,mfg_order_id:str,resource_name:str,resource_id:str,
+        workflow_step_id:str,container_id:str,comments:str,expected_history_id:str|None=None)->str:
+    """为当前工单、设备和流程步骤追加生产准备备注。container_id 仅用于核对在制关联。
+    已有记录须传 get_mfg_operation_comments 返回的 latest_history_id 作为 expected_history_id。
+    不清空备注。确认后 execute_resource_change 提交一次，reconcile_resource_change 核实。"""
+    return await prepare(dict(kind='mfg_operation',**locals()))
 
 
 @mcp.tool
@@ -763,6 +785,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 
 
 async def verify(snap,outcome):
+    if snap['kind']=='mfg_operation':
+        from tools.mfg_operation import receipt
+        return await receipt(snap)
     if snap['kind']=='package_approval':
         from tools.package_approval import receipt
         return await receipt(snap)

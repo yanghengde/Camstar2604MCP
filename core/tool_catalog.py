@@ -28,6 +28,8 @@ TOOL_POLICIES = {
     'prepare_change_package_status': ToolPolicy('resource'),
     'prepare_change_package_status_batch': ToolPolicy('resource'),
     'prepare_business_process_move': ToolPolicy('resource'),
+    'get_mfg_operation_comments': ToolPolicy('resource'),
+    'prepare_mfg_operation_comment': ToolPolicy('resource'),
     'prepare_resource_log_entry': ToolPolicy('resource'),
     'get_production_activity': ToolPolicy('container'),
     'prepare_recipe_execution': ToolPolicy('container'),

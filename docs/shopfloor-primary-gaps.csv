@@ -22,7 +22,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 其他或需辨明语义,HistoryViewTxn,POST /api/HistoryViewTxn,HistoryViewTxn,/swagger/HistoryViewTxn/swagger.json
 其他或需辨明语义,Import,POST /api/Import,Import,/swagger/Import/swagger.json
 其他或需辨明语义,LogTxn,POST /api/LogTxn,LogTxn,/swagger/LogTxn/swagger.json
-其他或需辨明语义,MfgOperation,POST /api/MfgOperation,MfgOperation,/swagger/MfgOperation/swagger.json
 其他或需辨明语义,MfgOrderTxn,POST /api/MfgOrderTxn,MfgOrderTxn,/swagger/MfgOrderTxn/swagger.json
 其他或需辨明语义,ShopFloor,POST /api/ShopFloor,ShopFloor,/swagger/ShopFloor/swagger.json
 其他或需辨明语义,V4_ChangeAttribute,POST /api/V4_ChangeAttribute,V4_ChangeAttribute,/swagger/V4_ChangeAttribute/swagger.json
