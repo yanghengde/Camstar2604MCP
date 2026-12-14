@@ -31,7 +31,7 @@ EXTENDED_SERVICES = (START_SERVICES | SERIAL_SERVICES | {'Slitting'}) - {'BatchS
 RELOCATION_SERVICES = frozenset({'Transfer','TransferRework','InventoryTransfer','Serialize','BatchStart'})
 CONTAINER_SERVICES = RELOCATION_SERVICES | EXTENDED_SERVICES
 INVENTORY_SERVICES = frozenset({'EmptyCarrier','EmptyMaterialContainer','HVComponentIssue','HVComponentRemove'})
-ACTIVITY_SERVICES = frozenset({'ActivityStart','ActivityEndProcessing','ActivityComplete'})
+ACTIVITY_SERVICES = frozenset({'ActivityNext','ActivitySetStatus','ActivityStart','ActivityEndProcessing','ActivityComplete'})
 BATCH_SERVICES = frozenset({'RenameContainers','Holds','Releases','Closes','Opens','Ships','MoveNonStds'})
 AUXILIARY_SERVICES = ACTIVITY_SERVICES | BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
@@ -417,6 +417,9 @@ def confirmation_summary(plan_id, plan_digest):
         row = db.execute('SELECT digest,payload,state,created FROM plans WHERE id=?', (plan_id,)).fetchone()
     try:
         snap = checked_plan(row, plan_digest)['snapshot']
+        if snap['service'] in ACTIVITY_SERVICES:
+            return '确认生产活动、原节点及目标状态。'+raw_json({
+                'service':snap['service'],'request':snap['body'],'impact':snap['impact']})
         if snap['service'] in BATCH_SERVICES:
             return '确认一次原生批量事务，部分结果未知时禁止整批或逐项重发。' + raw_json({
                 'service':snap['service'],'request':snap['body'],'members':snap['impact']})

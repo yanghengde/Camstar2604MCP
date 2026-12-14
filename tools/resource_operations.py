@@ -337,6 +337,9 @@ def verify_collection_echo(body, data, extra):
 
 
 async def build(args):
+    if args['kind'] in ('activity_checklist','business_move'):
+        from tools.business_execution import snapshot
+        return await snapshot(args)
     if args['kind'] in ('hv_setup','class_activation'):
         from tools.resource_extensions import snapshot
         return await snapshot(args)
@@ -432,6 +435,22 @@ async def prepare_resource_maintenance_completion(
 ) -> str:
     """为已经实际完成的简单保养准备 CompleteMaintenance 计划。核对设备、激活的明确版本及空检查表。共用 execute_resource_change。"""
     return await prepare(dict(kind='maintenance_completion', _native_preflight=True, **locals()))
+
+
+@mcp.tool
+async def prepare_activity_checklist(activity_name:str,activity_id:str,parent_id:str,template_name:str,
+        template_revision:str,template_id:str,comments:str='')->str:
+    """为已路由给当前员工的流程 Activity 首次分配固定版本检查表，最多20条。不填答、不覆盖，不用于容器活动或 Event。
+    确认后 execute_resource_change，随后 reconcile_resource_change。"""
+    return await prepare(dict(kind='activity_checklist',action='assign',**locals()))
+
+
+@mcp.tool
+async def prepare_business_process_move(action:Literal['standard','nonstandard'],package_name:str,package_id:str,
+        workflow_id:str,workflow_revision:str,from_step_id:str,to_step_id:str,path_id:str,comments:str='')->str:
+    """准备当前责任人名下空变更包在同一业务流程内向相邻步骤流转。仅无审批、锁、业务规则及部署关联的同状态步骤。
+    standard 使用默认路径，nonstandard 必须指定其他已配置的相邻路径并注明原因。确认后 execute_resource_change，再 reconcile_resource_change。"""
+    return await prepare(dict(kind='business_move',**locals()))
 
 
 @mcp.tool
@@ -648,6 +667,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 
 
 async def verify(snap,outcome):
+    if snap['kind'] in ('activity_checklist','business_move'):
+        from tools.business_execution import receipt
+        return await receipt(snap)
     if snap['kind'] in ('hv_setup','class_activation'):
         from tools.resource_extensions import receipt
         return await receipt(snap,outcome)

@@ -32,6 +32,12 @@ BUSINESS_CAPABILITIES = (
         ('get_spc_parameter_trend', '查看参数趋势'),
         ('get_container_collection_history', '查询采集历史'),
     )),
+    ('生产活动与业务流程', (
+        ('get_production_activity', '查询生产活动节点'),
+        ('prepare_production_activity', '准备生产活动执行和下一步流转'),
+        ('prepare_activity_checklist', '为流程活动分配检查表'),
+        ('prepare_business_process_move', '准备受限的业务流程移站'),
+    )),
     ('设备与维修', (
         ('get_resource_operational_state', '查询设备状态'),
         ('get_maintenance_class_activation', '核对维护类成员与要求关联'),

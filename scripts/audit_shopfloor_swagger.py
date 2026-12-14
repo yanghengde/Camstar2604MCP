@@ -100,7 +100,7 @@ QUALITY = {
 RESOURCE = {'HVResourceSetup':'hv_setup','MaintClassActivation':'class_activation','ResourceSetup':'setup', 'ResourceSetupTransition':'setup', 'ResourceActivation':'activation',
             'CompleteMaintenance':'maintenance_completion', 'ResourceThruput':'throughput',
             'CollectResourceData':'collection'}
-ACTIVITIES = {'ActivityStart':'start','ActivityEndProcessing':'end_processing','ActivityComplete':'complete'}
+ACTIVITIES = {'ActivityNext':'next','ActivitySetStatus':'set_pending','ActivityStart':'start','ActivityEndProcessing':'end_processing','ActivityComplete':'complete'}
 PART_LIFECYCLE = {'PartCreate':'create','PartSetup':'setup','PartScrap':'scrap'}
 FULFILMENT = {'PartRequestIssue':'issue','PartRequestComplete':'complete'}
 PARTS = {'PartRequest':'create', 'PartRequestAcknowledge':'acknowledge', 'PartRequestAssign':'assign',
@@ -117,6 +117,8 @@ PRIMARY = {
     **{g:'prepare_component_issue issue_components' for g in ('BatchDispense','ComponentIssueR2')},
     **{g:'prepare_inventory_empty execute_production_station_transition' for g in ('EmptyCarrier','EmptyMaterialContainer')},
     **{g:'prepare_hv_component execute_production_station_transition' for g in ('HVComponentIssue','HVComponentRemove')},
+    'AssignChecklist':'prepare_activity_checklist execute_resource_change',
+    **{g:'prepare_business_process_move execute_resource_change' for g in ('BPMoveStd','BPMoveNonStd')},
     'RecordLogEntry':'prepare_resource_log_entry execute_resource_change',
     'RenameContainers':'prepare_container_batch execute_production_station_transition',
     **{g:'prepare_production_activity execute_production_station_transition' for g in ACTIVITIES},
@@ -141,6 +143,7 @@ PRIMARY = {
 NOTES = {
     'Transfer':'action=transfer','TransferRework':'action=transfer_rework','InventoryTransfer':'action=inventory_transfer',
     **{g:'action='+a for g,a in JOBS.items()},
+    'BPMoveStd':'action=standard','BPMoveNonStd':'action=nonstandard',
     'RenameContainers':'action=rename',
     **{g:'action='+a for g,a in ACTIVITIES.items()},
     **{g:'action='+a for g,a in (PARTS | FULFILMENT | PART_LIFECYCLE).items()},

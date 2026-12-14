@@ -3,12 +3,7 @@ SPC,DBRPTControlLimitsUpdate,POST /api/DBRPTControlLimitsUpdate,DBRPTControlLimi
 SPC,InlineSPCTxn,POST /api/InlineSPCTxn,InlineSPCTxn,/swagger/InlineSPCTxn/swagger.json
 SPC,RPTControlLimitsUpdate,POST /api/RPTControlLimitsUpdate,RPTControlLimitsUpdate,/swagger/RPTControlLimitsUpdate/swagger.json
 SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
-作业与流程,ActivityNext,POST /api/ActivityNext,ActivityNext,/swagger/ActivityNext/swagger.json
-作业与流程,ActivitySetStatus,POST /api/ActivitySetStatus,ActivitySetStatus,/swagger/ActivitySetStatus/swagger.json
 作业与流程,ActivityTxn,POST /api/ActivityTxn,ActivityTxn,/swagger/ActivityTxn/swagger.json
-作业与流程,AssignChecklist,POST /api/AssignChecklist,AssignChecklist,/swagger/AssignChecklist/swagger.json
-作业与流程,BPMoveNonStd,POST /api/BPMoveNonStd,BPMoveNonStd,/swagger/BPMoveNonStd/swagger.json
-作业与流程,BPMoveStd,POST /api/BPMoveStd,BPMoveStd,/swagger/BPMoveStd/swagger.json
 作业与流程,BPMoveTxn,POST /api/BPMoveTxn,BPMoveTxn,/swagger/BPMoveTxn/swagger.json
 作业与流程,BPStartTxn,POST /api/BPStartTxn,BPStartTxn,/swagger/BPStartTxn/swagger.json
 作业与流程,BusinessProcessTxn,POST /api/BusinessProcessTxn,BusinessProcessTxn,/swagger/BusinessProcessTxn/swagger.json

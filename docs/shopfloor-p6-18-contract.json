@@ -1,0 +1,777 @@
+{
+  "ActivityNext": {
+    "ActivityNext": {
+      "type": "object",
+      "properties": {
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "container": {
+          "$ref": "#/components/schemas/ContainerRef"
+        },
+        "activityState": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "activityStatus": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "activityWorkflowStatus": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "currentStep": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "doPreValidate": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "completeActivity": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "nextStep": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "nextActivityStatus": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        }
+      },
+      "required": [
+        "container"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "ContainerRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "level": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  },
+  "ActivitySetStatus": {
+    "ActivitySetStatus": {
+      "type": "object",
+      "properties": {
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "container": {
+          "$ref": "#/components/schemas/ContainerRef"
+        },
+        "activityState": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "activityStatus": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "activityWorkflowStatus": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "currentStep": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "doPreValidate": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": [
+        "container"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "ContainerRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "level": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  },
+  "AssignChecklist": {
+    "AssignChecklist": {
+      "type": "object",
+      "properties": {
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "trackableObject": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "checklistInstructions": {
+          "type": "string",
+          "nullable": true
+        },
+        "checklistTemplate": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ChecklistEntryDetails"
+          },
+          "nullable": true
+        }
+      },
+      "required": [
+        "trackableObject"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "ContainerRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "level": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "ChecklistEntryDetails": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "instanceID": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "smartBarcode": {
+          "type": "string",
+          "nullable": true
+        },
+        "checklistEntry": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "checklistText": {
+          "type": "string",
+          "nullable": true
+        },
+        "commentsEntry": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "entryRequired": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "historyDetail": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "responseEntryControl": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "responseLayout": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "responseSet": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "sequence": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "userComments": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  },
+  "BPMoveStd": {
+    "BPMoveStd": {
+      "type": "object",
+      "properties": {
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "clearToWorkflowStack": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "fromStep": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "navigationMode": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "path": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "toStep": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "toWorkflow": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "trackableObject": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        }
+      },
+      "required": [
+        "trackableObject"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "ContainerRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "level": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  },
+  "BPMoveNonStd": {
+    "BPMoveNonStd": {
+      "type": "object",
+      "properties": {
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "clearToWorkflowStack": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "fromStep": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "navigationMode": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "path": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "toStep": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "toWorkflow": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "trackableObject": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        }
+      },
+      "required": [
+        "trackableObject"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "ContainerRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "level": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  }
+}

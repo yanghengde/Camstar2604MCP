@@ -76,7 +76,7 @@ GROUP_TERMS = {
                  + r"|" + PRODUCTION_REASON_TERMS + r"|" + EQUIPMENT_STATUS_TERMS
                  + r"|" + MAINTENANCE_ASSIGNMENT_TERMS + r"|" + TRAINING_STATUS_TERMS
                  + r"|" + RECORD_CONTRACT_TERMS + r"|" + QUERY_REPORT_TERMS + r"|" + FACILITY_CATALOG_TERMS),
-    "resource": r"resource|维护类|保养类|hv上料|hvresourcesetup|maintclassactivation|操作日志|recordlogentry|备件|零件|partrequest|partsetup|partcreate|partscrap|设备|资源|机台|维修|报修|保养|job(?:create|assign|acknowledge|clockon|clockoff|complete|progress|cancel)|工厂|企业|工作中心|组织|物理位置|制造日历|班次|培训记录|area|区域|车间|工厂层级|factory.?hierarchy|cell|工作单元|trainingrecords?|factories|factory|enterprise|workcenters?|organizations?|physicallocations?|mfgcalendars?|shifts?",
+    "resource": r"resource|流程活动|业务流程|变更包流转|分配检查表|检查表分配|bpmove|assignchecklist|维护类|保养类|hv上料|hvresourcesetup|maintclassactivation|操作日志|recordlogentry|备件|零件|partrequest|partsetup|partcreate|partscrap|设备|资源|机台|维修|报修|保养|job(?:create|assign|acknowledge|clockon|clockoff|complete|progress|cancel)|工厂|企业|工作中心|组织|物理位置|制造日历|班次|培训记录|area|区域|车间|工厂层级|factory.?hierarchy|cell|工作单元|trainingrecords?|factories|factory|enterprise|workcenters?|organizations?|physicallocations?|mfgcalendars?|shifts?",
     "workflow": r"workflow|工艺|路线|step|步骤|路径|分支|返工",
     "spec": r"spec|\bsp[-_][a-z0-9]|allowreprocess|allowoverrides|allowreworkto|规格|工艺|工序|作业指导书|文档|文件下载|文件上传|上传文件|上传预查|作业文件|document|upload|sop",
     "operation": r"operation|工序|工作中心",
@@ -89,7 +89,7 @@ GROUP_TERMS = {
 }
 GROUP_TERMS['quality'] += r'|' + QUALITY_MODELING_TERMS
 GROUP_TERMS['quality'] += r'|纠正措施请求|解决car|resolvecar|变更事件类别|变更事件流程|法规报告|决策树|changecategory|changeprocess|失效原因|失效措施|失效记录|事件批次|事件处置|事件交叉引用|updateevent|自动冻结|containerautoholdreqs?|损失原因|lossreasons?'
-GROUP_TERMS['container'] += r'|原生缺陷登记|defect事务|主数量序列化|次数量序列化|单元开工|组开工|物料容器开工|分切|groupstart|unitstart|materialcontainerstart|slitting|生产活动|活动开始|活动完成|结束加工|活动加工结束|activity(?:start|complete|endprocessing)|批量(?:容器)?(?:改名|重命名|冻结|解冻|关闭|重开|发运|非标准移站)|movenonstds|holds|releases|closes|库存转移|转移返工|返工转移|生产批次|批量开工|batchstart|serialize|inventorytransfer|transferrework|容器重开|重开容器|容器改名|容器重命名|容器属性|containerattrmaint|containerrename|容器任务|生产任务|execute_?task|execute_container_task'
+GROUP_TERMS['container'] += r'|原生缺陷登记|defect事务|主数量序列化|次数量序列化|单元开工|组开工|物料容器开工|分切|groupstart|unitstart|materialcontainerstart|slitting|下一活动|活动流转|活动状态|activitynext|activitysetstatus|生产活动|活动开始|活动完成|结束加工|活动加工结束|activity(?:start|complete|endprocessing)|批量(?:容器)?(?:改名|重命名|冻结|解冻|关闭|重开|发运|非标准移站)|movenonstds|holds|releases|closes|库存转移|转移返工|返工转移|生产批次|批量开工|batchstart|serialize|inventorytransfer|transferrework|容器重开|重开容器|容器改名|容器重命名|容器属性|containerattrmaint|containerrename|容器任务|生产任务|execute_?task|execute_container_task'
 GROUP_TERMS['quality'] += r'|检查表|checklist'
 GROUP_TERMS['reference'] += r'|' + PRODUCTION_REASON_TERMS
 for domain in ('quality', 'material', 'reference'):
@@ -105,7 +105,8 @@ WRITE_TERMS = re.compile(r"保存草稿|补齐|补充资料|正式提交|提交�
 # diagnostics and compatibility; runtime requests use routing_instructions().
 ROUTING_SECTIONS = [
     (('container',), '单元、组、物料容器开工用 prepare_container_start_extension，物料仅指定计划量。主次数量序列化用 prepare_container_serialization 指定 variant，分切用 prepare_container_slitting。展示全部名称、层级、工单、产品及数量，经确认 execute_production_station_transition，verify_production_transaction 逐项核实，禁止重发。'),
-    (('container',), '生产活动先 get_production_activity，再按当前活动状态和步骤ID用 prepare_production_activity。结束加工与完成活动是两个动作。批量改名用 prepare_container_batch 的 rename，new_names 明确原名到新名映射。'),
+    (('container',), '生产活动先 get_production_activity，再按当前活动状态和步骤ID用 prepare_production_activity。结束加工与完成活动是两个动作。next 仅从已完成进入下一节点，set_pending 仅从未设置转待开始。批量改名用 prepare_container_batch 的 rename，new_names 明确原名到新名映射。'),
+    (('resource',), '流程 Activity 首次分配检查表用 prepare_activity_checklist。空变更包业务流程相邻移站用 prepare_business_process_move。两者确认后 execute_resource_change，再 reconcile_resource_change。不能代替生产容器移站或质量事件挂接检查表。'),
     (('resource',), '向设备操作日志登记原文用 prepare_resource_log_entry。核对日志归属和正文后确认，execute_resource_change 提交一次，reconcile_resource_change 核实。'),
     (('container',), '批量冻结、解冻、关闭、重开、发运、非标准移站用 prepare_container_batch，展示完整成员名称、ID及原因、发运目的地或目的步骤。确认后 execute_production_station_transition 单次提交，verify_production_transaction 逐项核实，部分未知禁止重发。'),
     (('container',), '跨工厂或位置转移用 prepare_container_relocation，返工和库存转移明确独立动作。已有容器序列化用 prepare_container_serialization。单个带主配方的生产批次用 prepare_batch_start，多个普通容器仍走原 Start 流程。展示完整名称、数量、目标和计划，确认后 execute_production_station_transition，按原计划 verify_production_transaction，未知禁止重放。'),

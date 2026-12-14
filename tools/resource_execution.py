@@ -81,12 +81,14 @@ def save(snap, args):
 def confirmation_summary(plan_id, plan_digest):
     with db_connect() as db: row = load(db,plan_id)
     snap=checked(row,plan_digest)['snapshot']; ready(row)
+    if snap['kind'] in ('business_move','activity_checklist'):
+        return '确认流程对象、步骤或检查表明细，单次提交，未知不重放。'+json.dumps(snap,ensure_ascii=False)
     return '确认设备资源维护/事务：'+json.dumps(snap,ensure_ascii=False)+'\n只提交一次；激活指维护要求启停，不等于设备可用。未知先核实，原计划不可重放。'
 
 
 @mcp.tool
 async def get_resource_change_plan(plan_id: str, include_details: bool=False) -> str:
-    """读取设备资源维护/事务的不可变计划、原响应、核实结果及最近五次审计摘要。不发MES请求。"""
+    """读取设备资源或业务流程的不可变计划、原响应、核实结果及最近五次审计摘要。不发MES请求。"""
     with db_connect() as db:
         row=load(db,plan_id); reviews=db.execute('SELECT record FROM reviews WHERE plan_id=? ORDER BY rowid',(plan_id,)).fetchall()
     if not row: return encode({'error':'资源计划不存在。'})
@@ -100,7 +102,7 @@ async def get_resource_change_plan(plan_id: str, include_details: bool=False) ->
 
 @mcp.tool
 async def execute_resource_change(plan_id: str, plan_digest: str) -> str:
-    """确认后单次执行资源主数据、激活、设置、吞吐、采集、保养完成、整类维护启停、HV 上料、维修、备件申请或零件生命周期计划。重读设备及依赖，比对摘要后发送一次，结果由 reconcile_resource_change 核实。"""
+    """确认后单次执行业务流程移站、流程活动检查表、资源主数据、激活、设置、吞吐、采集、保养完成、整类维护启停、HV 上料、维修、备件申请或零件生命周期计划。重读设备及依赖，比对摘要后发送一次，结果由 reconcile_resource_change 核实。"""
     try:
         from tools.resource_operations import build
         from tools.collection_submission import PLAN_DB as collection_db
@@ -138,7 +140,7 @@ async def execute_resource_change(plan_id: str, plan_digest: str) -> str:
 
 @mcp.tool
 async def reconcile_resource_change(plan_id: str, plan_digest: str) -> str:
-    """只读核实资源计划并记录本地终态。主数据须原生成功确认且完整配置回读相符；事务按唯一标记、原生历史及具体状态/数量/采集值核对。空历史/同值不证明成功，不重发MES请求。"""
+    """只读核实资源或业务流程计划并记录本地终态。主数据须原生成功确认且完整配置回读相符；事务按唯一标记、原生历史及具体状态/数量/采集值核对。空历史/同值不证明成功，不重发MES请求。"""
     try:
         from tools.resource_operations import verify
         with attempt_lock(PLAN_DB,'resource-domain'),attempt_lock(PLAN_DB,plan_id):
