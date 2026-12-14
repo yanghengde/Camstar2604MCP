@@ -95,7 +95,7 @@ async def execute_camstar_read_plan(plan: read_plan.ReadPlan) -> str:
     version=1，steps为带id/op的DAG：dataset结构化选列/eq/in/is_null/gt/gte/lt/lte/分页；
     call调用审核只读工具，foreach最多20项；select投影、group精确汇总、join等值关联。
     引用格式{"$ref":"orders#/data","column":"MfgOrderId"}；foreach参数{"$item":"/ContainerId"}。
-    output指定返回引用。最多12步、4并发、500行、30工具调用、120秒。
+    output须为引用对象，如{"rows":{"$ref":"orders#/data"}}，不可写裸字符串。最多12步、4并发、500行、30工具调用、120秒。
     所有步骤结构先验证，动态引用参数在解析后再验证；上游失败跳过后续，上游不完整禁止汇总。
     500行限制针对结构化数据集和本地变换；原工具沿用原分页。不接受原始SQL/Python/URL/写入/预览。
     每步返回来源、完整性和耗时；生产结果不缓存、跨查询不保证事务快照。

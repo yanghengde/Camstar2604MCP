@@ -51,16 +51,18 @@ from config import (
     LLM_MODEL,
     MAX_TOOL_LOOPS,
     MAX_READ_FAILURES,
+    READ_QUERY_CONCURRENCY,
 )
 from core.perf_logger import record_perf
 from core.async_io import durable_io
+from core.tool_catalog import TOOL_POLICIES
 from core.user_errors import error_event, tool_diagnostic
-from agent.read_efficiency import previous_failed_read
+from agent.read_efficiency import previous_failed_read, maybe_auto_readback
 from agent.context_budget import budget_history, ContextBudgetExceeded
-from core.inference_metrics import InferenceMetrics, stream_options
+from core.inference_metrics import InferenceMetrics, stream_options, llm_extra_options
 from core.movement_policy import movement_targets, movement_failed, movement_call_blocked, MOVEMENT_RETRY_BLOCKED
 from tools import get_tool_func
-from agent.tool_routing import select_tools, selection_metrics, ROUTING_INSTRUCTION, routing_instructions
+from agent.tool_routing import select_tools, selection_metrics, ROUTING_INSTRUCTION, routing_instructions, compact_openai_tools
 
 
 class AgentState(TypedDict, total=False):
@@ -193,20 +195,22 @@ async def _agent_node(state: AgentState) -> dict[str, Any]:
         language_message = {
             "role": "system",
             "content": deduplicate_runtime_rules(model_messages,
-                USER_FACING_LANGUAGE_RULE + "\n" + QUERY_EFFICIENCY_RULE + "\n" + routing_instructions(selected_tools) + "\n" + APPROVAL_FLOW_RULE + "\n" + BUSINESS_PRESENTATION_RULE),
+                USER_FACING_LANGUAGE_RULE + "\n" + QUERY_EFFICIENCY_RULE + "\n" + routing_instructions(selected_tools, messages) + "\n" + APPROVAL_FLOW_RULE + "\n" + BUSINESS_PRESENTATION_RULE),
         }
-        insert_at = 1 if model_messages and model_messages[0].get("role") == "system" else 0
-        model_messages.insert(insert_at, language_message)
+        # Preserve prior-turn prefix invariance for provider KV cache: insert per-turn rules
+        # right before the active user turn, and append mid-turn dynamic context at the tail.
+        turn_start = max((i for i, m in enumerate(model_messages) if m.get("role") == "user"), default=len(model_messages))
+        turn_rules = [language_message]
         if not state.get('operation_confirmation_enabled', True):
-            model_messages.insert(insert_at + 1, {'role': 'system', 'content': OPERATION_CONFIRMATION_DISABLED_RULE})
+            turn_rules.append({'role': 'system', 'content': OPERATION_CONFIRMATION_DISABLED_RULE})
         elif session_auto_confirm(state.get('username', ''), state.get('session_id', '')):
-            model_messages.insert(insert_at + 1, {'role': 'system', 'content': AUTO_CONFIRM_INSTRUCTION})
+            turn_rules.append({'role': 'system', 'content': AUTO_CONFIRM_INSTRUCTION})
+        model_messages[turn_start:turn_start] = turn_rules
         if experience_context:
-            context_message = {
+            model_messages.append({
                 "role": "system",
                 "content": experience_context,
-            }
-            model_messages.insert(insert_at + 1, context_message)
+            })
         if directory:
             model_messages.append({'role': 'system', 'content': capability_context(directory)})
 
@@ -222,15 +226,18 @@ async def _agent_node(state: AgentState) -> dict[str, Any]:
             model_messages.append({"role": "system", "content":
                 "本轮查询连续失败，停止调用工具。请立即用中文总结已取得的数据和失败原因，不得声称查询完整或成功。"})
         model_messages.append({'role': 'system', 'content': BUSINESS_RESPONSE_CHECK})
+        llm_tools = compact_openai_tools(selected_tools)
         metrics = InferenceMetrics()
         model_started = time.perf_counter()
+        extra_llm = llm_extra_options()
         response_stream = await _client.chat.completions.create(
             model=LLM_MODEL,
             messages=model_messages,
-            tools=selected_tools,
+            tools=llm_tools,
             tool_choice="none" if exhausted else "auto",
             stream=True,
             **stream_options(),
+            **extra_llm,
         )
 
         tool_calls: dict[int, dict[str, Any]] = {}
@@ -285,8 +292,9 @@ async def _agent_node(state: AgentState) -> dict[str, Any]:
             "streamed": True,
             **metrics.result(),
             **context_metrics,
-            **selection_metrics(selected_tools, len(_openai_tools)),
+            **selection_metrics(llm_tools, len(_openai_tools)),
             "engine": "langgraph",
+            'thinking_mode': (extra_llm.get('extra_body', {}).get('thinking', {}).get('type') or 'default'),
             'preparation_seconds': model_started - preparation_started,
             'model_stream_seconds': time.perf_counter() - model_started,
             'model_message_chars': sum(len(str(m.get('content', ''))) for m in model_messages),
@@ -385,116 +393,249 @@ def _route_after_policy(state: AgentState) -> str:
     return "execute_tool" if state.get("pending_tool_calls") else END
 
 
-async def _execute_tool_node(state: AgentState) -> dict[str, Any]:
-    writer = get_stream_writer()
-    pending = list(state.get("pending_tool_calls", []))
-    if not pending:
-        return {}
+def _is_parallelizable_read(tool_call: dict[str, Any]) -> bool:
+    name = str(((tool_call.get("function") or {}).get("name")) or "")
+    policy = TOOL_POLICIES.get(name)
+    return bool(
+        policy
+        and policy.effect == "read"
+        and not name.startswith(("prepare_", "preview_"))
+        and name != "load_tool_group"
+    )
 
-    tool_call = pending.pop(0)
+
+def _canonical_call_key(tool_call: dict[str, Any]) -> tuple[str, dict[str, Any], str] | None:
     function = tool_call.get("function") or {}
     func_name = str(function.get("name") or "")
     func_args_str = str(function.get("arguments") or "{}")
-    call_count = count_tool_calls([tool_call])
-    writer({"type": "step", "func": func_name, "args": func_args_str})
+    try:
+        func_args = json.loads(func_args_str)
+        if not isinstance(func_args, dict):
+            return None
+    except (json.JSONDecodeError, ValueError):
+        return None
+    return func_name, func_args, json.dumps(func_args, sort_keys=True, ensure_ascii=False)
 
+
+def _take_read_wave(pending: list[dict[str, Any]], read_failures: int) -> list[dict[str, Any]]:
+    if (
+        not pending
+        or READ_QUERY_CONCURRENCY <= 1
+        or read_failures >= MAX_READ_FAILURES
+        or not _is_parallelizable_read(pending[0])
+    ):
+        return [pending[0]] if pending else []
+    limit = min(READ_QUERY_CONCURRENCY, max(1, MAX_READ_FAILURES - read_failures))
+    wave: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+    for tc in pending[:limit]:
+        if not _is_parallelizable_read(tc):
+            break
+        parsed = _canonical_call_key(tc)
+        if parsed is None:
+            break
+        key = (parsed[0], parsed[2])
+        if key in seen:
+            break
+        seen.add(key)
+        wave.append(tc)
+    return wave or [pending[0]]
+
+
+async def _run_single_tool_call(
+    tool_call: dict[str, Any],
+    *,
+    messages_snapshot: list[dict[str, Any]],
+    read_failures: int,
+    blocked_targets: set[str],
+    sem: asyncio.Semaphore | None = None,
+) -> tuple[str, dict[str, Any], str, float | None, str | None, float]:
+    function = tool_call.get("function") or {}
+    func_name = str(function.get("name") or "")
+    func_args_str = str(function.get("arguments") or "{}")
     func_args: dict[str, Any] = {}
     try:
         func_args = json.loads(func_args_str)
         if not isinstance(func_args, dict):
             raise ValueError("tool arguments must be a JSON object")
     except (json.JSONDecodeError, ValueError) as exc:
-        result = f"Error: invalid arguments for {func_name}: {exc}"
-    else:
-        started = time.time()
-        try:
-            tool_func = get_tool_func(func_name)
-            previous_error = previous_failed_read(state.get('messages', []), func_name, func_args)
-            if movement_targets(func_name, func_args) & set(state.get("blocked_movement_targets", [])):
-                result = MOVEMENT_RETRY_BLOCKED
-            elif tool_func is None:
-                result = f"Error: tool '{func_name}' not found"
-            elif previous_error:
-                result = json.dumps({'error': '本轮相同参数的读取已失败，未重复请求；请使用已有结果说明限制。',
-                                     'previous_error': previous_error}, ensure_ascii=False)
-            elif (func_name.startswith(("get_", "list_"))
-                  and int(state.get("read_failures", 0)) >= MAX_READ_FAILURES):
-                result = "Error: query failure limit reached; return the available results."
+        return func_name, func_args, f"Error: invalid arguments for {func_name}: {exc}", None, None, 0.0
+
+    started = time.time()
+    ran_tool = False
+    rb_tool: str | None = None
+    rb_dur = 0.0
+    try:
+        tool_func = get_tool_func(func_name)
+        previous_error = previous_failed_read(messages_snapshot, func_name, func_args)
+        if movement_targets(func_name, func_args) & blocked_targets:
+            result = MOVEMENT_RETRY_BLOCKED
+        elif tool_func is None:
+            result = f"Error: tool '{func_name}' not found"
+        elif previous_error:
+            result = json.dumps({'error': '本轮相同参数的读取已失败，未重复请求；请使用已有结果说明限制。',
+                                 'previous_error': previous_error}, ensure_ascii=False)
+        elif (func_name.startswith(("get_", "list_"))
+              and read_failures >= MAX_READ_FAILURES):
+            result = "Error: query failure limit reached; return the available results."
+        else:
+            ran_tool = True
+            if sem is not None:
+                async with sem:
+                    result = await tool_func(**func_args)
             else:
                 result = await tool_func(**func_args)
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:  # Tool errors are returned to the model for recovery.
-            result = f"Error executing {func_name}: {exc}"
-        finally:
-            await durable_io(record_perf,
-                "Tool_Execute",
-                time.time() - started,
-                state.get("username", "unknown"),
-                state.get("session_id", "unknown"),
-                {
-                    "tool": func_name,
-                    "prompt": state.get("request_message", ""),
-                    "engine": "langgraph",
-                },
-            )
+            result, rb_tool, rb_dur = await maybe_auto_readback(func_name, func_args, result, get_tool_func)
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:  # Tool errors are returned to the model for recovery.
+        result = f"Error executing {func_name}: {exc}"
+    elapsed = (time.time() - started) if ran_tool or rb_tool is not None else 0.0
+    # Always preserve perf telemetry for actual tool runs (including errors/timeouts after entering try).
+    return func_name, func_args, str(result), (time.time() - started), rb_tool, rb_dur
 
-    try:
-        candidate_id = await durable_io(record_tool_outcome,
-            session_id=state.get("session_id", "unknown"),
-            tool_name=func_name,
-            arguments=func_args,
-            result=result,
-        )
-        if candidate_id is not None:
-            writer(
-                {
-                    "type": "experience_candidate",
-                    "candidate_id": candidate_id,
-                    "tool": func_name,
-                }
-            )
-    except Exception as exc:
-        # Learning telemetry must never change the business transaction result.
-        print(f"[WARN] Failed to record experience candidate: {exc}")
 
+async def _execute_tool_node(state: AgentState) -> dict[str, Any]:
+    writer = get_stream_writer()
+    pending = list(state.get("pending_tool_calls", []))
+    if not pending:
+        return {}
+
+    messages = list(state.get("messages", []))
     creates = int(state.get("create_count", 0))
     updates = int(state.get("update_count", 0))
     deletes = int(state.get("delete_count", 0))
-    creates += call_count.creates
-    updates += call_count.updates
-    deletes += call_count.deletes
-
-    diagnostic = tool_diagnostic(result)
-    if diagnostic:
-        writer({"type": "tool_diagnostic", "func": func_name, "details": diagnostic})
-
-    tool_message = {
-        "role": "tool",
-        "tool_call_id": tool_call.get("id", "unknown"),
-        "name": func_name,
-        "content": str(result),
-    }
-    from core.chat_charts import publish_async as publish_chart
-    chart = await publish_chart(state.get('username', 'unknown'), state.get('session_id', 'unknown'),
-                             tool_message['tool_call_id'], state.get('request_message', ''), func_name, str(result))
-    if chart:
-        writer({'type': 'chart', 'chart': chart})
     read_failures = int(state.get("read_failures", 0))
     blocked_targets = set(state.get("blocked_movement_targets", []))
-    if movement_failed(result):
-        blocked_targets.update(movement_targets(func_name, func_args))
-    if func_name.startswith(("get_", "list_")):
-        failed = str(result).startswith(("❌", "Error"))
-        if not failed:
-            try:
-                parsed_result = json.loads(result)
-                failed = isinstance(parsed_result, dict) and bool(parsed_result.get("error"))
-            except (TypeError, ValueError):
-                pass
-        read_failures = read_failures + 1 if failed else 0
+    username = state.get("username", "unknown")
+    session_id = state.get("session_id", "unknown")
+    request_message = state.get("request_message", "")
+
+    async def _finalize_call(
+        tool_call: dict[str, Any],
+        func_name: str,
+        func_args: dict[str, Any],
+        result: str,
+        tool_duration: float | None,
+        rb_tool: str | None,
+        rb_dur: float,
+    ) -> None:
+        nonlocal creates, updates, deletes, read_failures
+        if tool_duration is not None:
+            await durable_io(
+                record_perf,
+                "Tool_Execute",
+                tool_duration,
+                username,
+                session_id,
+                {"tool": func_name, "prompt": request_message, "engine": "langgraph"},
+            )
+        if rb_tool is not None:
+            await durable_io(
+                record_perf,
+                "Tool_Execute",
+                rb_dur,
+                username,
+                session_id,
+                {"tool": rb_tool, "source": "auto_readback", "prompt": request_message, "engine": "langgraph"},
+            )
+
+        try:
+            candidate_id = await durable_io(
+                record_tool_outcome,
+                session_id=session_id,
+                tool_name=func_name,
+                arguments=func_args,
+                result=result,
+            )
+            if candidate_id is not None:
+                writer({"type": "experience_candidate", "candidate_id": candidate_id, "tool": func_name})
+        except Exception as exc:
+            # Learning telemetry must never change the business transaction result.
+            print(f"[WARN] Failed to record experience candidate: {exc}")
+
+        call_count = count_tool_calls([tool_call])
+        creates += call_count.creates
+        updates += call_count.updates
+        deletes += call_count.deletes
+
+        diagnostic = tool_diagnostic(result)
+        if diagnostic:
+            writer({"type": "tool_diagnostic", "func": func_name, "details": diagnostic})
+
+        tool_message = {
+            "role": "tool",
+            "tool_call_id": tool_call.get("id", "unknown"),
+            "name": func_name,
+            "content": result,
+        }
+        from core.chat_charts import publish_async as publish_chart
+        chart = await publish_chart(
+            username, session_id, tool_message["tool_call_id"], request_message, func_name, result
+        )
+        if chart:
+            writer({"type": "chart", "chart": chart})
+        if movement_failed(result):
+            blocked_targets.update(movement_targets(func_name, func_args))
+        if func_name.startswith(("get_", "list_")):
+            failed = result.startswith(("❌", "Error"))
+            if not failed:
+                try:
+                    parsed_result = json.loads(result)
+                    failed = isinstance(parsed_result, dict) and bool(parsed_result.get("error"))
+                except (TypeError, ValueError):
+                    pass
+            read_failures = read_failures + 1 if failed else 0
+        messages.append(tool_message)
+
+    first_wave = _take_read_wave(pending, read_failures)
+    if len(first_wave) == 1:
+        tool_call = pending.pop(0)
+        function = tool_call.get("function") or {}
+        writer({"type": "step", "func": str(function.get("name") or ""), "args": str(function.get("arguments") or "{}")})
+        func_name, func_args, result, tool_duration, rb_tool, rb_dur = await _run_single_tool_call(
+            tool_call,
+            messages_snapshot=messages,
+            read_failures=read_failures,
+            blocked_targets=blocked_targets,
+        )
+        await _finalize_call(tool_call, func_name, func_args, result, tool_duration, rb_tool, rb_dur)
+    else:
+        sem = asyncio.Semaphore(READ_QUERY_CONCURRENCY)
+        executed_keys: set[tuple[str, str]] = set()
+        while pending:
+            wave = _take_read_wave(pending, read_failures)
+            if not wave:
+                break
+            if len(wave) == 1:
+                if not _is_parallelizable_read(wave[0]) or read_failures >= MAX_READ_FAILURES:
+                    break
+                parsed = _canonical_call_key(wave[0])
+                if parsed is None or (parsed[0], parsed[2]) in executed_keys:
+                    break
+            del pending[:len(wave)]
+            for tc in wave:
+                parsed = _canonical_call_key(tc)
+                if parsed is not None:
+                    executed_keys.add((parsed[0], parsed[2]))
+                fn = tc.get("function") or {}
+                writer({"type": "step", "func": str(fn.get("name") or ""), "args": str(fn.get("arguments") or "{}")})
+            snapshot = list(messages)
+            outcomes = await asyncio.gather(*(
+                _run_single_tool_call(
+                    tc,
+                    messages_snapshot=snapshot,
+                    read_failures=read_failures,
+                    blocked_targets=blocked_targets,
+                    sem=sem,
+                )
+                for tc in wave
+            ))
+            for tc, (func_name, func_args, result, tool_duration, rb_tool, rb_dur) in zip(wave, outcomes):
+                await _finalize_call(tc, func_name, func_args, result, tool_duration, rb_tool, rb_dur)
+
     return {
-        "messages": state.get("messages", []) + [tool_message],
+        "messages": messages,
         "pending_tool_calls": pending,
         "create_count": creates,
         "update_count": updates,

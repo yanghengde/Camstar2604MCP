@@ -6,7 +6,7 @@ import re
 import uuid
 from decimal import Decimal
 from typing import Annotated, Literal
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from tools import mcp
 from tools import resource_execution as plans
@@ -336,7 +336,10 @@ def verify_collection_echo(body, data, extra):
     if got!=want: raise ValueError('设备采集回显点/组/样本/值不符。')
 
 
-async def build(args):
+async def build(args,*,binding=None):
+    if args['kind']=='package_approval':
+        from tools.package_approval import snapshot
+        return await snapshot(args,binding)
     if args['kind']=='package_maintenance':
         from tools.package_maintenance import snapshot
         return await snapshot(args)
@@ -455,12 +458,21 @@ async def prepare_activity_checklist(activity_name:str,activity_id:str,parent_id
 
 
 @mcp.tool
-async def get_change_package_context(package_name:str,package_id:str|None=None)->str:
+async def get_change_package_context(package_name:str,package_id:str|None=None,include_approval:bool=False)->str:
     """按唯一包名只读核对变更包身份、责任人、流程版本、步骤、ECO/ECN 和最多 20 个受支持直接成员。
-    可绑定原 ID。返回 identity 用于维护计划，当前状态不能单独证明曾经提交成功。"""
+    include_approval=true 另查唯一审批表、目标系统和默认路径。可绑定原 ID。返回 identity 用于维护计划，当前状态不能单独证明曾经提交成功。"""
     from tools.package_maintenance import context
     try:
-        return encode(await context(package_name,package_id))
+        result = await context(package_name,package_id)
+        if include_approval:
+            from tools import package_approval as approval
+            row = result['package']
+            key = identifier(row['ChangePackageId'])
+            sid = identifier(row['WorkflowStepId'])
+            result['approval'] = dict(sheet=await approval.sheet_for(key),target=await approval.target_for(key),
+                path=await approval.bp.one("SELECT TOP 2 PathId,FromStepId,ToStepId FROM Path "
+                                           f"WHERE FromStepId='{sid}'"))
+        return encode(result)
     except (ValueError,TypeError,KeyError,AttributeError,asyncio.TimeoutError) as exc:
         return encode(dict(complete=False,error=str(exc) or '读取变更包失败。'))
 
@@ -508,6 +520,16 @@ async def prepare_change_package_status_batch(action:Literal['reopen','close','v
     except (TypeError,ValueError):
         return encode(dict(submitted=False,error='请仅提供成员原始包名和 ID。'))
     return await prepare(args)
+
+
+@mcp.tool
+async def prepare_change_package_approval(action:Literal['route','cancel'],package_name:str,package_id:str,
+        workflow_id:str,workflow_revision:str,step_id:str,path_id:str,to_step_id:str,target_system_id:str,
+        approval_sheet_id:str,comments:str,approval_cycle_gmt:str|None=None,allow_notifications:StrictBool=False)->str:
+    """变更包首次审批路由或撤销。先 get_change_package_context(include_approval=true)。
+    撤销须原 approval_cycle_gmt。两者均可能自动移站、通知审批人，须明确 allow_notifications=true。
+    确认后 execute_resource_change，未知用 reconcile_resource_change 核对，不可重发。不能代签或批准。"""
+    return await prepare(dict(kind='package_approval',**locals()))
 
 
 @mcp.tool
@@ -741,6 +763,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 
 
 async def verify(snap,outcome):
+    if snap['kind']=='package_approval':
+        from tools.package_approval import receipt
+        return await receipt(snap)
     if snap['kind']=='package_maintenance':
         from tools.package_maintenance import receipt
         return await receipt(snap)

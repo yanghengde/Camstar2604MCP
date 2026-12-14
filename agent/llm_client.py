@@ -5,9 +5,11 @@ LLM 客户端 & 工具编排
 """
 
 import json
+import re
 import asyncio
 import logging
 import time
+from typing import Any
 from openai import AsyncOpenAI
 
 from config import (
@@ -17,7 +19,11 @@ from config import (
 from agent.memory import get_user_messages, save_user_session, update_session_title, user_memories
 from tools import mcp, get_tool_func
 from core.tool_catalog import TOOL_POLICIES
-from agent.tool_routing import select_tools, selection_metrics, ROUTING_INSTRUCTION, routing_instructions
+from agent.tool_routing import (
+    select_tools, selection_metrics, ROUTING_INSTRUCTION, routing_instructions,
+    compact_tool_description, compact_openai_schema, compact_openai_tool, compact_openai_tools,
+    clear_compact_tool_cache,
+)
 from agent.prompts import deduplicate_runtime_rules, BUSINESS_PRESENTATION_RULE, BUSINESS_RESPONSE_CHECK, OPERATION_CONFIRMATION_DISABLED_RULE
 from agent.experience import build_runtime_experience_context, record_tool_outcome
 from agent.learning import record_feedback
@@ -27,9 +33,9 @@ from agent.safety import requests_execution_review
 from core.perf_logger import record_perf
 from core.async_io import durable_io
 from core.user_errors import error_event, tool_diagnostic
-from agent.read_efficiency import previous_failed_read
+from agent.read_efficiency import previous_failed_read, maybe_auto_readback
 from agent.context_budget import budget_history
-from core.inference_metrics import InferenceMetrics, stream_options
+from core.inference_metrics import InferenceMetrics, stream_options, llm_extra_options
 from core.movement_policy import movement_targets, movement_failed, movement_call_blocked, MOVEMENT_RETRY_BLOCKED
 
 logger = logging.getLogger(__name__)
@@ -50,6 +56,7 @@ async def register_tools():
     """
     global openai_tools
     openai_tools.clear()
+    clear_compact_tool_cache()
 
     mcp_tools = await mcp.list_tools()
     for t in mcp_tools:
@@ -134,8 +141,6 @@ async def legacy_chat_stream(username: str, message: str, session_id: str = None
                 yield f"data: {json.dumps({'type': 'done', 'reply': quick_reply}, ensure_ascii=False)}\n\n"
                 break
             model_messages, context_metrics = budget_history(chat_messages)
-            if directory:
-                model_messages.append({'role': 'system', 'content': capability_context(directory)})
             tool_names = {m.get('name') for m in chat_messages[-8:] if m.get('role') == 'tool'}
             try:
                 learned = await asyncio.to_thread(build_runtime_experience_context, message,
@@ -143,25 +148,36 @@ async def legacy_chat_stream(username: str, message: str, session_id: str = None
             except Exception as exc:
                 logger.warning('Learned context unavailable: %s', type(exc).__name__)
                 learned = ''
-            if learned:
-                model_messages.insert(1, {'role': 'system', 'content': learned})
-            model_messages.insert(1, {"role": "system", "content":
-                deduplicate_runtime_rules(model_messages, routing_instructions(selected_tools) + "\n" + BUSINESS_PRESENTATION_RULE)})
+            # Keep prior-turn prefix invariant for provider KV cache; place per-turn rules
+            # immediately before the active user turn and mid-turn context at the tail.
+            turn_start = max((i for i, m in enumerate(model_messages) if m.get('role') == 'user'), default=len(model_messages))
+            turn_rules = [
+                {"role": "system", "content": deduplicate_runtime_rules(
+                    model_messages, routing_instructions(selected_tools, chat_messages) + "\n" + BUSINESS_PRESENTATION_RULE)},
+            ]
             from agent.memory import session_auto_confirm, AUTO_CONFIRM_INSTRUCTION
             if not ENABLE_OPERATION_CONFIRMATION:
-                model_messages.insert(2, {'role': 'system', 'content': OPERATION_CONFIRMATION_DISABLED_RULE})
+                turn_rules.append({'role': 'system', 'content': OPERATION_CONFIRMATION_DISABLED_RULE})
             elif session_auto_confirm(username, actual_session_id):
-                model_messages.insert(2, {'role': 'system', 'content': AUTO_CONFIRM_INSTRUCTION})
+                turn_rules.append({'role': 'system', 'content': AUTO_CONFIRM_INSTRUCTION})
+            model_messages[turn_start:turn_start] = turn_rules
+            if learned:
+                model_messages.append({'role': 'system', 'content': learned})
+            if directory:
+                model_messages.append({'role': 'system', 'content': capability_context(directory)})
             model_messages.append({'role': 'system', 'content': BUSINESS_RESPONSE_CHECK})
+            llm_tools = compact_openai_tools(selected_tools)
             metrics = InferenceMetrics()
             model_started = time.perf_counter()
+            extra_llm = llm_extra_options()
             response_stream = await oai_client.chat.completions.create(
                 model=LLM_MODEL,
                 messages=model_messages,
-                tools=selected_tools,
+                tools=llm_tools,
                 tool_choice="auto",
                 stream=True,
                 **stream_options(),
+                **extra_llm,
             )
             
             tool_calls_dict = {}
@@ -205,7 +221,8 @@ async def legacy_chat_stream(username: str, message: str, session_id: str = None
                                 tool_calls_dict[idx]["function"]["arguments"] += tc.function.arguments
 
             llm_duration = time.time() - llm_start_time
-            await durable_io(record_perf,"LLM_Inference", llm_duration, username, actual_session_id, {"model": LLM_MODEL, "prompt": message, "streamed": True, **metrics.result(), **context_metrics, **selection_metrics(selected_tools, len(openai_tools)),
+            await durable_io(record_perf,"LLM_Inference", llm_duration, username, actual_session_id, {"model": LLM_MODEL, "prompt": message, "streamed": True, **metrics.result(), **context_metrics, **selection_metrics(llm_tools, len(openai_tools)),
+                'thinking_mode': (extra_llm.get('extra_body', {}).get('thinking', {}).get('type') or 'default'),
                 'preparation_seconds': model_started - preparation_started,
                 'model_stream_seconds': time.perf_counter() - model_started,
                 'model_message_chars': sum(len(str(m.get('content', ''))) for m in model_messages)})
@@ -294,6 +311,10 @@ async def legacy_chat_stream(username: str, message: str, session_id: str = None
                                          'previous_error': previous_error}, ensure_ascii=False)
                 else:
                     result = await tool_func(**func_args)
+                    result, rb_tool, rb_dur = await maybe_auto_readback(func_name, func_args, result, get_tool_func)
+                    if rb_tool is not None:
+                        await durable_io(record_perf, "Tool_Execute", rb_dur, username, actual_session_id,
+                            {"tool": rb_tool, "source": "auto_readback", "prompt": message})
             except asyncio.CancelledError:
                 print(f"[WARN] [中止] 用户在执行工具 {func_name} 时取消了请求")
                 chat_messages.append({

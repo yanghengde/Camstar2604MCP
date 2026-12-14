@@ -47,13 +47,57 @@ def estimate_tokens(message):
     return _text_tokens(text)
 
 
+_COMPLETED_READ_FOLD_TOOLS = frozenset({
+    'get_product_process', 'get_workflow_structure', 'list_products', 'list_mfgorders',
+})
+
+
+def _project_completed_read(message, name, raw):
+    if '"plan_id"' in raw or '"plan_digest"' in raw:
+        return message
+    candidate = None
+    try:
+        if name == 'get_camstar_read_metadata' and len(raw) > 2000:
+            data = json.loads(raw)
+            meta = data.get('metadata') if isinstance(data, dict) else None
+            if isinstance(meta, dict) and 'plan_schema' in meta:
+                compact_meta = {**meta, 'plan_schema': '(已完成轮次已省略，需要时重新调用 get_camstar_read_metadata)'}
+                candidate = json.dumps({**data, 'metadata': compact_meta}, ensure_ascii=False, separators=(',', ':'))
+        elif name == 'search_camstar_read_tools' and len(raw) > 2000:
+            data = json.loads(raw)
+            tools = data.get('tools') if isinstance(data, dict) else None
+            if isinstance(tools, list):
+                compact_tools = [{k: t[k] for k in ('name', 'orchestration_allowed') if k in t}
+                                 for t in tools if isinstance(t, dict)]
+                candidate = json.dumps({**data, 'tools': compact_tools, 'schema_projected': True},
+                                       ensure_ascii=False, separators=(',', ':'))
+        elif name in _COMPLETED_READ_FOLD_TOOLS and len(raw) > 6000:
+            candidate = json.dumps({
+                'projected_completed_read': True,
+                'tool': name,
+                'original_chars': len(raw),
+                'preview': raw[:1200],
+                'note': '已完成轮次的超长只读结果已折叠；原始完整响应仍保留，如需核对明细请重新调用原工具。',
+            }, ensure_ascii=False, separators=(',', ':'))
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return message
+    if candidate and estimate_tokens({**message, 'content': candidate}) < estimate_tokens(message):
+        return {**message, 'content': candidate}
+    return message
+
+
 def _discovery_view(message, completed=False):
-    """Project only the local capability directory, never business evidence.
+    """Project only the local capability directory (and completed bulky reads), never business receipts.
 
     The full tool response remains in memory/checkpoints. Exact tool-detail
     responses (including schemas and caveats) are always kept verbatim.
     """
-    if message.get('role') != 'tool' or message.get('name') != 'get_capabilities':
+    if message.get('role') != 'tool':
+        return message
+    name = message.get('name')
+    if name != 'get_capabilities':
+        if completed:
+            return _project_completed_read(message, name, str(message.get('content', '')))
         return message
     try:
         data = json.loads(message.get('content', ''))

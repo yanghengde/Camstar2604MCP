@@ -29,7 +29,7 @@ class Filter(Strict):
 class DatasetStep(Strict):
     id: str
     op: Literal['dataset']
-    dataset: Literal['orders', 'containers', 'current_status', 'history']
+    dataset: Literal['orders', 'containers', 'current_status', 'history', 'products', 'product_bases', 'workflows', 'workflow_bases']
     fields: list[str] = Field(min_length=1, max_length=30)
     filters: list[Filter] = Field(default_factory=list, max_length=8)
     order_by: str | None = None
@@ -406,7 +406,12 @@ def validate(plan, schemas):
         if step.id in dep or not dep <= set(ids):
             raise ValueError('步骤引用自身或未知步骤。')
         deps[step.id] = dep
-    if not output_references_only(parsed.output) or not references(parsed.output) <= set(ids):
+    if not output_references_only(parsed.output):
+        raise ValueError(
+            'output 只能引用上游步骤，须写成 {"$ref": "step_id#/data"} 对象'
+            '（如 {"orders": {"$ref": "orders#/data"}}），不能直接传裸字符串或字面量。'
+        )
+    if not references(parsed.output) <= set(ids):
         raise ValueError('输出引用未知步骤。')
     done = set()
     while len(done) < len(ids):

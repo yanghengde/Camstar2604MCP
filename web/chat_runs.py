@@ -108,11 +108,19 @@ class ChatRuns:
     def append_many(self, run_id, payloads):
         # Tool arguments are already kept by the execution/checkpoint layer.
         # The reconnect journal only needs the public step name.
+        if not payloads:
+            return
+        sanitized = [
+            {"type": "step", "func": payload.get('func', '')} if payload.get('type') == 'step' else payload
+            for payload in payloads
+        ]
         with self.db() as db:
-            for payload in payloads:
-                if payload.get('type') == 'step':
-                    payload = {"type": "step", "func": payload.get('func', '')}
-                self._append(db, run_id, payload)
+            seq = db.execute("SELECT COALESCE(MAX(seq),0) FROM events WHERE run_id=?", (run_id,)).fetchone()[0]
+            rows = [
+                (run_id, seq + idx, json.dumps(payload, ensure_ascii=False))
+                for idx, payload in enumerate(sanitized, 1)
+            ]
+            db.executemany("INSERT INTO events VALUES(?,?,?)", rows)
 
     async def _record_stream(self, run_id, source):
         """Journal bursts off the event loop, with at most 50 ms batching delay.
@@ -124,6 +132,7 @@ class ChatRuns:
         pending, buffer, error = [], '', False
         read = None
         last_flush = time.monotonic()
+        awaiting_first_chunk = False
 
         async def flush():
             nonlocal last_flush
@@ -155,14 +164,24 @@ class ChatRuns:
                 except StopAsyncIteration:
                     break
                 buffer += chunk.replace('\r\n', '\n')
+                flush_now = False
                 while '\n\n' in buffer:
                     frame, buffer = buffer.split('\n\n', 1)
                     raw = '\n'.join(line[5:].lstrip() for line in frame.splitlines() if line.startswith('data:'))
                     if raw:
                         payload = json.loads(raw)
-                        error = error or payload.get('type') == 'error'
+                        ptype = payload.get('type')
+                        error = error or ptype == 'error'
                         pending.append(payload)
-                if len(pending) >= 100 or time.monotonic() - last_flush >= .05:
+                        if ptype == 'stream_start':
+                            awaiting_first_chunk = True
+                            flush_now = True
+                        elif ptype == 'stream_chunk' and awaiting_first_chunk:
+                            awaiting_first_chunk = False
+                            flush_now = True
+                        elif ptype in ('step', 'done', 'error', 'chart'):
+                            flush_now = True
+                if flush_now or len(pending) >= 100 or time.monotonic() - last_flush >= .05:
                     await flush()
             if buffer.strip():
                 raise ValueError('聊天进度流未完整结束。')

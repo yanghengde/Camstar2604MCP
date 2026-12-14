@@ -1,5 +1,8 @@
 """Request additional model tool definitions; never executes business tools."""
+import asyncio
 import json
+import threading
+import time
 from pathlib import Path
 from typing import Literal
 
@@ -8,12 +11,29 @@ from tools import mcp
 from core.capability_freshness import catalog_freshness
 
 CAPABILITY_GAP_FILE = Path(__file__).resolve().parents[1] / 'docs/core-capability-gaps.json'
+_GAP_CACHE_LOCK = threading.Lock()
+_GAP_CACHE: dict[str, tuple[int, int, dict]] = {}
+
+
+def _load_gap_data():
+    path = CAPABILITY_GAP_FILE
+    st = path.stat()
+    key = str(path)
+    now_ns = time.time_ns()
+    with _GAP_CACHE_LOCK:
+        cached = _GAP_CACHE.get(key)
+    if cached is not None and cached[0] == st.st_mtime_ns and cached[1] == st.st_size and (now_ns - st.st_mtime_ns) >= 2_000_000_000:
+        return cached[2]
+    data = json.loads(path.read_text(encoding='utf-8'))
+    with _GAP_CACHE_LOCK:
+        _GAP_CACHE[key] = (st.st_mtime_ns, st.st_size, data)
+    return data
 
 
 def capability_gap_summary(group=None, freshness=None, registered=None):
     """Read the reviewed snapshot, never infer support from a Swagger name."""
     try:
-        data = json.loads(CAPABILITY_GAP_FILE.read_text(encoding='utf-8'))
+        data = _load_gap_data()
         labels = {'not_integrated': '未接入', 'partial': '已接入，具体范围见说明', 'blocked': '执行门禁关闭',
                   'contract_unconfirmed': '业务契约待确认', 'validation_pending': '已接入，现场验收待补',
                   'implemented': '已实现并完成限定范围验收'}
@@ -289,6 +309,7 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'prepare_activity_checklist': '给当前责任人的流程活动首次分配检查表。',
         'get_change_package_context': '按包名核对变更包、责任人、流程及直接成员。',
         'prepare_change_package': '创建变更包、更新空包 ECO/ECN、追加或解除建模成员关系。',
+        'prepare_change_package_approval': '变更包首次审批路由 route、撤销 cancel，核对自动移站和通知。',
         'prepare_change_package_status': '准备单个空变更包重开、关闭、作废，保持原流程步骤。',
         'prepare_change_package_status_batch': '准备批量空变更包重开、关闭、作废，保持原流程步骤。',
         'prepare_business_process_move': '空包通用移站或含直接成员的变更包专用标准、非标准相邻流转。',
@@ -330,7 +351,7 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
                               '独立工单下发未核实；第1部分生产与整单完工已限定验收。数量损失的基础单/双单位及同产品单单位层级/跟踪载具已限定验收，真实Batch被MES原生禁止。',
                               '确认方式取决于当前对话设置和执行层策略，不能笼统声称所有写入都需逐项确认；缺失选择/参数或用户明确要求先确认时仍等待用户。',
                               '目录查询不加载业务工具，不授予写入权限。']}
-    result['freshness'] = catalog_freshness()
+    result['freshness'] = await asyncio.to_thread(catalog_freshness)
     if result['freshness']['reload_required']:
         result['limitations'].append('部署源码有修改尚未加载；需要重启服务后再查询，不能把磁盘上的新代码当作当前已可调用能力。')
     if group is not None and group not in labels:
@@ -346,7 +367,7 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
                           'always_confirm_in_app': policy.always_confirm,
                           'limitations': disabled.get(tool_name) or caveats.get(tool_name)}
     else:
-        result['capability_gaps'] = capability_gap_summary(group, result['freshness'], registered)
+        result['capability_gaps'] = await asyncio.to_thread(capability_gap_summary, group, result['freshness'], registered)
         entries = []
         for name, policy in TOOL_POLICIES.items():
             if name not in registered or not policy.default_visible or (group and policy.group != group):

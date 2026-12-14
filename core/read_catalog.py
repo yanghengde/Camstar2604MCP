@@ -39,6 +39,16 @@ DATASETS = {
         'HistoryMainlineId', 'ContainerId', 'ContainerName', 'TxnId', 'TxnDateGMT', 'TxnTypeName',
         'TxnServiceName', 'TxnParentTypeName', 'WorkflowStepId', 'StepPass', 'ReversalStatus',
         'StepEntryTxnId', 'MoveInDateGMT', 'Qty', 'Qty2', 'Comments')},
+    'products': {'table': 'Product', 'key': 'ProductId', 'fields': (
+        'ProductId', 'ProductBaseId', 'ProductRevision', 'Status', 'IsFrozen',
+        'WorkflowId', 'WorkflowBaseId', 'BOMId', 'BOMBaseId', 'ProductTypeId', 'Description')},
+    'product_bases': {'table': 'ProductBase', 'key': 'ProductBaseId', 'fields': (
+        'ProductBaseId', 'ProductName', 'RevOfRcdId')},
+    'workflows': {'table': 'Workflow', 'key': 'WorkflowId', 'fields': (
+        'WorkflowId', 'WorkflowBaseId', 'WorkflowRevision', 'Status', 'IsFrozen',
+        'FirstStepId', 'Description')},
+    'workflow_bases': {'table': 'WorkflowBase', 'key': 'WorkflowBaseId', 'fields': (
+        'WorkflowBaseId', 'WorkflowName', 'RevOfRcdId')},
 }
 ENTITIES = frozenset({'Products', 'Specs', 'Operations', 'Workflows', 'MfgOrders', 'Resources',
                      'ContainerLevels', 'UOMs', 'BOMs'})

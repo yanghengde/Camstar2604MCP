@@ -83,7 +83,7 @@ async def checklist(a):
     return dict(activity=row,template=tpl),body
 
 
-async def package(a,*,allow_content=False):
+async def package(a,*,allow_content=False,approval=False):
     oid = r.identifier(a['package_id'])
     row = await one('SELECT TOP 2 p.ChangePackageId,p.Name,p.OwnerId,p.ChangeCount,p.Status,p.CurrentStatusId,'
         'p.LockAllModelingInstances,p.Locklnstances,p.NotifyOwnerRoleAllStateChgs,p.NotifyOwnerAllStateChanges,'
@@ -101,7 +101,10 @@ async def package(a,*,allow_content=False):
               ('ChangePackagePreReqChangePkgs','ChangePackageId')]
     if allow_content:
         checks.remove(('CPModelingInstance','ParentId'))
-    if a.get('kind')=='package_status':
+    if approval:
+        checks.remove(('ApprovalSheet','ParentId'))
+        checks.remove(('ChangePackageTarget','ParentId'))
+    if approval or a.get('kind')=='package_status':
         checks.append(('ChangePackagePreReqChangePkgs','PreReqChangePkgs'))
     blocked = [f"EXISTS (SELECT 1 FROM {t} WHERE {k}='{oid}')" for t,k in checks]
     blocked.append(f"EXISTS (SELECT 1 FROM TrackObjCurrentStatusWFStack WHERE TrackableObjectCurrentStatusId='{row['CurrentStatusId']}')")
@@ -110,7 +113,7 @@ async def package(a,*,allow_content=False):
     return row
 
 
-async def step(wid,sid,status):
+async def step(wid,sid,status,*,approval=False):
     sid = r.identifier(sid)
     row = await one('SELECT TOP 2 w.WorkflowId,w.WorkflowStepId,w.WorkflowStepName,w.DefaultPathId,w.Sequence,'
         'w.IsFrozen,w.ChangeCount,w.SpecId,w.SubWorkflowId,w.SubWorkflowBaseId,s.BusinessProcessSpecId,'
@@ -121,7 +124,9 @@ async def step(wid,sid,status):
             or row['SubWorkflowId'] or row['SubWorkflowBaseId'] or number(row['Status'])!=1
             or number(row['PackageStatus'])!=number(status) or row['MoveStdValidationId']):
         raise ValueError('仅支持固定有效规范、同包状态、无子流程和附加校验的步骤。')
-    reject_flags(row,'IsFrozen','SpecFrozen','RequiresApproval','AssignApprovers','ResetApprovals','LockInstances')
+    reject_flags(row,'IsFrozen','SpecFrozen','ResetApprovals','LockInstances')
+    if not approval:
+        reject_flags(row,'RequiresApproval','AssignApprovers')
     if await r.query_rows(f"SELECT TOP 1 BusinessRuleId FROM BPSpecBizRuleTxnMap WHERE BusinessProcessSpecId='{row['SpecId']}'"):
         raise ValueError('步骤含业务规则映射。')
     return row

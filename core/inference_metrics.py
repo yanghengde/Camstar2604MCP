@@ -8,6 +8,14 @@ def stream_options():
     return {"stream_options": {"include_usage": True}} if os.getenv("LLM_STREAM_USAGE", "false").lower() == "true" else {}
 
 
+def llm_extra_options() -> dict:
+    """Return provider-optional thinking controls only when explicitly configured."""
+    mode = os.getenv("LLM_THINKING_MODE", "").strip().lower()
+    if mode in ("disabled", "enabled"):
+        return {"extra_body": {"thinking": {"type": mode}}}
+    return {}
+
+
 class InferenceMetrics:
     def __init__(self):
         self.started = time.perf_counter()

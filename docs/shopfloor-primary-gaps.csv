@@ -34,8 +34,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 变更管理,TrackTargetDeployment,POST /api/TrackTargetDeployment,TrackTargetDeployment,/swagger/TrackTargetDeployment/swagger.json
 审批与权限,ApprovalTxn,POST /api/ApprovalTxn,ApprovalTxn,/swagger/ApprovalTxn/swagger.json
 审批与权限,AssignPermissions,POST /api/AssignPermissions,AssignPermissions,/swagger/AssignPermissions/swagger.json
-审批与权限,CancelApproval,POST /api/CancelApproval,CancelApproval,/swagger/CancelApproval/swagger.json
-审批与权限,RouteApproval,POST /api/RouteApproval,RouteApproval,/swagger/RouteApproval/swagger.json
 审批与权限,SignatureApproval,POST /api/SignatureApproval,SignatureApproval,/swagger/SignatureApproval/swagger.json
 容器与生产,AutoHold,POST /api/AutoHold,AutoHold,/swagger/AutoHold/swagger.json
 容器与生产,ChgContainerAttribute,POST /api/ChgContainerAttribute,ChgContainerAttribute,/swagger/ChgContainerAttribute/swagger.json

@@ -51,7 +51,7 @@ def ready(row):
 
 def pending_keys(snap):
     keys = set(snap['resources'])
-    if snap['kind'] in ('package_status','business_move'):
+    if snap['kind'] in ('package_approval','package_status','business_move'):
         keys.add('package-name:'+snap['name'].casefold())
     if snap['kind']=='package_status_batch':
         keys.update('package-name:'+item['name'].casefold() for item in snap['body']['changePackages'])
@@ -90,6 +90,8 @@ def save(snap, args):
 def confirmation_summary(plan_id, plan_digest):
     with db_connect() as db: row = load(db,plan_id)
     snap=checked(row,plan_digest)['snapshot']; ready(row)
+    if snap['kind']=='package_approval':
+        return '请核对变更包、审批周期、全部审批人及默认目标步骤。可能自动移站并发送通知，结果未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='package_maintenance':
         return '确认原包、流程、变更单号或建模成员增删范围。未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='package_status_batch':
@@ -117,14 +119,20 @@ async def get_resource_change_plan(plan_id: str, include_details: bool=False) ->
 
 @mcp.tool
 async def execute_resource_change(plan_id: str, plan_digest: str) -> str:
-    """确认后单次执行变更包创建、更新、内容管理、单包或批量变更包状态维护、业务流程移站、流程活动检查表、资源主数据、激活、设置、吞吐、采集、保养完成、整类维护启停、HV 上料、维修、备件申请或零件生命周期计划。重读设备及依赖，比对摘要后发送一次，结果由 reconcile_resource_change 核实。"""
+    """确认后单次执行变更包首次审批路由或撤销、创建、更新、内容管理、单包或批量变更包状态维护、业务流程移站、流程活动检查表、资源主数据、激活、设置、吞吐、采集、保养完成、整类维护启停、HV 上料、维修、备件申请或零件生命周期计划。重读设备及依赖，比对摘要后发送一次，结果由 reconcile_resource_change 核实。"""
     try:
         from tools.resource_operations import build
         from tools.collection_submission import PLAN_DB as collection_db
         with attempt_lock(collection_db,'collection-domain'),attempt_lock(PLAN_DB,'resource-domain'),attempt_lock(PLAN_DB,plan_id):
             with db_connect() as db: row=load(db,plan_id)
             payload=checked(row,plan_digest); ready(row); snap=payload['snapshot']
-            refreshed=await asyncio.wait_for(build(payload['arguments']),90); refreshed['environments']=environments()
+            binding={}
+            approval=snap['kind']=='package_approval'
+            task=build(payload['arguments'],binding=binding) if approval else build(payload['arguments'])
+            refreshed=await asyncio.wait_for(task,90)
+            refreshed['environments']=environments()
+            if approval and not binding.get('headers'):
+                raise ValueError('未绑定审批预检会话。')
             if digest(refreshed)!=plan_digest: raise ValueError('设备状态/配置/引用/采集定义已变化；未提交，请重新准备。')
             with db_connect() as db:
                 db.execute('BEGIN IMMEDIATE')
@@ -137,12 +145,18 @@ async def execute_resource_change(plan_id: str, plan_digest: str) -> str:
             try:
                 base=environments()['modeling' if snap['kind']=='master' else 'shopfloor']
                 params = {'params': snap['execute_params']} if 'execute_params' in snap else {}
-                response=await asyncio.wait_for(get_client().request(snap['method'],base+snap['path'],headers=get_headers(),json=snap['body'],follow_redirects=False,**params),60)
+                if approval:
+                    from core.signature_channel import verified_channel
+                    with verified_channel():
+                        response=await asyncio.wait_for(get_client().request('POST',base+snap['path'],
+                            headers=binding['headers'],json=snap['body'],follow_redirects=False,**params),60)
+                else:
+                    response=await asyncio.wait_for(get_client().request(snap['method'],base+snap['path'],headers=get_headers(),json=snap['body'],follow_redirects=False,**params),60)
                 result.update(http_status=response.status_code,raw_response=response.text)
                 try: result['response']=response.json()
                 except ValueError: pass
             except BaseException as exc:
-                result['error']=repr(exc)
+                result['error']='审批提交结果未知。' if approval else repr(exc)
                 if isinstance(exc,(asyncio.CancelledError,KeyboardInterrupt,SystemExit)): raise
             finally:
                 with db_connect() as db:

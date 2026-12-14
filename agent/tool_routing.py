@@ -76,12 +76,12 @@ GROUP_TERMS = {
                  + r"|" + PRODUCTION_REASON_TERMS + r"|" + EQUIPMENT_STATUS_TERMS
                  + r"|" + MAINTENANCE_ASSIGNMENT_TERMS + r"|" + TRAINING_STATUS_TERMS
                  + r"|" + RECORD_CONTRACT_TERMS + r"|" + QUERY_REPORT_TERMS + r"|" + FACILITY_CATALOG_TERMS),
-    "resource": r"resource|流程活动|业务流程|变更包|(?:start|update|assign|movestd|movenonstd)changepkg|(?:assign|detach)singlecpcontent|(?:open|close|void)cpstatus|分配检查表|检查表分配|bpmove|assignchecklist|维护类|保养类|hv上料|hvresourcesetup|maintclassactivation|操作日志|recordlogentry|备件|零件|partrequest|partsetup|partcreate|partscrap|设备|资源|机台|维修|报修|保养|job(?:create|assign|acknowledge|clockon|clockoff|complete|progress|cancel)|工厂|企业|工作中心|组织|物理位置|制造日历|班次|培训记录|area|区域|车间|工厂层级|factory.?hierarchy|cell|工作单元|trainingrecords?|factories|factory|enterprise|workcenters?|organizations?|physicallocations?|mfgcalendars?|shifts?",
+    "resource": r"routeapproval\b|cancelapproval\b|resource|流程活动|业务流程|变更包|(?:start|update|assign|movestd|movenonstd)changepkg|(?:assign|detach)singlecpcontent|(?:open|close|void)cpstatus|分配检查表|检查表分配|bpmove|assignchecklist|维护类|保养类|hv上料|hvresourcesetup|maintclassactivation|操作日志|recordlogentry|备件|零件|partrequest|partsetup|partcreate|partscrap|设备|资源|机台|维修|报修|保养|job(?:create|assign|acknowledge|clockon|clockoff|complete|progress|cancel)|工厂|企业|工作中心|组织|物理位置|制造日历|班次|培训记录|area|区域|车间|工厂层级|factory.?hierarchy|cell|工作单元|trainingrecords?|factories|factory|enterprise|workcenters?|organizations?|physicallocations?|mfgcalendars?|shifts?",
     "workflow": r"workflow|工艺|路线|step|步骤|路径|分支|返工",
-    "spec": r"spec|\bsp[-_][a-z0-9]|allowreprocess|allowoverrides|allowreworkto|规格|工艺|工序|作业指导书|文档|文件下载|文件上传|上传文件|上传预查|作业文件|document|upload|sop",
+    "spec": r"spec|\bsp[-_][a-z0-9]|allowreprocess|allowoverrides|allowreworkto|规格|工艺(?!路线)|工序|作业指导书|文档|文件下载|文件上传|上传文件|上传预查|作业文件|document|upload|sop",
     "operation": r"operation|工序|工作中心",
     "product": r"product|产品|bom|物料清单",
-    "mfgorder": r"mfgorder|工单|订单|生产进度|报工|良品|工时|人时|历时|worktime|labor|yield|整单完工|整单收尾|完工量|开工准备|开工配置|前置任务|后置任务|过程任务|待执行任务|待办任务",
+    "mfgorder": r"mfgorder|工单|订单|\b(?:mo|wo)[-_][a-z0-9]|生产进度|报工|良品|工时|人时|历时|worktime|labor|yield|整单完工|整单收尾|完工量|开工准备|开工配置|前置任务|后置任务|过程任务|待执行任务|待办任务",
     "container": r"carrier|载具|container|容器|追溯|父子|拆分|合并|拆批|合批|装箱|拆箱|split|combine|associate|disassociate|序列号|批次|在制|过站|移站|进站|出站|开工|挂起|释放|返工|不良|报工|吞吐|thruput|throughput|加工量|工时|人时|worktime|labor|整单完工|工单完工|发运|标签|补打|计时器|(?:过程|运行|停止|暂停)计时|stoptimer|pausetasktimer|任务计时|\bship\b",
     "reference": r"uom|计量单位|单位|allowmove|编号|层级|产线|产品类型|numbering|level|mfgline|producttype",
     "query": r"query|inquiry|sql|历史|状态|进度|在制|追溯",
@@ -106,7 +106,7 @@ WRITE_TERMS = re.compile(r"保存草稿|补齐|补充资料|正式提交|提交�
 ROUTING_SECTIONS = [
     (('container',), '单元、组、物料容器开工用 prepare_container_start_extension，物料仅指定计划量。主次数量序列化用 prepare_container_serialization 指定 variant，分切用 prepare_container_slitting。展示全部名称、层级、工单、产品及数量，经确认 execute_production_station_transition，verify_production_transaction 逐项核实，禁止重发。'),
     (('container',), '配方任务或配方发料先 prepare_recipe_execution，确认后 execute_production_station_transition，核实用 verify_production_transaction。生产活动先 get_production_activity，再按当前活动状态和步骤ID用 prepare_production_activity。结束加工与完成活动是两个动作。next 仅从已完成进入下一节点，set_pending 仅从未设置转待开始。批量改名用 prepare_container_batch 的 rename，new_names 明确原名到新名映射。'),
-    (('resource',), '流程 Activity 首次分配检查表用 prepare_activity_checklist。prepare_business_process_move 对空包用 standard 或 nonstandard，对含直接成员的打开包用 package_standard 或 package_nonstandard，禁止互相降级重试。已有包先用 get_change_package_context 核实 ID、流程和成员。创建、更新空包 ECO/ECN、添加或移除建模成员用 prepare_change_package。移除只解除成员关系，批量添加限空包。批量空变更包状态用 prepare_change_package_status_batch，整批只提交一次，部分结果未知禁止补交。单个空变更包原地重开、关闭或作废用 prepare_change_package_status，必须核对原流程及步骤，明确原因，作废后本入口不能重开。确认后 execute_resource_change，再 reconcile_resource_change。不能代替生产容器移站或质量事件挂接检查表。'),
+    (('resource',), '变更包审批路由或撤销先 get_change_package_context(include_approval=true)，用 prepare_change_package_approval，核对自动移站和通知，不用于质量事件或 CAPA。流程 Activity 首次分配检查表用 prepare_activity_checklist。prepare_business_process_move 对空包用 standard 或 nonstandard，对含直接成员的打开包用 package_standard 或 package_nonstandard，禁止互相降级重试。已有包先用 get_change_package_context 核实 ID、流程和成员。创建、更新空包 ECO/ECN、添加或移除建模成员用 prepare_change_package。移除只解除成员关系，批量添加限空包。批量空变更包状态用 prepare_change_package_status_batch，整批只提交一次，部分结果未知禁止补交。单个空变更包原地重开、关闭或作废用 prepare_change_package_status，必须核对原流程及步骤，明确原因，作废后本入口不能重开。确认后 execute_resource_change，再 reconcile_resource_change。不能代替生产容器移站或质量事件挂接检查表。'),
     (('resource',), '向设备操作日志登记原文用 prepare_resource_log_entry。核对日志归属和正文后确认，execute_resource_change 提交一次，reconcile_resource_change 核实。'),
     (('container',), '批量冻结、解冻、关闭、重开、发运、非标准移站用 prepare_container_batch，展示完整成员名称、ID及原因、发运目的地或目的步骤。确认后 execute_production_station_transition 单次提交，verify_production_transaction 逐项核实，部分未知禁止重发。'),
     (('container',), '跨工厂或位置转移用 prepare_container_relocation，返工和库存转移明确独立动作。已有容器序列化用 prepare_container_serialization。单个带主配方的生产批次用 prepare_batch_start，多个普通容器仍走原 Start 流程。展示完整名称、数量、目标和计划，确认后 execute_production_station_transition，按原计划 verify_production_transaction，未知禁止重放。'),
@@ -123,7 +123,7 @@ ROUTING_SECTIONS = [
     (('quality',), '参数原始走势图用get_spc_parameter_trend：先get_container_collection_history(parameter_name=明确参数名)定位原始历史ID/GMT，再按GMT先后选择同参数/定义版本/单位/过程的完整首末区间，最多100点。scope_kind默认container同一容器；仅明确跨容器过程范围时选process，不能为凑连续窗口跨容器补点。不要求基线或控制限，不为画图编造控制配置。值、GMT和未冲销排除记录均保留；存在排除记录不等于已核实当前排除/恢复状态。该趋势无控制限、不判异、不登记、不放行；明确要求控制图/判异时仍用原SPC分析及其独立基线/控制配置门禁。'),
     (('container', 'mfgorder', 'query', 'product', 'workflow', 'spec', 'operation', 'resource'),
      '批量/跨对象只读优先共享查询层：search_camstar_read_tools跨组发现工具，get_camstar_read_metadata查看现场字段/类型及受控计划schema。工单开工/日期优先run_camstar_read_template(template=order_dates,parameters={order_names:[明确工单名],timezone:Asia/Shanghai})，覆盖已关闭容器并分别返回计划/工单生产/实际首箱日期，不用Modeling Containers空数组判断未开工。其它组合查询execute_camstar_read_plan用dataset/call/select/group/join，复用审核工具，明确结果引用、依赖、分页。数据集字段与API字段分开，不猜StartDate/DueDate等名称。上游不完整禁止汇总，零内部模型回合不等于零HTTP请求。不以InstanceID排序冒充创建时间排序，生产写入仍走原专用工具。'),
-    (('mfgorder',), 'list_mfgorders（GET /api/MfgOrders）仅稳定返回InstanceID/Name/Description/IsFrozen等摘要字段，集合查询中Qty/OrderStatus/Product/日期通常为null，且MfgOrderEntity无Quantity/PlannedQty/Status/Workflow/ProductRevision属性、Containers不可expand。按数量（Qty）或日期等条件批量筛选/排序工单优先用execute_camstar_read_plan查询orders数据集（支持eq/in/is_null/gt/gte/lt/lte），单工单完整属性用get_mfgorder_details(key=InstanceID)。'),
+    (('mfgorder',), 'list_mfgorders（GET /api/MfgOrders）仅稳定返回InstanceID/Name/Description/IsFrozen等摘要字段，集合查询中Qty/OrderStatus/Product/日期通常为null，且MfgOrderEntity无Quantity/PlannedQty/Status/Workflow/ProductRevision属性、Containers不可expand。按数量（Qty）或日期等条件批量筛选/排序工单优先用execute_camstar_read_plan查询orders数据集（支持eq/in/is_null/gt/gte/lt/lte），按工艺路线/产品批量查关联工单可用execute_camstar_read_plan串联workflow_bases/workflows->products->orders数据集一次查询，单工单完整属性用get_mfgorder_details(key=InstanceID)。'),
     (('container', 'mfgorder'), '报工先独立Thruput=良品+不良，单次提交后用verify_production_transaction按唯一标记和原生主/明细历史核实。再prepare_production_reject（仅明确要求原生Defect事务时指定variant=Defect，默认ContainerDefect）明确record保留在制或scrap扣量；record分别指定不良件数/检查数/缺陷次数，scrap明确归零关闭/吞吐调整选项。原事务已核实后record_production_report关联原计划保存声明的良品/不良，一个原生计划只入账一次。get_production_reports按工序/单位统计，不把缺陷次数当不良件数。人工工时record_production_labor明确员工/工单/容器/带时区区间及实际分钟，重叠拒绝；要落MES使用prepare_production_labor_submission -> execute_production_labor_submission -> verify_production_labor_submission，以专用CollectData七点定义保存实际分钟，不猜TaskTime单位或执行作业任务。get_production_worktime分别返回人工实报、MES落账情况、唯一真实MoveInHistory配对的MoveHistory自动历时，不相加。'),
     (('container', 'mfgorder'), '已验收分步生产流程：prepare_production_station_transition(action=enter) -> execute_production_station_transition -> verify_production_transaction；再独立吞吐和不良处置；全部剩余加工量为零后沿真实路径action=exit，移入IsLastStep生产完成节点必须明确action=complete。每步独立提交，不是原子批量；原生校验保留。原生MoveOut在当前部署实测Transaction Details错误，失败容器本请求停止，不在其上改事务自动重试。新分步计划也受本请求移动失败和未核实提交保护。新容器空吞吐计数只经execute=false读取原生QtyRemaining，不本地当零、不等于动态写验证。get_mfgorder_production_summary读取原生完工量/日期，同单位时显示CompletedQty比例；ScrapQty不解释为不良件数，不跨工序累计产量。全部容器按工艺到达完工节点后MES规则触发整单生产完成；get_mfgorder_completion_readiness再核查日期/后置过程/在制/未核实提交，record_mfgorder_completion登记本应用收尾，不直接修改订单状态/日期。'),
     ((), "介绍能力时先get_capabilities；概览必须覆盖本次返回的全部非空业务分组，按业务任务归纳，不照搬旧对话或固定工具数量。重点说明当前目录中的质量事件资料/草稿/提交/日志、审批与受控电子签名、抽检/SPC、数据采集、BOM投料、设备资源和文档/开工准备能力；仅列实际返回的入口，逐项保留限制。标题使用“当前能力说明”。每次新的能力问题都重新读取get_capabilities，不用历史回答代替当前目录。能力介绍不展示停留时间、处理时长、历史盘点日期或核查日期，也不复述这些日期的免责声明。按 status_label 和实际业务场景说明已接入与已验收的范围，并在具体扩展项注明待验收、未接入或门禁关闭。freshness.reload_required=true时明确部署修改尚待重新加载，不能把磁盘新代码当作运行能力；能力资料更新不等于现场验收自动通过。Swagger存在不代表可执行，历史说明不替代当前目录；不得笼统说生产容器报废或所有质量对象开启/关闭全部未提供，也不得说所有写入都需逐项确认。"),
@@ -228,38 +228,65 @@ ROUTING_SECTIONS = [
 ROUTING_INSTRUCTION = "\n".join(text for _, text in ROUTING_SECTIONS)
 
 
-def routing_instructions(selected_tools: list[dict]) -> str:
-    groups = {TOOL_POLICIES[name].group for tool in selected_tools
-              if (name := tool['function']['name']) in TOOL_POLICIES}
-    return "\n".join(text for domains, text in ROUTING_SECTIONS
-                     if not domains or groups.intersection(domains))
+_QUALITY_SUBTOPICS = {
+    'approval': re.compile(r'审批|签批|委托|转派|受委托|角色替代|决策清单|capa|approval|delegat', re.I),
+    'spc': re.compile(r'spc|控制图|控制限|判异|走势|趋势|weco|xbar|i_mr|违例|注释|annotation|violation|parameter_trend', re.I),
+    'event': re.compile(r'质量事件|生产事件|事件.{0,8}(?:创建|新建|开启|关闭|分流|简述|说明|资料|日期|日志|草稿|检查表|标签)|活动|协作|流程对象|processobject|triage|event(?:data)?|checklist|label', re.I),
+    'ncr': re.compile(r'\bncr\b|不合格|升级|escalat', re.I),
+    'sampling': re.compile(r'抽检|抽样|检验|采样|样本|全检|aql|sample|sampling|inspection|test', re.I),
+    'loss': re.compile(r'损失|扣量|报废|返工|缺陷|scrap|loss|defect|rework|changeqty|hold|release|冻结|解挂|挂起', re.I),
+}
 
 
-def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
+def _routing_context(messages: list[dict]) -> str:
     users = [str(m.get("content", "")) for m in messages if m.get("role") == "user"]
     current = users[-1].lower() if users else ""
     context = current
-    # Explicit topic switches should not retain unrelated domains or write intent.
-    # For elliptical follow-ups, inherit only the nearest identifiable topic.
     current_groups = {group for group, pattern in GROUP_TERMS.items() if re.search(pattern, current)}
-    classification_followup = re.fullmatch(r'(?:请|帮我)?(?:补齐|补充|修改|调整)(?:分类和子分类|子分类|分类)[。！]?',current.strip())
+    classification_followup = re.fullmatch(r'(?:请|帮我)?(?:补齐|补充|修改|调整)(?:分类和子分类|子分类|分类)[。！]?', current.strip())
     inherit_topic = not current_groups or classification_followup or (
         current_groups == {"query"} and not re.search(r"query|inquiry|sql", current)
     ) or (
-        current_groups == {"resource"} and re.search(r"设备位置",current) and not re.search(r"资源|resource|机台",current)
+        current_groups == {"resource"} and re.search(r"设备位置", current) and not re.search(r"资源|resource|机台", current)
     )
     if inherit_topic:
         for previous in reversed(users[:-1]):
             previous_groups = {group for group, pattern in GROUP_TERMS.items()
                                if re.search(pattern, previous, re.I)}
-            # Generic follow-ups such as “再查历史” must not hide the last
-            # concrete domain, even after several consecutive follow-ups.
             generic_query = previous_groups == {"query"} and not re.search(
                 r"query|inquiry|sql", previous, re.I
             )
             if previous_groups and not generic_query:
                 context = previous.lower() + "\n" + current
                 break
+    return context
+
+
+def routing_instructions(selected_tools: list[dict], messages: list[dict] | None = None) -> str:
+    groups = {TOOL_POLICIES[name].group for tool in selected_tools
+              if (name := tool['function']['name']) in TOOL_POLICIES}
+    active_quality = set()
+    if messages and 'quality' in groups:
+        context = _routing_context(messages)
+        active_quality = {name for name, pat in _QUALITY_SUBTOPICS.items() if pat.search(context)}
+    sections = []
+    for domains, text in ROUTING_SECTIONS:
+        if domains and not groups.intersection(domains):
+            continue
+        if active_quality and 'quality' in domains:
+            other_active = (set(domains) - {'quality'}) & (groups - {'quality'})
+            if not other_active:
+                sec_topics = {name for name, pat in _QUALITY_SUBTOPICS.items() if pat.search(text)}
+                if sec_topics and not (sec_topics & active_quality):
+                    continue
+        sections.append(text)
+    return "\n".join(sections)
+
+
+def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
+    users = [str(m.get("content", "")) for m in messages if m.get("role") == "user"]
+    current = users[-1].lower() if users else ""
+    context = _routing_context(messages)
     task_submission = re.search(r"(?:^|请|帮我)\s*(?:执行|提交).*(?:工单|任务)", current)
     collection_submission = (
         re.search(r"(?:^|请|帮我|按标记)\s*(?:执行|提交|核实|复核)", current)
@@ -393,10 +420,14 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
         re.search(r'开工日期|开工时间|工单.{0,15}日期|首箱|批量查询|批量.{0,15}查|关联汇总|只读编排', context)
         or (
             'mfgorder' in groups
-            and re.search(
-                r'数量|qty|大于|小于|超过|不足|高于|低于|以上|以下|之间|区间|范围|筛选|排序|排行|最多|最少|最大|最小|状态|最新|所有|全部|哪些',
-                context,
-                re.I,
+            and (
+                'workflow' in groups
+                or 'product' in groups
+                or re.search(
+                    r'对应|关联|属于|使用|数量|qty|大于|小于|超过|不足|高于|低于|以上|以下|之间|区间|范围|筛选|排序|排行|最多|最少|最大|最小|状态|最新|所有|全部|哪些',
+                    context,
+                    re.I,
+                )
             )
         )
     ):
@@ -422,5 +453,112 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
 
 def selection_metrics(selected: list[dict], total: int) -> dict:
     return {"available_tool_count": total, "selected_tool_count": len(selected),
-            "tool_schema_chars": len(json.dumps(selected, ensure_ascii=False)),
+            "tool_schema_chars": len(json.dumps(selected, ensure_ascii=False, separators=(',', ':'))),
             "selected_tools": [t["function"]["name"] for t in selected]}
+
+
+_COMPACT_TOOL_CACHE: dict[int, tuple[dict, dict]] = {}
+
+
+def clear_compact_tool_cache() -> None:
+    _COMPACT_TOOL_CACHE.clear()
+
+
+def compact_tool_description(text: str | None) -> str:
+    if not text:
+        return ""
+    cleaned = "\n".join(line.rstrip() for line in str(text).splitlines())
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+
+
+def _collect_enum_choices(branches: list) -> list[str] | None:
+    choices: list[str] = []
+    seen: set[str] = set()
+    for branch in branches:
+        if not isinstance(branch, dict):
+            return None
+        if branch.get("type") not in (None, "string"):
+            return None
+        if set(branch) - {"enum", "const", "type", "description", "title"}:
+            return None
+        if "const" in branch and isinstance(branch["const"], str):
+            vals = [branch["const"]]
+        elif "enum" in branch and isinstance(branch["enum"], list) and all(isinstance(x, str) for x in branch["enum"]):
+            vals = branch["enum"]
+        else:
+            return None
+        for v in vals:
+            if v not in seen:
+                seen.add(v)
+                choices.append(v)
+    return choices
+
+
+def compact_openai_schema(schema):
+    """Compact OpenAI-facing JSON schema (strip titles, collapse giant enums) without altering MCP tools."""
+    if isinstance(schema, list):
+        return [compact_openai_schema(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+
+    if "anyOf" in schema and isinstance(schema["anyOf"], list):
+        branches = schema["anyOf"]
+        non_null = [b for b in branches if b != {"type": "null"}]
+        has_null = len(non_null) != len(branches)
+        choices = _collect_enum_choices(non_null) if non_null else None
+        if choices is not None and len(choices) > 16:
+            sample = ", ".join(choices[:6])
+            note = f"支持 {len(choices)} 项（例如 {sample} 等；可用 get_catalog_contract 或 get_capabilities 查全量）"
+            desc = (schema.get("description") or "").rstrip(".。 ")
+            collapsed = {k: compact_openai_schema(v) for k, v in schema.items() if k not in ("title", "anyOf")}
+            if collapsed.get("default") is None:
+                collapsed.pop("default", None)
+            collapsed["type"] = "string"
+            collapsed["description"] = f"{desc}。{note}" if desc else note
+            return collapsed
+        if has_null and len(non_null) == 1 and isinstance(non_null[0], dict):
+            merged = dict(compact_openai_schema(non_null[0]))
+            for k, v in schema.items():
+                if k in ("title", "anyOf"):
+                    continue
+                if k == "default" and v is None:
+                    continue
+                merged.setdefault(k, compact_openai_schema(v))
+            return merged
+
+    if "enum" in schema and isinstance(schema["enum"], list) and len(schema["enum"]) > 16:
+        vals = [str(x) for x in schema["enum"]]
+        sample = ", ".join(vals[:6])
+        note = f"支持 {len(vals)} 项（例如 {sample} 等；可用 get_catalog_contract 或 get_capabilities 查全量）"
+        desc = (schema.get("description") or "").rstrip(".。 ")
+        collapsed = {k: compact_openai_schema(v) for k, v in schema.items() if k not in ("title", "enum")}
+        collapsed.setdefault("type", "string")
+        collapsed["description"] = f"{desc}。{note}" if desc else note
+        return collapsed
+
+    return {key: compact_openai_schema(value) for key, value in schema.items() if key != "title"}
+
+
+def compact_openai_tool(tool: dict) -> dict:
+    """Return a cached compacted OpenAI tool descriptor without mutating the source registry entry."""
+    fn = tool.get("function") if isinstance(tool, dict) else None
+    if not isinstance(fn, dict) or "parameters" not in fn:
+        return tool
+    tid = id(tool)
+    cached = _COMPACT_TOOL_CACHE.get(tid)
+    if cached is not None and cached[0] is tool:
+        return cached[1]
+    compacted = {
+        **tool,
+        "function": {
+            **fn,
+            "description": compact_tool_description(fn.get("description")),
+            "parameters": compact_openai_schema(fn.get("parameters")),
+        },
+    }
+    _COMPACT_TOOL_CACHE[tid] = (tool, compacted)
+    return compacted
+
+
+def compact_openai_tools(tools: list[dict]) -> list[dict]:
+    return [compact_openai_tool(t) for t in tools]

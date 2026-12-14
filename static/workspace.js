@@ -307,7 +307,7 @@ function attachRun(run, token) {
 async function observeRun(run, token, work, updateSummary) {
     let cursor = 0, streamBubble = null, streamText = '';
     const current = () => token === viewVersion && sessionId === run.session_id;
-    let renderTimer = null, dirty = false;
+    let renderTimer = null, dirty = false, renderedFirstChunk = false;
     function flushStream() {
         clearTimeout(renderTimer); renderTimer = null;
         if (!dirty || !streamBubble || !current()) return;
@@ -315,15 +315,20 @@ async function observeRun(run, token, work, updateSummary) {
         const follow = panel.scrollHeight - panel.scrollTop - panel.clientHeight < 100;
         renderMarkdown(streamBubble, streamText);
         dirty = false;
+        renderedFirstChunk = true;
         if (follow) scrollBottom();
     }
     function queueStreamRender() {
         dirty = true;
+        if (!renderedFirstChunk) {
+            flushStream();
+            return;
+        }
         // Coalesce token bursts and journal replay into one Markdown/layout pass.
-        if (renderTimer === null) renderTimer = setTimeout(flushStream, 80);
+        if (renderTimer === null) renderTimer = setTimeout(flushStream, 32);
     }
     function archiveActivity() {
-        clearTimeout(renderTimer); renderTimer = null; dirty = false;
+        clearTimeout(renderTimer); renderTimer = null; dirty = false; renderedFirstChunk = false;
         if (streamBubble) {
             appendWorkDetail(work, streamText);
             streamBubble.parentElement.remove();
@@ -344,6 +349,7 @@ async function observeRun(run, token, work, updateSummary) {
         } else if (data.type === 'stream_start') {
             globalThis.ChatCharts?.streaming(true);
             flushStream();
+            renderedFirstChunk = false;
             streamBubble = appendMessage('agent', ''); streamText = '';
         } else if (data.type === 'stream_chunk') {
             if (!streamBubble) { streamBubble = appendMessage('agent', ''); streamText = ''; }
@@ -434,9 +440,10 @@ async function send(explicitText) {
             body:JSON.stringify({username, session_id:target, message, request_id:identity.request_id})});
         try { sessionStorage.removeItem(identity.key); } catch (_) { /* optional storage */ }
         if (sessionId === target && token === viewVersion) {
-            setComposerText(''); clearAttachment(); await loadHistory();
+            setComposerText(''); clearAttachment(); $('notice').hidden = true;
+            attachRun(run, token);
         }
-        await refreshSessions();
+        refreshSessions().catch(() => {});
     } catch (error) {
         // A lost POST response must not automatically submit the same action again.
         notice(`${error.message}。可重新进入此对话恢复后台进度，勿重复提交未核实的操作。`);

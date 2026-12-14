@@ -62,12 +62,20 @@ def smart_response(data) -> str:
     If it exceeds MAX_RESPONSE_LENGTH, re-serialize with only key fields
     and attach a note that the response was truncated.
     """
-    full_text = json.dumps(data, ensure_ascii=False, indent=2)
+    is_odata_list = isinstance(data, dict) and isinstance(data.get("value"), list)
+    payload = (
+        {**data, "returned_count": len(data["value"])}
+        if is_odata_list and "returned_count" not in data
+        else data
+    )
+    full_text = json.dumps(payload, ensure_ascii=False, indent=2)
 
     if len(full_text) <= MAX_RESPONSE_LENGTH:
         return full_text
 
     trimmed = extract_key_fields(data)
+    if is_odata_list and isinstance(trimmed, dict) and "returned_count" not in trimmed:
+        trimmed["returned_count"] = len(data["value"])
     trimmed_text = json.dumps(trimmed, ensure_ascii=False, indent=2)
     return (
         "⚠️ Response was too large and has been trimmed to key fields "
