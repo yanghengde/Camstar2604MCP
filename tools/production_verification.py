@@ -71,7 +71,10 @@ async def history_receipt(snap):
                 or h.get('TxnServiceName') != snap['service'] or h.get('TxnParentTypeName')
                 or p.sql_number(h.get('ReversalStatus'), '历史冲销状态', integer=True) != 1):
             raise ValueError('原生主历史的容器、服务、标记或冲销状态不符。')
-        if snap['service'] in p.RELOCATION_SERVICES:
+        if snap['service'] in p.INVENTORY_SERVICES:
+            from tools.shopfloor_inventory import receipt as inventory_receipt
+            details = await inventory_receipt(snap,cid)
+        elif snap['service'] in p.RELOCATION_SERVICES:
             from tools.shopfloor_relocation import receipt as relocation_receipt
             details = await relocation_receipt(snap,cid)
         else:

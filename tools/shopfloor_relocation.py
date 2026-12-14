@@ -79,7 +79,11 @@ async def source(a):
     status, _ = await p.container_state(name,cid)
     row = await lifecycle.persistent_state(cid)
     target = {'name':name,'instanceId':cid}
-    check_row(row,target,1)
+    if a.get('service') == 'EmptyCarrier':
+        # The binding is verified separately against the entire carrier membership.
+        check_row(dict(row,CarrierId=None),target,1)
+    else:
+        check_row(row,target,1)
     if (status['Status']!=1 or number(row['Qty'])<=0 or number(status['Qty'])!=number(row['Qty'])
             or row['UOM2Id'] or row['Qty2'] not in (None,'') and number(row['Qty2'])!=0
             or identifier(q.identifier(status['UOM']))!=identifier(row['UOMId'])
@@ -142,24 +146,48 @@ async def snapshot(a):
     service = a['service']
     ctx = ReadContext(24)
     builder = {'BatchStart':batch,'Serialize':serialize}.get(service,relocate)
+    if service in p.INVENTORY_SERVICES:
+        from tools.shopfloor_inventory import build
+        builder = build
     body, deps, names = await builder(ctx,a)
     body['comments'] = p.receipt_comments(a)
     schema, schemas = await native_contract(service)
     body = normalize_modeling_payload(service,body,schema,schemas,strict=True)
-    if set(schema.get('required',()))-body.keys():
+    required = set(schema.get('required',()))
+    empty = service in ('EmptyCarrier','EmptyMaterialContainer')
+    if empty and schema['properties']['serviceDetails'].get('readOnly') is True:
+        required.discard('serviceDetails')
+    if required-body.keys():
         raise ValueError('服务存在未提供的必填字段。')
     if service!='BatchStart':
         fields = [k[0].upper()+k[1:] for k in body]
         params = {'execute':'false','$select':','.join(fields+['ProcessESignatures','ESigRequirement','AdditionalESigReqs'])}
-        if service=='Serialize':
+        if service=='Serialize' or service in p.INVENTORY_SERVICES:
             params['$expand']='ServiceDetails'
+        if empty:
+            params['$select'] += ',CloseWhenZero'
+        if service=='HVComponentIssue':
+            params['$expand'] += ',CurrentSetupDetail'
+        if service=='HVComponentRemove':
+            params['$expand'] += '($expand=RemovalDetail)'
         data = await native(service,body,params)
+        if empty:
+            # Swagger marks the required collection and closure flag read-only.
+            expected = dict(closeWhenZero=True, serviceDetails=[dict(container=body['container'],
+                changeQtyType=2, reasonCode=body['lossReason'], recordAllQty=True, adjustThruput=False)])
+            if not wire_matches(expected,data):
+                raise ValueError('原生服务未生成唯一全量损失明细或未确认归零关闭。')
         if (not wire_matches(body,data) or not p.sql_boolean(data['ProcessESignatures'],'签名校验')
                 or data['ESigRequirement'] is not None or data['AdditionalESigReqs'] not in (None,[])):
             raise ValueError('原生预览未匹配请求或存在签名要求。')
     if names:
         await available(names)
-    return dict(service=service,action=a['action'],body=body,container_id=a.get('container_instance_id'),
+    impact = {}
+    if service in p.INVENTORY_SERVICES:
+        impact = {'impact':dict(container_qty=deps['row']['Qty'], uom_id=deps['row']['UOMId'],
+                       loss_qty=deps['row']['Qty'] if service.startswith('Empty') else 0,
+                       removed_qty=deps.get('candidate',{}).get('qty'))}
+    return dict(**impact,service=service,action=a['action'],body=body,container_id=a.get('container_instance_id'),
                 environment=p.CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/'),query_environment=p.CAMSTAR_QUERY_BASE_URL.rstrip('/'),
                 modeling_environment=CAMSTAR_BASE_URL.rstrip('/'),receipt_marker=a['_receipt_marker'],
                 dependencies=deps,created_names=names)
@@ -174,6 +202,7 @@ async def prepare(args):
             db.execute('INSERT INTO plans VALUES (?,?,?,?,?,NULL)',(key,signature,
                        raw_json({'arguments':args,'snapshot':snap}),'ready',time.time()))
         return raw_json(dict(plan_id=key,plan_digest=signature,state='ready',service=snap['service'],
+            **({'impact':snap['impact']} if 'impact' in snap else {}),
             request=snap['body'],creation_count=len(snap['created_names']),writes_executed=False,
             execute_tool='execute_production_station_transition',verify_tool='verify_production_transaction',
             preview='static' if snap['service']=='BatchStart' else 'execute=false'))

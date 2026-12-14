@@ -1,0 +1,1096 @@
+{
+ "BatchDispense": {
+  "BatchDispense": {
+   "type": "object",
+   "required": [
+    "batch",
+    "container",
+    "serviceDetails"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "allowZeroQtys": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "preventOverIssue": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "serviceDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/IssueDetails"
+     }
+    },
+    "batch": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "carrier": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "useMaterialFromBatch": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    }
+   }
+  },
+  "IssueDetails": {
+   "type": "object",
+   "required": [
+    "qtyRequired"
+   ],
+   "properties": {
+    "actualQty2Issued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "actualQtyIssued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "actuals": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/IssueActuals"
+     },
+     "nullable": true
+    },
+    "bomLineItem": {
+     "$ref": "#/components/schemas/NamedSubentityRef"
+    },
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "issueControl": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qty2Issued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "qtyIssued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "qtyRequired": {
+     "type": "number",
+     "format": "double"
+    },
+    "uom": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "IssueActuals": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "parent": {
+     "$ref": "#/components/schemas/SubentityRef"
+    },
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qty2Issued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "qtyIssued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "toContainer": {
+     "$ref": "#/components/schemas/ContainerRef"
+    }
+   }
+  },
+  "SubentityRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  },
+  "NamedSubentityRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  }
+ },
+ "ComponentIssueR2": {
+  "ComponentIssueR2": {
+   "type": "object",
+   "required": [
+    "container",
+    "serviceDetails"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "allowZeroQtys": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "carrier": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "preventOverIssue": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "serviceDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/IssueDetails"
+     }
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "IssueDetails": {
+   "type": "object",
+   "required": [
+    "qtyRequired"
+   ],
+   "properties": {
+    "actualQty2Issued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "actualQtyIssued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "actuals": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/IssueActuals"
+     },
+     "nullable": true
+    },
+    "bomLineItem": {
+     "$ref": "#/components/schemas/NamedSubentityRef"
+    },
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "issueControl": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qty2Issued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "qtyIssued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "qtyRequired": {
+     "type": "number",
+     "format": "double"
+    },
+    "uom": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "IssueActuals": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "parent": {
+     "$ref": "#/components/schemas/SubentityRef"
+    },
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qty2Issued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "qtyIssued": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "toContainer": {
+     "$ref": "#/components/schemas/ContainerRef"
+    }
+   }
+  },
+  "SubentityRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  },
+  "NamedSubentityRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "EmptyCarrier": {
+  "EmptyCarrier": {
+   "type": "object",
+   "required": [
+    "container",
+    "lossReason",
+    "serviceDetails"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "resource": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "serviceDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/EmptyCarrierDetails"
+     },
+     "nullable": true,
+     "readOnly": true
+    },
+    "carrier": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "closeWhenZero": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "lossReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "EmptyCarrierDetails": {
+   "type": "object",
+   "required": [
+    "changeQtyType",
+    "reasonCode"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "adjustThruput": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "changeQtyType": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "reasonCode": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "recordAllQty": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  }
+ },
+ "EmptyMaterialContainer": {
+  "EmptyMaterialContainer": {
+   "type": "object",
+   "required": [
+    "container",
+    "lossReason",
+    "serviceDetails"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "resource": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "serviceDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/EmptyCarrierDetails"
+     },
+     "nullable": true,
+     "readOnly": true
+    },
+    "closeWhenZero": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "lossReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "batch": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "carrier": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "EmptyCarrierDetails": {
+   "type": "object",
+   "required": [
+    "changeQtyType",
+    "reasonCode"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "adjustThruput": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "changeQtyType": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "reasonCode": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "recordAllQty": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  }
+ },
+ "HVComponentIssue": {
+  "HVComponentIssue": {
+   "type": "object",
+   "required": [
+    "container",
+    "resource"
+   ],
+   "properties": {
+    "carrier": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "currentSetup": {
+     "$ref": "#/components/schemas/SubentityRef"
+    },
+    "currentSetupDetail": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/HVResourceSetupDetail"
+     },
+     "nullable": true
+    },
+    "resource": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "serviceDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/HVComponentIssueDetail"
+     },
+     "nullable": true
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "SubentityRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "HVResourceSetupDetail": {
+   "type": "object",
+   "required": [
+    "compId"
+   ],
+   "properties": {
+    "compId": {
+     "type": "string"
+    },
+    "lotNo": {
+     "type": "string",
+     "nullable": true
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "slot": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    },
+    "subSlot": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  },
+  "HVComponentIssueDetail": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    }
+   }
+  }
+ },
+ "HVComponentRemove": {
+  "HVComponentRemove": {
+   "type": "object",
+   "required": [
+    "container"
+   ],
+   "properties": {
+    "carrier": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "allowZeroQtys": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "serviceDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/RemovalCandidateHV"
+     },
+     "nullable": true
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "RemovalCandidateHV": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "removalDetail": {
+     "$ref": "#/components/schemas/RemovalDetailHV"
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "hvComponentIssueHistory": {
+     "$ref": "#/components/schemas/SubentityRef"
+    },
+    "hvIssueHistoryDetail": {
+     "$ref": "#/components/schemas/SubentityRef"
+    },
+    "hvSetup": {
+     "$ref": "#/components/schemas/SubentityRef"
+    },
+    "hvSetupDetail": {
+     "$ref": "#/components/schemas/SubentityRef"
+    },
+    "isHVIssue": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "issuedToContainer": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "materialListItemId": {
+     "type": "string",
+     "nullable": true
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    }
+   }
+  },
+  "RemovalDetailHV": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "removalReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "removeAllQty": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "hvIssueHistoryDetail": {
+     "$ref": "#/components/schemas/SubentityRef"
+    },
+    "hvSetup": {
+     "$ref": "#/components/schemas/SubentityRef"
+    },
+    "hvSetupDetail": {
+     "$ref": "#/components/schemas/SubentityRef"
+    },
+    "materialListItemId": {
+     "type": "string",
+     "nullable": true
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "SubentityRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ }
+}

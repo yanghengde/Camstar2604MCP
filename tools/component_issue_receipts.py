@@ -37,14 +37,18 @@ async def receipt(payload):
             'ParentContainer': snap['context']['Container'], 'IssueDetails': snap['constraints']}}, snap['arguments']['qty'],
             snap.get('difference_reason'), snap.get('return_evidence'), qty2=snap['arguments'].get('qty2'),
             substitution=snap.get('substitution'))
+        variant = snap.get('service')
+        if variant == 'BatchDispense':
+            batch = snap['batch_state']
+            reconstructed['batch'] = {'name':batch['ContainerName'],'instanceId':identifier(batch['ContainerId'])}
         if reconstructed != body:
             raise ValueError('Stored request is outside the validated narrow mode-5 contract.')
         target = identifier(body['container']['instanceId'])
         product = identifier(line['product']['instanceId'])
         material = identifier(line['bomLineItem']['instanceId'])
         unit = identifier(line['uom']['instanceId'])
-        spec = identifier(snap['context']['Spec']['InstanceId'])
-        operation = identifier(snap['context']['Operation']['InstanceId'])
+        spec = identifier(snap['context']['Spec'].get('InstanceId') or snap['context']['Spec']['InstanceID'])
+        operation = identifier(snap['context']['Operation'].get('InstanceId') or snap['context']['Operation']['InstanceID'])
         marker = payload['marker']
         if not isinstance(marker, str) or not re.fullmatch('Codex issue [0-9a-f]{32}', marker):
             raise ValueError('Unknown audit marker format; no query sent.')
@@ -72,13 +76,13 @@ async def receipt(payload):
 
         main = await one('HistoryMainline',
             'SELECT TOP 2 HistoryMainlineId,TxnId,ContainerId,TxnTypeName,SpecId,OperationId,Comments '
-            + (',ReversalStatus ' if unit2 or substitute_reason else '') +
+            + (',ReversalStatus ' if variant or unit2 or substitute_reason else '') +
             f"FROM HistoryMainline WHERE ContainerId='{target}' AND Comments='{marker}'")
         main_id, txn = identifier(main.get('HistoryMainlineId')), identifier(main.get('TxnId'))
         if (main.get('ContainerId') != target or main.get('Comments') != marker
-                or main.get('TxnTypeName') != 'ComponentIssue' or main.get('SpecId') != spec
+                or main.get('TxnTypeName') != snap.get('service','ComponentIssue') or main.get('SpecId') != spec
                 or main.get('OperationId') != operation
-                or (unit2 or substitute_reason) and number(main.get('ReversalStatus')) != 1):
+                or (variant or unit2 or substitute_reason) and number(main.get('ReversalStatus')) != 1):
             raise ValueError('Mainline marker/type/container/spec/operation mismatch.')
         detail = await one('IssueHistoryDetail',
             'SELECT TOP 2 IssueHistoryDetailId,ComponentIssueHistoryId,TxnId,IntegrationTxnId,HistoryId,'
@@ -106,7 +110,7 @@ async def receipt(payload):
             raise ValueError('Component issue header is not linked to the same mainline/container.')
         actual = await one('IssueActualsHistory',
             'SELECT TOP 2 IssueActualsHistoryId,IssueHistoryDetailId,TxnId,HistoryId,ToContainerId,ProductId,'
-            'Qty,Qty2,FromContainerId,FromLot,FromStockPoint '
+            'Qty,Qty2,FromContainerId,FromLot,FromStockPoint ' + (',FromBatchId ' if variant else '')
             + (',IssueDifferenceReasonId ' if reason else '') + (',SubstitutionReasonId ' if substitute_reason else '') +
             f"FROM IssueActualsHistory WHERE TxnId='{txn}'")
         actual_id = identifier(actual.get('IssueActualsHistoryId'))
@@ -114,6 +118,7 @@ async def receipt(payload):
                 or actual.get('HistoryId') != target or actual.get('ToContainerId') != target
                 or actual.get('ProductId') != actual_product or number(actual.get('Qty')) != qty
                 or number(actual.get('Qty2')) != qty2
+                or variant and ('FromBatchId' not in actual or actual['FromBatchId'] not in ('',None))
                 or any(key not in actual or actual[key] not in ('', None)
                        for key in ('FromContainerId', 'FromLot', 'FromStockPoint'))):
             raise ValueError('Actual issue identity/quantity/source is not the planned quantity-only issue.')

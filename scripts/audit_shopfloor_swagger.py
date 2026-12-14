@@ -104,6 +104,9 @@ AUX = {'Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_a
 PRIMARY = {
     **{g:'prepare_container_relocation execute_production_station_transition' for g in ('Transfer','TransferRework','InventoryTransfer')},
     'Serialize':'prepare_container_serialization execute_production_station_transition',
+    **{g:'prepare_component_issue issue_components' for g in ('BatchDispense','ComponentIssueR2')},
+    **{g:'prepare_inventory_empty execute_production_station_transition' for g in ('EmptyCarrier','EmptyMaterialContainer')},
+    **{g:'prepare_hv_component execute_production_station_transition' for g in ('HVComponentIssue','HVComponentRemove')},
     'BatchStart':'prepare_batch_start execute_production_station_transition',
     **DIRECT,
     **{g:'prepare_resource_repair execute_resource_change' for g in JOBS},

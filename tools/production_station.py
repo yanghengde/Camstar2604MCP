@@ -150,7 +150,7 @@ async def prepare_production_station_transition(container_name: str, action: Lit
 
 @mcp.tool
 async def execute_production_station_transition(plan_id: str, plan_digest: str) -> str:
-    """执行已确认的容器转移、返工转移、库存转移、序列化、单个生产批次开工、容器重开、改名、属性维护或准备好的 MoveIn、MoveStd、Close 或 MoveNonStd 计划。执行前重核，单次提交。
+    """执行已确认的物料容器或载具清空、HV 发料或移除、容器转移、返工转移、库存转移、序列化、单个生产批次开工、容器重开、改名、属性维护或准备好的 MoveIn、MoveStd、Close 或 MoveNonStd 计划。执行前重核，单次提交。
     complete原生移入生产完成节点，由MES规则计算生产完成；不强制关闭容器或直接改工单状态/日期。
     """
     try:

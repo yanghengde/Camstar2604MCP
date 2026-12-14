@@ -39,6 +39,8 @@ TOOL_POLICIES = {
     'execute_resource_change': ToolPolicy('resource', 'update', True, True),
     'reconcile_resource_change': ToolPolicy('resource', 'update'),
     'review_resource_change': ToolPolicy('resource', 'update', True, True),
+    'prepare_inventory_empty': ToolPolicy('material'),
+    'prepare_hv_component': ToolPolicy('material'),
     'prepare_bom_change': ToolPolicy('material'),
     'prepare_product_bom_binding': ToolPolicy('material'),
     'get_bom_change_plan': ToolPolicy('material'),

@@ -247,6 +247,8 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'prepare_production_station_transition': 'enter=MoveIn，exit/complete=独立MoveStd。close=原生关闭，nonstandard_move=固定目标路线版本和步骤的全量移站。层级/跟踪载具须确认完整关联ID并通过原生预检；单容器活动流程须明确保留原活动。扩展写入待现场验收。',
         'prepare_component_correction': '按原发料凭证准备模式1–5单笔退料和替换，限单单位。带来源替换须明确新来源，已投替代料按实际物料核对退料与新投料。扩展写入待现场验收。',
         'execute_production_station_transition': '单次执行进站、移站、关闭、发运及标签计划。提交前重核原计划，结果未知时按原生历史核实。',
+        'prepare_inventory_empty': '清空单成员载具或独立物料容器，按损失原因归零并关闭。',
+        'prepare_hv_component': '单槽 HV 组件发料或按原明细全量移除。',
         'prepare_container_relocation': '准备整容器转移、返工转移或库存转移，指定目标工厂与位置。',
         'prepare_container_serialization': '准备全量序列化，逐一指定 1 至 20 个子容器名，每个一单位。',
         'prepare_batch_start': '准备单个生产批次开工，指定工单、主配方和产品版本。',

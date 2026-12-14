@@ -20,7 +20,8 @@ from core.transfer_attempt_lock import attempt_lock,AttemptBusy
 from config import CAMSTAR_BASE_URL,CAMSTAR_QUERY_BASE_URL,CAMSTAR_SHOPFLOOR_BASE_URL
 
 PLAN_DB=Path(__file__).resolve().parents[1]/'data/quality_plans.sqlite3'
-FIELD_CASE={'rmaNumber':'RMANumber','ncrFailureCodes':'NCRFailureCodes','ncrFailureType':'NCRFailureType','ncrComment':'NCRComment',
+FIELD_CASE={'hvSetup':'HVSetup','hvSetupDetail':'HVSetupDetail','hvComponentIssueHistory':'HVComponentIssueHistory',
+            'hvIssueHistoryDetail':'HVIssueHistoryDetail','isHVIssue':'IsHVIssue','rmaNumber':'RMANumber','ncrFailureCodes':'NCRFailureCodes','ncrFailureType':'NCRFailureType','ncrComment':'NCRComment',
             'ncrCauseCode':'NCRCauseCode','ncrResolutionCode':'NCRResolutionCode','capaName':'CAPAName','spcChartDef':'SPCChartDef','capaCustomDetail':'CAPACustomDetail','carSeverity':'CARSeverity'}
 
 

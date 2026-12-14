@@ -57,6 +57,8 @@ def participants(snapshot):
     """Read every source/target from stored unresolved requests; fail closed."""
     body = snapshot['body']
     references = [body['container']]
+    if 'batch' in body:
+        references.append(body['batch'])
     for line in body.get('serviceDetails', []):
         if snapshot.get('service') == DISTRIBUTION_SERVICE:
             references.append(line['toContainer'])
@@ -264,8 +266,50 @@ async def external_preview(container_name, product_name, product_revision, qty, 
     return snapshot
 
 
+async def variant_preview(snapshot, variant, batch_name, batch_instance_id):
+    from tools import container_lifecycle, production_reporting as production
+    from tools.component_corrections import native_contract
+    from core.modeling_payload import normalize_modeling_payload
+    from tools.quality_plans import wire_matches
+    if variant not in ('ComponentIssueR2', 'BatchDispense') or issue_mode(snapshot) != 5:
+        raise ValueError('仅支持模式5数量投料。')
+    body = snapshot['body']
+    params = preview_params(body)
+    params['$select'] += ',ProcessESignatures,ESigRequirement,AdditionalESigReqs'
+    snapshot['service'] = variant
+    snapshot['arguments']['variant'] = variant
+    if variant == 'BatchDispense':
+        cid = production.identifier(batch_instance_id)
+        row = await container_lifecycle.persistent_state(cid)
+        if (row['ContainerName'] != batch_name or cid.lower() == body['container']['instanceId'].lower()
+                or production.sql_number(row['CDOTypeId'],'类型',integer=True) != 7939
+                or production.sql_number(row['Status'],'状态',integer=True) != 1
+                or production.sql_number(row['CurrentHoldCount'],'冻结数',integer=True) != 0
+                or production.sql_boolean(row['ProductionComplete'],'完工')):
+            raise ValueError('须指定独立于目标的有效未完工生产批次。')
+        ensure_no_unresolved_material(cid)
+        production.ensure_no_unresolved_throughput(cid)
+        snapshot['batch_state'] = row
+        snapshot['arguments'].update(batch_name=batch_name, batch_instance_id=cid)
+        body.update(batch={'name':batch_name,'instanceId':cid})
+        params['$select'] += ',Batch,UseMaterialFromBatch'
+    schema, schemas = await native_contract(variant)
+    if normalize_modeling_payload(variant, body, schema, schemas, strict=True) != body:
+        raise ValueError('投料变体契约与原请求不一致。')
+    raw = await request('POST','/api/'+variant,base_url=CAMSTAR_SHOPFLOOR_BASE_URL,
+                        body=body,params=params,response_formatter=raw_json)
+    response = json.loads(raw.split('Response: ',1)[-1])
+    verify_quantity_echo(response,body)
+    data = response.get('data',response)
+    if (not production.sql_boolean(data['ProcessESignatures'],'签名')
+            or data['ESigRequirement'] is not None or data['AdditionalESigReqs'] not in (None,[])
+            or 'batch' in body and not wire_matches({'batch':body['batch'],'useMaterialFromBatch':False},data)):
+        raise ValueError('签名要求或批次回显未通过。')
+
+
 async def preview(container_name, product_name, product_revision, qty, container_instance_id=None, issue_difference_reason='',
-                  qty2=None, substitute_product_name='', substitute_product_revision='', substitution_reason=''):
+                  qty2=None, substitute_product_name='', substitute_product_revision='', substitution_reason='',
+                  variant='ComponentIssue', batch_name=None, batch_instance_id=None):
     if not all(isinstance(v, str) and v.strip() for v in (container_name, product_name, product_revision)):
         raise ValueError('明确容器、产品名称和固定版本必填。')
     if quantity(qty) <= 0:
@@ -322,6 +366,9 @@ async def preview(container_name, product_name, product_revision, qty, container
     if qty2 is not None:
         snapshot['arguments']['qty2'] = qty2
     record_substitution(snapshot, substitution)
+    if variant != 'ComponentIssue':
+        await variant_preview(snapshot, variant, batch_name, batch_instance_id)
+        return snapshot
     raw = await request('POST', '/api/ComponentIssue', base_url=CAMSTAR_SHOPFLOOR_BASE_URL,
                         body=body, params=preview_params(body), response_formatter=raw_json)
     verify_quantity_echo(json.loads(raw.split('Response: ', 1)[-1]), body)
@@ -353,7 +400,7 @@ def checked(row, expected_digest, plan_id):
                 or (issue_mode(snap) != 5 and not snap.get('original_source'))):
             raise ValueError('物料退换计划身份或服务不匹配。')
         return payload
-    if snap.get('service') is not None:
+    if snap.get('service') not in (None,'ComponentIssueR2','BatchDispense'):
         raise ValueError('计划包含未知的物料事务。')
     line = snap['body']['serviceDetails'][0]
     expected_args = {'container_name': target['name'], 'container_instance_id': target['instanceId'],
@@ -381,6 +428,12 @@ def checked(row, expected_digest, plan_id):
             substitution=snap.get('substitution'))
         if 'uom2' in line:
             expected_args['qty2'] = line['actualQty2Issued']
+        if snap.get('service'):
+            expected_args['variant'] = snap['service']
+            if snap['service'] == 'BatchDispense':
+                batch = snap['batch_state']
+                expected_args.update(batch_name=batch['ContainerName'], batch_instance_id=batch['ContainerId'])
+                rebuilt.update(batch={'name':batch['ContainerName'],'instanceId':batch['ContainerId']})
         if rebuilt != snap['body']:
             raise ValueError('模式5存储请求超出既有仅数量契约。')
     if snap.get('substitution'):
@@ -422,6 +475,8 @@ def confirmation_summary(plan_id, plan_digest):
               if issue_control == 2 else '单件序列来源将参与投料，执行中及结果未知时同时占用源与目标。'
               if from_source else 'MES 记录明确批号或库存点，外部库存须按现场系统核对。'
               if issue_control in EXTERNAL_SOURCE_TYPES else '不扣来源库存；本次数量不得超剩余需求，小于原需求量须明确差异原因。')
+    if payload['snapshot'].get('service'):
+        label = payload['snapshot']['service']+' '+label
     return label+json.dumps({'quantity_context': plan_quantities(payload['snapshot']),
         'request': {**payload['snapshot']['body'], 'comments': payload['marker']}}, ensure_ascii=False)+'\n'+limits+'结果不明先核对原计划。'
 
@@ -435,8 +490,10 @@ async def prepare_component_issue(container_name: str, product_name: str, produc
                                   external_lot: str | None = None, external_stock_point: str | None = None,
                                   qty2: Annotated[float, Field(strict=True, gt=0, allow_inf_nan=False)] | None = None,
                                   substitute_product_name: str = '', substitute_product_revision: str = '',
-                                  substitution_reason: str = '') -> str:
-    """准备模式5数量投料、模式1单件序列来源或模式3/4批号/库存点投料。部分量须指定差异原因，退料后补投核对原生净额。可指定需求允许的固定版本替代料及替代原因。模式5双单位限首次完整需求。"""
+                                  substitution_reason: str = '',
+                                  variant: Literal['ComponentIssue','ComponentIssueR2','BatchDispense']='ComponentIssue',
+                                  batch_name: str | None=None, batch_instance_id: str | None=None) -> str:
+    """R2 和 BatchDispense 限单单位模式5，批次配料须指定批名和ID，不扣批次库存。准备模式5数量投料、模式1单件序列来源或模式3/4批号/库存点投料。部分量须指定差异原因，退料后补投核对原生净额。可指定需求允许的固定版本替代料及替代原因。模式5双单位限首次完整需求。"""
     try:
         if serial_container_instance_id is not None and serial_container_name is None:
             raise ValueError('指定序列来源ID时须同时提供序列来源名称。')
@@ -445,6 +502,15 @@ async def prepare_component_issue(container_name: str, product_name: str, produc
         if any((substitute_product_name, substitute_product_revision, substitution_reason)):
             substitution_arguments = dict(substitute_product_name=substitute_product_name,
                 substitute_product_revision=substitute_product_revision, substitution_reason=substitution_reason)
+        if variant == 'BatchDispense':
+            if not batch_name or not batch_instance_id:
+                raise ValueError('批次配料须明确批名和ID。')
+        elif batch_name is not None or batch_instance_id is not None:
+            raise ValueError('仅批次配料接受批次参数。')
+        if variant != 'ComponentIssue':
+            if external or serial_container_name is not None or substitution_arguments or qty2 is not None or issue_difference_reason:
+                raise ValueError('投料变体仅支持无替代、无差异的单单位模式5。')
+            substitution_arguments.update(variant=variant,batch_name=batch_name,batch_instance_id=batch_instance_id)
         if qty2 is not None and (external or serial_container_name is not None or issue_difference_reason != ''):
             raise ValueError('双单位投料限模式5首次完整需求。')
         if external:
@@ -596,7 +662,7 @@ async def issue_components(plan_id: str, plan_digest: str) -> str:
             keys = participants(checked(row, plan_digest, plan_id)['snapshot'])
             with p.container_execution_locks(keys):
                 for cid in keys:
-                    p.ensure_no_unresolved_throughput(cid, services={'Close', 'MoveNonStd', 'Ship'})
+                    p.ensure_no_unresolved_throughput(cid, services={'Close', 'MoveNonStd', 'Ship'} | p.INVENTORY_SERVICES)
                 return await issue_locked(plan_id, plan_digest)
     except (AttemptBusy, ValueError, TypeError, KeyError, AttributeError, asyncio.TimeoutError) as error:
         return encode({'submitted': False, 'error': str(error) or '提交前核对超时。'})

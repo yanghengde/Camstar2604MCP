@@ -26,7 +26,8 @@ from tools.process_context import ReadContext
 PLAN_DB = Path(__file__).resolve().parents[1] / 'data' / 'production_reporting.sqlite3'
 TTL = 3600
 RELOCATION_SERVICES = frozenset({'Transfer','TransferRework','InventoryTransfer','Serialize','BatchStart'})
-AUXILIARY_SERVICES = RELOCATION_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
+INVENTORY_SERVICES = frozenset({'EmptyCarrier','EmptyMaterialContainer','HVComponentIssue','HVComponentRemove'})
+AUXILIARY_SERVICES = RELOCATION_SERVICES | INVENTORY_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
 
 
@@ -253,7 +254,7 @@ async def get_container_throughput_history(container_name: str, container_instan
 
 async def checked_snapshot(arguments):
     service = arguments['service']
-    if service in RELOCATION_SERVICES:
+    if service in RELOCATION_SERVICES | INVENTORY_SERVICES:
         from tools.shopfloor_relocation import snapshot
         return await snapshot(arguments)
     if service in AUXILIARY_SERVICES:
@@ -399,6 +400,9 @@ def confirmation_summary(plan_id, plan_digest):
         row = db.execute('SELECT digest,payload,state,created FROM plans WHERE id=?', (plan_id,)).fetchone()
     try:
         snap = checked_plan(row, plan_digest)['snapshot']
+        if snap['service'] in INVENTORY_SERVICES:
+            return '确认原生库存事务，结果不明禁止重发。' + raw_json({
+                'service':snap['service'],'request':snap['body'],'impact':snap['impact']})
         if snap['service'] in RELOCATION_SERVICES:
             return '确认原生容器事务，结果不明禁止重发。' + raw_json({
                 'service':snap['service'],'request':snap['body'],'creation_count':len(snap['created_names']),

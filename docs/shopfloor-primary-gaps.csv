@@ -120,12 +120,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 打印与文档,ReprintNCRLabel,POST /api/ReprintNCRLabel,ReprintNCRLabel,/swagger/ReprintNCRLabel/swagger.json
 打印与文档,ReprintQualityObjectLabel,POST /api/ReprintQualityObjectLabel,ReprintQualityObjectLabel,/swagger/ReprintQualityObjectLabel/swagger.json
 打印与文档,XShareAttachDocument,POST /api/XShareAttachDocument,XShareAttachDocument,/swagger/XShareAttachDocument/swagger.json
-物料与库存,BatchDispense,POST /api/BatchDispense,BatchDispense,/swagger/BatchDispense/swagger.json
-物料与库存,ComponentIssueR2,POST /api/ComponentIssueR2,ComponentIssueR2,/swagger/ComponentIssueR2/swagger.json
-物料与库存,EmptyCarrier,POST /api/EmptyCarrier,EmptyCarrier,/swagger/EmptyCarrier/swagger.json
-物料与库存,EmptyMaterialContainer,POST /api/EmptyMaterialContainer,EmptyMaterialContainer,/swagger/EmptyMaterialContainer/swagger.json
-物料与库存,HVComponentIssue,POST /api/HVComponentIssue,HVComponentIssue,/swagger/HVComponentIssue/swagger.json
-物料与库存,HVComponentRemove,POST /api/HVComponentRemove,HVComponentRemove,/swagger/HVComponentRemove/swagger.json
 设备与维修,HVResourceSetup,POST /api/HVResourceSetup,HVResourceSetup,/swagger/HVResourceSetup/swagger.json
 设备与维修,JobTxn,POST /api/JobTxn,JobTxn,/swagger/JobTxn/swagger.json
 设备与维修,MaintClassActivation,POST /api/MaintClassActivation,MaintClassActivation,/swagger/MaintClassActivation/swagger.json
