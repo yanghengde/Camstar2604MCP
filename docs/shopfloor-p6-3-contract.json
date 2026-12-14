@@ -1,0 +1,156 @@
+{
+  "ExecuteTask": {
+    "sha256": "a8c7b648f6e9cf1a8187d2c2b262cc925aad4a0cfbf16adb199a8abdaf4d531a",
+    "schemas": {
+      "ExecuteTask": {
+        "required": [
+          "container",
+          "task",
+          "taskList"
+        ],
+        "properties": {
+          "comments": {
+            "type": "string"
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "step": {
+            "$ref": "#/components/schemas/NamedSubentityRef"
+          },
+          "taskComments": {
+            "type": "string"
+          },
+          "taskType": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "container": {
+            "$ref": "#/components/schemas/ContainerRef"
+          },
+          "electronicProcedure": {
+            "$ref": "#/components/schemas/RevisionedObjectRef"
+          },
+          "task": {
+            "$ref": "#/components/schemas/NamedSubentityRef"
+          },
+          "taskList": {
+            "$ref": "#/components/schemas/RevisionedObjectRef"
+          }
+        }
+      }
+    }
+  },
+  "ExecuteChecklist": {
+    "sha256": "65c1552aa3cbf1507c31c78d35c5b50fa1643e735bb7a6daa126c8cb578dbe02",
+    "schemas": {
+      "ExecuteChecklist": {
+        "required": [
+          "trackableObject"
+        ],
+        "properties": {
+          "comments": {
+            "type": "string"
+          },
+          "trackableObject": {
+            "$ref": "#/components/schemas/BaseObjectRef"
+          },
+          "checklist": {
+            "$ref": "#/components/schemas/NamedSubentityRef"
+          },
+          "serviceDetails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExecuteChecklistDetail"
+            }
+          },
+          "submit": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ExecuteChecklistDetail": {
+        "required": [
+          "checklistEntry"
+        ],
+        "properties": {
+          "checklistEntry": {
+            "$ref": "#/components/schemas/NamedSubentityRef"
+          },
+          "userComments": {
+            "type": "string"
+          },
+          "userResponses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExecuteChklstResponseDtl"
+            }
+          }
+        }
+      },
+      "ExecuteChklstResponseDtl": {
+        "required": [],
+        "properties": {
+          "responseItem": {
+            "$ref": "#/components/schemas/SubentityRef"
+          },
+          "responseSelected": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "UpdateEventChecklist": {
+    "sha256": "60a6af3e587e9da0d0da3c8a55a472570ad2b7e3d7f29c359b71e54143fc94ab",
+    "schemas": {
+      "UpdateEventChecklist": {
+        "required": [],
+        "properties": {
+          "comments": {
+            "type": "string"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "qualityObject": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          }
+        }
+      },
+      "ExecuteChecklistDetail": {
+        "required": [
+          "checklistEntry"
+        ],
+        "properties": {
+          "checklistEntry": {
+            "$ref": "#/components/schemas/NamedSubentityRef"
+          },
+          "userComments": {
+            "type": "string"
+          },
+          "userResponses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExecuteChklstResponseDtl"
+            }
+          }
+        }
+      },
+      "ExecuteChklstResponseDtl": {
+        "required": [],
+        "properties": {
+          "responseItem": {
+            "$ref": "#/components/schemas/SubentityRef"
+          },
+          "responseSelected": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "load_declared": true,
+    "executeChecklist_exposed": false
+  }
+}

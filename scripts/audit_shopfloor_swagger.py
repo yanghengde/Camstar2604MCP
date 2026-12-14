@@ -63,6 +63,7 @@ async def collect(verify=True):
 
 # Manually traced service -> public entry chain. An inventory, not an execution allowlist.
 DIRECT = {
+    'ExecuteTask':'execute_container_task', 'ExecuteChecklist':'execute_checklist',
     'ComponentDefect':'component_defect',
     'Start':'container_start', 'MoveStd':'container_move', 'MoveIn':'container_move_in',
     'MoveOut':'container_move_out', 'Hold':'hold_container', 'Release':'release_container',
@@ -121,6 +122,7 @@ NOTES = {
     'Thruput':'service=Thruput','MoveWithThruput':'service=MoveWithThruput',
 }
 EVENTS = {
+    'UpdateEventChecklist':('get_quality_event_closure_context','Load, load_event_checklist=true'),
     'UpdateEvent':('get_quality_event_update_context','Load'),
     'UpdateEventLogs':('get_quality_event_log_context','Load'),
     'UpdateEventData':('get_quality_event_data_context','Load'),

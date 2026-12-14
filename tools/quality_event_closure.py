@@ -11,10 +11,11 @@ FIELDS=('Status','Category','Organization','Owner','Role','ProcessModel','IsAppr
 
 
 @mcp.tool
-async def get_quality_event_closure_context(event_name:str,organization_name:str,event_instance_id:str|None=None,include_checklist_details:bool=False)->str:
+async def get_quality_event_closure_context(event_name:str,organization_name:str,event_instance_id:str|None=None,include_checklist_details:bool=False,load_event_checklist:bool=False)->str:
     """只读基础Event关闭前置诊断，需明确事件/组织，可绑定原ID。汇总状态、提交/分流、CAR、流程/检查表、审批、签名及最多20条关联NCR。
     查询原生Close处置候选，不准备计划、不关闭事件或关联NCR、不绕过流程/审批/签名。complete仅表示本次读取完整；ready_for_execution恒false。
     CAR要求不等于缺失CAR，存在流程不等于未完成；批次处置、CAR关联、流程完成及动态权限仍须原生校验，不据空清单宣称可关闭。
+    load_event_checklist=true 额外调用 UpdateEventChecklist 的固定 Load 核对身份，不保存。
     include_checklist_details=true可读取原检查表、最多20项条目及200条实际响应，诊断必填响应和评论缺口，并核对UpdateEventChecklist嵌套执行字段是否公开。默认false保持原读取依赖。检查表已保存标志、必填内容匹配及接口字段公开均不授权执行。
     """
     try:
@@ -60,9 +61,11 @@ async def get_quality_event_closure_context(event_name:str,organization_name:str
         close=[r for r in options if r['Name']=='Close']
         if len(close)!=1:block('close_option','未返回唯一Close处置候选，不猜测原码。')
         checklist_context = None
-        if include_checklist_details:
+        if type(load_event_checklist) is not bool:
+            raise ValueError('load_event_checklist 须为布尔值。')
+        if include_checklist_details or load_event_checklist:
             from tools.quality_event_checklist import context
-            checklist_context = await context(before)
+            checklist_context = await context(before, org if load_event_checklist else None)
         if await t.event_record(event_name,before['EventId'])!=before or await t.asset('organization',name=organization_name,key=before['OrganizationId'],signature_txn_type=-1)!=org:
             raise ValueError('诊断期间事件或组织策略变化。')
         return q.encode({'complete':True,'ready_for_execution':False,'original_event_id':before['EventId'],

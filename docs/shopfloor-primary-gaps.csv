@@ -21,10 +21,8 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 作业与流程,CompleteProcessObject,POST /api/CompleteProcessObject,CompleteProcessObject,/swagger/CompleteProcessObject/swagger.json
 作业与流程,CompleteRiskAssessment,POST /api/CompleteRiskAssessment,CompleteRiskAssessment,/swagger/CompleteRiskAssessment/swagger.json
 作业与流程,DesignateProcessObject,POST /api/DesignateProcessObject,DesignateProcessObject,/swagger/DesignateProcessObject/swagger.json
-作业与流程,ExecuteChecklist,POST /api/ExecuteChecklist,ExecuteChecklist,/swagger/ExecuteChecklist/swagger.json
 作业与流程,ExecuteProductionProcess,POST /api/ExecuteProductionProcess,ExecuteProductionProcess,/swagger/ExecuteProductionProcess/swagger.json
 作业与流程,ExecuteRecipeTask,POST /api/ExecuteRecipeTask,ExecuteRecipeTask,/swagger/ExecuteRecipeTask/swagger.json
-作业与流程,ExecuteTask,POST /api/ExecuteTask,ExecuteTask,/swagger/ExecuteTask/swagger.json
 作业与流程,ModifyProcessObject,POST /api/ModifyProcessObject,ModifyProcessObject,/swagger/ModifyProcessObject/swagger.json
 作业与流程,OpenProcessObject,POST /api/OpenProcessObject,OpenProcessObject,/swagger/OpenProcessObject/swagger.json
 作业与流程,ProcessObjectTxn,POST /api/ProcessObjectTxn,ProcessObjectTxn,/swagger/ProcessObjectTxn/swagger.json

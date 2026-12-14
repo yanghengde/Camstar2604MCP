@@ -33,13 +33,17 @@ async def snapshot(event):
     checklist_id = event['ChecklistId']
     if checklist_id in (None, ''):
         return dict(configured=False, checklist_saved=event['ChecklistSaved'], entries=[], responses=[])
+    return await read_checklist(event['EventId'], checklist_id, event['ChecklistSaved'])
+
+
+async def read_checklist(owner_id, checklist_id, saved):
     checklist_id = iid(checklist_id)
     await schema_check(SCHEMA)
     rows = await q.sql_rows('SELECT TOP 2 ' + CHECKLIST_COLUMNS
         + f" FROM Checklist WHERE ChecklistId='{checklist_id}'", 2)
     if len(rows) != 1:
         raise ValueError('原事件检查表缺失或不唯一。')
-    checklist = record(rows[0], CHECKLIST_COLUMNS, 'ChecklistId', 'ParentId', event['EventId'], 8121)
+    checklist = record(rows[0], CHECKLIST_COLUMNS, 'ChecklistId', 'ParentId', owner_id, 8121)
     if checklist['ChecklistId'] != checklist_id:
         raise ValueError('原检查表ID不符。')
     checklist['IsFrozen'] = inspection.wire_bool(checklist['IsFrozen'], '检查表冻结状态')
@@ -86,7 +90,7 @@ async def snapshot(event):
             if response['ResponseItemId'] not in (None, ''):
                 response['ResponseItemId'] = iid(response['ResponseItemId'])
             clean_responses.append(response)
-    return dict(configured=True, checklist_saved=event['ChecklistSaved'], checklist=checklist,
+    return dict(configured=True, checklist_saved=saved, checklist=checklist,
                 entries=clean_entries, responses=clean_responses)
 
 
@@ -137,10 +141,27 @@ async def save_contract():
                     reason='deployed_contract_unavailable')
 
 
-async def context(event):
+async def native_load(event, organization):
+    from tools.quality_event_update import parse_reply
+    from tools.quality_plans import wire_matches
+    body = {'qualityObject':{'instanceId':event['EventId'],'name':event['EventName']},
+            'organization':{'instanceId':event['OrganizationId'],'name':organization['Name']}}
+    raw = await request('POST','/api/UpdateEventChecklist/PerformEvent',base_url=CAMSTAR_SHOPFLOOR_BASE_URL,
+                        body={'event':{'eventName':'Load'},'inputData':body},
+                        params={'$select':'QualityObject,Organization'},response_formatter=raw_json)
+    data = parse_reply(raw)
+    if not wire_matches(body,data):
+        raise ValueError('事件检查表 Load 未回显原事件及组织。')
+    return {'event':'Load','identity_matched':True,'saved_by_request':False}
+
+
+async def context(event, load_organization=None):
     before = await snapshot(event)
     contract = await save_contract() if before['configured'] else None
+    loaded = None
+    if load_organization is not None and before['configured']:
+        loaded = await native_load(event, load_organization)
     if await snapshot(event) != before:
         raise ValueError('读取期间检查表内容、配置或响应变化。')
-    return dict(snapshot=before, assessment=assessment(before), save_contract=contract,
+    return dict(snapshot=before, **({'native_load':loaded} if loaded else {}), assessment=assessment(before), save_contract=contract,
                 execution_ready=False, final_transaction_verified=False)
