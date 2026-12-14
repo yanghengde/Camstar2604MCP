@@ -7,6 +7,7 @@ from tools.component_corrections import native_contract
 from tools.quality_plans import wire_matches
 from tools.quality import literal
 
+PACKAGE_MOVES = {'package_standard':('MoveStdChangePkg',8536),'package_nonstandard':('MoveNonStdChangePkg',8564)}
 MOVES = {'standard':'BPMoveStd','nonstandard':'BPMoveNonStd'}
 
 
@@ -136,13 +137,33 @@ async def workflow(wid,revision):
     return wf
 
 
+async def package_members(row):
+    from tools.package_maintenance import contents, model
+    members = await contents(row['ChangePackageId'])
+    if not members:
+        raise ValueError('专用变更包流转要求已有直接成员。')
+    models = []
+    for member in members:
+        models.append(await model(dict(object_type=member['ObjectTypeName'],object_name=member['ObjectName'],
+                                       object_id=member['ObjectInstanceId'])))
+    return dict(members=members,models=models)
+
+
 async def move(a):
-    row = await package(a)
+    dedicated = a['action'] in PACKAGE_MOVES
+    if dedicated:
+        from tools.package_status import source as status_source
+        state = await status_source(dict(a,kind='package_status',action='close',step_id=a['from_step_id']),
+                                    allow_content=True)
+        row = state['package']
+        state.update(await package_members(row))
+    else:
+        row = await package(a)
     wid = row['WorkflowId']
     if row['WorkflowStepId']!=r.identifier(a['from_step_id']):
         raise ValueError('业务流程源步骤变化。')
-    wf = await workflow(wid,a['workflow_revision'])
-    source = await step(wid,row['WorkflowStepId'],row['Status'])
+    wf = state['workflow'] if dedicated else await workflow(wid,a['workflow_revision'])
+    source = state['step'] if dedicated else await step(wid,row['WorkflowStepId'],row['Status'])
     dest = await step(wid,a['to_step_id'],row['Status'])
     if (row['SpecId']!=source['SpecId'] or number(dest['Sequence'])<=number(source['Sequence'])
             or await r.query_rows(f"SELECT TOP 1 WorkflowStepId FROM WorkflowStepPathSelectors WHERE WorkflowStepId='{row['WorkflowStepId']}'")):
@@ -150,7 +171,7 @@ async def move(a):
     path = await one('SELECT TOP 2 PathId,FromStepId,ToStepId,ChangeCount,IsFrozen,TxnDetailsId,ReturnToStepId,'
         f"EndReworkStepId,ReEntryStepId FROM Path WHERE FromStepId='{row['WorkflowStepId']}' AND ToStepId='{dest['WorkflowStepId']}'")
     reject_flags(path,'IsFrozen')
-    standard = a['action']=='standard'
+    standard = a['action'] in ('standard','package_standard')
     if (path['PathId']!=r.identifier(a['path_id']) or path['FromStepId']!=row['WorkflowStepId']
             or path['ToStepId']!=dest['WorkflowStepId'] or (path['PathId']==r.identifier(source['DefaultPathId']))!=standard
             or any(path[k] for k in ('TxnDetailsId','ReturnToStepId','EndReworkStepId','ReEntryStepId'))):
@@ -161,24 +182,31 @@ async def move(a):
         body['path']=dict(instanceId=path['PathId'])
     else:
         body['toStep']=dict(instanceId=dest['WorkflowStepId'])
-    return dict(package=row,workflow=wf,source=source,destination=dest,path=path),body
+    before = dict(package=row,workflow=wf,source=source,destination=dest,path=path)
+    if dedicated:
+        before.update(metadata=state['metadata'],members=state['members'],models=state['models'])
+    return before,body
 
 
 async def snapshot(a):
     assign = a['kind']=='activity_checklist'
-    service = 'AssignChecklist' if assign else MOVES[a['action']]
+    dedicated = a['action'] in PACKAGE_MOVES
+    service = 'AssignChecklist' if assign else (PACKAGE_MOVES[a['action']][0] if dedicated else MOVES[a['action']])
     source = checklist if assign else move
     before,inputs = await source(a)
     oid = inputs['trackableObject']['instanceId']
     marker = a['_marker']
     note = r.text(a['comments'],'备注',180)
-    if not re.fullmatch(r'MCP-RES:[0-9a-f]{32}',marker) or service=='BPMoveNonStd' and not note.strip():
+    if not re.fullmatch(r'MCP-RES:[0-9a-f]{32}',marker) or (dedicated or service=='BPMoveNonStd') and not note.strip():
         raise ValueError('标记不符或非标准流转缺少原因。')
     body = dict(inputs,comments=marker+(' '+note if note else ''),printLabels=False)
     schema,schemas = await native_contract(service)
     if (set(schema.get('required',[]))-body.keys()
             or normalize_modeling_payload(service,body,schema,schemas,strict=True)!=body):
         raise ValueError('业务流程请求契约变化。')
+    if dedicated and (set(schema.get('required',[]))!={'trackableObject'}
+            or schema['properties']['changePackageHeader']['$ref']!='#/components/schemas/ChangePackageHeader'):
+        raise ValueError('未核实变更包专用流转契约。')
     fields = [k[0].upper()+k[1:] for k in body if k!='comments']
     fields += ['Employee','EmailGroup','DataCollectionDef']
     if assign:
@@ -190,7 +218,14 @@ async def snapshot(a):
         fields += ['ToStep','WorkflowStack','ToWorkflowStack']
         expected = dict(from_step=a['from_step_id'],to_step=a['to_step_id'],path_id=a['path_id'])
         name = a['package_name']
-    data = await r.guarded_preview(service,body,tuple(dict.fromkeys(fields)),expand='ServiceDetails' if assign else None)
+    expand = 'ServiceDetails' if assign else None
+    if dedicated:
+        fields += ['ChangePackageHeader']
+        expand = 'ChangePackageHeader'
+        expected['member_count'] = len(before['members'])
+    data = await r.guarded_preview(service,body,tuple(dict.fromkeys(fields)),expand=expand)
+    if dedicated and r.ref_id(data['ChangePackageHeader']['ChangePackage'])!=oid:
+        raise ValueError('预检包头与原变更包不符。')
     if (not wire_matches(body,data) or r.ref_id(data['Employee'])!=actor or any(data[k] not in (None,[])
             for k in ('EmailGroup','DataCollectionDef','AdditionalESigReqs','ESigRequirement'))):
         raise ValueError('原生预检数据、责任人、通知或签名不符。')
@@ -202,7 +237,10 @@ async def snapshot(a):
         raise ValueError('原生目标步骤或流程栈不一致。')
     if await source(a)!=(before,inputs):
         raise ValueError('原生预检期间对象或流程配置变化。')
-    return dict(kind=a['kind'],action=a['action'],service=service,name=name,resources=['trackable:'+oid],
+    resources = ['trackable:'+oid]
+    if dedicated:
+        resources.extend('package-object:'+m['ObjectInstanceId'].lower() for m in before['members'])
+    return dict(kind=a['kind'],action=a['action'],service=service,name=name,resources=resources,
                 method='POST',path='/api/'+service,execute_params={'execute':'true'},body=body,
                 before=before,expected=expected,native_preview=dict(employee_id=actor,echo_verified=True))
 
@@ -233,10 +271,25 @@ async def receipt(snap):
             raise ValueError('检查表活动归属、条目或版本变化不匹配。')
     else:
         prev = before['package']
-        after = await package(dict(package_id=oid,package_name=prev['Name'],workflow_id=prev['WorkflowId']))
-        detail = await one('SELECT TOP 2 ChangePackageMoveHistoryId,ParentId,HistoryId,TxnId,StepId,ToStepId,'
+        args = dict(package_id=oid,package_name=prev['Name'],workflow_id=prev['WorkflowId'])
+        dedicated = snap['action'] in PACKAGE_MOVES
+        if dedicated:
+            from tools.package_status import source as status_source
+            state = await status_source(dict(args,kind='package_status',action='close',
+                workflow_revision=before['workflow']['Revision'],step_id=before['destination']['WorkflowStepId']),
+                allow_content=True)
+            after = state['package']
+            if (state['metadata']!=before['metadata'] or state['workflow']!=before['workflow']
+                    or state['step']!=before['destination']
+                    or await package_members(after)!=dict(members=before['members'],models=before['models'])):
+                raise ValueError('包内容、锁、对象版本或流程配置与原计划不符。')
+        else:
+            after = await package(args)
+        detail = await one('SELECT TOP 2 ChangePackageMoveHistoryId,CDOTypeId,ParentId,HistoryId,TxnId,StepId,ToStepId,'
                            f"ToWorkflowId,PathId FROM ChangePackageMoveHistory WHERE ParentId='{mid}'")
         r.identifier(detail['ChangePackageMoveHistoryId'])
+        if dedicated and number(detail['CDOTypeId'])!=PACKAGE_MOVES[snap['action']][1]:
+            raise ValueError('专用移站历史类型不符。')
         dest = before['destination']
         if (detail['ParentId']!=mid or detail['StepId']!=prev['WorkflowStepId']
                 or detail['ToStepId']!=dest['WorkflowStepId'] or detail['ToWorkflowId']!=prev['WorkflowId']

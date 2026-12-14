@@ -21,6 +21,7 @@ from tools import quality_process_changes as changes
 
 # Base_InSite ProcessObjectActionsEnum (8067), StageEnum (7663)
 SERVICES = {
+    'end_collaboration': ('EndCollaboration',8044,512,(25,)),
     'reassign': ('Assignment',7689,16,(20,45)),
     'reorder': ('ReorderProcessObject',8075,2,(20,)),
     'submit_activity': ('CompleteActivity', 8030, 32, (45,)),
@@ -57,7 +58,9 @@ async def chain(activity_id,action=None):
             fields += ','+EXTRA
         if kind=='Activity' and action=='reassign':
             fields += ',AllowReassignment'
-        if kind=='Plan' and action=='reorder':
+        if kind=='Activity' and action=='end_collaboration':
+            fields += ',AssigneeOption'
+        if kind=='Plan' and action in ('reorder','end_collaboration'):
             fields += ',AssigneeId,AssigneeRoleId'
         rows = await q.sql_rows(f"SELECT TOP 2 {fields} FROM {table} WHERE {kind}Id='{key}'",2)
         if len(rows)!=1 or not set(fields.split(','))<=rows[0].keys():
@@ -87,6 +90,13 @@ async def source(a):
     if (iid(model['ProcessModelId'])!=event['ProcessModelId'] or iid(model['ParentId'])!=event['EventId']
             or model['Stage']!=b['process']['Stage'] or model['ChangeCount']!=b['process']['ChangeCount']):
         raise ValueError('任务不属于该事件的当前流程或版本变化。')
+    if a['action']=='end_collaboration':
+        task,plan = b['chain']['Activity'],b['chain']['Plan']
+        if (task['Stage']!=25 or life.iint(task['AssigneeOption'])!=3
+                or iid(task['AssigneeId'])==event['OwnerId'] or iid(task['AssigneeRoleId'])!=event['RoleId']
+                or iid(plan['AssigneeId'])!=event['OwnerId'] or iid(plan['AssigneeRoleId'])!=event['RoleId']):
+            raise ValueError('须为同角色协作中的原活动，父计划责任人须为事件所有者。')
+        b['collaborator'] = await auth.membership(iid(task['AssigneeId']),b['organization'],b['role'])
     if a['action'] in changes.PARAMS:
         await changes.enrich(a,b)
     if a['action'] in COMPLETIONS or a['action']=='reprocess':
@@ -123,7 +133,9 @@ def body_for(a,b,marker):
     if (action=='modify' or type(a['expected_stage']) is not int
             or task['Stage'] not in SERVICES[action][3] or task['Stage']!=a['expected_stage']
             or iid(a['activity_id'])!=iid(task['ActivityId']) or a['activity_name']!=task['ActivityName']
-            or iid(task['AssigneeId'])!=event['OwnerId'] or iid(task['AssigneeRoleId'])!=event['RoleId']
+            or iid(task['AssigneeId'])!=(iid(b['collaborator']['actor']['InstanceID'])
+                if action=='end_collaboration' else event['OwnerId'])
+            or iid(task['AssigneeRoleId'])!=event['RoleId']
             or (policy['smtp_configured'] and policy['entries'])):
         raise ValueError('任务阶段、身份、受派人、角色或通知策略不满足要求。')
     for kind,row in b['chain'].items():
@@ -159,6 +171,8 @@ async def load(a,before,marker,headers):
     select = ('ProcessObject,ProcessObjectDetails,ApprovalSheetDetails,QualityObject,Organization,Comments,AvailableActions,IgnoreProcessModel,Employee,User,'
               'ProcessESignatures,ESigRequirement,AdditionalESigReqs,ESigDetails,QualityESigDetail,'
               'DataCollectionDef,ParametricData,QualityObjectDetail')
+    if a['action']=='end_collaboration':
+        select += ',Collaborator,CollaboratorRole'
     if a['action']=='reassign':
         select += ',CurrentAssignee,CurrentRole'
     if a['action']=='reorder':
@@ -178,6 +192,11 @@ async def load(a,before,marker,headers):
     if a['action'] in COMPLETIONS:
         from tools.quality_activity_details import verify
         verify(a,before,d)
+    if a['action']=='end_collaboration':
+        task = before['chain']['Activity']
+        if (iid(q.identifier(d['Collaborator']))!=iid(task['AssigneeId'])
+                or iid(q.identifier(d['CollaboratorRole']))!=iid(task['AssigneeRoleId'])):
+            raise ValueError('原生协作者或角色不一致。')
     if a['action'] in changes.PARAMS:
         changes.verify(a,before,d)
     actor = iid(q.identifier(d['Employee']))
@@ -221,6 +240,8 @@ async def build(a,marker,execution_binding=None):
         reads = set()
         for k in ('organization','owner','role','priority'):
             reads.update(resources(before[k]['entity'],before[k]))
+        if 'collaborator' in before:
+            reads.update(resources('Employees',before['collaborator']['actor']))
         if 'recipient' in before:
             reads.update(resources('Employees',before['recipient']['actor']))
         if 'code' in before:
@@ -260,6 +281,8 @@ async def inspect(s):
         subtype = f" AND CDOTypeId={COMPLETIONS[s['action']]}"
     target = iid(s['body']['processObject']['instanceId'])
     fields = ',AssigneeId,AssigneeRoleId' if s['action']=='reassign' else ''
+    if s['action']=='end_collaboration':
+        fields = ',FromUserId,FromRoleId,ToUserId,ToRoleId'
     history = await q.sql_rows(f"SELECT TOP 10 HistoryMainlineId,EmployeeId,TxnId,HistoryId{fields} FROM {table} "
         f"WHERE ProcessObjectId='{target}' AND QualityObjectId='{event}'{subtype} ORDER BY TxnId DESC",10)
     current = await chain(key,s['action'])
@@ -270,7 +293,7 @@ async def inspect(s):
 
 
 @mcp.tool
-async def get_quality_process_object_context(action:Literal['reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','modify','route','complete','void'],
+async def get_quality_process_object_context(action:Literal['end_collaboration','reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','modify','route','complete','void'],
         event_name:str,event_id:str,organization_name:str,activity_id:str)->str:
     """核对质量事件流程活动层级、阶段和指定动作权限。modify 仅查询。"""
     a = dict(locals())
@@ -287,7 +310,7 @@ async def get_quality_process_object_context(action:Literal['reassign','reorder'
 
 
 @mcp.tool
-async def prepare_quality_process_object(action:Literal['reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','route','complete','void'],
+async def prepare_quality_process_object(action:Literal['end_collaboration','reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','route','complete','void'],
         event_name:str,event_id:str,organization_name:str,activity_id:str,activity_name:str,
         expected_stage:StrictInt,comments:str,failure_mode:str|None=None,finding:str|None=None,
         disposition_name:str|None=None,assignment_id:str|None=None,event_lot_id:str|None=None,
@@ -295,6 +318,7 @@ async def prepare_quality_process_object(action:Literal['reassign','reorder','su
         new_assignee_name:str|None=None,new_assignee_id:str|None=None,
         activity_plan_id:str|None=None,ordered_activity_ids:list[str]|None=None)->str:
     """准备质量事件叶活动重开、指定、路由至现受派人、完成或作废。传原始阶段与说明。
+    end_collaboration 仅结束质量活动协作，阶段 25，回到待处理，不操作变更包协作。
     reassign 需 new_assignee_name 和 new_assignee_id，保持角色。reorder 以一个原活动定位父计划，
     需 activity_plan_id 和完整目标顺序 ordered_activity_ids，仅同计划 2 至 20 个待处理普通活动。
     submit_activity 正式提交活动，investigate 需 failure_mode、finding，disposition 需 disposition_name、

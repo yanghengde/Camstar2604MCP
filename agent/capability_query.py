@@ -40,7 +40,7 @@ BUSINESS_CAPABILITIES = (
         ('prepare_change_package', '准备创建、更新变更包及维护成员'),
         ('prepare_change_package_status', '准备单个空变更包重开、关闭或作废'),
         ('prepare_change_package_status_batch', '准备批量空变更包重开、关闭或作废'),
-        ('prepare_business_process_move', '准备受限的业务流程移站'),
+        ('prepare_business_process_move', '准备空包或含直接成员变更包的流程移站'),
     )),
     ('设备与维修', (
         ('get_resource_operational_state', '查询设备状态'),

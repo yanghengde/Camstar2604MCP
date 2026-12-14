@@ -112,7 +112,7 @@ AUX = {'Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_a
        'StopTimer':'stop_timer', 'PauseTaskTimer':'pause_task_timer', 'AttachDocument':'attach_document',
        'DetachDocument':'detach_document'}
 PROCESS_OBJECTS = {a.title()+'ProcessObject':a for a in ('open','designate','route','complete','void')}
-PROCESS_OBJECTS.update(Assignment='reassign',ReorderProcessObject='reorder',CompleteActivity='submit_activity',CompleteActivityInvestigation='investigate',
+PROCESS_OBJECTS.update(EndCollaboration='end_collaboration',Assignment='reassign',ReorderProcessObject='reorder',CompleteActivity='submit_activity',CompleteActivityInvestigation='investigate',
                        CompleteActivityDisposition='disposition',ReprocessActivity='reprocess')
 PACKAGE_MAINTENANCE = {'StartChangePkg':'create','UpdateChangePkg':'update','AssignChangePkgContent':'add_batch',
                        'AssignSingleCPContent':'add','DetachSingleCPContent':'detach'}
@@ -130,7 +130,7 @@ PRIMARY = {
     **{g:'prepare_inventory_empty execute_production_station_transition' for g in ('EmptyCarrier','EmptyMaterialContainer')},
     **{g:'prepare_hv_component execute_production_station_transition' for g in ('HVComponentIssue','HVComponentRemove')},
     'AssignChecklist':'prepare_activity_checklist execute_resource_change',
-    **{g:'prepare_business_process_move execute_resource_change' for g in ('BPMoveStd','BPMoveNonStd')},
+    **{g:'prepare_business_process_move execute_resource_change' for g in ('BPMoveStd','BPMoveNonStd','MoveStdChangePkg','MoveNonStdChangePkg')},
     'RecordLogEntry':'prepare_resource_log_entry execute_resource_change',
     'RenameContainers':'prepare_container_batch execute_production_station_transition',
     **{g:'prepare_production_activity execute_production_station_transition' for g in ACTIVITIES},
@@ -158,6 +158,7 @@ NOTES = {
     **{g:'action='+a for g,a in PROCESS_OBJECTS.items()},
     'Transfer':'action=transfer','TransferRework':'action=transfer_rework','InventoryTransfer':'action=inventory_transfer',
     **{g:'action='+a for g,a in JOBS.items()},
+    'MoveStdChangePkg':'action=package_standard','MoveNonStdChangePkg':'action=package_nonstandard',
     'BPMoveStd':'action=standard','BPMoveNonStd':'action=nonstandard',
     'RenameContainers':'action=rename',
     **{g:'action='+a for g,a in ACTIVITIES.items()},

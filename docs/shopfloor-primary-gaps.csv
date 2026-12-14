@@ -17,7 +17,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 其他或需辨明语义,ChangeStatusTxns,POST /api/ChangeStatusTxns,ChangeStatusTxns,/swagger/ChangeStatusTxns/swagger.json
 其他或需辨明语义,CollectDataPoints,POST /api/CollectDataPoints,CollectDataPoints,/swagger/CollectDataPoints/swagger.json
 其他或需辨明语义,CompoundTxn,POST /api/CompoundTxn,CompoundTxn,/swagger/CompoundTxn/swagger.json
-其他或需辨明语义,EndCollaboration,POST /api/EndCollaboration,EndCollaboration,/swagger/EndCollaboration/swagger.json
 其他或需辨明语义,Export,POST /api/Export,Export,/swagger/Export/swagger.json
 其他或需辨明语义,ExportImportController,POST /api/ExportImportController,ExportImportController,/swagger/ExportImportController/swagger.json
 其他或需辨明语义,ExportImportTxns,POST /api/ExportImportTxns,ExportImportTxns,/swagger/ExportImportTxns/swagger.json
@@ -34,8 +33,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 变更管理,ChangeMgtTxn,POST /api/ChangeMgtTxn,ChangeMgtTxn,/swagger/ChangeMgtTxn/swagger.json
 变更管理,ChangeMgtTxns,POST /api/ChangeMgtTxns,ChangeMgtTxns,/swagger/ChangeMgtTxns/swagger.json
 变更管理,DeployChangePkg,POST /api/DeployChangePkg,DeployChangePkg,/swagger/DeployChangePkg/swagger.json
-变更管理,MoveNonStdChangePkg,POST /api/MoveNonStdChangePkg,MoveNonStdChangePkg,/swagger/MoveNonStdChangePkg/swagger.json
-变更管理,MoveStdChangePkg,POST /api/MoveStdChangePkg,MoveStdChangePkg,/swagger/MoveStdChangePkg/swagger.json
 变更管理,PLMApprovePackage,POST /api/PLMApprovePackage,PLMApprovePackage,/swagger/PLMApprovePackage/swagger.json
 变更管理,TrackTargetDeployment,POST /api/TrackTargetDeployment,TrackTargetDeployment,/swagger/TrackTargetDeployment/swagger.json
 审批与权限,ApprovalTxn,POST /api/ApprovalTxn,ApprovalTxn,/swagger/ApprovalTxn/swagger.json

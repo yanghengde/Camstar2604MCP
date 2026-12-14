@@ -519,10 +519,11 @@ async def prepare_change_package_status(action:Literal['reopen','close','void'],
 
 
 @mcp.tool
-async def prepare_business_process_move(action:Literal['standard','nonstandard'],package_name:str,package_id:str,
+async def prepare_business_process_move(action:Literal['standard','nonstandard','package_standard','package_nonstandard'],package_name:str,package_id:str,
         workflow_id:str,workflow_revision:str,from_step_id:str,to_step_id:str,path_id:str,comments:str='')->str:
-    """准备当前责任人名下空变更包在同一业务流程内向相邻步骤流转。仅无审批、锁、业务规则及部署关联的同状态步骤。
-    standard 使用默认路径，nonstandard 必须指定其他已配置的相邻路径并注明原因。确认后 execute_resource_change，再 reconcile_resource_change。"""
+    """准备当前责任人名下变更包在同一业务流程内向相邻步骤流转。仅无审批、锁、业务规则及部署关联的同状态步骤。
+    空包用 standard 或 nonstandard。有直接成员的打开包用 package_standard 或 package_nonstandard 并注明原因。
+    标准流转使用默认路径，非标准须指定其他已配置的相邻路径并注明原因。确认后 execute_resource_change，再 reconcile_resource_change。"""
     return await prepare(dict(kind='business_move',**locals()))
 
 
