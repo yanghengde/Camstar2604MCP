@@ -37,17 +37,14 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 变更管理,AssignSingleCPContent,POST /api/AssignSingleCPContent,AssignSingleCPContent,/swagger/AssignSingleCPContent/swagger.json
 变更管理,ChangeMgtTxn,POST /api/ChangeMgtTxn,ChangeMgtTxn,/swagger/ChangeMgtTxn/swagger.json
 变更管理,ChangeMgtTxns,POST /api/ChangeMgtTxns,ChangeMgtTxns,/swagger/ChangeMgtTxns/swagger.json
-变更管理,CloseCPStatuses,POST /api/CloseCPStatuses,CloseCPStatuses,/swagger/CloseCPStatuses/swagger.json
 变更管理,DeployChangePkg,POST /api/DeployChangePkg,DeployChangePkg,/swagger/DeployChangePkg/swagger.json
 变更管理,DetachSingleCPContent,POST /api/DetachSingleCPContent,DetachSingleCPContent,/swagger/DetachSingleCPContent/swagger.json
 变更管理,MoveNonStdChangePkg,POST /api/MoveNonStdChangePkg,MoveNonStdChangePkg,/swagger/MoveNonStdChangePkg/swagger.json
 变更管理,MoveStdChangePkg,POST /api/MoveStdChangePkg,MoveStdChangePkg,/swagger/MoveStdChangePkg/swagger.json
-变更管理,OpenCPStatuses,POST /api/OpenCPStatuses,OpenCPStatuses,/swagger/OpenCPStatuses/swagger.json
 变更管理,PLMApprovePackage,POST /api/PLMApprovePackage,PLMApprovePackage,/swagger/PLMApprovePackage/swagger.json
 变更管理,StartChangePkg,POST /api/StartChangePkg,StartChangePkg,/swagger/StartChangePkg/swagger.json
 变更管理,TrackTargetDeployment,POST /api/TrackTargetDeployment,TrackTargetDeployment,/swagger/TrackTargetDeployment/swagger.json
 变更管理,UpdateChangePkg,POST /api/UpdateChangePkg,UpdateChangePkg,/swagger/UpdateChangePkg/swagger.json
-变更管理,VoidCPStatuses,POST /api/VoidCPStatuses,VoidCPStatuses,/swagger/VoidCPStatuses/swagger.json
 审批与权限,ApprovalTxn,POST /api/ApprovalTxn,ApprovalTxn,/swagger/ApprovalTxn/swagger.json
 审批与权限,AssignPermissions,POST /api/AssignPermissions,AssignPermissions,/swagger/AssignPermissions/swagger.json
 审批与权限,CancelApproval,POST /api/CancelApproval,CancelApproval,/swagger/CancelApproval/swagger.json

@@ -106,7 +106,7 @@ WRITE_TERMS = re.compile(r"保存草稿|补齐|补充资料|正式提交|提交�
 ROUTING_SECTIONS = [
     (('container',), '单元、组、物料容器开工用 prepare_container_start_extension，物料仅指定计划量。主次数量序列化用 prepare_container_serialization 指定 variant，分切用 prepare_container_slitting。展示全部名称、层级、工单、产品及数量，经确认 execute_production_station_transition，verify_production_transaction 逐项核实，禁止重发。'),
     (('container',), '生产活动先 get_production_activity，再按当前活动状态和步骤ID用 prepare_production_activity。结束加工与完成活动是两个动作。next 仅从已完成进入下一节点，set_pending 仅从未设置转待开始。批量改名用 prepare_container_batch 的 rename，new_names 明确原名到新名映射。'),
-    (('resource',), '流程 Activity 首次分配检查表用 prepare_activity_checklist。空变更包业务流程相邻移站用 prepare_business_process_move。单个空变更包原地重开、关闭或作废用 prepare_change_package_status，必须核对原流程及步骤，明确原因，作废后本入口不能重开。确认后 execute_resource_change，再 reconcile_resource_change。不能代替生产容器移站或质量事件挂接检查表。'),
+    (('resource',), '流程 Activity 首次分配检查表用 prepare_activity_checklist。空变更包业务流程相邻移站用 prepare_business_process_move。批量空变更包状态用 prepare_change_package_status_batch，整批只提交一次，部分结果未知禁止补交。单个空变更包原地重开、关闭或作废用 prepare_change_package_status，必须核对原流程及步骤，明确原因，作废后本入口不能重开。确认后 execute_resource_change，再 reconcile_resource_change。不能代替生产容器移站或质量事件挂接检查表。'),
     (('resource',), '向设备操作日志登记原文用 prepare_resource_log_entry。核对日志归属和正文后确认，execute_resource_change 提交一次，reconcile_resource_change 核实。'),
     (('container',), '批量冻结、解冻、关闭、重开、发运、非标准移站用 prepare_container_batch，展示完整成员名称、ID及原因、发运目的地或目的步骤。确认后 execute_production_station_transition 单次提交，verify_production_transaction 逐项核实，部分未知禁止重发。'),
     (('container',), '跨工厂或位置转移用 prepare_container_relocation，返工和库存转移明确独立动作。已有容器序列化用 prepare_container_serialization。单个带主配方的生产批次用 prepare_batch_start，多个普通容器仍走原 Start 流程。展示完整名称、数量、目标和计划，确认后 execute_production_station_transition，按原计划 verify_production_transaction，未知禁止重放。'),

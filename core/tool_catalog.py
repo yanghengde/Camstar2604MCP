@@ -23,6 +23,7 @@ TOOL_POLICIES = {
     'prepare_container_slitting': ToolPolicy('container'),
     'prepare_activity_checklist': ToolPolicy('resource'),
     'prepare_change_package_status': ToolPolicy('resource'),
+    'prepare_change_package_status_batch': ToolPolicy('resource'),
     'prepare_business_process_move': ToolPolicy('resource'),
     'prepare_resource_log_entry': ToolPolicy('resource'),
     'get_production_activity': ToolPolicy('container'),

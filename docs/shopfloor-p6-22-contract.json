@@ -1,0 +1,239 @@
+{
+  "OpenCPStatuses": {
+    "OpenCPStatuses": {
+      "required": [
+        "changePackages"
+      ],
+      "type": "object",
+      "properties": {
+        "changePackages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "description": "CdoId: 8722; FieldId: 25494; Workspace: csi; Flags: Required; Annotations: Trackable Object; OriginalType: ChangePackage"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 1110; FieldId: 15704; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "printLabels": {
+          "type": "boolean",
+          "description": "CdoId: 1110; FieldId: 10935; Workspace: csi; Flags: None; Annotations: Generic Boolean",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "OpenCPStatus": {
+      "required": [
+        "changePackage"
+      ],
+      "type": "object",
+      "properties": {
+        "changePackage": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 8478; FieldId: 23014; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "status": {
+          "type": "integer",
+          "description": "CdoId: 8735; FieldId: 25594; Workspace: csi; Flags: None; Annotations: Package Status",
+          "format": "int32",
+          "nullable": true
+        },
+        "printLabels": {
+          "type": "boolean",
+          "description": "CdoId: 1110; FieldId: 10935; Workspace: csi; Flags: None; Annotations: Generic Boolean",
+          "nullable": true
+        },
+        "lockInstances": {
+          "type": "boolean",
+          "description": "CdoId: 8735; FieldId: 25598; Workspace: csi; Flags: None; Annotations: Generic Boolean",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "CloseCPStatuses": {
+    "CloseCPStatuses": {
+      "required": [
+        "changePackages"
+      ],
+      "type": "object",
+      "properties": {
+        "changePackages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "description": "CdoId: 8722; FieldId: 25494; Workspace: csi; Flags: Required; Annotations: Trackable Object; OriginalType: ChangePackage"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 1110; FieldId: 15704; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "printLabels": {
+          "type": "boolean",
+          "description": "CdoId: 1110; FieldId: 10935; Workspace: csi; Flags: None; Annotations: Generic Boolean",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "CloseCPStatus": {
+      "required": [
+        "changePackage"
+      ],
+      "type": "object",
+      "properties": {
+        "changePackage": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 8478; FieldId: 23014; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "status": {
+          "type": "integer",
+          "description": "CdoId: 8709; FieldId: 25444; Workspace: csi; Flags: None; Annotations: Package Status",
+          "format": "int32",
+          "nullable": true
+        },
+        "printLabels": {
+          "type": "boolean",
+          "description": "CdoId: 1110; FieldId: 10935; Workspace: csi; Flags: None; Annotations: Generic Boolean",
+          "nullable": true
+        },
+        "lockInstances": {
+          "type": "boolean",
+          "description": "CdoId: 8707; FieldId: 25597; Workspace: csi; Flags: None; Annotations: Generic Boolean",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "VoidCPStatuses": {
+    "VoidCPStatuses": {
+      "required": [
+        "changePackages"
+      ],
+      "type": "object",
+      "properties": {
+        "changePackages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "description": "CdoId: 8722; FieldId: 25494; Workspace: csi; Flags: Required; Annotations: Trackable Object; OriginalType: ChangePackage"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 1110; FieldId: 15704; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "printLabels": {
+          "type": "boolean",
+          "description": "CdoId: 1110; FieldId: 10935; Workspace: csi; Flags: None; Annotations: Generic Boolean",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "VoidCPStatus": {
+      "required": [
+        "changePackage"
+      ],
+      "type": "object",
+      "properties": {
+        "changePackage": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 8478; FieldId: 23014; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "status": {
+          "type": "integer",
+          "description": "CdoId: 8710; FieldId: 25445; Workspace: csi; Flags: None; Annotations: Package Status",
+          "format": "int32",
+          "nullable": true
+        },
+        "printLabels": {
+          "type": "boolean",
+          "description": "CdoId: 1110; FieldId: 10935; Workspace: csi; Flags: None; Annotations: Generic Boolean",
+          "nullable": true
+        },
+        "lockInstances": {
+          "type": "boolean",
+          "description": "CdoId: 8707; FieldId: 25597; Workspace: csi; Flags: None; Annotations: Generic Boolean",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

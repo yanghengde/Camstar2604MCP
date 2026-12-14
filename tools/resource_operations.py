@@ -6,7 +6,7 @@ import re
 import uuid
 from decimal import Decimal
 from typing import Annotated, Literal
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from tools import mcp
 from tools import resource_execution as plans
@@ -337,6 +337,9 @@ def verify_collection_echo(body, data, extra):
 
 
 async def build(args):
+    if args['kind']=='package_status_batch':
+        from tools.package_status_batch import snapshot
+        return await snapshot(args)
     if args['kind']=='package_status':
         from tools.package_status import snapshot
         return await snapshot(args)
@@ -446,6 +449,27 @@ async def prepare_activity_checklist(activity_name:str,activity_id:str,parent_id
     """为已路由给当前员工的流程 Activity 首次分配固定版本检查表，最多20条。不填答、不覆盖，不用于容器活动或 Event。
     确认后 execute_resource_change，随后 reconcile_resource_change。"""
     return await prepare(dict(kind='activity_checklist',action='assign',**locals()))
+
+
+class ChangePackageMember(BaseModel):
+    model_config = ConfigDict(extra='forbid',strict=True)
+    package_name: str
+    package_id: str
+
+
+@mcp.tool
+async def prepare_change_package_status_batch(action:Literal['reopen','close','void'],
+        packages:Annotated[list[ChangePackageMember],Field(min_length=2,max_length=10)],
+        workflow_id:str,workflow_revision:str,step_id:str,comments:str)->str:
+    """批量重开、关闭或作废 2 至 10 个同责任人、同流程版本和步骤的空变更包。每项须有原包名和 ID。
+    核对原因和全体成员后 execute_resource_change 原生整批提交一次，reconcile_resource_change 逐包核实。
+    作废后不可通过本入口重开。部分未知时禁止重发、拆分或补交。"""
+    args = dict(kind='package_status_batch',**locals())
+    try:
+        args['packages'] = [ChangePackageMember.model_validate(item).model_dump() for item in packages]
+    except (TypeError,ValueError):
+        return encode(dict(submitted=False,error='请仅提供成员原始包名和 ID。'))
+    return await prepare(args)
 
 
 @mcp.tool
@@ -678,6 +702,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 
 
 async def verify(snap,outcome):
+    if snap['kind']=='package_status_batch':
+        from tools.package_status_batch import receipt
+        return await receipt(snap)
     if snap['kind']=='package_status':
         from tools.package_status import receipt
         return await receipt(snap)

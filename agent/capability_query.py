@@ -37,6 +37,7 @@ BUSINESS_CAPABILITIES = (
         ('prepare_production_activity', '准备生产活动执行和下一步流转'),
         ('prepare_activity_checklist', '为流程活动分配检查表'),
         ('prepare_change_package_status', '准备单个空变更包重开、关闭或作废'),
+        ('prepare_change_package_status_batch', '准备批量空变更包重开、关闭或作废'),
         ('prepare_business_process_move', '准备受限的业务流程移站'),
     )),
     ('设备与维修', (

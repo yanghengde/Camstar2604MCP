@@ -81,6 +81,8 @@ def save(snap, args):
 def confirmation_summary(plan_id, plan_digest):
     with db_connect() as db: row = load(db,plan_id)
     snap=checked(row,plan_digest)['snapshot']; ready(row)
+    if snap['kind']=='package_status_batch':
+        return '逐包确认状态和共同原因。整批提交一次，作废后不可重开。部分未知禁止补交。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='package_status':
         return '确认单个空变更包状态及原因。作废后本工具不能重开，未知结果禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind'] in ('business_move','activity_checklist'):
@@ -104,7 +106,7 @@ async def get_resource_change_plan(plan_id: str, include_details: bool=False) ->
 
 @mcp.tool
 async def execute_resource_change(plan_id: str, plan_digest: str) -> str:
-    """确认后单次执行业务流程移站、流程活动检查表、资源主数据、激活、设置、吞吐、采集、保养完成、整类维护启停、HV 上料、维修、备件申请或零件生命周期计划。重读设备及依赖，比对摘要后发送一次，结果由 reconcile_resource_change 核实。"""
+    """确认后单次执行单包或批量变更包状态维护、业务流程移站、流程活动检查表、资源主数据、激活、设置、吞吐、采集、保养完成、整类维护启停、HV 上料、维修、备件申请或零件生命周期计划。重读设备及依赖，比对摘要后发送一次，结果由 reconcile_resource_change 核实。"""
     try:
         from tools.resource_operations import build
         from tools.collection_submission import PLAN_DB as collection_db
