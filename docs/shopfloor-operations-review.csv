@@ -371,9 +371,9 @@ CompoundTxn,普通事件,POST /api/CompoundTxn/PerformEvent,未发现封装,,,Co
 CompoundTxn,候选值,POST /api/CompoundTxn/RequestSelectionValues,未发现封装,,,CompoundTxn,/api/CompoundTxn/RequestSelectionValues,05a6006e74f8c16a56f0715974a0ec5e4c489e268ddbd416f81b08f629efec86
 CompoundTxn,带键高级事件,POST /api/CompoundTxn/{key}/AdvancedPerformEvent,未发现封装,,,CompoundTxnAdvancedPerformEventModel,/api/CompoundTxn({key})/AdvancedPerformEvent /api/CompoundTxn/{key}/AdvancedPerformEvent,05a6006e74f8c16a56f0715974a0ec5e4c489e268ddbd416f81b08f629efec86
 CompoundTxn,带键更新,PUT /api/CompoundTxn/{key},未发现封装,,,CompoundTxn,/api/CompoundTxn({key}) /api/CompoundTxn/{key},05a6006e74f8c16a56f0715974a0ec5e4c489e268ddbd416f81b08f629efec86
-ContainerAttrMaint,主事务,POST /api/ContainerAttrMaint,未发现封装,,,ContainerAttrMaint,/api/ContainerAttrMaint,244606d15b86a5799e5f777899c282a1c65e26729eddadc0e1e60a683bc60fbe
+ContainerAttrMaint,主事务,POST /api/ContainerAttrMaint,主事务已接入,prepare_container_auxiliary_action execute_production_station_transition,action=update_attribute,ContainerAttrMaint,/api/ContainerAttrMaint,244606d15b86a5799e5f777899c282a1c65e26729eddadc0e1e60a683bc60fbe
 ContainerAttrMaint,高级事件,POST /api/ContainerAttrMaint/AdvancedPerformEvent,未发现封装,,,ContainerAttrMaintAdvancedPerformEventModel,/api/ContainerAttrMaint/AdvancedPerformEvent,244606d15b86a5799e5f777899c282a1c65e26729eddadc0e1e60a683bc60fbe
-ContainerAttrMaint,普通事件,POST /api/ContainerAttrMaint/PerformEvent,未发现封装,,,ContainerAttrMaintShopfloorPerformEventModel,/api/ContainerAttrMaint/PerformEvent,244606d15b86a5799e5f777899c282a1c65e26729eddadc0e1e60a683bc60fbe
+ContainerAttrMaint,普通事件,POST /api/ContainerAttrMaint/PerformEvent,限定调用,prepare_container_auxiliary_action,"GetAttributes, action=update_attribute",ContainerAttrMaintShopfloorPerformEventModel,/api/ContainerAttrMaint/PerformEvent,244606d15b86a5799e5f777899c282a1c65e26729eddadc0e1e60a683bc60fbe
 ContainerAttrMaint,候选值,POST /api/ContainerAttrMaint/RequestSelectionValues,未发现封装,,,ContainerAttrMaint,/api/ContainerAttrMaint/RequestSelectionValues,244606d15b86a5799e5f777899c282a1c65e26729eddadc0e1e60a683bc60fbe
 ContainerAttrMaint,带键高级事件,POST /api/ContainerAttrMaint/{key}/AdvancedPerformEvent,未发现封装,,,ContainerAttrMaintAdvancedPerformEventModel,/api/ContainerAttrMaint({key})/AdvancedPerformEvent /api/ContainerAttrMaint/{key}/AdvancedPerformEvent,244606d15b86a5799e5f777899c282a1c65e26729eddadc0e1e60a683bc60fbe
 ContainerAttrMaint,带键更新,PUT /api/ContainerAttrMaint/{key},未发现封装,,,ContainerAttrMaint,/api/ContainerAttrMaint({key}) /api/ContainerAttrMaint/{key},244606d15b86a5799e5f777899c282a1c65e26729eddadc0e1e60a683bc60fbe
@@ -389,7 +389,7 @@ ContainerMaint,普通事件,POST /api/ContainerMaint/PerformEvent,未发现封�
 ContainerMaint,候选值,POST /api/ContainerMaint/RequestSelectionValues,未发现封装,,,ContainerMaint,/api/ContainerMaint/RequestSelectionValues,09037e4898be4dd35aa29ae15d372597ab39d23bb31046a6c06219c580e95686
 ContainerMaint,带键高级事件,POST /api/ContainerMaint/{key}/AdvancedPerformEvent,未发现封装,,,ContainerMaintAdvancedPerformEventModel,/api/ContainerMaint({key})/AdvancedPerformEvent /api/ContainerMaint/{key}/AdvancedPerformEvent,09037e4898be4dd35aa29ae15d372597ab39d23bb31046a6c06219c580e95686
 ContainerMaint,带键更新,PUT /api/ContainerMaint/{key},未发现封装,,,ContainerMaint,/api/ContainerMaint({key}) /api/ContainerMaint/{key},09037e4898be4dd35aa29ae15d372597ab39d23bb31046a6c06219c580e95686
-ContainerRename,主事务,POST /api/ContainerRename,未发现封装,,,ContainerRename,/api/ContainerRename,9e08f4891520d6e66d9ed9354f9ac2b28af30680a4695ae73be3dc0392110198
+ContainerRename,主事务,POST /api/ContainerRename,主事务已接入,prepare_container_auxiliary_action execute_production_station_transition,action=rename,ContainerRename,/api/ContainerRename,9e08f4891520d6e66d9ed9354f9ac2b28af30680a4695ae73be3dc0392110198
 ContainerRename,高级事件,POST /api/ContainerRename/AdvancedPerformEvent,未发现封装,,,ContainerRenameAdvancedPerformEventModel,/api/ContainerRename/AdvancedPerformEvent,9e08f4891520d6e66d9ed9354f9ac2b28af30680a4695ae73be3dc0392110198
 ContainerRename,普通事件,POST /api/ContainerRename/PerformEvent,未发现封装,,,ContainerRenameShopfloorPerformEventModel,/api/ContainerRename/PerformEvent,9e08f4891520d6e66d9ed9354f9ac2b28af30680a4695ae73be3dc0392110198
 ContainerRename,候选值,POST /api/ContainerRename/RequestSelectionValues,未发现封装,,,ContainerRename,/api/ContainerRename/RequestSelectionValues,9e08f4891520d6e66d9ed9354f9ac2b28af30680a4695ae73be3dc0392110198
@@ -918,7 +918,7 @@ NCRUpdate,普通事件,POST /api/NCRUpdate/PerformEvent,限定调用,get_nonconf
 NCRUpdate,候选值,POST /api/NCRUpdate/RequestSelectionValues,未发现封装,,,NCRUpdate,/api/NCRUpdate/RequestSelectionValues,8ccba2a006cbc8508c22fb49ee6997bc5ed0677335a516242d077d426436a348
 NCRUpdate,带键高级事件,POST /api/NCRUpdate/{key}/AdvancedPerformEvent,未发现封装,,,NCRUpdateAdvancedPerformEventModel,/api/NCRUpdate({key})/AdvancedPerformEvent /api/NCRUpdate/{key}/AdvancedPerformEvent,8ccba2a006cbc8508c22fb49ee6997bc5ed0677335a516242d077d426436a348
 NCRUpdate,带键更新,PUT /api/NCRUpdate/{key},未发现封装,,,NCRUpdate,/api/NCRUpdate({key}) /api/NCRUpdate/{key},8ccba2a006cbc8508c22fb49ee6997bc5ed0677335a516242d077d426436a348
-Open,主事务,POST /api/Open,未发现封装,,,Open,/api/Open,1540ad009c7fcde62cf9aaade4be437e36e7589b0a2ee7dd9557269229006e64
+Open,主事务,POST /api/Open,主事务已接入,prepare_container_auxiliary_action execute_production_station_transition,action=reopen,Open,/api/Open,1540ad009c7fcde62cf9aaade4be437e36e7589b0a2ee7dd9557269229006e64
 Open,高级事件,POST /api/Open/AdvancedPerformEvent,未发现封装,,,OpenAdvancedPerformEventModel,/api/Open/AdvancedPerformEvent,1540ad009c7fcde62cf9aaade4be437e36e7589b0a2ee7dd9557269229006e64
 Open,普通事件,POST /api/Open/PerformEvent,未发现封装,,,OpenShopfloorPerformEventModel,/api/Open/PerformEvent,1540ad009c7fcde62cf9aaade4be437e36e7589b0a2ee7dd9557269229006e64
 Open,候选值,POST /api/Open/RequestSelectionValues,未发现封装,,,Open,/api/Open/RequestSelectionValues,1540ad009c7fcde62cf9aaade4be437e36e7589b0a2ee7dd9557269229006e64

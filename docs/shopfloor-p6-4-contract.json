@@ -1,0 +1,770 @@
+{
+  "Open": {
+    "sha256": "1540ad009c7fcde62cf9aaade4be437e36e7589b0a2ee7dd9557269229006e64",
+    "root_fields": [
+      "aceMessage",
+      "aceStatus",
+      "actionDetails",
+      "actionSource",
+      "activitySelectionPageAllowed",
+      "activityWorkflowAllowed",
+      "activityWorkflowValidation",
+      "additionalESigReqs",
+      "alertMsgList",
+      "alertMsgListDelimiter",
+      "calledByTransactionTask",
+      "carrier",
+      "changeStatusReason",
+      "comments",
+      "completionMsg",
+      "computationDetail",
+      "container",
+      "currentActivity",
+      "currentActivityName",
+      "currentContainerStatus",
+      "currentDay",
+      "currentMonth",
+      "currentSpec",
+      "currentWeekOfYear",
+      "currentYear",
+      "dataCollectionDef",
+      "dataCollectionDefs",
+      "dispatchItem",
+      "dispatchRule",
+      "displayName",
+      "eSigDetails",
+      "eSigProcessTimerDetails",
+      "eSigRequirement",
+      "effectivityDate",
+      "emailGroup",
+      "employee",
+      "enableRPT",
+      "enforceDispatch",
+      "factory",
+      "hasDPCollection",
+      "hasDataCollection",
+      "hasUserDataCollection",
+      "includeChildren",
+      "instanceID",
+      "isConfirmation",
+      "isExternalAppTxnExecution",
+      "isRemoteService",
+      "labelSummaries",
+      "liveRelayInfo",
+      "mfgCalendar",
+      "mfgOrder",
+      "mfgProcessOverrides",
+      "operation",
+      "parametricData",
+      "parametricDataControl",
+      "parametricDataDefType",
+      "password",
+      "printLabels",
+      "printQueue",
+      "printingResult",
+      "processActiveMfgOrder",
+      "processEProcedures",
+      "processESignatures",
+      "processMaintMgmt",
+      "processMasterRecipe",
+      "processNCRs",
+      "processResourceStatusModel",
+      "processTimerHistoryDetail",
+      "processTrainingReqs",
+      "remainingProcessTime",
+      "resourceLastRouteStep",
+      "rptReset",
+      "sampleQty",
+      "samplingPlan",
+      "samplingPlanDetails",
+      "serverName",
+      "smartBarcode",
+      "smartScanParseError",
+      "smartScanParseResults",
+      "smartScanRule",
+      "specFilter",
+      "ss_SPCRecipe",
+      "status",
+      "strSplitResult",
+      "taskContainer",
+      "taskTime",
+      "trainingRequirements",
+      "txnDate",
+      "txnDateGMT",
+      "txnParentServiceName",
+      "txnServiceSequence",
+      "updateThruputOnChildRes",
+      "useDispatch",
+      "useMfgNCR",
+      "useQueue",
+      "user",
+      "webPart",
+      "wipMsgMgr",
+      "workCenter"
+    ],
+    "schemas": {
+      "Open": {
+        "type": "object",
+        "required": [
+          "container"
+        ],
+        "properties": {
+          "comments": {
+            "type": "string",
+            "nullable": true
+          },
+          "changeStatusReason": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "container": {
+            "$ref": "#/components/schemas/ContainerRef"
+          },
+          "includeChildren": {
+            "type": "boolean",
+            "nullable": true
+          }
+        }
+      },
+      "ContainerRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "NamedSubentityRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "parent": {
+            "$ref": "#/components/schemas/BaseObjectRef"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "NamedObjectRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "BaseObjectRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "ContainerRename": {
+    "sha256": "9e08f4891520d6e66d9ed9354f9ac2b28af30680a4695ae73be3dc0392110198",
+    "root_fields": [
+      "aceMessage",
+      "aceStatus",
+      "actionDetails",
+      "actionSource",
+      "activitySelectionPageAllowed",
+      "activityWorkflowAllowed",
+      "activityWorkflowValidation",
+      "additionalESigReqs",
+      "alertMsgList",
+      "alertMsgListDelimiter",
+      "calledByTransactionTask",
+      "carrier",
+      "childProcessingMode",
+      "comments",
+      "completionMsg",
+      "computationDetail",
+      "container",
+      "currentActivity",
+      "currentActivityName",
+      "currentContainerStatus",
+      "currentDay",
+      "currentMonth",
+      "currentSpec",
+      "currentWeekOfYear",
+      "currentYear",
+      "dataCollectionDef",
+      "dataCollectionDefs",
+      "dispatchItem",
+      "dispatchRule",
+      "displayName",
+      "eSigDetails",
+      "eSigProcessTimerDetails",
+      "eSigRequirement",
+      "effectivityDate",
+      "emailGroup",
+      "employee",
+      "enableRPT",
+      "enforceDispatch",
+      "factory",
+      "hasDPCollection",
+      "hasDataCollection",
+      "hasUserDataCollection",
+      "instanceID",
+      "isConfirmation",
+      "isExternalAppTxnExecution",
+      "isRemoteService",
+      "labelSummaries",
+      "liveRelayInfo",
+      "mfgCalendar",
+      "mfgOrder",
+      "mfgProcessOverrides",
+      "operation",
+      "parametricData",
+      "parametricDataControl",
+      "parametricDataDefType",
+      "password",
+      "printLabels",
+      "printQueue",
+      "printingResult",
+      "processActiveMfgOrder",
+      "processEProcedures",
+      "processESignatures",
+      "processMaintMgmt",
+      "processMasterRecipe",
+      "processNCRs",
+      "processResourceStatusModel",
+      "processTimerHistoryDetail",
+      "processTrainingReqs",
+      "recordDetailPostHistory",
+      "recordDetailPreHistory",
+      "remainingProcessTime",
+      "resourceLastRouteStep",
+      "rptReset",
+      "sampleQty",
+      "samplingPlan",
+      "samplingPlanDetails",
+      "serverName",
+      "serviceDetail",
+      "smartBarcode",
+      "smartScanParseError",
+      "smartScanParseResults",
+      "smartScanRule",
+      "specFilter",
+      "ss_SPCRecipe",
+      "strSplitResult",
+      "taskContainer",
+      "taskTime",
+      "trainingRequirements",
+      "txnDate",
+      "txnDateGMT",
+      "txnParentServiceName",
+      "txnServiceSequence",
+      "updateThruputOnChildRes",
+      "useDispatch",
+      "useMfgNCR",
+      "useQueue",
+      "user",
+      "webPart",
+      "wipMsgMgr",
+      "workCenter"
+    ],
+    "schemas": {
+      "ContainerRename": {
+        "type": "object",
+        "required": [
+          "container"
+        ],
+        "properties": {
+          "comments": {
+            "type": "string",
+            "nullable": true
+          },
+          "container": {
+            "$ref": "#/components/schemas/ContainerRef"
+          },
+          "serviceDetail": {
+            "$ref": "#/components/schemas/ContainerRenameDetail"
+          }
+        }
+      },
+      "ContainerRenameDetail": {
+        "type": "object",
+        "required": [
+          "newName"
+        ],
+        "properties": {
+          "container": {
+            "$ref": "#/components/schemas/ContainerRef"
+          },
+          "newName": {
+            "type": "string"
+          }
+        }
+      },
+      "ContainerRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "NamedSubentityRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "parent": {
+            "$ref": "#/components/schemas/BaseObjectRef"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "NamedObjectRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "BaseObjectRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "ContainerAttrMaint": {
+    "sha256": "244606d15b86a5799e5f777899c282a1c65e26729eddadc0e1e60a683bc60fbe",
+    "root_fields": [
+      "aceMessage",
+      "aceStatus",
+      "actionDetails",
+      "actionSource",
+      "activitySelectionPageAllowed",
+      "activityWorkflowAllowed",
+      "activityWorkflowValidation",
+      "additionalESigReqs",
+      "alertMsgList",
+      "alertMsgListDelimiter",
+      "calledByTransactionTask",
+      "carrier",
+      "comments",
+      "completionMsg",
+      "computationDetail",
+      "container",
+      "currentActivity",
+      "currentActivityName",
+      "currentContainerStatus",
+      "currentDay",
+      "currentMonth",
+      "currentSpec",
+      "currentWeekOfYear",
+      "currentYear",
+      "dataCollectionDef",
+      "dataCollectionDefs",
+      "dispatchItem",
+      "dispatchRule",
+      "displayName",
+      "eSigDetails",
+      "eSigProcessTimerDetails",
+      "eSigRequirement",
+      "effectivityDate",
+      "emailGroup",
+      "employee",
+      "enableRPT",
+      "enforceDispatch",
+      "factory",
+      "hasDPCollection",
+      "hasDataCollection",
+      "hasUserDataCollection",
+      "instanceID",
+      "isConfirmation",
+      "isExternalAppTxnExecution",
+      "isRemoteService",
+      "labelSummaries",
+      "liveRelayInfo",
+      "mfgCalendar",
+      "mfgOrder",
+      "mfgProcessOverrides",
+      "operation",
+      "parametricData",
+      "parametricDataControl",
+      "parametricDataDefType",
+      "password",
+      "printLabels",
+      "printQueue",
+      "printingResult",
+      "processActiveMfgOrder",
+      "processEProcedures",
+      "processESignatures",
+      "processMaintMgmt",
+      "processMasterRecipe",
+      "processNCRs",
+      "processResourceStatusModel",
+      "processTimerHistoryDetail",
+      "processTrainingReqs",
+      "remainingProcessTime",
+      "resourceLastRouteStep",
+      "rptReset",
+      "sampleQty",
+      "samplingPlan",
+      "samplingPlanDetails",
+      "serverName",
+      "serviceDetails",
+      "smartBarcode",
+      "smartScanParseError",
+      "smartScanParseResults",
+      "smartScanRule",
+      "specFilter",
+      "ss_SPCRecipe",
+      "strSplitResult",
+      "taskContainer",
+      "taskTime",
+      "trainingRequirements",
+      "txnDate",
+      "txnDateGMT",
+      "txnParentServiceName",
+      "txnServiceSequence",
+      "updateThruputOnChildRes",
+      "useDispatch",
+      "useMfgNCR",
+      "useQueue",
+      "user",
+      "webPart",
+      "wipMsgMgr",
+      "workCenter"
+    ],
+    "schemas": {
+      "ContainerAttrMaint": {
+        "type": "object",
+        "required": [
+          "container"
+        ],
+        "properties": {
+          "comments": {
+            "type": "string",
+            "nullable": true
+          },
+          "container": {
+            "$ref": "#/components/schemas/ContainerRef"
+          },
+          "serviceDetails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContainerAttrDetail"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "ContainerAttrDetail": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "parent": {
+            "$ref": "#/components/schemas/BaseObjectRef"
+          },
+          "attribute": {
+            "$ref": "#/components/schemas/NamedSubentityRef"
+          },
+          "attributeValue": {
+            "type": "string",
+            "nullable": true
+          },
+          "attributeValue_Before": {
+            "type": "string",
+            "nullable": true
+          },
+          "dataType": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "isExpression": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ContainerRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "NamedSubentityRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "parent": {
+            "$ref": "#/components/schemas/BaseObjectRef"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "NamedObjectRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "BaseObjectRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    },
+    "GetAttributes": true
+  },
+  "ChgContainerAttribute": {
+    "sha256": "a012598ff494d1ae4031dc896e5caa54173bafa3cc8582c37a8c68bb10e2d5cd",
+    "root_fields": [
+      "aceMessage",
+      "aceStatus",
+      "actionDetails",
+      "actionSource",
+      "activitySelectionPageAllowed",
+      "activityWorkflowAllowed",
+      "activityWorkflowValidation",
+      "additionalESigReqs",
+      "alertMsgList",
+      "alertMsgListDelimiter",
+      "calledByTransactionTask",
+      "carrier",
+      "childProcessingMode",
+      "comments",
+      "completionMsg",
+      "computationDetail",
+      "container",
+      "currentActivity",
+      "currentActivityName",
+      "currentContainerStatus",
+      "currentDay",
+      "currentMonth",
+      "currentSpec",
+      "currentWeekOfYear",
+      "currentYear",
+      "dataCollectionDef",
+      "dataCollectionDefs",
+      "dispatchItem",
+      "dispatchRule",
+      "displayName",
+      "eSigDetails",
+      "eSigProcessTimerDetails",
+      "eSigRequirement",
+      "effectivityDate",
+      "emailGroup",
+      "employee",
+      "enableRPT",
+      "enforceDispatch",
+      "factory",
+      "hasDPCollection",
+      "hasDataCollection",
+      "hasUserDataCollection",
+      "instanceID",
+      "isConfirmation",
+      "isExternalAppTxnExecution",
+      "isRemoteService",
+      "labelSummaries",
+      "liveRelayInfo",
+      "mfgCalendar",
+      "mfgOrder",
+      "mfgProcessOverrides",
+      "operation",
+      "parametricData",
+      "parametricDataControl",
+      "parametricDataDefType",
+      "password",
+      "printLabels",
+      "printQueue",
+      "printingResult",
+      "processActiveMfgOrder",
+      "processEProcedures",
+      "processESignatures",
+      "processMaintMgmt",
+      "processMasterRecipe",
+      "processNCRs",
+      "processResourceStatusModel",
+      "processTimerHistoryDetail",
+      "processTrainingReqs",
+      "recordDetailPostHistory",
+      "recordDetailPreHistory",
+      "remainingProcessTime",
+      "resourceLastRouteStep",
+      "rptReset",
+      "sampleQty",
+      "samplingPlan",
+      "samplingPlanDetails",
+      "serverName",
+      "smartBarcode",
+      "smartScanParseError",
+      "smartScanParseResults",
+      "smartScanRule",
+      "specFilter",
+      "ss_SPCRecipe",
+      "strSplitResult",
+      "taskContainer",
+      "taskTime",
+      "trainingRequirements",
+      "txnDate",
+      "txnDateGMT",
+      "txnParentServiceName",
+      "txnServiceSequence",
+      "updateThruputOnChildRes",
+      "useDispatch",
+      "useMfgNCR",
+      "useQueue",
+      "user",
+      "webPart",
+      "wipMsgMgr",
+      "workCenter"
+    ],
+    "schemas": {
+      "ChgContainerAttribute": {
+        "type": "object",
+        "required": [
+          "container"
+        ],
+        "properties": {
+          "comments": {
+            "type": "string",
+            "nullable": true
+          },
+          "container": {
+            "$ref": "#/components/schemas/ContainerRef"
+          }
+        }
+      },
+      "ContainerRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "NamedSubentityRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "parent": {
+            "$ref": "#/components/schemas/BaseObjectRef"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "NamedObjectRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "BaseObjectRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  }
+}

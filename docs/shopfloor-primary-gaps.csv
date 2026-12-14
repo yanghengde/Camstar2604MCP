@@ -79,9 +79,7 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 容器与生产,BatchStart,POST /api/BatchStart,BatchStart,/swagger/BatchStart/swagger.json
 容器与生产,ChgContainerAttribute,POST /api/ChgContainerAttribute,ChgContainerAttribute,/swagger/ChgContainerAttribute/swagger.json
 容器与生产,Closes,POST /api/Closes,Closes,/swagger/Closes/swagger.json
-容器与生产,ContainerAttrMaint,POST /api/ContainerAttrMaint,ContainerAttrMaint,/swagger/ContainerAttrMaint/swagger.json
 容器与生产,ContainerMaint,POST /api/ContainerMaint,ContainerMaint,/swagger/ContainerMaint/swagger.json
-容器与生产,ContainerRename,POST /api/ContainerRename,ContainerRename,/swagger/ContainerRename/swagger.json
 容器与生产,ContainerStatusChange,POST /api/ContainerStatusChange,ContainerStatusChange,/swagger/ContainerStatusChange/swagger.json
 容器与生产,ContainerStatusChanges,POST /api/ContainerStatusChanges,ContainerStatusChanges,/swagger/ContainerStatusChanges/swagger.json
 容器与生产,ContainerTxn,POST /api/ContainerTxn,ContainerTxn,/swagger/ContainerTxn/swagger.json
@@ -102,7 +100,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 容器与生产,MoveNonStds,POST /api/MoveNonStds,MoveNonStds,/swagger/MoveNonStds/swagger.json
 容器与生产,MoveTxn,POST /api/MoveTxn,MoveTxn,/swagger/MoveTxn/swagger.json
 容器与生产,MoveTxns,POST /api/MoveTxns,MoveTxns,/swagger/MoveTxns/swagger.json
-容器与生产,Open,POST /api/Open,Open,/swagger/Open/swagger.json
 容器与生产,Opens,POST /api/Opens,Opens,/swagger/Opens/swagger.json
 容器与生产,Releases,POST /api/Releases,Releases,/swagger/Releases/swagger.json
 容器与生产,RemoteReceive,POST /api/RemoteReceive,RemoteReceive,/swagger/RemoteReceive/swagger.json

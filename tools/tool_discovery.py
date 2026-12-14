@@ -247,7 +247,7 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'prepare_production_station_transition': 'enter=MoveIn，exit/complete=独立MoveStd。close=原生关闭，nonstandard_move=固定目标路线版本和步骤的全量移站。层级/跟踪载具须确认完整关联ID并通过原生预检；单容器活动流程须明确保留原活动。扩展写入待现场验收。',
         'prepare_component_correction': '按原发料凭证准备模式1–5单笔退料和替换，限单单位。带来源替换须明确新来源，已投替代料按实际物料核对退料与新投料。扩展写入待现场验收。',
         'execute_production_station_transition': '单次执行进站、移站、关闭、发运及标签计划。提交前重核原计划，结果未知时按原生历史核实。',
-        'prepare_container_auxiliary_action': '准备全量发运、标签打印、过程计时停止、明确任务计时暂停或固定版本文档挂接与移除。共用生产流转执行与原生核实。新增附件和暂停写入待现场验收。',
+        'prepare_container_auxiliary_action': '重开 reopen、改名 rename、已有字符串属性修改 update_attribute。准备全量发运、标签打印、过程计时停止、明确任务计时暂停或固定版本文档挂接与移除。共用生产流转执行与原生核实。新增附件和暂停写入待现场验收。',
         'get_container_auxiliary_history': '按明确容器读取发运、标签、过程计时、附件历史或当前有效附件。',
         'get_uom_conversion': '按明确来源单位和目标单位查询原生换算配置，可限定所属对象。返回系数、精度和舍入规则原值。实际换算和舍入仍待现场核实。',
         'get_uom': 'include_usage=true 时检查容器、工单、换算配置中的直接引用，分别返回计数及读取错误。',

@@ -7,7 +7,7 @@ from typing import Literal
 
 from core.modeling_payload import normalize_modeling_payload
 from core.http_client import request
-from tools import mcp, production_reporting as p
+from tools import mcp, production_reporting as p, container_changes as changes
 from tools.collection_validation import timestamp_ticks
 from tools.component_corrections import native_contract
 from tools.container_lifecycle import persistent_state
@@ -15,7 +15,7 @@ from tools.modeling_details import raw_json, _has_next_link
 from tools.process_context import ReadContext
 
 
-SERVICES = {'ship': 'Ship', 'print_label': 'PrintContainerLabel', 'reprint_label': 'ReprintContainerLabel',
+SERVICES = {**changes.SERVICES, 'ship': 'Ship', 'print_label': 'PrintContainerLabel', 'reprint_label': 'ReprintContainerLabel',
             'stop_timer': 'StopTimer', 'pause_task_timer': 'PauseTaskTimer',
             'attach_document': 'AttachDocument', 'detach_document': 'DetachDocument'}
 ATTACHMENT_SERVICES = frozenset({'AttachDocument', 'DetachDocument'})
@@ -210,11 +210,13 @@ def timer_readiness(rows, limit):
 
 @mcp.tool
 async def get_container_auxiliary_history(
-    container_name: str, kind: Literal['labels', 'timers', 'shipping', 'attachments', 'current_attachments'],
+    container_name: str, kind: Literal['labels', 'timers', 'shipping', 'attachments', 'current_attachments',
+                                      'current_attribute'],
     container_instance_id: str | None = None,
     limit: int = 20, include_active_timers: bool = False, include_timer_readiness: bool = False,
+    attribute_name: str | None = None,
 ) -> str:
-    """读取容器标签、计时、发运或附件历史。计时可附带原生运行计时器，include_timer_readiness 另外列出任务冻结、签名、培训及并行暂停限制。"""
+    """current_attribute 按 attribute_name 读取一项非表达式字符串属性当前值。其他类别读取标签、计时、发运或附件历史。计时可附带原生运行计时器，include_timer_readiness 另外列出任务冻结、签名、培训及并行暂停限制。"""
     try:
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError('limit 应为 1..100。')
@@ -222,9 +224,15 @@ async def get_container_auxiliary_history(
             raise ValueError('include_active_timers 仅适用于 timers。')
         if include_timer_readiness and not include_active_timers:
             raise ValueError('include_timer_readiness 须配合 include_active_timers。')
+        if (kind == 'current_attribute') != (attribute_name is not None):
+            raise ValueError('current_attribute 必须单独指定 attribute_name。')
         _, cid = await p.container_state(container_name, container_instance_id)
         extra = {}
-        if kind == 'labels':
+        if kind == 'current_attribute':
+            ref, value = await changes.read_attribute(
+                {'name':container_name.strip(),'instanceId':cid}, changes.text(attribute_name,'属性名'))
+            rows = [{'attribute':ref, 'value':value, 'data_type':4}]
+        elif kind == 'labels':
             rows = await label_history(cid, limit=limit + 1)
         elif kind == 'timers':
             rows = await p.query_rows(
@@ -284,6 +292,8 @@ async def snapshot(args):
     service = SERVICES.get(args['action'])
     if service is None or service != args['service']:
         raise ValueError('计划服务和动作不匹配。')
+    if service in changes.SERVICES.values():
+        return await changes.snapshot(args)
     status, cid = await p.container_state(args['container_name'], args.get('container_instance_id'))
     from tools.component_issue_plans import ensure_no_unresolved_material
     ensure_no_unresolved_material(cid)
@@ -423,6 +433,8 @@ async def snapshot(args):
 
 async def receipt(snap, header):
     service, body = snap['service'], snap['body']
+    if service in changes.SERVICES.values():
+        return await changes.receipt(snap)
     mid = p.identifier(header['HistoryMainlineId'])
     if service == 'PauseTaskTimer':
         cid = p.identifier(snap['container_id'])
@@ -545,22 +557,28 @@ async def receipt(snap, header):
 @mcp.tool
 async def prepare_container_auxiliary_action(
     action: Literal['ship', 'print_label', 'reprint_label', 'stop_timer', 'pause_task_timer',
-                    'attach_document', 'detach_document'], container_name: str,
+                    'attach_document', 'detach_document', 'reopen', 'rename', 'update_attribute'], container_name: str,
     container_instance_id: str | None = None, shipment_destination: str | None = None,
     label_count: int | None = None, label_definition: str | None = None, label_revision: str | None = None,
     print_queue: str | None = None, label_history_id: str | None = None, reprint_reason: str | None = None,
     comments: str = '', timer_instance_id: str | None = None,
     document_name: str | None = None, document_revision: str | None = None,
     task_instance_id: str | None = None, pause_reason: str | None = None,
+    change_status_reason: str | None = None, new_name: str | None = None,
+    attribute_name: str | None = None, expected_value: str | None = None, new_value: str | None = None,
 ) -> str:
-    """准备发运、标签、停止过程计时、暂停明确任务计时或固定版本文档附件计划。stop_timer 须指定计时器ID，任务启动的计时器还须指定对应任务ID。使用execute_production_station_transition提交。"""
+    """重开 reopen 可传 change_status_reason，改名 rename 传 new_name，更新已有字符串属性 update_attribute 传 attribute_name、expected_value、new_value。三者均须原名和容器 ID。准备发运、标签、停止过程计时、暂停明确任务计时或固定版本文档附件计划。stop_timer 须指定计时器ID，任务启动的计时器还须指定对应任务ID。使用execute_production_station_transition提交。"""
     try:
         inputs = dict(shipment_destination=shipment_destination, label_count=label_count,
                       label_definition=label_definition, label_revision=label_revision, print_queue=print_queue,
                       label_history_id=label_history_id, reprint_reason=reprint_reason,
                       timer_instance_id=timer_instance_id, document_name=document_name, document_revision=document_revision,
-                      task_instance_id=task_instance_id, pause_reason=pause_reason)
-        allowed = {'ship': {'shipment_destination'},
+                      task_instance_id=task_instance_id, pause_reason=pause_reason,
+                      change_status_reason=change_status_reason, new_name=new_name, attribute_name=attribute_name,
+                      expected_value=expected_value, new_value=new_value)
+        allowed = {'reopen': {'change_status_reason'}, 'rename': {'new_name'},
+                   'update_attribute': {'attribute_name','expected_value','new_value'},
+                   'ship': {'shipment_destination'},
                    'print_label': {'label_count', 'label_definition', 'label_revision', 'print_queue'},
                    'reprint_label': {'label_count', 'label_history_id', 'reprint_reason'},
                    'stop_timer': {'timer_instance_id', 'task_instance_id'}, 'pause_task_timer': {'timer_instance_id', 'task_instance_id', 'pause_reason'},

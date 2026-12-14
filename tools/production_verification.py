@@ -56,7 +56,10 @@ async def history_receipt(snap):
     if snap['service'] in p.AUXILIARY_SERVICES:
         from tools.container_auxiliary import receipt
         container = snap['body'].get('container') or snap['body']['containerInstance']
-        if (h.get('ContainerId') != cid or h.get('ContainerName') != container['name']
+        names = {container['name']}
+        if snap['service'] == 'ContainerRename':
+            names.add(snap['body']['serviceDetail']['newName'])
+        if (h.get('ContainerId') != cid or h.get('ContainerName') not in names
                 or h.get('Comments') != snap['body']['comments'] or h.get('TxnTypeName') != snap['service']
                 or h.get('TxnServiceName') != snap['service'] or h.get('TxnParentTypeName')
                 or p.sql_number(h.get('ReversalStatus'), '历史冲销状态', integer=True) != 1):

@@ -89,7 +89,7 @@ GROUP_TERMS = {
 }
 GROUP_TERMS['quality'] += r'|' + QUALITY_MODELING_TERMS
 GROUP_TERMS['quality'] += r'|自动冻结|containerautoholdreqs?|损失原因|lossreasons?'
-GROUP_TERMS['container'] += r'|容器任务|生产任务|execute_?task|execute_container_task'
+GROUP_TERMS['container'] += r'|容器重开|重开容器|容器改名|容器重命名|容器属性|containerattrmaint|containerrename|容器任务|生产任务|execute_?task|execute_container_task'
 GROUP_TERMS['quality'] += r'|检查表|checklist'
 GROUP_TERMS['reference'] += r'|' + PRODUCTION_REASON_TERMS
 for domain in ('quality', 'material', 'reference'):
@@ -103,6 +103,7 @@ WRITE_TERMS = re.compile(r"保存草稿|补齐|补充资料|正式提交|提交�
 # Empty domains are global discovery/safety rules. Keep the full constant for
 # diagnostics and compatibility; runtime requests use routing_instructions().
 ROUTING_SECTIONS = [
+    (('container',), '容器重开、改名、已有字符串属性修改用 prepare_container_auxiliary_action 的 reopen、rename、update_attribute。原名和真实ID必填，修改属性前按 attribute_name 用 get_container_auxiliary_history(kind=current_attribute) 核对旧值。核对计划后确认 execute_production_station_transition，再 verify_production_transaction。未知结果勿重发。'),
     (('container','quality'), '常规容器任务用 execute_container_task，独立检查表首次提交用 execute_checklist。事件检查表用 get_quality_event_closure_context(load_event_checklist=true) 核对原生加载，未开放事件保存，不得改走独立执行。结果未知不得重发。'),
     (('quality', 'material'), "组件缺陷登记用 component_defect。通过 get_component_issue_history 核对接收容器、IssueActualsHistoryId 和实际组件固定版本，原因用 list_production_reasons(kind=component_defect)。缺陷次数与检查量分别确认。主历史匹配不能证明明细或用量变化，未知结果不得重发。"),
     (('material',), "按基础字段复制先用 get_catalog_item(view=copy_preview) 展示来源和复制字段。has_values=true 且用户确认新名称后，create_catalog_item 传原 copy_from 和仅含 name 的 fields。不得改用 SaveAs 或 NewCopy。升版后检查 revision_verified。"),

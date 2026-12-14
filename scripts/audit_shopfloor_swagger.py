@@ -97,7 +97,8 @@ RESOURCE = {'ResourceSetup':'setup', 'ResourceSetupTransition':'setup', 'Resourc
             'CollectResourceData':'collection'}
 JOBS = {'JobCreate':'create', 'JobAssign':'assign', 'JobAcknowledge':'acknowledge',
         'JobClockOn':'clock_on', 'JobClockOff':'clock_off', 'JobComplete':'complete'}
-AUX = {'Ship':'ship', 'PrintContainerLabel':'print_label', 'ReprintContainerLabel':'reprint_label',
+AUX = {'Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_attribute',
+       'Ship':'ship', 'PrintContainerLabel':'print_label', 'ReprintContainerLabel':'reprint_label',
        'StopTimer':'stop_timer', 'PauseTaskTimer':'pause_task_timer', 'AttachDocument':'attach_document',
        'DetachDocument':'detach_document'}
 PRIMARY = {
@@ -122,6 +123,7 @@ NOTES = {
     'Thruput':'service=Thruput','MoveWithThruput':'service=MoveWithThruput',
 }
 EVENTS = {
+    'ContainerAttrMaint':('prepare_container_auxiliary_action','GetAttributes, action=update_attribute'),
     'UpdateEventChecklist':('get_quality_event_closure_context','Load, load_event_checklist=true'),
     'UpdateEvent':('get_quality_event_update_context','Load'),
     'UpdateEventLogs':('get_quality_event_log_context','Load'),
