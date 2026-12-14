@@ -948,7 +948,7 @@ OpenQualityObject,普通事件,POST /api/OpenQualityObject/PerformEvent,未发�
 OpenQualityObject,候选值,POST /api/OpenQualityObject/RequestSelectionValues,未发现封装,,,OpenQualityObject,/api/OpenQualityObject/RequestSelectionValues,4d790952b0c689a7cb307cbf8be9028ea40228a7f6e8bfa9ce9d2f8724411b3c
 OpenQualityObject,带键高级事件,POST /api/OpenQualityObject/{key}/AdvancedPerformEvent,未发现封装,,,OpenQualityObjectAdvancedPerformEventModel,/api/OpenQualityObject({key})/AdvancedPerformEvent /api/OpenQualityObject/{key}/AdvancedPerformEvent,4d790952b0c689a7cb307cbf8be9028ea40228a7f6e8bfa9ce9d2f8724411b3c
 OpenQualityObject,带键更新,PUT /api/OpenQualityObject/{key},未发现封装,,,OpenQualityObject,/api/OpenQualityObject({key}) /api/OpenQualityObject/{key},4d790952b0c689a7cb307cbf8be9028ea40228a7f6e8bfa9ce9d2f8724411b3c
-Opens,主事务,POST /api/Opens,未发现封装,,,Opens,/api/Opens,146d6c6c62d471a9a01b6faac9a1fd49c4dda40b150cb2a726eac6f66a1cce93
+Opens,主事务,POST /api/Opens,主事务已接入,prepare_container_batch execute_production_station_transition,,Opens,/api/Opens,146d6c6c62d471a9a01b6faac9a1fd49c4dda40b150cb2a726eac6f66a1cce93
 Opens,高级事件,POST /api/Opens/AdvancedPerformEvent,未发现封装,,,OpensAdvancedPerformEventModel,/api/Opens/AdvancedPerformEvent,146d6c6c62d471a9a01b6faac9a1fd49c4dda40b150cb2a726eac6f66a1cce93
 Opens,普通事件,POST /api/Opens/PerformEvent,未发现封装,,,OpensShopfloorPerformEventModel,/api/Opens/PerformEvent,146d6c6c62d471a9a01b6faac9a1fd49c4dda40b150cb2a726eac6f66a1cce93
 Opens,候选值,POST /api/Opens/RequestSelectionValues,未发现封装,,,Opens,/api/Opens/RequestSelectionValues,146d6c6c62d471a9a01b6faac9a1fd49c4dda40b150cb2a726eac6f66a1cce93
@@ -1290,7 +1290,7 @@ Ship,普通事件,POST /api/Ship/PerformEvent,未发现封装,,,ShipShopfloorPer
 Ship,候选值,POST /api/Ship/RequestSelectionValues,未发现封装,,,Ship,/api/Ship/RequestSelectionValues,0ac2064b88a320bca050865beb1019a38e24f03a0969701939877e4f3e505d71
 Ship,带键高级事件,POST /api/Ship/{key}/AdvancedPerformEvent,未发现封装,,,ShipAdvancedPerformEventModel,/api/Ship({key})/AdvancedPerformEvent /api/Ship/{key}/AdvancedPerformEvent,0ac2064b88a320bca050865beb1019a38e24f03a0969701939877e4f3e505d71
 Ship,带键更新,PUT /api/Ship/{key},未发现封装,,,Ship,/api/Ship({key}) /api/Ship/{key},0ac2064b88a320bca050865beb1019a38e24f03a0969701939877e4f3e505d71
-Ships,主事务,POST /api/Ships,未发现封装,,,Ships,/api/Ships,27f44b9003ec5ae5a99ead34290da2516a92511fc26651ecf337f7de1dedb583
+Ships,主事务,POST /api/Ships,主事务已接入,prepare_container_batch execute_production_station_transition,,Ships,/api/Ships,27f44b9003ec5ae5a99ead34290da2516a92511fc26651ecf337f7de1dedb583
 Ships,高级事件,POST /api/Ships/AdvancedPerformEvent,未发现封装,,,ShipsAdvancedPerformEventModel,/api/Ships/AdvancedPerformEvent,27f44b9003ec5ae5a99ead34290da2516a92511fc26651ecf337f7de1dedb583
 Ships,普通事件,POST /api/Ships/PerformEvent,未发现封装,,,ShipsShopfloorPerformEventModel,/api/Ships/PerformEvent,27f44b9003ec5ae5a99ead34290da2516a92511fc26651ecf337f7de1dedb583
 Ships,候选值,POST /api/Ships/RequestSelectionValues,未发现封装,,,Ships,/api/Ships/RequestSelectionValues,27f44b9003ec5ae5a99ead34290da2516a92511fc26651ecf337f7de1dedb583

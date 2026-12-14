@@ -1,0 +1,144 @@
+{
+  "Opens": {
+    "Opens": {
+      "type": "object",
+      "properties": {
+        "instanceID": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "containers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ContainerRef"
+          },
+          "nullable": true
+        },
+        "processESignatures": {
+          "type": "boolean",
+          "nullable": true,
+          "readOnly": true
+        },
+        "processIndividualESignatures": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "changeStatusReason": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "includeChildren": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "ContainerRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  },
+  "Ships": {
+    "Ships": {
+      "type": "object",
+      "properties": {
+        "instanceID": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "containers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ContainerRef"
+          },
+          "nullable": true
+        },
+        "processESignatures": {
+          "type": "boolean",
+          "nullable": true,
+          "readOnly": true
+        },
+        "processIndividualESignatures": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "containerStatus": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "shipmentDestination": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        }
+      },
+      "required": []
+    },
+    "ContainerRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  }
+}

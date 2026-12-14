@@ -253,7 +253,7 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'execute_production_station_transition': '单次执行进站、移站、关闭、发运及标签计划。提交前重核原计划，结果未知时按原生历史核实。',
         'prepare_inventory_empty': '清空单成员载具或独立物料容器，按损失原因归零并关闭。',
         'prepare_hv_component': '单槽 HV 组件发料或按原明细全量移除。',
-        'prepare_container_batch': '明确 2 至 8 个独立容器，批量冻结、解冻、关闭或非标准移站。',
+        'prepare_container_batch': '明确 2 至 8 个独立容器，批量冻结、解冻、关闭、重开、发运或非标准移站。',
         'prepare_container_relocation': '准备整容器转移、返工转移或库存转移，指定目标工厂与位置。',
         'prepare_container_serialization': '准备普通、主数量或次数量全量序列化，逐一指定 1 至 20 个子容器名，每个一单位。',
         'prepare_container_start_extension': '显式命名的组开工、单元开工或物料容器计划量开工。',

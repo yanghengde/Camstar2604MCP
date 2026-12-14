@@ -1,0 +1,135 @@
+﻿分组,领域,分级,Swagger 根必填字段,核验重点
+ActivityComplete,作业与流程,P1,container,核实活动工作流当前节点、状态机、任务前置和活动历史
+ActivityEndProcessing,作业与流程,P1,container,核实活动工作流当前节点、状态机、任务前置和活动历史
+ActivityStart,作业与流程,P1,container,核实活动工作流当前节点、状态机、任务前置和活动历史
+PartRequest,设备与维修,P1,requestType | resource,核实申请单与设备绑定、邮件开关、前后状态和请求历史
+PartRequestAcknowledge,设备与维修,P1,requestOrder | resource,核实申请单与设备绑定、邮件开关、前后状态和请求历史
+PartRequestAssign,设备与维修,P1,requestOrder | resource,核实申请单与设备绑定、邮件开关、前后状态和请求历史
+PartRequestCancel,设备与维修,P1,requestOrder | resource,核实申请单与设备绑定、邮件开关、前后状态和请求历史
+PartRequestCancelAcknowledge,设备与维修,P1,requestOrder | resource,核实申请单与设备绑定、邮件开关、前后状态和请求历史
+PartRequestUpdate,设备与维修,P1,requestOrder | resource,核实申请单与设备绑定、邮件开关、前后状态和请求历史
+RecordLogEntry,其他或需辨明语义,P1,operatorLog,核实操作日志身份、明细追加及标记回读，排除与质量日志重叠
+RenameContainers,容器与生产,P1,未声明,核实新名占用锁、嵌套明细与逐原 ID 历史，禁止逐项补发
+ActivityNext,作业与流程,P2,container,核对活动跳转、工作流栈、状态及检查表关联
+ActivitySetStatus,作业与流程,P2,container,核对活动跳转、工作流栈、状态及检查表关联
+AssignChecklist,作业与流程,P2,trackableObject,核对活动跳转、工作流栈、状态及检查表关联
+Assignment,其他或需辨明语义,P2,未声明,需核实绑定对象及明细持久化，区分现有采集与分配动作
+BPMoveNonStd,作业与流程,P2,trackableObject,核对活动跳转、工作流栈、状态及检查表关联
+BPMoveStd,作业与流程,P2,trackableObject,核对活动跳转、工作流栈、状态及检查表关联
+CollectDataPoints,其他或需辨明语义,P2,trackableObject,需核实绑定对象及明细持久化，区分现有采集与分配动作
+CompleteActivity,作业与流程,P2,processObject,核对流程对象、任务顺序、处置权限及审批历史
+CompleteActivityDisposition,作业与流程,P2,processObject,核对流程对象、任务顺序、处置权限及审批历史
+CompleteActivityInvestigation,作业与流程,P2,processObject,核对流程对象、任务顺序、处置权限及审批历史
+CompleteProcessObject,作业与流程,P2,未声明,核对流程对象、任务顺序、处置权限及审批历史
+CompleteRiskAssessment,作业与流程,P2,rpn,核对流程对象、任务顺序、处置权限及审批历史
+DesignateProcessObject,作业与流程,P2,未声明,核对流程对象、任务顺序、处置权限及审批历史
+DocAttachmentsTxn,打印与文档,P2,未声明,核对附件内容、版本、上传限制与访问权限
+EndCollaboration,其他或需辨明语义,P2,未声明,需核实绑定对象及明细持久化，区分现有采集与分配动作
+HVResourceSetup,设备与维修,P2,resource,核实设备用量、零件库存或扣减、申请与工单历史
+MaintClassActivation,设备与维修,P2,maintenanceReq,核实设备用量、零件库存或扣减、申请与工单历史
+ModifyProcessObject,作业与流程,P2,未声明,核对流程对象、任务顺序、处置权限及审批历史
+OpenProcessObject,作业与流程,P2,未声明,核对流程对象、任务顺序、处置权限及审批历史
+PartCreate,设备与维修,P2,partDetails,核实设备用量、零件库存或扣减、申请与工单历史
+PartRequestComplete,设备与维修,P2,requestOrder | resource,核实设备用量、零件库存或扣减、申请与工单历史
+PartRequestIssue,设备与维修,P2,requestOrder | resource,核实设备用量、零件库存或扣减、申请与工单历史
+PartScrap,设备与维修,P2,resource | scrapQty,核实设备用量、零件库存或扣减、申请与工单历史
+PartSetup,设备与维修,P2,partQty | product | resource,核实设备用量、零件库存或扣减、申请与工单历史
+PrintNCRLabel,打印与文档,P2,未声明,核对外设队列、标签模板、原打印历史及重复出签风险
+PrintPELabel,打印与文档,P2,未声明,核对外设队列、标签模板、原打印历史及重复出签风险
+PrintPELabels,打印与文档,P2,未声明,核对外设队列、标签模板、原打印历史及重复出签风险
+PrintQualityObjectLabel,打印与文档,P2,未声明,核对外设队列、标签模板、原打印历史及重复出签风险
+ReorderProcessObject,作业与流程,P2,processObject,核对流程对象、任务顺序、处置权限及审批历史
+ReprintNCRLabel,打印与文档,P2,labelHistorySummary,核对外设队列、标签模板、原打印历史及重复出签风险
+ReprintQualityObjectLabel,打印与文档,P2,labelHistorySummary,核对外设队列、标签模板、原打印历史及重复出签风险
+ReprocessActivity,作业与流程,P2,未声明,核对流程对象、任务顺序、处置权限及审批历史
+RouteProcessObject,作业与流程,P2,未声明,核对流程对象、任务顺序、处置权限及审批历史
+VoidProcessObject,作业与流程,P2,未声明,核对流程对象、任务顺序、处置权限及审批历史
+XShareAttachDocument,打印与文档,P2,未声明,核对附件内容、版本、上传限制与访问权限
+ActivateChangePkg,变更管理,P3,changePackage,需核实变更包生命周期、锁定范围、部署目标和审批
+AssignChangePkgContent,变更管理,P3,changePackage,需核实变更包生命周期、锁定范围、部署目标和审批
+AssignPermissions,审批与权限,P3,objectInstanceId,核对权限、审批链、原生签名与不可逆决定
+AssignSingleCPContent,变更管理,P3,changePackage,需核实变更包生命周期、锁定范围、部署目标和审批
+BroadcastMessageTxn,其他或需辨明语义,P3,groupName | message,涉及跨站、通知或文件传输，先明确目标、权限与外部副作用
+CancelApproval,审批与权限,P3,trackableObject,核对权限、审批链、原生签名与不可逆决定
+CloseCPStatus,变更管理,P3,changePackage,需核实变更包生命周期、锁定范围、部署目标和审批
+CloseCPStatuses,变更管理,P3,changePackages,需核实变更包生命周期、锁定范围、部署目标和审批
+DBRPTControlLimitsUpdate,SPC,P3,未声明,需验证配方、设备执行或过程控制边界及回滚方式
+DeployChangePkg,变更管理,P3,changePackage,需核实变更包生命周期、锁定范围、部署目标和审批
+DetachSingleCPContent,变更管理,P3,changePackage,需核实变更包生命周期、锁定范围、部署目标和审批
+ExecuteProductionProcess,作业与流程,P3,container | task | taskList,需验证配方、设备执行或过程控制边界及回滚方式
+ExecuteRecipeTask,作业与流程,P3,container | spec | task | taskList,需验证配方、设备执行或过程控制边界及回滚方式
+Export,其他或需辨明语义,P3,exportImportName | exportLocationURL,涉及跨站、通知或文件传输，先明确目标、权限与外部副作用
+Import,其他或需辨明语义,P3,exportImportName | importSetName,涉及跨站、通知或文件传输，先明确目标、权限与外部副作用
+InlineSPCTxn,SPC,P3,未声明,需验证配方、设备执行或过程控制边界及回滚方式
+MoveNonStdChangePkg,变更管理,P3,trackableObject,需核实变更包生命周期、锁定范围、部署目标和审批
+MoveStdChangePkg,变更管理,P3,trackableObject,需核实变更包生命周期、锁定范围、部署目标和审批
+OpenCPStatus,变更管理,P3,changePackage,需核实变更包生命周期、锁定范围、部署目标和审批
+OpenCPStatuses,变更管理,P3,changePackages,需核实变更包生命周期、锁定范围、部署目标和审批
+PLMApprovePackage,变更管理,P3,approvalDecision | trackableObject,需核实变更包生命周期、锁定范围、部署目标和审批
+RPTControlLimitsUpdate,SPC,P3,未声明,需验证配方、设备执行或过程控制边界及回滚方式
+RecipeDispense,作业与流程,P3,container | serviceDetails,需验证配方、设备执行或过程控制边界及回滚方式
+RemoteReceive,容器与生产,P3,containerStatus,涉及跨站、通知或文件传输，先明确目标、权限与外部副作用
+RemoteStart,容器与生产,P3,container,涉及跨站、通知或文件传输，先明确目标、权限与外部副作用
+RouteApproval,审批与权限,P3,trackableObject,核对权限、审批链、原生签名与不可逆决定
+SignatureApproval,审批与权限,P3,approvalDecision | trackableObject,核对权限、审批链、原生签名与不可逆决定
+StartChangePkg,变更管理,P3,trackableName | trackableObject | workflow,需核实变更包生命周期、锁定范围、部署目标和审批
+TrackTargetDeployment,变更管理,P3,status,需核实变更包生命周期、锁定范围、部署目标和审批
+UpdateChangePkg,变更管理,P3,changePackage,需核实变更包生命周期、锁定范围、部署目标和审批
+VoidCPStatus,变更管理,P3,changePackage,需核实变更包生命周期、锁定范围、部署目标和审批
+VoidCPStatuses,变更管理,P3,changePackages,需核实变更包生命周期、锁定范围、部署目标和审批
+Opens,容器与生产,已接入,未声明,逐容器核对关闭状态、重开原因及未冲销历史
+Ships,容器与生产,已接入,未声明,同厂完工容器，逐项核对在途状态和全量 MoveHistory
+ActivityTxn,作业与流程,待辨明,container,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ApprovalTxn,审批与权限,待辨明,trackableObject,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+AutoHold,容器与生产,待辨明,container,先比较现有单笔或批量入口的效果、权限和事务边界
+BPMoveTxn,作业与流程,待辨明,trackableObject,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+BPStartTxn,作业与流程,待辨明,trackableObject,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+BusinessProcessTxn,作业与流程,待辨明,trackableObject,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ChangeMgtTxn,变更管理,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ChangeMgtTxns,变更管理,待辨明,changePackages,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ChangeStatusTxn,其他或需辨明语义,待辨明,changePackage,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ChangeStatusTxns,其他或需辨明语义,待辨明,changePackages,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ChgContainerAttribute,容器与生产,待辨明,container,先比较现有单笔或批量入口的效果、权限和事务边界
+CompoundTxn,其他或需辨明语义,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ContainerMaint,容器与生产,待辨明,container,先比较现有单笔或批量入口的效果、权限和事务边界
+ContainerStatusChange,容器与生产,待辨明,container,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ContainerStatusChanges,容器与生产,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ContainerTxn,容器与生产,待辨明,container,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ContainerTxnRev,容器与生产,待辨明,container,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ContainersTxn,容器与生产,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+DBAssociate,容器与生产,待辨明,container,先比较现有单笔或批量入口的效果、权限和事务边界
+DBClose,容器与生产,待辨明,container,先比较现有单笔或批量入口的效果、权限和事务边界
+DBDisassociate,容器与生产,待辨明,container,先比较现有单笔或批量入口的效果、权限和事务边界
+DBRenameContainers,容器与生产,待辨明,未声明,先比较现有单笔或批量入口的效果、权限和事务边界
+DBStart,容器与生产,待辨明,details,先比较现有单笔或批量入口的效果、权限和事务边界
+DBStartSimple,容器与生产,待辨明,details,先比较现有单笔或批量入口的效果、权限和事务边界
+ExportImportController,其他或需辨明语义,待辨明,exportImportType,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ExportImportTxns,其他或需辨明语义,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+GenericTxn,其他或需辨明语义,待辨明,trackableObject,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+GenericTxns,其他或需辨明语义,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+HistoryViewTxn,其他或需辨明语义,待辨明,historyView,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+HoldManagementTxn,容器与生产,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+HoldStatusTxn,容器与生产,待辨明,container,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+HoldStatusTxns,容器与生产,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+JobTxn,设备与维修,待辨明,jobOrder | resource,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+LogTxn,其他或需辨明语义,待辨明,operatorLog,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+MaintenanceReqTxn,设备与维修,待辨明,maintenanceReq,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+MfgOperation,其他或需辨明语义,待辨明,trackableObject,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+MfgOrderTxn,其他或需辨明语义,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+MoveTxn,容器与生产,待辨明,container,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+MoveTxns,容器与生产,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+NCRTxn,质量与事件,待辨明,nonconformanceReport,已接候选，缺独立持久化动作证据，沿用具体业务服务
+PartTxn,设备与维修,待辨明,requestOrder | resource,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+PrintLabelTxn,打印与文档,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+PrintLabelsTxn,打印与文档,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ProcessObjectTxn,作业与流程,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+QualityTxn,质量与事件,待辨明,未声明,已接候选，缺独立持久化动作证据，沿用具体业务服务
+ReprintLabel,打印与文档,待辨明,labelHistorySummary,先比较现有单笔或批量入口的效果、权限和事务边界
+ResourceTxn,设备与维修,待辨明,resource,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+ResourceTxnRev,设备与维修,待辨明,resource,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+SPCTxn,SPC,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+SamplingLotTxn,质量与事件,待辨明,未声明,已接候选，缺独立持久化动作证据，沿用具体业务服务
+ShopFloor,其他或需辨明语义,待辨明,未声明,通用或疑似基类服务，先核实独立动作及与具体事务的差异
+UpdateEventChecklist,质量与事件,待辨明,未声明,缺嵌套响应保存或分类持久化证据，保留固定 Load
+UpdateEventDetails,质量与事件,待辨明,未声明,缺嵌套响应保存或分类持久化证据，保留固定 Load
+V4_ChangeAttribute,其他或需辨明语义,待辨明,container,先比较现有单笔或批量入口的效果、权限和事务边界

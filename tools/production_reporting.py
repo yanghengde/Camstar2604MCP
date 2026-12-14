@@ -31,7 +31,7 @@ EXTENDED_SERVICES = (START_SERVICES | SERIAL_SERVICES | {'Slitting'}) - {'BatchS
 RELOCATION_SERVICES = frozenset({'Transfer','TransferRework','InventoryTransfer','Serialize','BatchStart'})
 CONTAINER_SERVICES = RELOCATION_SERVICES | EXTENDED_SERVICES
 INVENTORY_SERVICES = frozenset({'EmptyCarrier','EmptyMaterialContainer','HVComponentIssue','HVComponentRemove'})
-BATCH_SERVICES = frozenset({'Holds','Releases','Closes','MoveNonStds'})
+BATCH_SERVICES = frozenset({'Holds','Releases','Closes','Opens','Ships','MoveNonStds'})
 AUXILIARY_SERVICES = BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
 

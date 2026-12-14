@@ -112,7 +112,7 @@ PRIMARY = {
     **{g:'prepare_component_issue issue_components' for g in ('BatchDispense','ComponentIssueR2')},
     **{g:'prepare_inventory_empty execute_production_station_transition' for g in ('EmptyCarrier','EmptyMaterialContainer')},
     **{g:'prepare_hv_component execute_production_station_transition' for g in ('HVComponentIssue','HVComponentRemove')},
-    **{g:'prepare_container_batch execute_production_station_transition' for g in ('Holds','Releases','Closes','MoveNonStds')},
+    **{g:'prepare_container_batch execute_production_station_transition' for g in ('Holds','Releases','Closes','Opens','Ships','MoveNonStds')},
     **{g:'prepare_container_start_extension execute_production_station_transition' for g in ('GroupStart','UnitStart','MaterialContainerStart')},
     **{g:'prepare_container_serialization execute_production_station_transition' for g in ('SerializePrimaryQty','SerializeSecondaryQty')},
     'Slitting':'prepare_container_slitting execute_production_station_transition',

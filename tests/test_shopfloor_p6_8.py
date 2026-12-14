@@ -11,6 +11,7 @@ from agent.llm_client import register_tools
 from agent.tool_routing import select_tools
 
 DOC=json.loads((Path(__file__).parents[1]/'docs/shopfloor-p6-8-contract.json').read_text())
+DOC.update(json.loads((Path(__file__).parents[1]/'docs/shopfloor-p6-13-contract.json').read_text()))
 MEMBERS=[dict(name='C',instance_id=CID),dict(name='D',instance_id=PID)]
 
 
@@ -24,7 +25,18 @@ def group(env,monkeypatch):
         return env['rows'][cid].copy()
     async def schema(service):
         return DOC[service][service],DOC[service]
+    original_status = p.container_state
+    async def status(name,cid):
+        data, identity = await original_status(name,cid)
+        return dict(data, Status=env['rows'][cid]['Status']), identity
+    monkeypatch.setattr(p,'container_state',status)
+    env['move']={}
     async def query(sql):
+        if 'FROM MoveHistory' in sql:
+            return [dict(MoveHistoryId=cid,HistoryMainlineId=h['HistoryMainlineId'],HistoryId=cid,
+                         TxnId=FID,ShipmentDestinationId=REASON,MoveAllQty=True,Qty=2,Qty2=0,
+                         UOMId=env['row']['UOMId'],UOM2Id=None) | env['move']
+                    for cid,h in env['history'].items() if h['HistoryMainlineId'] in sql]
         cid=next(c for c in env['rows'] if c in sql)
         if 'FROM HistoryMainline' in sql:
             return [env['history'][cid]] if cid in env['history'] else []
@@ -45,9 +57,9 @@ def group(env,monkeypatch):
             if cid==env['omit']:
                 continue
             row=env['rows'][cid]
-            row.update(ChangeCount=row['ChangeCount']+1,Status=2 if service=='Closes' else 1,
+            row.update(ChangeCount=row['ChangeCount']+1,Status={'Closes':2,'Ships':3}.get(service,1),
                        CurrentHoldCount=int(service=='Holds'),WorkflowStepId=DEST if service=='MoveNonStds' else STEP)
-            env['history'][cid]=dict(HistoryMainlineId=f'{100+i:016x}',TxnId=FID,ContainerId=cid,
+            env['history'][cid]=dict(HistoryId=cid,HistoryMainlineId=f'{100+i:016x}',TxnId=FID,ContainerId=cid,
                 ContainerName=ref['name'],Comments=body['comments'],TxnTypeName=batch.SINGLE[service],
                 TxnServiceName=service,TxnParentTypeName=service,ReversalStatus=1)
         return '{}'
@@ -62,6 +74,7 @@ def group(env,monkeypatch):
 
 def prepare(action='hold',members=MEMBERS,**kwargs):
     args=dict(workflow_name='W',workflow_revision='A',step_name='Next') if action=='nonstandard_move' else dict(reason_name='R')
+    if action=='ship':args=dict(shipment_destination='Dock')
     return run(batch.prepare_container_batch(action,members,**(args|kwargs)))
 
 
@@ -72,6 +85,9 @@ def plan_ids(plan):
 
 @pytest.mark.parametrize('action',list(batch.SERVICES))
 def test_cycle(group,action):
+    for row in group['rows'].values():
+        if action=='reopen':row['Status']=2
+        if action=='ship':row['ProductionComplete']=True
     if action=='release':
         for row in group['rows'].values():
             row['CurrentHoldCount']=1
@@ -130,5 +146,5 @@ def test_agent():
     tools=asyncio.run(register_tools())
     name='prepare_container_batch'
     assert get_tool_func(name) is batch.prepare_container_batch
-    for prompt in ('批量冻结','批量解冻','批量关闭','批量非标准移站'):
+    for prompt in ('批量冻结','批量解冻','批量关闭','批量重开','批量发运','批量非标准移站'):
         assert name in {t['function']['name'] for t in select_tools(tools,[dict(role='user',content=prompt)])}

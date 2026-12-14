@@ -94,11 +94,9 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 容器与生产,HoldStatusTxns,POST /api/HoldStatusTxns,HoldStatusTxns,/swagger/HoldStatusTxns/swagger.json
 容器与生产,MoveTxn,POST /api/MoveTxn,MoveTxn,/swagger/MoveTxn/swagger.json
 容器与生产,MoveTxns,POST /api/MoveTxns,MoveTxns,/swagger/MoveTxns/swagger.json
-容器与生产,Opens,POST /api/Opens,Opens,/swagger/Opens/swagger.json
 容器与生产,RemoteReceive,POST /api/RemoteReceive,RemoteReceive,/swagger/RemoteReceive/swagger.json
 容器与生产,RemoteStart,POST /api/RemoteStart,RemoteStart,/swagger/RemoteStart/swagger.json
 容器与生产,RenameContainers,POST /api/RenameContainers,RenameContainers,/swagger/RenameContainers/swagger.json
-容器与生产,Ships,POST /api/Ships,Ships,/swagger/Ships/swagger.json
 打印与文档,DocAttachmentsTxn,POST /api/DocAttachmentsTxn,DocAttachmentsTxn,/swagger/DocAttachmentsTxn/swagger.json
 打印与文档,PrintLabelTxn,POST /api/PrintLabelTxn,PrintLabelTxn,/swagger/PrintLabelTxn/swagger.json
 打印与文档,PrintLabelsTxn,POST /api/PrintLabelsTxn,PrintLabelsTxn,/swagger/PrintLabelsTxn/swagger.json

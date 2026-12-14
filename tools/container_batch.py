@@ -14,9 +14,10 @@ from tools.process_context import ReadContext
 from tools.quality_plans import wire_matches
 from tools.shopfloor_relocation import prepare, resolve
 
-SERVICES = {'hold':'Holds', 'release':'Releases', 'close':'Closes', 'nonstandard_move':'MoveNonStds'}
-SINGLE = {'Holds':'Hold', 'Releases':'Release', 'Closes':'Close', 'MoveNonStds':'MoveNonStd'}
+SERVICES = {'hold':'Holds', 'release':'Releases', 'close':'Closes', 'reopen':'Opens', 'ship':'Ships', 'nonstandard_move':'MoveNonStds'}
+SINGLE = {'Holds':'Hold', 'Releases':'Release', 'Closes':'Close', 'Opens':'Open', 'Ships':'Ship', 'MoveNonStds':'MoveNonStd'}
 REASONS = {'hold':('HoldReasons','holdReason'), 'release':('ReleaseReasons','releaseReason'),
+           'reopen':('ChangeStatusReasons','changeStatusReason'),
            'close':('ChangeStatusReasons','changeStatusReason')}
 
 
@@ -60,6 +61,10 @@ async def snapshot(a):
     ctx = ReadContext(48)
     body = dict(containers=refs, comments=p.receipt_comments(a), processIndividualESignatures=True)
     route = [a[k] for k in ('workflow_name','workflow_revision','step_name')]
+    if action!='ship' and a.get('shipment_destination') is not None:
+        raise ValueError('仅批量发运接受发运目的地。')
+    expected_status = 2 if action=='reopen' else 1
+    destination = None
     if action in REASONS:
         if any(x is not None for x in route):
             raise ValueError('仅非标准移站接受路线参数。')
@@ -69,9 +74,20 @@ async def snapshot(a):
             raise ValueError('原因冻结状态不明确。')
         if action=='close':
             body['status']=2
+        elif action=='reopen':
+            body.update(status=1,includeChildren=False)
+            destination = obj
+    elif action=='ship':
+        if a['reason_name'] is not None or any(x is not None for x in route):
+            raise ValueError('批量发运不接受原因或移站路线。')
+        body['shipmentDestination'], destination = await resolve(ctx,'ShipmentDestinations',a.get('shipment_destination'))
+        if destination.get('IsFrozen') is not False:
+            raise ValueError('发运目的地冻结状态不明确。')
+        body['containerStatus'] = 3
     elif a['reason_name'] is not None:
         raise ValueError('非标准移站不接受状态原因。')
     rows = {}
+    source_factory = None
     for ref in refs:
         cid = ref['instanceId']
         ensure_no_unresolved_material(cid)
@@ -86,8 +102,14 @@ async def snapshot(a):
             p.identifier(row['HoldReasonId'])
             check_row(dict(row,CurrentHoldCount=0),ref,1)
         else:
-            check_row(row,ref,1)
-        if (status['Status']!=1 or number(row['Qty'])<=0 or number(status['Qty'])!=number(row['Qty'])
+            check_row(row,ref,expected_status)
+        if action=='ship':
+            factory = p.identifier(q.identifier(status['Factory']))
+            if source_factory and factory!=source_factory or not p.sql_boolean(row['ProductionComplete'],'生产完成'):
+                raise ValueError('批量发运要求同厂且全部容器生产完成。')
+            source_factory = factory
+            row['SourceFactoryId'] = factory
+        if (status['Status']!=expected_status or number(row['Qty'])<=0 or number(status['Qty'])!=number(row['Qty'])
                 or row['UOM2Id'] or row['Qty2'] not in (None,'') and number(row['Qty2'])!=0
                 or p.identifier(q.identifier(status['Step']))!=row['WorkflowStepId']
                 or p.identifier(q.identifier(status['UOM']))!=row['UOMId']):
@@ -98,7 +120,6 @@ async def snapshot(a):
                     or rows and row['WorkflowStepId']!=next(iter(rows.values()))['WorkflowStepId']):
                 raise ValueError('移站要求同一源步骤、未完工且层级允许移动。')
         rows[cid] = row
-    destination = None
     if action=='nonstandard_move':
         destination = await lifecycle.destination(ctx,*(text(v,'固定版本路线和步骤') for v in route),
                                                   rows[refs[0]['instanceId']]['WorkflowStepId'])
@@ -128,7 +149,7 @@ async def member_receipt(snap, ref):
     cid = p.identifier(ref['instanceId'])
     before = snap['records'][cid]
     marker = q.literal(body['comments'])
-    history = await p.query_rows('SELECT TOP 2 HistoryMainlineId,TxnId,ContainerId,ContainerName,Comments,'
+    history = await p.query_rows('SELECT TOP 2 HistoryMainlineId,HistoryId,TxnId,ContainerId,ContainerName,Comments,'
         'TxnTypeName,TxnServiceName,TxnParentTypeName,ReversalStatus FROM HistoryMainline '
         f"WHERE ContainerId='{cid}' AND Comments={marker}")
     if len(history)!=1:
@@ -145,13 +166,34 @@ async def member_receipt(snap, ref):
     p.identifier(h['TxnId'])
     row = await read_member(ref)
     if (number(row['ChangeCount'])<=number(before['ChangeCount'])
-            or number(row['Status'])!=(2 if service=='Closes' else 1)
+            or number(row['Status'])!={'Closes':2,'Ships':3}.get(service,1)
             or number(row['CurrentHoldCount'])!=(1 if service=='Holds' else 0)
             or service=='Holds' and row['HoldReasonId']!=body['holdReason']['instanceId']
             or row['WorkflowStepId']!=body.get('toStep',{}).get('instanceId',before['WorkflowStepId'])
             or row['UOMId']!=before['UOMId'] or number(row['Qty'])!=number(before['Qty'])):
         raise ValueError('状态、冻结、步骤或余额与计划不匹配。')
-    return dict(header=h,row=row)
+    evidence = dict(header=h,row=row)
+    if service in ('Opens','Ships'):
+        check_row(row,ref,3 if service=='Ships' else 1)
+        if row['UOM2Id'] or row['Qty2'] not in (None,'') and number(row['Qty2'])!=0:
+            raise ValueError('操作后出现次计量余额。')
+    if service=='Ships':
+        mid = p.identifier(h['HistoryMainlineId'])
+        p.identifier(h['HistoryId'])
+        details = await p.query_rows('SELECT TOP 2 MoveHistoryId,HistoryMainlineId,HistoryId,TxnId,ShipmentDestinationId,'
+            f"MoveAllQty,Qty,Qty2,UOMId,UOM2Id FROM MoveHistory WHERE HistoryMainlineId='{mid}'")
+        if len(details)!=1:
+            raise ValueError('发运历史明细未唯一匹配。')
+        detail = details[0]
+        p.identifier(detail['MoveHistoryId'])
+        if (any(detail[k]!=h[k] for k in ('HistoryMainlineId','HistoryId','TxnId'))
+                or detail['ShipmentDestinationId']!=body['shipmentDestination']['instanceId']
+                or not p.sql_boolean(detail['MoveAllQty'],'全量发运')
+                or detail['UOMId']!=before['UOMId'] or number(detail['Qty'])!=number(before['Qty'])
+                or detail['UOM2Id'] or detail['Qty2'] not in (None,'') and number(detail['Qty2'])!=0):
+            raise ValueError('发运明细身份、目的地或数量不匹配。')
+        evidence['move_history'] = detail
+    return evidence
 
 
 async def receipt(snap):
@@ -163,21 +205,25 @@ async def receipt(snap):
         except (ValueError,KeyError,TypeError,AttributeError,TimeoutError) as exc:
             results.append(dict(ref,verified=False,error=str(exc) or '回读超时'))
     ids = [r['evidence']['header']['HistoryMainlineId'] for r in results if r['verified']]
+    if snap['service']=='Ships':
+        moves = [r['evidence']['move_history']['MoveHistoryId'] for r in results if r['verified']]
+        if len(set(moves))!=len(moves):
+            return dict(verified=False,members=results,receipt_marker=snap['receipt_marker'],error='批量发运明细重复。')
     return dict(verified=len(set(ids))==len(results),members=results,receipt_marker=snap['receipt_marker'])
 
 
 @mcp.tool
-async def prepare_container_batch(action:Literal['hold','release','close','nonstandard_move'],
+async def prepare_container_batch(action:Literal['hold','release','close','nonstandard_move','reopen','ship'],
         containers:Annotated[list[Member],Field(min_length=2,max_length=8)],
         reason_name:str|None=None, workflow_name:str|None=None, workflow_revision:str|None=None,
-        step_name:str|None=None, comments:str='')->str:
-    """准备 2 至 8 个独立容器的一次批量冻结、解冻、关闭或非标准移站。逐项填 name 和 instance_id。
-    前三项须填原因，移站须指定固定版本路线和步骤。部分结果未核实禁止重发。"""
+        step_name:str|None=None, comments:str='',shipment_destination:str|None=None)->str:
+    """准备 2 至 8 个独立容器的一次批量冻结、解冻、关闭、重开、发运或非标准移站。逐项填 name 和 instance_id。
+    前四项须填原因，重开仅限已关闭容器。发运限同厂已完工容器，须填同一 shipment_destination。移站须指定固定版本路线和步骤。部分结果未核实禁止重发。"""
     try:
         refs = references(containers)
         containers = [dict(name=r['name'],instance_id=r['instanceId']) for r in refs]
         return await prepare(dict(action=action,containers=containers,reason_name=reason_name,
             workflow_name=workflow_name,workflow_revision=workflow_revision,step_name=step_name,
-            comments=comments,service=SERVICES[action]))
+            comments=comments,shipment_destination=shipment_destination,service=SERVICES[action]))
     except (ValueError,KeyError,TypeError) as exc:
         return raw_json(dict(executable=False,error=str(exc)))
