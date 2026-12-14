@@ -116,6 +116,8 @@ TOOL_POLICIES = {
     'prepare_quality_event_submission': ToolPolicy('quality'),
     'prepare_quality_event_draft_update': ToolPolicy('quality'),
     'get_quality_event_log_context': ToolPolicy('quality'),
+    'get_quality_process_object_context': ToolPolicy('quality'),
+    'prepare_quality_process_object': ToolPolicy('quality'),
     'prepare_quality_lifecycle_action': ToolPolicy('quality'),
     'get_quality_event_extension_context': ToolPolicy('quality'),
     'prepare_quality_event_extension': ToolPolicy('quality'),

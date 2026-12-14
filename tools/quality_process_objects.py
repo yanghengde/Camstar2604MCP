@@ -1,0 +1,218 @@
+"""Bound quality lifecycle plans with explicit native permissions and read-only Load."""
+import re
+import uuid
+from typing import Literal
+
+from pydantic import StrictInt
+from config import CAMSTAR_SHOPFLOOR_BASE_URL
+from core.http_client import request
+from core.modeling_payload import normalize_modeling_payload
+from core.signature_channel import verified_channel
+from tools import mcp, quality as q, quality_plans as plans, quality_event_lifecycle as life
+from tools import quality_event_triage as triage, quality_event_update as update
+from tools import quality_event_data as data, quality_approval_authorization as auth
+from tools.quality_definitions import resources
+from tools.quality_spc_annotations import iid
+from tools.component_corrections import native_contract
+from tools.modeling_details import raw_json
+
+
+
+# Base_InSite ProcessObjectActionsEnum (8067), StageEnum (7663)
+SERVICES = {
+    'open': ('OpenProcessObject', 8045, 64, (50, 5)),
+    'designate': ('DesignateProcessObject', 8043, 4, (20,)),
+    'route': ('RouteProcessObject', 7742, 8, (20,)),
+    'complete': ('CompleteProcessObject', 7851, 32, (45,)),
+    'void': ('VoidProcessObject', 8048, 128, (20, 45)),
+    'modify': ('ModifyProcessObject', 8046, 256, ()),
+}
+NAMES = {v[0] for v in SERVICES.values()}
+# ProcessObjectActionsEnum edit flags: AssigneeReadOnly, AllReadOnly, OnHold
+RESTRICTED = 33554432 | 67108864 | 134217728
+CHAIN = [('Activity','Activity',7694), ('ActivityPlan','Plan',7696),
+         ('Phase','Phase',7695), ('ProcessModel','ProcessModel',7697)]
+ATTACHMENTS = ('ChecklistId','AttachmentsId','CompletionAttachmentsId','DataPointCollectionId','DocumentSetId')
+EXTRA = 'AssigneeId,AssigneeRoleId,Designated,IsRequired,AutoExecute,'+','.join(ATTACHMENTS)
+
+
+async def chain(activity_id):
+    result = {}
+    key = iid(activity_id)
+    for table, kind, typ in CHAIN:
+        fields = kind+'Id,'+kind+'Name,ParentId,CDOTypeId,Stage,ChangeCount,IsFrozen,AutoStart,AutoComplete'
+        if kind=='Activity':
+            fields += ','+EXTRA
+        rows = await q.sql_rows(f"SELECT TOP 2 {fields} FROM {table} WHERE {kind}Id='{key}'",2)
+        if len(rows)!=1 or not set(fields.split(','))<=rows[0].keys():
+            raise ValueError('流程层级或字段不完整。')
+        row = rows[0]
+        if iid(row[kind+'Id'])!=key or life.iint(row['CDOTypeId'])!=typ:
+            raise ValueError('流程对象身份不符。')
+        row['Stage'] = life.iint(row['Stage'])
+        row['ChangeCount'] = life.iint(row['ChangeCount'])
+        result[kind] = row
+        key = iid(row['ParentId'])
+    return result
+
+
+async def source(a):
+    _,typ,_,_ = SERVICES[a['action']]
+    args = dict(event_name=a['event_name'], event_instance_id=iid(a['event_id']),
+                organization_name=a['organization_name'])
+    b = await life.source(args,typ,1,complex_context=True)
+    event = b['event']
+    if (not b['process'] or event['EventId']!=args['event_instance_id'] or event['EventName']!=args['event_name']
+            or event['Category']!=1 or event['CloseDateGMT'] or event['IsCARRequiredToClose']
+            or b['approvals'] or b['linked_ncrs'] or b['cross_references']):
+        raise ValueError('仅支持无审批、关联或关闭要求的活动类别1事件。')
+    b['chain'] = await chain(a['activity_id'])
+    model = b['chain']['ProcessModel']
+    if (iid(model['ProcessModelId'])!=event['ProcessModelId'] or iid(model['ParentId'])!=event['EventId']
+            or model['Stage']!=b['process']['Stage'] or model['ChangeCount']!=b['process']['ChangeCount']):
+        raise ValueError('任务不属于该事件的当前流程或版本变化。')
+    b['disallowed'] = await data.disallowed(event['EventId'],typ)
+    b['notification_policy'] = await life.creation.notification_policy(b['organization'])
+    return b
+
+
+def root(b,marker,comments=''):
+    body = data.root_body(b,marker,comments)
+    task = b['chain']['Activity']
+    body['processObject'] = dict(name=task['ActivityName'],instanceId=iid(task['ActivityId']))
+    return body
+
+
+def body_for(a,b,marker):
+    action = a['action']
+    task = b['chain']['Activity']
+    event = b['event']
+    policy = b['notification_policy']
+    q.text(a['activity_name'])
+    if (action=='modify' or type(a['expected_stage']) is not int
+            or task['Stage'] not in SERVICES[action][3] or task['Stage']!=a['expected_stage']
+            or iid(a['activity_id'])!=iid(task['ActivityId']) or a['activity_name']!=task['ActivityName']
+            or iid(task['AssigneeId'])!=event['OwnerId'] or iid(task['AssigneeRoleId'])!=event['RoleId']
+            or (policy['smtp_configured'] and policy['entries'])):
+        raise ValueError('任务阶段、身份、受派人、角色或通知策略不满足要求。')
+    for kind,row in b['chain'].items():
+        if kind!='Activity' and row['Stage']!=45:
+            raise ValueError('上级流程未在处理中。')
+        for field in ('IsFrozen','AutoStart','AutoComplete'):
+            if update.i.wire_bool(row[field],field):
+                raise ValueError('冻结或自动流转暂不支持。')
+    if (update.i.wire_bool(task['AutoExecute'],'AutoExecute')
+            or any(task[k] for k in ATTACHMENTS)
+            or action=='void' and update.i.wire_bool(task['IsRequired'],'IsRequired')
+            or action=='designate' and update.i.wire_bool(task['Designated'],'Designated')):
+        raise ValueError('禁止自动执行、附加资料、作废必做任务或重复指定。')
+    update.text_value(a['comments'],'处置说明',150,required=True)
+    body = root(b,marker,a['comments'])
+    if action=='open':
+        body['childOpenOption'] = 2
+    elif action=='route':
+        body.update(assignee=triage.ref(b['owner']),childRoutingOption=1)
+    elif action=='complete':
+        body['completionComments'] = a['comments']
+    return body
+
+
+async def load(a,before,marker,headers):
+    service,_,mask,_ = SERVICES[a['action']]
+    payload = root(before,marker)
+    select = ('ProcessObject,ProcessObjectDetails,ApprovalSheetDetails,QualityObject,Organization,Comments,AvailableActions,IgnoreProcessModel,Employee,User,'
+              'ProcessESignatures,ESigRequirement,AdditionalESigReqs,ESigDetails,QualityESigDetail,'
+              'DataCollectionDef,ParametricData,QualityObjectDetail')
+    expand = life.close.EXPAND
+    raw = await request('POST','/api/'+service+'/PerformEvent',base_url=CAMSTAR_SHOPFLOOR_BASE_URL,
+        body={'event':{'eventName':'Load'},'inputData':payload},params={'$select':select,'$expand':expand},
+        bound_headers=headers,require_stable_session=True,response_formatter=raw_json)
+    d = update.parse_reply(raw)
+    proof = life.verify(d,payload,before,mask,complex_context=True)
+    actor = iid(q.identifier(d['Employee']))
+    if (proof['available_actions_raw']<0 or actor!=before['event']['OwnerId'] or iid(q.identifier(d['User']))!=actor
+            or not update.i.wire_bool(d['ProcessESignatures'],'签名校验') or d['ESigDetails'] not in ([],None)
+            or any(d[k] is not None for k in ('QualityESigDetail','DataCollectionDef','ParametricData'))):
+        raise ValueError('原生权限、签名或数据采集上下文不符。')
+    if (proof['available_actions_raw'] & RESTRICTED or d['ApprovalSheetDetails'] not in (None,[])
+            or iid(q.identifier(d['ProcessObjectDetails']))!=iid(a['activity_id'])):
+        raise ValueError('流程受限、存在审批或任务回显不符。')
+    return actor,proof['available_actions_raw']
+
+
+async def build(a,marker,execution_binding=None):
+    service = SERVICES[a['action']][0]
+    with verified_channel():
+        before = await source(a)
+        body = body_for(a,before,marker)
+        headers = auth.capture_headers(service)
+        actor,mask = await load(a,before,marker,headers)
+        proof = await auth.membership(actor,before['organization'],before['role'])
+        schema,schemas = await native_contract(service)
+        if (schema['properties']['processObject']['$ref']!='#/components/schemas/NamedSubentityRef'
+                or set(schema.get('required',[]))-body.keys()
+                or normalize_modeling_payload(service,body,schema,schemas,strict=True)!=body):
+            raise ValueError('流程服务契约不匹配。')
+        if (await source(a)!=before or await load(a,before,marker,headers)!=(actor,mask)
+                or await auth.membership(actor,before['organization'],before['role'])!=proof):
+            raise ValueError('对象或权限变化。')
+        if execution_binding is not None:
+            execution_binding.update(headers=headers,actor_id=actor)
+        row = before['event']
+        reads = set()
+        for k in ('organization','owner','role','priority'):
+            reads.update(resources(before[k]['entity'],before[k]))
+        return dict(kind='process_object',action=a['action'],service=service,name=row['EventName'],
+            target_id=row['EventId'],scope_key='quality-event:id:'+row['EventId'],arguments=a,body=body,
+            marker=marker,environment=plans.environment(),before=before,resource_reads=sorted(reads),
+            resource_writes=['runtime:quality-event:id:'+row['EventId'],'runtime:quality-activity:id:'+iid(a['activity_id'])],
+            actor_authorization=proof,preview=dict(employee_id=actor,available_actions_raw=mask,
+                static_preview_only=True,verified_success=False,note='仅固定 Load 与静态契约校验。未知结果须人工核实。'))
+
+
+def validate_transport(s):
+    a = s['arguments']
+    row = s['before']['event']
+    if (s['kind']!='process_object' or s['service']!=SERVICES[a['action']][0] or s['action']!=a['action']
+            or s['name']!=row['EventName'] or row['EventName']!=a['event_name']
+            or row['EventId']!=iid(a['event_id']) or row['EventId']!=s['target_id']
+            or not re.fullmatch('MCP-QUAL:[0-9a-f]{32}',s['marker'])
+            or s['body']!=body_for(a,s['before'],s['marker'])):
+        raise ValueError('流程计划与原始身份或允许字段不符。')
+
+
+async def inspect(s):
+    validate_transport(s)
+    key = iid(s['arguments']['activity_id'])
+    event = iid(s['target_id'])
+    table = 'RoutingHistory' if s['action']=='route' else s['service']+'History'
+    history = await q.sql_rows(f"SELECT TOP 10 HistoryMainlineId,EmployeeId,TxnId,HistoryId FROM {table} "
+        f"WHERE ProcessObjectId='{key}' AND QualityObjectId='{event}' ORDER BY TxnId DESC",10)
+    return dict(activity_id=key,event_id=event,current=await chain(key),history_candidates=history,
+                verified_success=False,retry_allowed=False,note='同对象历史无法单独证明本次成功，请人工对账。')
+
+
+@mcp.tool
+async def get_quality_process_object_context(action:Literal['open','designate','modify','route','complete','void'],
+        event_name:str,event_id:str,organization_name:str,activity_id:str)->str:
+    """核对质量事件流程活动层级、阶段和指定动作权限。modify 仅查询。"""
+    a = dict(locals())
+    try:
+        with verified_channel():
+            b = await source(a)
+            headers = auth.capture_headers(SERVICES[action][0])
+            actor,mask = await load(a,b,'MCP-QUAL:'+uuid.uuid4().hex,headers)
+            await auth.membership(actor,b['organization'],b['role'])
+            return raw_json(dict(action=action,employee_id=actor,available_actions_raw=mask,
+                hierarchy=b['chain'],submitted=False,write_supported=action!='modify'))
+    except Exception:
+        return raw_json(dict(submitted=False,error='无法核实事件、流程层级或当前动作权限。'))
+
+
+@mcp.tool
+async def prepare_quality_process_object(action:Literal['open','designate','route','complete','void'],
+        event_name:str,event_id:str,organization_name:str,activity_id:str,activity_name:str,
+        expected_stage:StrictInt,comments:str)->str:
+    """准备质量事件叶活动重开、指定、路由至现受派人、完成或作废。传原始阶段与说明。
+    确认后 execute_quality_transaction 单次提交，未知结果用 inspect_quality_transaction 核实。"""
+    return await plans.prepare('process_object',dict(locals()))

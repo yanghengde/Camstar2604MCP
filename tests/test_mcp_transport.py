@@ -92,6 +92,8 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         assert {'prepare_container_start_extension','prepare_container_slitting'} <= set(listed_tools)
         assert {'get_quality_event_extension_context','prepare_quality_event_extension'} <= set(listed_tools)
         assert 'get_quality_transaction_candidates' in listed_tools
+        assert 'get_quality_process_object_context' in listed_tools
+        assert 'prepare_quality_process_object' in listed_tools
         assert 'prepare_quality_lifecycle_action' in listed_tools
         assert 'rework' in listed_tools
         assert 'get_resource_part_request' in listed_tools

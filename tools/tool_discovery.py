@@ -128,6 +128,8 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'get_quality_event_data_context': '只读已有8085标准EventData问题描述/设备位置及扩展收到/报告日期，保持原Event/28项映射值和禁用清单；仅已提交Active Category1且无复杂关联。可include_date_storage=true读取四列实际SQL类型/精度；默认不增加日期元数据查询，日期准备会自动强制核对。固定Load、验证证书HTTPS，无普通POST假预览或计划，执行就绪恒false。日期须明确偏移量且不推断MES时区，不同于原Event发生/报告时间。任意现场EventCustomData字段仍需部署契约。',
         'get_quality_event_log_context': '只读基础Active事件完整日志，核对SQL/Load原作者、时间、内容及当前用户；不预执行。',
         'get_quality_transaction_candidates': '查询质量对象、NCR、抽样批、事件分类及检查表原生候选，只读。',
+        'get_quality_process_object_context': '核对质量流程任务阶段与权限。',
+        'prepare_quality_process_object': '准备流程活动重开、指定、路由、完成或作废。',
         'prepare_quality_lifecycle_action': '变更事件类别、首次分配流程、解决 CAR、登记决策树问答或内部法规报告。',
         'get_quality_event_extension_context': '质量事件失效与处置明细的原 ID、已有清单与 Load 上下文。',
         'prepare_quality_event_extension': '准备首条失效、原因、事件级措施、外部全检批、全额处置或事件交叉引用。',

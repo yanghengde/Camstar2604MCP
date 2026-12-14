@@ -111,7 +111,9 @@ AUX = {'Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_a
        'Ship':'ship', 'PrintContainerLabel':'print_label', 'ReprintContainerLabel':'reprint_label',
        'StopTimer':'stop_timer', 'PauseTaskTimer':'pause_task_timer', 'AttachDocument':'attach_document',
        'DetachDocument':'detach_document'}
+PROCESS_OBJECTS = {a.title()+'ProcessObject':a for a in ('open','designate','route','complete','void')}
 PRIMARY = {
+    **{g:'prepare_quality_process_object execute_quality_transaction' for g in PROCESS_OBJECTS},
     **{g:'prepare_container_relocation execute_production_station_transition' for g in ('Transfer','TransferRework','InventoryTransfer')},
     'Serialize':'prepare_container_serialization execute_production_station_transition',
     **{g:'prepare_component_issue issue_components' for g in ('BatchDispense','ComponentIssueR2')},
@@ -141,6 +143,7 @@ PRIMARY = {
        [('Combine','combination'), ('Split','split'), ('Associate','association'), ('Disassociate','disassociation')]},
 }
 NOTES = {
+    **{g:'action='+a for g,a in PROCESS_OBJECTS.items()},
     'Transfer':'action=transfer','TransferRework':'action=transfer_rework','InventoryTransfer':'action=inventory_transfer',
     **{g:'action='+a for g,a in JOBS.items()},
     'BPMoveStd':'action=standard','BPMoveNonStd':'action=nonstandard',
@@ -156,6 +159,7 @@ NOTES = {
     'Thruput':'service=Thruput','MoveWithThruput':'service=MoveWithThruput',
 }
 EVENTS = {
+    **{g:('get_quality_process_object_context','Load') for g in [*PROCESS_OBJECTS,'ModifyProcessObject']},
     **{g:('prepare_quality_lifecycle_action','Load') for g in LIFECYCLE},
     **{g:('get_quality_event_extension_context','Load') for g in EVENT_EXTENSIONS},
     'ContainerAttrMaint':('prepare_container_auxiliary_action','GetAttributes, action=update_attribute'),

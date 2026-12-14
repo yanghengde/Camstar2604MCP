@@ -1,0 +1,472 @@
+{
+  "OpenProcessObject": {
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "OpenProcessObject": {
+      "type": "object",
+      "properties": {
+        "processObject": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "qualityObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "organization": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 7688; FieldId: 17682; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "childOpenOption": {
+          "type": "integer",
+          "description": "CdoId: 8045; FieldId: 17929; Workspace: csi; Flags: None; Annotations: Enumeration for the Child Open Option:\r\n1 = Pending\r\n2 = NoChange",
+          "format": "int32",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "DesignateProcessObject": {
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "DesignateProcessObject": {
+      "type": "object",
+      "properties": {
+        "processObject": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "qualityObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "organization": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 7688; FieldId: 17682; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "ModifyProcessObject": {
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ModifyProcessObject": {
+      "type": "object",
+      "properties": {
+        "processObject": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "qualityObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "organization": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 7688; FieldId: 17682; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "RouteProcessObject": {
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "RouteProcessObject": {
+      "type": "object",
+      "properties": {
+        "processObject": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "qualityObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "organization": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 7688; FieldId: 17682; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "childRoutingOption": {
+          "type": "integer",
+          "description": "CdoId: 7742; FieldId: 17850; Workspace: csi; Flags: None; Annotations: Enumeration for the Child Routing Option:\r\n1 = StartAsPending\r\n2 = StartFromLast",
+          "format": "int32",
+          "nullable": true
+        },
+        "assignee": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "CompleteProcessObject": {
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "CompleteProcessObject": {
+      "type": "object",
+      "properties": {
+        "processObject": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "qualityObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "organization": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 7851; FieldId: 18149; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "completionComments": {
+          "type": "string",
+          "description": "CdoId: 7851; FieldId: 18148; Workspace: csi; Flags: None; Annotations: Completion Comments",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "VoidProcessObject": {
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "VoidProcessObject": {
+      "type": "object",
+      "properties": {
+        "processObject": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "qualityObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "organization": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 7688; FieldId: 17682; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
