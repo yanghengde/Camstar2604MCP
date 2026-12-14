@@ -41,7 +41,7 @@ def reconcile(mapper):
     # Preserve the scope of this historical report after native route expansion.
     previous = json.loads((prior.audit.DOCS/'modeling-p5-28-review.json').read_text(encoding='utf8'))
     from collections import Counter
-    actions = Counter(r[2] for r in current if r[4] not in prior.audit.ENTRY and r[2] in ('delete','create','update','revise'))
+    actions = Counter(r['动作'] for r in prior.audit.load_rows('modeling-p5-28-writes.csv') if not r['直接入口'])
     actions['delete']=sum(not row['工具'] for row in prior.audit.load_rows('modeling-p5-27-delete.csv'))
     actions.update(r['动作'] for r in prior.audit.load_rows('modeling-p5-26-routes.csv') if not r['工具'])
     return rows, dict(total=counts['total'], covered=previous['covered']+len(rows),

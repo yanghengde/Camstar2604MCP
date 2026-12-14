@@ -1,5 +1,29 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-32 剩余新增、修改与升版路径（2026-12-14）
+
+以 P5-28 剩余 32 条写入路径为基线，新增 10 条基类 PUT 和 2 条基类 PATCH 的受限执行入口。399 个工具覆盖 3,765 / 3,836 条归一化操作（98.15%）。尚余 71 条，包括 14 条 POST、4 条普通 PUT、2 条 PATCH、25 条 DELETE 及 26 条原生 Maintenance 操作。
+
+[32 条逐项清单](modeling-p5-32-writes.csv) · [统计](modeling-p5-32-review.json) · [虚拟机只读任务](modeling-p5-32-vm-handoff.md)
+
+### 选择路径
+
+使用 `get_catalog_contract` 指定 `typed_base=true` 与 `operation=create/update/revise` 查看原路径及限制。未选类型时不开放提交。仅从返回的 concrete_entities 选择具体类型，字段仅允许非空 description、notes。选择后可按 preflight_fields 预查。已有子类分派和专用计划保留原行为，不传 typed_base 时不会启用本轮路径。
+
+以下示例仅查询契约，不提交修改。
+
+```json
+{"entity":"UserCodeWithWMs","operation":"update","concrete_entity":"PriorityCodes","typed_base":true}
+```
+
+- `update_catalog_item` 使用相同的 entity、concrete_entity、typed_base，并传 instance_id、expected_name、fields。版本对象另传 expected_revision，须为当前版。DateReqs 额外回查并保留原保养原因。这里只允许更新文本，不支持传入对象引用、凭据、子表、改名或切换当前版。
+- `revise_catalog_item` 限 Bills 和 RevisionedObjectEntitySubEntities，传 typed_base=true、concrete_entity=ERPBOMs、action=create_revision、name、instance_id、expected_revision、revision 和 fields。要求唯一源版本、无外部控制、无物料行及指定关联，提交后复核源版本、新版本、当前版和版本数量。标准 BOM 仍走专用计划。
+- 两类执行均要求可信 HTTPS，提交前重查具体 CDO、冻结、锁、变更包和并发变化。只向指定基类路径发一次请求。回读范围限身份、指定字段与已检查的约束，不证明所有未提交字段和子表均保持不变。结果 unknown 时禁止自动重试和切换路径。
+
+14 条新增路径均未开放基类直写。基类引用类型字段不足以证明新对象的实际类型。另 4 条 PUT 及 2 条 PATCH 缺少可验证的凭据保留、持久身份、会话或继承规则。原有具体子类入口列在清单末列，不计入直接覆盖。
+
+复核脚本 `scripts/validate_modeling_p5_32.py` 使用现场 Swagger GET、零行 SELECT 和本地 MCP 检查 32 条路径及 21 个子类组合。未向 MES 提交新增、修改或升版。实际服务是否接受基类类型绑定及版本继承仍待现场验收。
+
 ## P5-31 剩余 DELETE 深度适配（2026-12-14）
 
 以 P5-27 的 40 条未映射删除路径为基线。新增 15 条受限执行映射，25 条保留限制。399 个工具覆盖 3,753 / 3,836 条归一化操作（97.84%），剩余 83 条，包括删除 25 条、原生维护 26 条、新增和修改各 14 条、升版 4 条。

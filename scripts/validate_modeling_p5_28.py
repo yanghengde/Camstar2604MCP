@@ -24,6 +24,8 @@ def reconcile(mapper):
         if g == direct.ENTITY:
             if (status, tool) != ('参数匹配', action+'_catalog_item'):
                 raise ValueError(path)
+        elif c.typed.choices(g,action) and tool==action+'_catalog_item':
+            status,tool,note=old['当前映射'],'',old['下一步']
         elif status != old['当前映射'] or tool:
             raise ValueError(path)
         children = []

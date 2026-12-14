@@ -14,7 +14,7 @@ from tools import catalog_maintenance_put as maintenance_put, catalog_maintenanc
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business, catalog_dispatch as dispatch
 from tools import catalog_restricted_reads as restricted_reads, catalog_service_routes as service_routes
-from tools import catalog_base_definition as base_definition
+from tools import catalog_base_definition as base_definition, catalog_typed_base as typed
 from tools import catalog_maintenance_choices as maintenance_choices
 from tools import catalog_context_choices as context_choices, catalog_definitions as definitions
 from tools import catalog_context_events as context_events, catalog_base_maintenance as base_maint
@@ -2662,10 +2662,14 @@ async def get_catalog_contract(
     entity: CatalogEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | Literal['Resources'] | review.ReviewService | dispatch.Base | events.Entity | extra.EventEntity | extra.Service, operation: CatalogOperation | native.MaintenanceOperation,
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None, concrete_entity: str | None = None,
-    direct_definition: bool = False, native_scope: service_routes.Scope | None = None,
+    direct_definition: bool = False, native_scope: service_routes.Scope | None = None, typed_base: bool = False,
 ) -> str:
-    """按服务名查询受限原生路径传 maintenance=true 和 native_scope，draft 为空表单 New，identity 为实例 Load，collection_load 为集合高级 Load，package 为单包 PUT，review 仅查未开放路径的限制。独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
+    """typed_base=true 查看基类原路径限制，选择 concrete_entity 后可预查允许的修改或升版。按服务名查询受限原生路径传 maintenance=true 和 native_scope，draft 为空表单 New，identity 为实例 Load，collection_load 为集合高级 Load，package 为单包 PUT，review 仅查未开放路径的限制。独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        if typed_base:
+            if maintenance or direct_definition or native_scope is not None or schema_name or key_format!='path':
+                raise ValueError('基类直连仅使用普通根契约。')
+            return await typed.handle(entity,operation,concrete_entity,preflight,preview=True)
         if native_scope is not None:
             if not maintenance or direct_definition:
                 raise ValueError('native_scope 只用于原生维护契约。')
@@ -3312,9 +3316,16 @@ async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Cr
 async def update_catalog_item(
     entity: WritableCatalogEntity | catalog_changes.Update | dispatch.Base, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
     password_secret: str | None = None, connection_profile: str | None = None, concrete_entity: str | None = None,
-    special_profile: str | None = None, direct_definition: bool = False) -> str:
-    """独立 DataCollectionDefs 传 direct_definition=true、expected_revision 和 description 或 notes。按 ID 和预期名称修改目录并回读。特殊定义需目标绑定 special_profile，仅支持 description、notes。基类须传 concrete_entity。标准 BOM 和采集定义子类仅生成计划，fields 传 changes，另传 expected_revision。传输和连接配置须传绑定原目标的 connection_profile，fields 可为 {} 或仅 description、notes，仍会提交绑定配置和已启用的口令。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
+    special_profile: str | None = None, direct_definition: bool = False, typed_base: bool = False) -> str:
+    """typed_base=true 时按契约指定 concrete_entity，原基类 PUT 仅修改 description、notes。独立 DataCollectionDefs 传 direct_definition=true、expected_revision 和 description 或 notes。按 ID 和预期名称修改目录并回读。特殊定义需目标绑定 special_profile，仅支持 description、notes。基类须传 concrete_entity。标准 BOM 和采集定义子类仅生成计划，fields 传 changes，另传 expected_revision。传输和连接配置须传绑定原目标的 connection_profile，fields 可为 {} 或仅 description、notes，仍会提交绑定配置和已启用的口令。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
     try:
+        if typed_base:
+            if direct_definition or any(v is not None for v in (password_secret,connection_profile,special_profile)):
+                raise ValueError('基类直连不接受其他写入模式。')
+            args=dict(fields=fields,instance_id=instance_id,expected_name=expected_name)
+            if expected_revision is not None:
+                args['expected_revision']=expected_revision
+            return await typed.handle(entity,'update',concrete_entity,args)
         if direct_definition:
             if entity != base_definition.ENTITY or any(v is not None for v in (
                     concrete_entity, password_secret, connection_profile, special_profile)):
@@ -3431,9 +3442,14 @@ async def delete_catalog_item(
 async def revise_catalog_item(
     entity: RevisionEntity | Literal['isImages'] | dispatch.RevisionBase, action: Literal['create_revision', 'set_current'], name: str, revision: str,
     instance_id: str, expected_revision: str, fields: dict | None = None,
-    concrete_entity: str | None = None, direct_definition: bool = False) -> str:
-    """基类 create_revision 传 concrete_entity，计划子类 fields 仅传 changes。独立 DataCollectionDefs 传 direct_definition=true，仅 description、notes。显式创建后续版本或设为 ROR。创建时 instance_id 指当前源 ROR，fields 指新版本明确配置。isImages 仅允许外部图像 create_revision，fields 仅 description、notes，不传文件。用 revision_verified 核实回读身份和当前版本。切换时 ID 和版本指现有目标。"""
+    concrete_entity: str | None = None, direct_definition: bool = False, typed_base: bool = False) -> str:
+    """typed_base=true 仅支持单一当前版空 ERPBOM 的基类升版，不切换 ROR。基类 create_revision 传 concrete_entity，计划子类 fields 仅传 changes。独立 DataCollectionDefs 传 direct_definition=true，仅 description、notes。显式创建后续版本或设为 ROR。创建时 instance_id 指当前源 ROR，fields 指新版本明确配置。isImages 仅允许外部图像 create_revision，fields 仅 description、notes，不传文件。用 revision_verified 核实回读身份和当前版本。切换时 ID 和版本指现有目标。"""
     try:
+        if typed_base:
+            if action!='create_revision' or direct_definition:
+                raise ValueError('基类直连仅创建新版本。')
+            return await typed.handle(entity,'revise',concrete_entity,dict(instance_id=instance_id,expected_name=name,
+                                      expected_revision=expected_revision,revision=revision,fields=fields))
         if direct_definition:
             if entity != base_definition.ENTITY or action != 'create_revision' or concrete_entity is not None:
                 raise ValueError('独立采集定义仅支持明确升版。')

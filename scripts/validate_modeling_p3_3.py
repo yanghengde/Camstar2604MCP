@@ -230,6 +230,8 @@ def verify_scope(mapper, groups):
         decision = mapper.match(r['分组'], r['归一化操作'], r['动作'])
         if decision[0]=='原生入口' and 'native_scope=' in decision[2]:
             continue
+        if mapper.catalog.typed.choices(r['分组'],r['动作']) and decision[1]==r['动作']+'_catalog_item':
+            continue
         reads = mapper.catalog.restricted_reads
         if (r['分组'] in reads.GROUPS and r['动作'] == 'selection_values'
                 and decision[0] in audit.ENTRY and decision[1] == 'request_catalog_selection_values'):

@@ -31,6 +31,9 @@ def reconcile(mapper):
     if len(rows)!=40 or {r[0] for r in rows if r[3]}!=guarded.ENTITIES:
         raise ValueError('DELETE 基线变化')
     report={k:totals[k] for k in ('total','covered','remaining','remaining_actions')}
+    previous=json.loads((prior.audit.DOCS/'modeling-p5-30-review.json').read_text(encoding='utf8'))
+    report.update(covered=previous['covered']+len(guarded.ENTITIES),remaining=previous['remaining']-len(guarded.ENTITIES),
+                  remaining_actions=dict(previous['remaining_actions'],delete=len(rows)-len(guarded.ENTITIES)))
     report.update(added=len(guarded.ENTITIES),delete_remaining=len(rows)-len(guarded.ENTITIES))
     return rows,report
 

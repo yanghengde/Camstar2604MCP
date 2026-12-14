@@ -210,6 +210,12 @@ class Mapper:
         return '未见映射', '', '未匹配当前规则'
 
     def match(self, g, op, a):
+        if self.catalog.typed.choices(g,a):
+            name=a+'_catalog_item'
+            expected=('PUT /api/'+g+'/{key}' if a=='update' else 'PATCH /api/'+g)
+            if op==expected and self.accepts(name,g) and {'typed_base','concrete_entity'} <= self.tools[name].keys():
+                return '参数匹配',name,'typed_base=true，按 concrete_entity 绑定实例，仅描述和备注'
+            return self.unresolved(g)
         if a in ('event','advanced','native_update'):
             operation = {'event':'perform_event','advanced':'advanced_event','native_update':'update'}[a]
             selected = self.catalog.service_routes.mode(g,operation,'{key}' in op)
