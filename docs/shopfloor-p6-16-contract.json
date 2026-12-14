@@ -1,0 +1,565 @@
+{
+  "PartRequestIssue": {
+    "PartRequestIssue": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "factory": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "autoComplete": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "requestOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requireAcknowledgeEmail": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartTxnServiceDetail"
+          },
+          "nullable": true
+        }
+      },
+      "required": [
+        "requestOrder",
+        "resource"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "PartTxnServiceDetail": {
+      "type": "object",
+      "properties": {
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "part": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "scrapQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  },
+  "PartRequestComplete": {
+    "PartRequestComplete": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "factory": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "autoComplete": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "requestOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requireAcknowledgeEmail": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartTxnServiceDetail"
+          },
+          "nullable": true
+        }
+      },
+      "required": [
+        "requestOrder",
+        "resource"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "PartTxnServiceDetail": {
+      "type": "object",
+      "properties": {
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "part": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "scrapQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  },
+  "PartCreate": {
+    "PartCreate": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "factory": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "autoComplete": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "requestType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requireAcknowledgeEmail": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartTxnServiceDetail"
+          },
+          "nullable": true
+        },
+        "partDetails": {
+          "$ref": "#/components/schemas/PartEntity"
+        },
+        "requestOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        }
+      },
+      "required": [
+        "partDetails"
+      ]
+    },
+    "PartEntity": {
+      "type": "object",
+      "properties": {
+        "useROR": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "nullable": true
+        },
+        "factory": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "availability": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "product": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        }
+      },
+      "required": [
+        "name",
+        "partQty",
+        "product"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "PartTxnServiceDetail": {
+      "type": "object",
+      "properties": {
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "part": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "scrapQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  },
+  "PartSetup": {
+    "PartSetup": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "factory": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "skipStatusModelVerification": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "availability": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "product": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "updateParams": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "updateTools": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": [
+        "partQty",
+        "product",
+        "resource"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  },
+  "PartScrap": {
+    "PartScrap": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "factory": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "autoComplete": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "requestType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requireAcknowledgeEmail": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartTxnServiceDetail"
+          },
+          "nullable": true
+        },
+        "requestOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "scrapQty": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "required": [
+        "resource",
+        "scrapQty"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "PartTxnServiceDetail": {
+      "type": "object",
+      "properties": {
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "part": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "scrapQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      },
+      "required": []
+    }
+  }
+}

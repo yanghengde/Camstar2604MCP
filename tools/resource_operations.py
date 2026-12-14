@@ -337,6 +337,9 @@ def verify_collection_echo(body, data, extra):
 
 
 async def build(args):
+    if args['kind'] in ('part_lifecycle','part_fulfilment'):
+        from tools.part_lifecycle import snapshot
+        return await snapshot(args)
     if args['kind']=='operator_entry':
         from tools.operator_log_entries import snapshot
         return await snapshot(args)
@@ -437,32 +440,48 @@ async def prepare_resource_log_entry(resource_name:str, resource_instance_id:str
 
 
 @mcp.tool
-async def get_resource_part_request(resource_name: str, resource_instance_id: str, request_order_id: str) -> str:
-    """按明确设备名、设备ID及备件申请单ID回读单行物料申请的状态、物料ID、申请和分配数。不代表可执行。"""
+async def get_resource_part_request(resource_name: str, resource_instance_id: str, request_order_id: str, include_physical: bool=False) -> str:
+    """按明确设备名、设备ID及备件申请单ID回读单行物料申请的状态、物料ID、申请和分配数。include_physical=true 同时读取单条实物关联。不代表可执行。"""
     from tools.part_requests import read_order
     try:
         rid = identifier(resource_instance_id)
         device = await read_resource(name(resource_name), rid)
         if device['InstanceID'] != rid or device['Name'] != name(resource_name):
             raise ValueError('设备身份不一致。')
-        return encode(dict(complete=True, resource_id=rid, **await read_order(rid,request_order_id)))
+        return encode(dict(complete=True, resource_id=rid, **await read_order(rid,request_order_id,include_physical=include_physical)))
     except (ValueError, TypeError, KeyError, AttributeError, asyncio.TimeoutError) as exc:
         return encode(dict(complete=False,error=str(exc)))
 
 
 @mcp.tool
+async def prepare_part_lifecycle(action:Literal['create','setup','scrap'], part_name:str,
+        material_name:str, material_revision:str, quantity:Annotated[int,Field(strict=True,ge=1,le=2147483647)],
+        part_id:str|None=None, factory_name:str|None=None, comments:str='')->str:
+    """准备 Shopfloor 零件创建、设置或部分报废。create 提供新名称、工厂和初始数。
+    setup、scrap 传原零件 ID 和固定产品版本。setup 设置同产品的新总量，不挂装设备。
+    scrap 填报废数，须留正余额，comments 明确原因。确认后 execute_resource_change，随后 reconcile_resource_change。"""
+    return await prepare(dict(kind='part_lifecycle', **locals()))
+
+
+@mcp.tool
 async def prepare_resource_part_request(
-    action: Literal['create','acknowledge','assign','update','cancel','cancel_acknowledge'],
+    action: Literal['create','acknowledge','assign','update','cancel','cancel_acknowledge','issue','complete'],
     resource_name: str, resource_instance_id: str, request_order_name: str | None = None,
     request_order_id: str | None = None, material_name: str | None = None, material_revision: str | None = None,
     quantity: Annotated[int, Field(strict=True, ge=1, le=2147483647)] | None = None,
     request_type: Annotated[int, Field(strict=True, ge=0, le=2147483647)] | None = None,
-    numbering_rule_name: str | None = None, comments: str = '',
+    numbering_rule_name: str | None = None, comments: str = '', part_name:str|None=None, part_id:str|None=None,
 ) -> str:
     """准备独立设备单行备件申请。create 指定现场申请类型码和编号规则，其余动作指定原申请名及ID。
     create、update 指定物料产品名、固定版本、申请总数，assign 指定同一物料版本和首次分配数。
     acknowledge 为申请确认，cancel 须在 comments 填原因，cancel_acknowledge 为取消确认。
-    不发邮件、不领用、不自动完结。确认后 execute_resource_change，随后 reconcile_resource_change。"""
+    issue 领用、complete 完结须提供原设备与申请、part_name、part_id、物料固定版本和全量分配数。禁止自动完结。确认后 execute_resource_change，随后 reconcile_resource_change。"""
+    if action in ('issue','complete'):
+        if request_type is not None or numbering_rule_name is not None:
+            return encode(dict(submitted=False,error='领用和完结沿用原申请类型与编号。'))
+        return await prepare(dict(kind='part_fulfilment', **locals()))
+    if part_name is not None or part_id is not None:
+        return encode(dict(submitted=False,error='仅领用和完结接受零件实物参数。'))
     return await prepare(dict(kind='part_request', **locals()))
 
 
@@ -591,6 +610,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 
 
 async def verify(snap,outcome):
+    if snap['kind'] in ('part_lifecycle','part_fulfilment'):
+        from tools.part_lifecycle import receipt
+        return await receipt(snap)
     if snap['kind']=='operator_entry':
         from tools.operator_log_entries import receipt
         return await receipt(snap)

@@ -101,6 +101,8 @@ RESOURCE = {'ResourceSetup':'setup', 'ResourceSetupTransition':'setup', 'Resourc
             'CompleteMaintenance':'maintenance_completion', 'ResourceThruput':'throughput',
             'CollectResourceData':'collection'}
 ACTIVITIES = {'ActivityStart':'start','ActivityEndProcessing':'end_processing','ActivityComplete':'complete'}
+PART_LIFECYCLE = {'PartCreate':'create','PartSetup':'setup','PartScrap':'scrap'}
+FULFILMENT = {'PartRequestIssue':'issue','PartRequestComplete':'complete'}
 PARTS = {'PartRequest':'create', 'PartRequestAcknowledge':'acknowledge', 'PartRequestAssign':'assign',
          'PartRequestUpdate':'update', 'PartRequestCancel':'cancel','PartRequestCancelAcknowledge':'cancel_acknowledge'}
 JOBS = {'JobProgress':'progress', 'JobCancel':'cancel', 'JobCreate':'create', 'JobAssign':'assign', 'JobAcknowledge':'acknowledge',
@@ -125,7 +127,8 @@ PRIMARY = {
     'Defect':'prepare_production_reject execute_production_reject',
     'BatchStart':'prepare_batch_start execute_production_station_transition',
     **DIRECT,
-    **{g:'prepare_resource_part_request execute_resource_change' for g in PARTS},
+    **{g:'prepare_part_lifecycle execute_resource_change' for g in PART_LIFECYCLE},
+    **{g:'prepare_resource_part_request execute_resource_change' for g in PARTS | FULFILMENT},
     **{g:'prepare_resource_repair execute_resource_change' for g in JOBS},
     **{g:f'prepare_{suffix} execute_quality_transaction' for g,suffix in QUALITY.items()},
     **{g:f'prepare_resource_{suffix} execute_resource_change' for g,suffix in RESOURCE.items()},
@@ -140,7 +143,7 @@ NOTES = {
     **{g:'action='+a for g,a in JOBS.items()},
     'RenameContainers':'action=rename',
     **{g:'action='+a for g,a in ACTIVITIES.items()},
-    **{g:'action='+a for g,a in PARTS.items()},
+    **{g:'action='+a for g,a in (PARTS | FULFILMENT | PART_LIFECYCLE).items()},
     **{g:'action='+a for g,a in AUX.items()},
     'ComponentDistribute':'prepare_plan=true', 'ComponentRemove':'action=remove', 'ComponentReplace':'action=replace',
     'Close':'action=close', 'MoveNonStd':'action=nonstandard_move', 'ResourceSetup':'transition=false',

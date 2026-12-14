@@ -29,7 +29,7 @@ def unique(rows):
     return rows[0]
 
 
-async def read_order(rid, oid):
+async def read_order(rid, oid, *, include_physical=False):
     rid, oid = r.identifier(rid), r.identifier(oid)
     order = unique(await r.query_rows(
         'SELECT TOP 2 PartRequestOrderId,PartRequestOrderName,ResourceId,RequestStatus,RequestType,'
@@ -42,7 +42,7 @@ async def read_order(rid, oid):
         'SELECT TOP 2 PartRequestOrderMaterialPartId,PartRequestOrderId,MaterialPartId,RequestPartQty,'
         'AssignPartQty,IsFrozen,ChangeCount FROM A_PartRequestOrderMaterialPart '
         f"WHERE PartRequestOrderId='{oid}'"))
-    if line['PartRequestOrderId'] != oid or await r.query_rows(
+    if line['PartRequestOrderId'] != oid or not include_physical and await r.query_rows(
             f"SELECT TOP 1 PartRequestOrderPartId FROM A_PartRequestOrderPart WHERE PartRequestOrderId='{oid}'"):
         raise ValueError('仅支持单行物料且未绑定具体零件实例的申请。')
     for key in ('PartRequestOrderMaterialPartId','MaterialPartId'):
@@ -53,7 +53,14 @@ async def read_order(rid, oid):
     assigned = integer(line['AssignPartQty'], '分配数')
     if not 0 <= assigned <= qty:
         raise ValueError('分配数不在申请范围内。')
-    return dict(order=order, line=line, requested=qty, assigned=assigned)
+    result = dict(order=order, line=line, requested=qty, assigned=assigned)
+    if include_physical:
+        from tools.part_lifecycle import bound_line
+        lines = await bound_line(oid)
+        if len(lines)>1 or any(x['PartRequestOrderId']!=oid or x['MaterialPartId']!=line['MaterialPartId'] for x in lines):
+            raise ValueError('仅支持原物料对应的一条实物关联。')
+        result['physical'] = lines
+    return result
 
 
 async def mail_policy(rid):

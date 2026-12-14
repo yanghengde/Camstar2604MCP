@@ -110,4 +110,4 @@ ProductionStatus累计计数在本环境未同步保存单位ID或LastThruputDat
 
 ## 维修备件申请
 
-[零件申请与维修备件管理](shopfloor-p6-14.md)使用 get_resource_part_request 回读单行申请，prepare_resource_part_request 准备新建、确认、首次分配数量、修改申请总数、取消和取消确认。与维修工单共用设备占用和单次执行机制。当前仅支持独立申请，未接入领用与完结。
+[零件申请与维修备件管理](shopfloor-p6-14.md)使用 get_resource_part_request 回读单行申请，prepare_resource_part_request 准备新建、确认、首次分配数量、修改申请总数、取消和取消确认。与维修工单共用设备占用和单次执行机制。[P6-16](shopfloor-p6-16.md) 增加单行同厂备件的 issue 领用和 complete 完结。查询可用 include_physical=true 查看实物关联。prepare_part_lifecycle 处理 Shopfloor 零件创建、同产品数量设置及部分报废。

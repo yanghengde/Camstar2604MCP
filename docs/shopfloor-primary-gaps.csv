@@ -107,11 +107,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 设备与维修,JobTxn,POST /api/JobTxn,JobTxn,/swagger/JobTxn/swagger.json
 设备与维修,MaintClassActivation,POST /api/MaintClassActivation,MaintClassActivation,/swagger/MaintClassActivation/swagger.json
 设备与维修,MaintenanceReqTxn,POST /api/MaintenanceReqTxn,MaintenanceReqTxn,/swagger/MaintenanceReqTxn/swagger.json
-设备与维修,PartCreate,POST /api/PartCreate,PartCreate,/swagger/PartCreate/swagger.json
-设备与维修,PartRequestComplete,POST /api/PartRequestComplete,PartRequestComplete,/swagger/PartRequestComplete/swagger.json
-设备与维修,PartRequestIssue,POST /api/PartRequestIssue,PartRequestIssue,/swagger/PartRequestIssue/swagger.json
-设备与维修,PartScrap,POST /api/PartScrap,PartScrap,/swagger/PartScrap/swagger.json
-设备与维修,PartSetup,POST /api/PartSetup,PartSetup,/swagger/PartSetup/swagger.json
 设备与维修,PartTxn,POST /api/PartTxn,PartTxn,/swagger/PartTxn/swagger.json
 设备与维修,ResourceTxn,POST /api/ResourceTxn,ResourceTxn,/swagger/ResourceTxn/swagger.json
 设备与维修,ResourceTxnRev,POST /api/ResourceTxnRev,ResourceTxnRev,/swagger/ResourceTxnRev/swagger.json
