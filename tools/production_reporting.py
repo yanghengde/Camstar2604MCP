@@ -27,7 +27,8 @@ PLAN_DB = Path(__file__).resolve().parents[1] / 'data' / 'production_reporting.s
 TTL = 3600
 RELOCATION_SERVICES = frozenset({'Transfer','TransferRework','InventoryTransfer','Serialize','BatchStart'})
 INVENTORY_SERVICES = frozenset({'EmptyCarrier','EmptyMaterialContainer','HVComponentIssue','HVComponentRemove'})
-AUXILIARY_SERVICES = RELOCATION_SERVICES | INVENTORY_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
+BATCH_SERVICES = frozenset({'Holds','Releases','Closes','MoveNonStds'})
+AUXILIARY_SERVICES = BATCH_SERVICES | RELOCATION_SERVICES | INVENTORY_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
 
 
@@ -130,7 +131,7 @@ def ensure_no_unresolved_throughput(cid, services=None):
     with db_connect() as db:
         for payload, in db.execute("SELECT payload FROM plans WHERE state IN ('unknown','in_flight')"):
             snap = json.loads(payload)['snapshot']
-            if (snap['environment'] == CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/') and cid in station_participants(snap)
+            if (snap['environment'] == CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/') and cid.casefold() in {key.casefold() for key in station_participants(snap)}
                     and (services is None or snap.get('service') in services)):
                 if snap.get('service') in ('Close', 'MoveNonStd'):
                     raise ValueError('此容器有未核实的关闭或非标准移站请求，先核对原事务。')
@@ -138,6 +139,8 @@ def ensure_no_unresolved_throughput(cid, services=None):
 
 
 def station_participants(snap):
+    if snap.get('service') in BATCH_SERVICES:
+        return {identifier(cid) for cid in snap['records']}
     if snap.get('service') in RELOCATION_SERVICES:
         # Use distinct, stable lock keys for names and order capacity before new IDs exist.
         keys = {digest(['name', n.casefold()])[:16] for n in snap['created_names']}
@@ -254,6 +257,9 @@ async def get_container_throughput_history(container_name: str, container_instan
 
 async def checked_snapshot(arguments):
     service = arguments['service']
+    if service in BATCH_SERVICES:
+        from tools.container_batch import snapshot
+        return await snapshot(arguments)
     if service in RELOCATION_SERVICES | INVENTORY_SERVICES:
         from tools.shopfloor_relocation import snapshot
         return await snapshot(arguments)
@@ -400,6 +406,9 @@ def confirmation_summary(plan_id, plan_digest):
         row = db.execute('SELECT digest,payload,state,created FROM plans WHERE id=?', (plan_id,)).fetchone()
     try:
         snap = checked_plan(row, plan_digest)['snapshot']
+        if snap['service'] in BATCH_SERVICES:
+            return '确认一次原生批量事务，部分结果未知时禁止整批或逐项重发。' + raw_json({
+                'service':snap['service'],'request':snap['body'],'members':snap['impact']})
         if snap['service'] in INVENTORY_SERVICES:
             return '确认原生库存事务，结果不明禁止重发。' + raw_json({
                 'service':snap['service'],'request':snap['body'],'impact':snap['impact']})
@@ -478,7 +487,8 @@ async def execute_container_throughput(plan_id: str, plan_digest: str) -> str:
                 checked_plan(stored, plan_digest)
                 for payload, in db.execute("SELECT payload FROM plans WHERE state IN ('in_flight','unknown')"):
                     other = json.loads(payload)['snapshot']
-                    if other['environment'] == snap['environment'] and participants & station_participants(other):
+                    if other['environment'] == snap['environment'] and not {key.casefold() for key in participants}.isdisjoint(
+                            key.casefold() for key in station_participants(other)):
                         raise ValueError('此容器有未核实吞吐请求，先核对原事务。')
                 db.execute("UPDATE plans SET state='in_flight' WHERE id=?", (plan_id,))
             outcome = {'submitted': True, 'state': 'unknown', 'transaction_verified': False,
@@ -487,7 +497,9 @@ async def execute_container_throughput(plan_id: str, plan_digest: str) -> str:
                 outcome['response'] = await request('POST', '/api/' + snap['service'],
                     base_url=CAMSTAR_SHOPFLOOR_BASE_URL, body=snap['body'],
                     params={'execute': 'true'}, response_formatter=raw_json)
-                if snap['service']=='BatchStart':
+                if snap['service'] in BATCH_SERVICES:
+                    outcome['pending_members'] = snap['body']['containers']
+                elif snap['service']=='BatchStart':
                     from tools.container_changes import name_rows
                     outcome['name_after'] = await name_rows(snap['body']['details']['containerName'])
                 elif snap['service'] in ('MoveIn', 'MoveStd', 'Close', 'MoveNonStd') or snap['service'] in AUXILIARY_SERVICES:

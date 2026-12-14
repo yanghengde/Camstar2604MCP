@@ -196,7 +196,7 @@ async def snapshot(a):
 async def prepare(args):
     try:
         args['_receipt_marker']='MCP-PROD:'+uuid.uuid4().hex
-        snap = await asyncio.wait_for(snapshot(args),90)
+        snap = await asyncio.wait_for(p.checked_snapshot(args),90)
         key, signature = uuid.uuid4().hex,p.digest(snap)
         with p.db_connect() as db:
             db.execute('INSERT INTO plans VALUES (?,?,?,?,?,NULL)',(key,signature,

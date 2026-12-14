@@ -1,0 +1,656 @@
+{
+ "BPMoveTxn": {
+  "BPMoveTxn": {
+   "type": "object",
+   "required": [
+    "trackableObject"
+   ],
+   "properties": {
+    "processESignatures": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "toStep": {
+     "$ref": "#/components/schemas/NamedSubentityRef"
+    },
+    "toWorkflow": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "trackableObject": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    }
+   }
+  },
+  "NamedSubentityRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "BPMoveStd": {
+  "BPMoveStd": {
+   "type": "object",
+   "required": [
+    "trackableObject"
+   ],
+   "properties": {
+    "processESignatures": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "toStep": {
+     "$ref": "#/components/schemas/NamedSubentityRef"
+    },
+    "toWorkflow": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "trackableObject": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    }
+   }
+  },
+  "NamedSubentityRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "BPMoveNonStd": {
+  "BPMoveNonStd": {
+   "type": "object",
+   "required": [
+    "trackableObject"
+   ],
+   "properties": {
+    "processESignatures": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "toStep": {
+     "$ref": "#/components/schemas/NamedSubentityRef"
+    },
+    "toWorkflow": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "trackableObject": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    }
+   }
+  },
+  "NamedSubentityRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "BPStartTxn": {
+  "BPStartTxn": {
+   "type": "object",
+   "required": [
+    "trackableObject"
+   ],
+   "properties": {
+    "processESignatures": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "trackableObject": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "MoveNonStds": {
+  "MoveNonStds": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "containers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/ContainerRef"
+     },
+     "nullable": true
+    },
+    "processESignatures": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "processIndividualESignatures": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "toStep": {
+     "$ref": "#/components/schemas/NamedSubentityRef"
+    },
+    "toWorkflow": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "NamedSubentityRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "Holds": {
+  "Holds": {
+   "type": "object",
+   "required": [
+    "holdReason"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "containers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/ContainerRef"
+     },
+     "nullable": true
+    },
+    "processESignatures": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "processIndividualESignatures": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "holdReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "Releases": {
+  "Releases": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "containers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/ContainerRef"
+     },
+     "nullable": true
+    },
+    "processESignatures": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "processIndividualESignatures": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "releaseReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "Closes": {
+  "Closes": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "containers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/ContainerRef"
+     },
+     "nullable": true
+    },
+    "processESignatures": {
+     "type": "boolean",
+     "nullable": true,
+     "readOnly": true
+    },
+    "processIndividualESignatures": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "changeStatusReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "status": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  }
+ }
+}

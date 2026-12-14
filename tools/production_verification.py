@@ -41,6 +41,9 @@ def validate_plan(row, signature):
 
 
 async def history_receipt(snap):
+    if snap['service'] in p.BATCH_SERVICES:
+        from tools.container_batch import receipt
+        return await receipt(snap)
     if snap['service']=='BatchStart':
         from tools.shopfloor_relocation import created_id
         cid = await created_id(snap['body']['details']['containerName'])
@@ -165,7 +168,7 @@ async def history_receipt(snap):
 
 @mcp.tool
 async def verify_production_transaction(plan_id: str, plan_digest: str) -> str:
-    """只读核实已尝试的 Thruput、ContainerDefect、MoveIn、MoveStd、Close 或 MoveNonStd。成功才保存 history_committed 并解除占用。
+    """只读核实批量容器事务及已尝试的 Thruput、ContainerDefect、MoveIn、MoveStd、Close 或 MoveNonStd。成功才保存 history_committed 并解除占用。
     核对原计划唯一评论、事务主历史、明细因果键、数量/单位/原因及工序/步骤次数。
     证据缺失保持unknown，不发送生产写入、不重试、不把HTTP成功或当前相同数量当作本次成功。
     in_flight先核对本机执行是否结束；无唯一标记旧计划及组合服务沿用最终证据人工审计。
@@ -177,6 +180,9 @@ async def verify_production_transaction(plan_id: str, plan_digest: str) -> str:
             snap,outcome = validate_plan(row,plan_digest)
             # A fresh read also detects later reversal of a previously verified receipt.
             receipt = await history_receipt(snap)
+            if snap['service'] in p.BATCH_SERVICES and not receipt['verified']:
+                return raw_json(dict(plan_id=plan_id,transaction_verified=False,writes_executed=False,
+                    replay_allowed=False,receipt=receipt,error='未核实全部独立成员历史及状态，禁止重发。'))
             if await history_receipt(snap) != receipt:
                 raise ValueError('核实期间历史发生变化，未更新终态。')
             with p.db_connect() as db:

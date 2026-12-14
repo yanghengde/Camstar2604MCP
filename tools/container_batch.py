@@ -1,0 +1,183 @@
+"""One native multi-container transaction, explicit membership and per-ID evidence."""
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+from config import CAMSTAR_BASE_URL
+from core.modeling_payload import normalize_modeling_payload
+from tools import mcp, production_reporting as p, container_lifecycle as lifecycle, quality as q
+from tools.component_corrections import native_contract
+from tools.component_issue_plans import ensure_no_unresolved_material
+from tools.component_issue_receipts import number
+from tools.container_changes import check_row, native, text
+from tools.modeling_details import raw_json
+from tools.process_context import ReadContext
+from tools.quality_plans import wire_matches
+from tools.shopfloor_relocation import prepare, resolve
+
+SERVICES = {'hold':'Holds', 'release':'Releases', 'close':'Closes', 'nonstandard_move':'MoveNonStds'}
+SINGLE = {'Holds':'Hold', 'Releases':'Release', 'Closes':'Close', 'MoveNonStds':'MoveNonStd'}
+REASONS = {'hold':('HoldReasons','holdReason'), 'release':('ReleaseReasons','releaseReason'),
+           'close':('ChangeStatusReasons','changeStatusReason')}
+
+
+class Member(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    name: str
+    instance_id: str
+
+
+def references(items):
+    if not isinstance(items,list) or not 2 <= len(items) <= 8:
+        raise ValueError('批量操作须明确列出 2 至 8 个容器。')
+    refs = []
+    for item in items:
+        item = Member.model_validate(item)
+        refs.append(dict(name=text(item.name,'容器名'),instanceId=p.identifier(item.instance_id)))
+    for key in ('name','instanceId'):
+        if len({ref[key].casefold() for ref in refs}) != len(refs):
+            raise ValueError('容器名和实例 ID 均不得重复。')
+    return refs
+
+
+async def read_member(ref):
+    cid = ref['instanceId']
+    row = await lifecycle.persistent_state(cid)
+    checks = await p.query_rows('SELECT TOP 2 ContainerId,ChangeCount,HoldReasonId,InQualityControl '
+                                f"FROM Container WHERE ContainerId='{cid}'")
+    if (len(checks)!=1 or checks[0]['ContainerId']!=cid or row['ContainerId']!=cid
+            or row['ContainerName']!=ref['name'] or number(checks[0]['ChangeCount'])!=number(row['ChangeCount'])
+            or p.sql_boolean(checks[0]['InQualityControl'],'质量控制')):
+        raise ValueError('容器身份或变更次数不一致，或处于质量控制中。')
+    return dict(row,HoldReasonId=checks[0]['HoldReasonId'])
+
+
+async def snapshot(a):
+    action = a['action']
+    service = SERVICES[action]
+    if service != a['service']:
+        raise ValueError('批量动作与服务不匹配。')
+    refs = references(a['containers'])
+    ctx = ReadContext(48)
+    body = dict(containers=refs, comments=p.receipt_comments(a), processIndividualESignatures=True)
+    route = [a[k] for k in ('workflow_name','workflow_revision','step_name')]
+    if action in REASONS:
+        if any(x is not None for x in route):
+            raise ValueError('仅非标准移站接受路线参数。')
+        entity, field = REASONS[action]
+        body[field], obj = await resolve(ctx,entity,a['reason_name'])
+        if obj.get('IsFrozen') is not False:
+            raise ValueError('原因冻结状态不明确。')
+        if action=='close':
+            body['status']=2
+    elif a['reason_name'] is not None:
+        raise ValueError('非标准移站不接受状态原因。')
+    rows = {}
+    for ref in refs:
+        cid = ref['instanceId']
+        ensure_no_unresolved_material(cid)
+        p.ensure_no_unresolved_throughput(cid)
+        p.ensure_no_unresolved_quality(cid)
+        p.ensure_no_unresolved_collection(cid)
+        status, _ = await p.container_state(ref['name'],cid)
+        row = await read_member(ref)
+        if action=='release':
+            if number(row['CurrentHoldCount'])!=1:
+                raise ValueError('批量解冻仅支持恰有一条冻结记录的容器。')
+            p.identifier(row['HoldReasonId'])
+            check_row(dict(row,CurrentHoldCount=0),ref,1)
+        else:
+            check_row(row,ref,1)
+        if (status['Status']!=1 or number(row['Qty'])<=0 or number(status['Qty'])!=number(row['Qty'])
+                or row['UOM2Id'] or row['Qty2'] not in (None,'') and number(row['Qty2'])!=0
+                or p.identifier(q.identifier(status['Step']))!=row['WorkflowStepId']
+                or p.identifier(q.identifier(status['UOM']))!=row['UOMId']):
+            raise ValueError('容器状态、步骤、单位或数量不符。')
+        if action=='nonstandard_move':
+            level = await ctx.resolve('ContainerLevels',status['ContainerLevel'],revisioned=False)
+            if (level.get('AllowMove') is not True or p.sql_boolean(row['ProductionComplete'],'完工')
+                    or rows and row['WorkflowStepId']!=next(iter(rows.values()))['WorkflowStepId']):
+                raise ValueError('移站要求同一源步骤、未完工且层级允许移动。')
+        rows[cid] = row
+    destination = None
+    if action=='nonstandard_move':
+        destination = await lifecycle.destination(ctx,*(text(v,'固定版本路线和步骤') for v in route),
+                                                  rows[refs[0]['instanceId']]['WorkflowStepId'])
+        workflow, step = destination['workflow'], destination['step']
+        body.update(toWorkflow=workflow,toStep=dict(name=step['WorkflowStepName'],
+                    instanceId=step['WorkflowStepId'],parent={'instanceId':workflow['instanceId']}))
+    schema, schemas = await native_contract(service)
+    if (set(schema.get('required',[]))-body.keys()
+            or normalize_modeling_payload(service,body,schema,schemas,strict=True)!=body):
+        raise ValueError('批量服务契约变化。')
+    fields = [k[0].upper()+k[1:] for k in body]
+    fields.extend(['ProcessESignatures','ESigRequirement','AdditionalESigReqs'])
+    data = await native(service,body,{'execute':'false','$select':','.join(fields)})
+    if (not wire_matches(body,data) or not p.sql_boolean(data['ProcessESignatures'],'签名校验')
+            or data['ESigRequirement'] is not None or data['AdditionalESigReqs'] not in (None,[])):
+        raise ValueError('容器清单、参数或签名预检未通过。')
+    impact = [dict(ref,qty=rows[ref['instanceId']]['Qty'],uom_id=rows[ref['instanceId']]['UOMId'],
+                   prior_hold_reason_id=rows[ref['instanceId']]['HoldReasonId']) for ref in refs]
+    return dict(service=service,action=action,body=body,records=rows,destination=destination,
+                receipt_marker=a['_receipt_marker'],impact=impact,created_names=[],
+                environment=p.CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/'),modeling_environment=CAMSTAR_BASE_URL.rstrip('/'),
+                query_environment=p.CAMSTAR_QUERY_BASE_URL.rstrip('/'))
+
+
+async def member_receipt(snap, ref):
+    service, body = snap['service'], snap['body']
+    cid = p.identifier(ref['instanceId'])
+    before = snap['records'][cid]
+    marker = q.literal(body['comments'])
+    history = await p.query_rows('SELECT TOP 2 HistoryMainlineId,TxnId,ContainerId,ContainerName,Comments,'
+        'TxnTypeName,TxnServiceName,TxnParentTypeName,ReversalStatus FROM HistoryMainline '
+        f"WHERE ContainerId='{cid}' AND Comments={marker}")
+    if len(history)!=1:
+        raise ValueError('未找到唯一标记历史。')
+    h = history[0]
+    single = SINGLE[service]
+    if (h['ContainerId']!=cid or h['ContainerName']!=ref['name'] or h['Comments']!=body['comments']
+            or number(h['ReversalStatus'])!=1 or not (
+                h['TxnTypeName']==service and h['TxnServiceName']==service and not h['TxnParentTypeName']
+                or h['TxnTypeName']==single and h['TxnParentTypeName']==service
+                and h['TxnServiceName'] in (service,single))):
+        raise ValueError('事务类型、父事务或冲销状态不匹配。')
+    p.identifier(h['HistoryMainlineId'])
+    p.identifier(h['TxnId'])
+    row = await read_member(ref)
+    if (number(row['ChangeCount'])<=number(before['ChangeCount'])
+            or number(row['Status'])!=(2 if service=='Closes' else 1)
+            or number(row['CurrentHoldCount'])!=(1 if service=='Holds' else 0)
+            or service=='Holds' and row['HoldReasonId']!=body['holdReason']['instanceId']
+            or row['WorkflowStepId']!=body.get('toStep',{}).get('instanceId',before['WorkflowStepId'])
+            or row['UOMId']!=before['UOMId'] or number(row['Qty'])!=number(before['Qty'])):
+        raise ValueError('状态、冻结、步骤或余额与计划不匹配。')
+    return dict(header=h,row=row)
+
+
+async def receipt(snap):
+    results=[]
+    for ref in snap['body']['containers']:
+        try:
+            evidence = await member_receipt(snap,ref)
+            results.append(dict(ref,verified=True,evidence=evidence))
+        except (ValueError,KeyError,TypeError,AttributeError,TimeoutError) as exc:
+            results.append(dict(ref,verified=False,error=str(exc) or '回读超时'))
+    ids = [r['evidence']['header']['HistoryMainlineId'] for r in results if r['verified']]
+    return dict(verified=len(set(ids))==len(results),members=results,receipt_marker=snap['receipt_marker'])
+
+
+@mcp.tool
+async def prepare_container_batch(action:Literal['hold','release','close','nonstandard_move'],
+        containers:Annotated[list[Member],Field(min_length=2,max_length=8)],
+        reason_name:str|None=None, workflow_name:str|None=None, workflow_revision:str|None=None,
+        step_name:str|None=None, comments:str='')->str:
+    """准备 2 至 8 个独立容器的一次批量冻结、解冻、关闭或非标准移站。逐项填 name 和 instance_id。
+    前三项须填原因，移站须指定固定版本路线和步骤。部分结果未核实禁止重发。"""
+    try:
+        refs = references(containers)
+        containers = [dict(name=r['name'],instance_id=r['instanceId']) for r in refs]
+        return await prepare(dict(action=action,containers=containers,reason_name=reason_name,
+            workflow_name=workflow_name,workflow_revision=workflow_revision,step_name=step_name,
+            comments=comments,service=SERVICES[action]))
+    except (ValueError,KeyError,TypeError) as exc:
+        return raw_json(dict(executable=False,error=str(exc)))

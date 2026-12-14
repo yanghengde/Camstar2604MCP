@@ -77,7 +77,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 审批与权限,SignatureApproval,POST /api/SignatureApproval,SignatureApproval,/swagger/SignatureApproval/swagger.json
 容器与生产,AutoHold,POST /api/AutoHold,AutoHold,/swagger/AutoHold/swagger.json
 容器与生产,ChgContainerAttribute,POST /api/ChgContainerAttribute,ChgContainerAttribute,/swagger/ChgContainerAttribute/swagger.json
-容器与生产,Closes,POST /api/Closes,Closes,/swagger/Closes/swagger.json
 容器与生产,ContainerMaint,POST /api/ContainerMaint,ContainerMaint,/swagger/ContainerMaint/swagger.json
 容器与生产,ContainerStatusChange,POST /api/ContainerStatusChange,ContainerStatusChange,/swagger/ContainerStatusChange/swagger.json
 容器与生产,ContainerStatusChanges,POST /api/ContainerStatusChanges,ContainerStatusChanges,/swagger/ContainerStatusChanges/swagger.json
@@ -94,13 +93,10 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 容器与生产,HoldManagementTxn,POST /api/HoldManagementTxn,HoldManagementTxn,/swagger/HoldManagementTxn/swagger.json
 容器与生产,HoldStatusTxn,POST /api/HoldStatusTxn,HoldStatusTxn,/swagger/HoldStatusTxn/swagger.json
 容器与生产,HoldStatusTxns,POST /api/HoldStatusTxns,HoldStatusTxns,/swagger/HoldStatusTxns/swagger.json
-容器与生产,Holds,POST /api/Holds,Holds,/swagger/Holds/swagger.json
 容器与生产,MaterialContainerStart,POST /api/MaterialContainerStart,MaterialContainerStart,/swagger/MaterialContainerStart/swagger.json
-容器与生产,MoveNonStds,POST /api/MoveNonStds,MoveNonStds,/swagger/MoveNonStds/swagger.json
 容器与生产,MoveTxn,POST /api/MoveTxn,MoveTxn,/swagger/MoveTxn/swagger.json
 容器与生产,MoveTxns,POST /api/MoveTxns,MoveTxns,/swagger/MoveTxns/swagger.json
 容器与生产,Opens,POST /api/Opens,Opens,/swagger/Opens/swagger.json
-容器与生产,Releases,POST /api/Releases,Releases,/swagger/Releases/swagger.json
 容器与生产,RemoteReceive,POST /api/RemoteReceive,RemoteReceive,/swagger/RemoteReceive/swagger.json
 容器与生产,RemoteStart,POST /api/RemoteStart,RemoteStart,/swagger/RemoteStart/swagger.json
 容器与生产,RenameContainers,POST /api/RenameContainers,RenameContainers,/swagger/RenameContainers/swagger.json

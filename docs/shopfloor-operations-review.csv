@@ -251,7 +251,7 @@ CloseQualityObject,普通事件,POST /api/CloseQualityObject/PerformEvent,未发
 CloseQualityObject,候选值,POST /api/CloseQualityObject/RequestSelectionValues,限定调用,get_quality_closure_options,,CloseQualityObject,/api/CloseQualityObject/RequestSelectionValues,88ae767cd522404d966dab7800100239f806abdcabe0cf1ee19df8a28bf3295e
 CloseQualityObject,带键高级事件,POST /api/CloseQualityObject/{key}/AdvancedPerformEvent,未发现封装,,,CloseQualityObjectAdvancedPerformEventModel,/api/CloseQualityObject({key})/AdvancedPerformEvent /api/CloseQualityObject/{key}/AdvancedPerformEvent,88ae767cd522404d966dab7800100239f806abdcabe0cf1ee19df8a28bf3295e
 CloseQualityObject,带键更新,PUT /api/CloseQualityObject/{key},未发现封装,,,CloseQualityObject,/api/CloseQualityObject({key}) /api/CloseQualityObject/{key},88ae767cd522404d966dab7800100239f806abdcabe0cf1ee19df8a28bf3295e
-Closes,主事务,POST /api/Closes,未发现封装,,,Closes,/api/Closes,b487c7fbd27e87bcc0192e2b3be212e59500432805ffc831d2fdad3001c30e37
+Closes,主事务,POST /api/Closes,主事务已接入,prepare_container_batch execute_production_station_transition,,Closes,/api/Closes,b487c7fbd27e87bcc0192e2b3be212e59500432805ffc831d2fdad3001c30e37
 Closes,高级事件,POST /api/Closes/AdvancedPerformEvent,未发现封装,,,ClosesAdvancedPerformEventModel,/api/Closes/AdvancedPerformEvent,b487c7fbd27e87bcc0192e2b3be212e59500432805ffc831d2fdad3001c30e37
 Closes,普通事件,POST /api/Closes/PerformEvent,未发现封装,,,ClosesShopfloorPerformEventModel,/api/Closes/PerformEvent,b487c7fbd27e87bcc0192e2b3be212e59500432805ffc831d2fdad3001c30e37
 Closes,候选值,POST /api/Closes/RequestSelectionValues,未发现封装,,,Closes,/api/Closes/RequestSelectionValues,b487c7fbd27e87bcc0192e2b3be212e59500432805ffc831d2fdad3001c30e37
@@ -702,7 +702,7 @@ HoldStatusTxns,普通事件,POST /api/HoldStatusTxns/PerformEvent,未发现封�
 HoldStatusTxns,候选值,POST /api/HoldStatusTxns/RequestSelectionValues,未发现封装,,,HoldStatusTxns,/api/HoldStatusTxns/RequestSelectionValues,bc9d7dd69f9a9184735218b6defdff2ce88ca9aea0cd2a115b794121f264cd51
 HoldStatusTxns,带键高级事件,POST /api/HoldStatusTxns/{key}/AdvancedPerformEvent,未发现封装,,,HoldStatusTxnsAdvancedPerformEventModel,/api/HoldStatusTxns({key})/AdvancedPerformEvent /api/HoldStatusTxns/{key}/AdvancedPerformEvent,bc9d7dd69f9a9184735218b6defdff2ce88ca9aea0cd2a115b794121f264cd51
 HoldStatusTxns,带键更新,PUT /api/HoldStatusTxns/{key},未发现封装,,,HoldStatusTxns,/api/HoldStatusTxns({key}) /api/HoldStatusTxns/{key},bc9d7dd69f9a9184735218b6defdff2ce88ca9aea0cd2a115b794121f264cd51
-Holds,主事务,POST /api/Holds,未发现封装,,,Holds,/api/Holds,875a0bf9a1011ee1ea0306a9c8282ffaf06c049ab8b59f3d4458cbf1e5d1adb5
+Holds,主事务,POST /api/Holds,主事务已接入,prepare_container_batch execute_production_station_transition,,Holds,/api/Holds,875a0bf9a1011ee1ea0306a9c8282ffaf06c049ab8b59f3d4458cbf1e5d1adb5
 Holds,高级事件,POST /api/Holds/AdvancedPerformEvent,未发现封装,,,HoldsAdvancedPerformEventModel,/api/Holds/AdvancedPerformEvent,875a0bf9a1011ee1ea0306a9c8282ffaf06c049ab8b59f3d4458cbf1e5d1adb5
 Holds,普通事件,POST /api/Holds/PerformEvent,未发现封装,,,HoldsShopfloorPerformEventModel,/api/Holds/PerformEvent,875a0bf9a1011ee1ea0306a9c8282ffaf06c049ab8b59f3d4458cbf1e5d1adb5
 Holds,候选值,POST /api/Holds/RequestSelectionValues,未发现封装,,,Holds,/api/Holds/RequestSelectionValues,875a0bf9a1011ee1ea0306a9c8282ffaf06c049ab8b59f3d4458cbf1e5d1adb5
@@ -840,7 +840,7 @@ MoveNonStdChangePkg,普通事件,POST /api/MoveNonStdChangePkg/PerformEvent,未�
 MoveNonStdChangePkg,候选值,POST /api/MoveNonStdChangePkg/RequestSelectionValues,未发现封装,,,MoveNonStdChangePkg,/api/MoveNonStdChangePkg/RequestSelectionValues,edbe2e334370e57bd5538e23c14fbe7177cdfd069627cdda3106b2ea64923942
 MoveNonStdChangePkg,带键高级事件,POST /api/MoveNonStdChangePkg/{key}/AdvancedPerformEvent,未发现封装,,,MoveNonStdChangePkgAdvancedPerformEventModel,/api/MoveNonStdChangePkg({key})/AdvancedPerformEvent /api/MoveNonStdChangePkg/{key}/AdvancedPerformEvent,edbe2e334370e57bd5538e23c14fbe7177cdfd069627cdda3106b2ea64923942
 MoveNonStdChangePkg,带键更新,PUT /api/MoveNonStdChangePkg/{key},未发现封装,,,MoveNonStdChangePkg,/api/MoveNonStdChangePkg({key}) /api/MoveNonStdChangePkg/{key},edbe2e334370e57bd5538e23c14fbe7177cdfd069627cdda3106b2ea64923942
-MoveNonStds,主事务,POST /api/MoveNonStds,未发现封装,,,MoveNonStds,/api/MoveNonStds,f041a9d5168f4bbbe3f75b317718a1002491e0f521dd33f2579c1d0e1561a0a3
+MoveNonStds,主事务,POST /api/MoveNonStds,主事务已接入,prepare_container_batch execute_production_station_transition,,MoveNonStds,/api/MoveNonStds,f041a9d5168f4bbbe3f75b317718a1002491e0f521dd33f2579c1d0e1561a0a3
 MoveNonStds,高级事件,POST /api/MoveNonStds/AdvancedPerformEvent,未发现封装,,,MoveNonStdsAdvancedPerformEventModel,/api/MoveNonStds/AdvancedPerformEvent,f041a9d5168f4bbbe3f75b317718a1002491e0f521dd33f2579c1d0e1561a0a3
 MoveNonStds,普通事件,POST /api/MoveNonStds/PerformEvent,未发现封装,,,MoveNonStdsShopfloorPerformEventModel,/api/MoveNonStds/PerformEvent,f041a9d5168f4bbbe3f75b317718a1002491e0f521dd33f2579c1d0e1561a0a3
 MoveNonStds,候选值,POST /api/MoveNonStds/RequestSelectionValues,未发现封装,,,MoveNonStds,/api/MoveNonStds/RequestSelectionValues,f041a9d5168f4bbbe3f75b317718a1002491e0f521dd33f2579c1d0e1561a0a3
@@ -1128,7 +1128,7 @@ Release,普通事件,POST /api/Release/PerformEvent,未发现封装,,,ReleaseSho
 Release,候选值,POST /api/Release/RequestSelectionValues,未发现封装,,,Release,/api/Release/RequestSelectionValues,2453feddd5615b050fd6bae21588455b0e2cacd27150be61eade1583764ccb64
 Release,带键高级事件,POST /api/Release/{key}/AdvancedPerformEvent,未发现封装,,,ReleaseAdvancedPerformEventModel,/api/Release({key})/AdvancedPerformEvent /api/Release/{key}/AdvancedPerformEvent,2453feddd5615b050fd6bae21588455b0e2cacd27150be61eade1583764ccb64
 Release,带键更新,PUT /api/Release/{key},未发现封装,,,Release,/api/Release({key}) /api/Release/{key},2453feddd5615b050fd6bae21588455b0e2cacd27150be61eade1583764ccb64
-Releases,主事务,POST /api/Releases,未发现封装,,,Releases,/api/Releases,0b41c227ab18ddda908b2fc61aa0474efb0b8a3c5be5a289454e23b929da30fa
+Releases,主事务,POST /api/Releases,主事务已接入,prepare_container_batch execute_production_station_transition,,Releases,/api/Releases,0b41c227ab18ddda908b2fc61aa0474efb0b8a3c5be5a289454e23b929da30fa
 Releases,高级事件,POST /api/Releases/AdvancedPerformEvent,未发现封装,,,ReleasesAdvancedPerformEventModel,/api/Releases/AdvancedPerformEvent,0b41c227ab18ddda908b2fc61aa0474efb0b8a3c5be5a289454e23b929da30fa
 Releases,普通事件,POST /api/Releases/PerformEvent,未发现封装,,,ReleasesShopfloorPerformEventModel,/api/Releases/PerformEvent,0b41c227ab18ddda908b2fc61aa0474efb0b8a3c5be5a289454e23b929da30fa
 Releases,候选值,POST /api/Releases/RequestSelectionValues,未发现封装,,,Releases,/api/Releases/RequestSelectionValues,0b41c227ab18ddda908b2fc61aa0474efb0b8a3c5be5a289454e23b929da30fa
