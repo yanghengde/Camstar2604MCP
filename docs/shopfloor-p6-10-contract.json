@@ -1,0 +1,1162 @@
+{
+ "UpdateEventDetails": {
+  "components": {
+   "schemas": {
+    "UpdateEventDetails": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "organization": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      }
+     }
+    },
+    "NamedObjectRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      },
+      "name": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "UpdateEventDetailsShopfloorPerformEventModel": {
+     "properties": {
+      "inputData": {
+       "$ref": "#/components/schemas/UpdateEventDetails"
+      }
+     }
+    }
+   }
+  },
+  "paths": {
+   "/api/UpdateEventDetails": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventDetails"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/UpdateEventDetails/PerformEvent": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventDetailsShopfloorPerformEventModel"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "UpdateEventFailureActions": {
+  "components": {
+   "schemas": {
+    "UpdateEventFailureActions": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "organization": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "eventFailureActionDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureActionDetail"
+       },
+       "nullable": true
+      },
+      "eventFailureDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureDetail"
+       },
+       "nullable": true
+      }
+     }
+    },
+    "NamedObjectRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      },
+      "name": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureActionDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "actionType": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "description": {
+       "type": "string",
+       "nullable": true
+      },
+      "eventFailure": {
+       "$ref": "#/components/schemas/SubentityRef"
+      },
+      "eventFailureCauseDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureCauseDetail"
+       },
+       "nullable": true
+      },
+      "failureMode": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      }
+     }
+    },
+    "SubentityRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureCauseDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "causeCode": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "eventFailureActionDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureActionDetail"
+       },
+       "nullable": true
+      },
+      "isRootCause": {
+       "type": "boolean",
+       "nullable": true
+      }
+     }
+    },
+    "UpdateEventFailureActionsShopfloorPerformEventModel": {
+     "properties": {
+      "inputData": {
+       "$ref": "#/components/schemas/UpdateEventFailureActions"
+      }
+     }
+    }
+   }
+  },
+  "paths": {
+   "/api/UpdateEventFailureActions": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventFailureActions"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/UpdateEventFailureActions/PerformEvent": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventFailureActionsShopfloorPerformEventModel"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "UpdateEventFailureCauses": {
+  "components": {
+   "schemas": {
+    "UpdateEventFailureCauses": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "organization": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "eventFailureDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureDetail"
+       },
+       "nullable": true
+      }
+     }
+    },
+    "NamedObjectRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      },
+      "name": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "description": {
+       "type": "string",
+       "nullable": true
+      },
+      "eventFailure": {
+       "$ref": "#/components/schemas/SubentityRef"
+      },
+      "eventFailureCauseDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureCauseDetail"
+       },
+       "nullable": true
+      },
+      "failureMode": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      }
+     }
+    },
+    "SubentityRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureCauseDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "causeCode": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "eventFailureActionDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureActionDetail"
+       },
+       "nullable": true
+      },
+      "isRootCause": {
+       "type": "boolean",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureActionDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "actionType": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "UpdateEventFailureCausesShopfloorPerformEventModel": {
+     "properties": {
+      "inputData": {
+       "$ref": "#/components/schemas/UpdateEventFailureCauses"
+      }
+     }
+    }
+   }
+  },
+  "paths": {
+   "/api/UpdateEventFailureCauses": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventFailureCauses"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/UpdateEventFailureCauses/PerformEvent": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventFailureCausesShopfloorPerformEventModel"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "UpdateEventFailures": {
+  "components": {
+   "schemas": {
+    "UpdateEventFailures": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "organization": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "eventFailureDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureDetail"
+       },
+       "nullable": true
+      }
+     }
+    },
+    "NamedObjectRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      },
+      "name": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "description": {
+       "type": "string",
+       "nullable": true
+      },
+      "eventFailure": {
+       "$ref": "#/components/schemas/SubentityRef"
+      },
+      "eventFailureCauseDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureCauseDetail"
+       },
+       "nullable": true
+      },
+      "failureMode": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      }
+     }
+    },
+    "SubentityRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureCauseDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "causeCode": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "eventFailureActionDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureActionDetail"
+       },
+       "nullable": true
+      },
+      "isRootCause": {
+       "type": "boolean",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureActionDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "actionType": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "UpdateEventFailuresShopfloorPerformEventModel": {
+     "properties": {
+      "inputData": {
+       "$ref": "#/components/schemas/UpdateEventFailures"
+      }
+     }
+    }
+   }
+  },
+  "paths": {
+   "/api/UpdateEventFailures": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventFailures"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/UpdateEventFailures/PerformEvent": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventFailuresShopfloorPerformEventModel"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "UpdateEventDispositions": {
+  "components": {
+   "schemas": {
+    "UpdateEventDispositions": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "organization": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "eventLotDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventLotDetail"
+       },
+       "nullable": true
+      }
+     }
+    },
+    "NamedObjectRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      },
+      "name": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "EventLotDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "eventDispositionDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventDispositionDetail"
+       },
+       "nullable": true
+      },
+      "eventLot": {
+       "$ref": "#/components/schemas/SubentityRef"
+      },
+      "isContainer": {
+       "type": "boolean",
+       "nullable": true
+      },
+      "lot": {
+       "type": "string",
+       "nullable": true
+      },
+      "placeOnHold": {
+       "type": "boolean",
+       "nullable": true
+      },
+      "qty": {
+       "type": "number",
+       "format": "double",
+       "nullable": true
+      },
+      "qtyDefective": {
+       "type": "number",
+       "format": "double",
+       "nullable": true
+      },
+      "qtyPendingDisp": {
+       "type": "number",
+       "format": "double",
+       "nullable": true
+      },
+      "qtySampled": {
+       "type": "number",
+       "format": "double",
+       "nullable": true
+      }
+     }
+    },
+    "EventDispositionDetail": {
+     "type": "object",
+     "required": [
+      "disposition",
+      "qty"
+     ],
+     "properties": {
+      "applyEntireQty": {
+       "type": "boolean",
+       "nullable": true
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "disposition": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "eventFailureDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureDetail"
+       },
+       "nullable": true
+      },
+      "qty": {
+       "type": "number",
+       "format": "double"
+      }
+     }
+    },
+    "EventFailureDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "description": {
+       "type": "string",
+       "nullable": true
+      },
+      "eventFailure": {
+       "$ref": "#/components/schemas/SubentityRef"
+      },
+      "eventFailureCauseDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureCauseDetail"
+       },
+       "nullable": true
+      },
+      "failureMode": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      }
+     }
+    },
+    "SubentityRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureCauseDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "causeCode": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "eventFailureActionDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureActionDetail"
+       },
+       "nullable": true
+      },
+      "isRootCause": {
+       "type": "boolean",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureActionDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "actionType": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "UpdateEventDispositionsShopfloorPerformEventModel": {
+     "properties": {
+      "inputData": {
+       "$ref": "#/components/schemas/UpdateEventDispositions"
+      }
+     }
+    }
+   }
+  },
+  "paths": {
+   "/api/UpdateEventDispositions": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventDispositions"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/UpdateEventDispositions/PerformEvent": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventDispositionsShopfloorPerformEventModel"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "UpdateEventLots": {
+  "components": {
+   "schemas": {
+    "UpdateEventLots": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "organization": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "eventLotDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventLotDetail"
+       },
+       "nullable": true
+      }
+     }
+    },
+    "NamedObjectRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      },
+      "name": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "EventLotDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "eventDispositionDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventDispositionDetail"
+       },
+       "nullable": true
+      },
+      "eventLot": {
+       "$ref": "#/components/schemas/SubentityRef"
+      },
+      "isContainer": {
+       "type": "boolean",
+       "nullable": true
+      },
+      "lot": {
+       "type": "string",
+       "nullable": true
+      },
+      "placeOnHold": {
+       "type": "boolean",
+       "nullable": true
+      },
+      "qty": {
+       "type": "number",
+       "format": "double",
+       "nullable": true
+      },
+      "qtyDefective": {
+       "type": "number",
+       "format": "double",
+       "nullable": true
+      },
+      "qtyPendingDisp": {
+       "type": "number",
+       "format": "double",
+       "nullable": true
+      },
+      "qtySampled": {
+       "type": "number",
+       "format": "double",
+       "nullable": true
+      }
+     }
+    },
+    "EventDispositionDetail": {
+     "type": "object",
+     "required": [
+      "disposition",
+      "qty"
+     ],
+     "properties": {
+      "applyEntireQty": {
+       "type": "boolean",
+       "nullable": true
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "disposition": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "eventFailureDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureDetail"
+       },
+       "nullable": true
+      },
+      "qty": {
+       "type": "number",
+       "format": "double"
+      }
+     }
+    },
+    "EventFailureDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "description": {
+       "type": "string",
+       "nullable": true
+      },
+      "eventFailure": {
+       "$ref": "#/components/schemas/SubentityRef"
+      },
+      "eventFailureCauseDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureCauseDetail"
+       },
+       "nullable": true
+      },
+      "failureMode": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      }
+     }
+    },
+    "SubentityRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureCauseDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "causeCode": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "eventFailureActionDetails": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/EventFailureActionDetail"
+       },
+       "nullable": true
+      },
+      "isRootCause": {
+       "type": "boolean",
+       "nullable": true
+      }
+     }
+    },
+    "EventFailureActionDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "actionType": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "comments": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "UpdateEventLotsShopfloorPerformEventModel": {
+     "properties": {
+      "inputData": {
+       "$ref": "#/components/schemas/UpdateEventLots"
+      }
+     }
+    }
+   }
+  },
+  "paths": {
+   "/api/UpdateEventLots": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventLots"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/UpdateEventLots/PerformEvent": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventLotsShopfloorPerformEventModel"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "UpdateEventCrossRefs": {
+  "components": {
+   "schemas": {
+    "UpdateEventCrossRefs": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "organization": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityCrossReferences": {
+       "type": "array",
+       "items": {
+        "$ref": "#/components/schemas/QualityCrossReferenceDetail"
+       },
+       "nullable": true
+      }
+     }
+    },
+    "NamedObjectRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      },
+      "name": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "QualityCrossReferenceDetail": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "crossReference": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "trackingId": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      }
+     }
+    },
+    "UpdateEventCrossRefsShopfloorPerformEventModel": {
+     "properties": {
+      "inputData": {
+       "$ref": "#/components/schemas/UpdateEventCrossRefs"
+      }
+     }
+    }
+   }
+  },
+  "paths": {
+   "/api/UpdateEventCrossRefs": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventCrossRefs"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/UpdateEventCrossRefs/PerformEvent": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventCrossRefsShopfloorPerformEventModel"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "UpdateEventChecklist": {
+  "components": {
+   "schemas": {
+    "UpdateEventChecklist": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "comments": {
+       "type": "string",
+       "nullable": true
+      },
+      "organization": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+       "$ref": "#/components/schemas/NamedObjectRef"
+      }
+     }
+    },
+    "NamedObjectRef": {
+     "type": "object",
+     "required": [],
+     "properties": {
+      "instanceId": {
+       "type": "string",
+       "nullable": true
+      },
+      "name": {
+       "type": "string",
+       "nullable": true
+      }
+     }
+    },
+    "UpdateEventChecklistShopfloorPerformEventModel": {
+     "properties": {
+      "inputData": {
+       "$ref": "#/components/schemas/UpdateEventChecklist"
+      }
+     }
+    }
+   }
+  },
+  "paths": {
+   "/api/UpdateEventChecklist": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventChecklist"
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/UpdateEventChecklist/PerformEvent": {
+    "post": {
+     "requestBody": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateEventChecklistShopfloorPerformEventModel"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

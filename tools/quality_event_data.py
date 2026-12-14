@@ -92,7 +92,7 @@ async def disallowed(event_id,service_type=SERVICE_TYPE):
     return sorted(clean,key=lambda r:r['Sequence'])
 
 
-async def source(args,expected_data_id=None,*,log_append=False):
+async def source(args,expected_data_id=None,*,log_append=False,detail_service=None):
     q.text(args['event_name']);q.text(args['organization_name']);await schema_check(SCHEMA)
     row=await u.event_record(args['event_name'],args.get('event_instance_id'))
     if expected_data_id is not None and (not row or row['EventDataId']!=iid(expected_data_id)):
@@ -116,11 +116,17 @@ async def source(args,expected_data_id=None,*,log_append=False):
     data['ChangeCount']=u.i.wire_int(data['ChangeCount'],'事件数据版本')
     if data['ChangeCount']<0 or any(data[k] not in (None,'') for k in COMPLEX_REFS) or data['NonconformanceNumber'] not in (None,''):
         raise DataScopeError('事件数据含客户/自定义数据/NCR评论或编号，受限入口不覆盖。')
+    service_type=8761 if log_append else SERVICE_TYPE
+    allowed_table=None
+    if detail_service is not None:
+        from tools.quality_event_extensions import TYPES
+        service_type=TYPES[detail_service]
+        allowed_table={'UpdateEventFailureCauses':'EventFailure','UpdateEventDispositions':'EventLot'}.get(detail_service)
     for table,cols in BLOCK_LISTS.items():
+        if table==allowed_table:continue
         if log_append and table=='EventLog':continue
         pk,fk=cols.split(',')
         if await q.sql_rows(f"SELECT TOP 1 {pk} FROM {table} WHERE {fk}='{data_id}'",1):raise ValueError('事件数据含批次、失败、日志、动作或设备明细，不以空清单覆盖。')
-    service_type=8761 if log_append else SERVICE_TYPE
     org=await t.asset('organization',name=args['organization_name'],key=row['OrganizationId'],signature_txn_type=service_type)
     refs={k:await t.asset(k,key=iid(row[col])) for k,col in [('owner','OwnerId'),('role','RoleId'),('priority','PriorityLevelId')]}
     classes=await q.sql_rows('SELECT TOP 1 EventId,ChangeCount,ClassificationId,SubClassificationId '+f"FROM Event WHERE EventId='{row['EventId']}'",1)

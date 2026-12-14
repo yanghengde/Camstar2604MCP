@@ -75,7 +75,10 @@ DIRECT = {
     'ComponentRemove':'prepare_component_correction issue_components',
     'ComponentReplace':'prepare_component_correction issue_components',
 }
+EVENT_EXTENSIONS = ('UpdateEventFailureActions','UpdateEventFailureCauses','UpdateEventFailures',
+                    'UpdateEventDispositions','UpdateEventLots','UpdateEventCrossRefs')
 QUALITY = {
+    **{g:'quality_event_extension' for g in EVENT_EXTENSIONS},
     'NCRCreate':'nonconformance_report', 'NCRUpdate':'nonconformance_report', 'NCRClose':'nonconformance_report',
     'NCRCloseQuality':'quality_ncr_closure', 'NCREscalate':'ncr_escalation',
     'CreateCAPA':'capa', 'UpdateCAPA':'capa', 'CloseQualityObject':'quality_event_closure',
@@ -134,6 +137,7 @@ NOTES = {
     'Thruput':'service=Thruput','MoveWithThruput':'service=MoveWithThruput',
 }
 EVENTS = {
+    **{g:('get_quality_event_extension_context','Load') for g in EVENT_EXTENSIONS},
     'ContainerAttrMaint':('prepare_container_auxiliary_action','GetAttributes, action=update_attribute'),
     'UpdateEventChecklist':('get_quality_event_closure_context','Load, load_event_checklist=true'),
     'UpdateEvent':('get_quality_event_update_context','Load'),

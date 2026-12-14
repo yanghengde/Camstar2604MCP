@@ -39,6 +39,8 @@ def entry_policy(entry,args):
 
 def capture_headers(service='SignApproval'):
     if service not in ('SignApproval','NCRUpdate','DelegateTask','DelegateTasks','UpdateEvent','UpdateEventData','UpdateEventLogs',
+                       'UpdateEventFailures','UpdateEventFailureCauses','UpdateEventFailureActions',
+                       'UpdateEventLots','UpdateEventDispositions','UpdateEventCrossRefs',
                        'AssignChecklistToEvent','DeleteQualityObject'):raise ValueError('不支持的签名会话绑定服务。')
     headers=dict(http.get_headers())
     if not isinstance(headers.get('Authorization'),str) or not headers['Authorization'].strip():

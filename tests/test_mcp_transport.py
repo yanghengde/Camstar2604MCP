@@ -87,6 +87,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         assert {'prepare_inventory_empty','prepare_hv_component'} <= set(listed_tools)
         assert 'prepare_container_batch' in listed_tools
         assert {'prepare_container_start_extension','prepare_container_slitting'} <= set(listed_tools)
+        assert {'get_quality_event_extension_context','prepare_quality_event_extension'} <= set(listed_tools)
         assert 'rework' in listed_tools
         repair = listed_tools['prepare_resource_repair']['properties']
         assert {'progress', 'cancel'} <= set(repair['action']['enum'])

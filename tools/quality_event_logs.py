@@ -218,7 +218,7 @@ def preservation(before,after):
         new_rows=[now[k] for k in sorted(set(now)-set(old))],causal_success_verified=False)
 
 
-async def history_candidates(snap):
+async def history_candidates(snap,service_type=SERVICE_TYPE):
     cols='UpdateEventDetailsHistoryId,CDOTypeId,HistoryId,HistoryMainlineId,TxnId,ChangeCount'
     await schema_check({'UpdateEventDetailsHistory':cols,'HistoryMainline':'HistoryMainlineId,HistoryId,TxnId,TxnType,Comments,ReversalStatus'})
     rows=await q.sql_rows('SELECT TOP 21 s.'+',s.'.join(cols.split(','))+',h.TxnType,h.Comments,h.ReversalStatus FROM UpdateEventDetailsHistory s JOIN HistoryMainline h '+
@@ -231,7 +231,7 @@ async def history_candidates(snap):
         item={k:copy.deepcopy(row[k]) for k in fields}
         for k in ('UpdateEventDetailsHistoryId','HistoryId','HistoryMainlineId','TxnId'):item[k]=iid(item[k])
         for k in ('CDOTypeId','TxnType','ChangeCount','ReversalStatus'):item[k]=u.i.wire_int(item[k],k)
-        if (item['CDOTypeId']!=8754 or item['TxnType']!=SERVICE_TYPE or item['HistoryId']!=snap['target_id']
+        if (item['CDOTypeId']!=8754 or item['TxnType']!=service_type or item['HistoryId']!=snap['target_id']
             or item['Comments']!=snap['body']['comments'] or item['UpdateEventDetailsHistoryId'] in seen):raise ValueError('日志历史事务/对象/标记或唯一性不符。')
         seen.add(item['UpdateEventDetailsHistoryId']);clean.append(item)
     return clean

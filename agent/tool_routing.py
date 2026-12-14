@@ -88,7 +88,7 @@ GROUP_TERMS = {
     "excel": r"excel|csv|表格|附件|导入|上传",
 }
 GROUP_TERMS['quality'] += r'|' + QUALITY_MODELING_TERMS
-GROUP_TERMS['quality'] += r'|自动冻结|containerautoholdreqs?|损失原因|lossreasons?'
+GROUP_TERMS['quality'] += r'|失效原因|失效措施|失效记录|事件批次|事件处置|事件交叉引用|updateevent|自动冻结|containerautoholdreqs?|损失原因|lossreasons?'
 GROUP_TERMS['container'] += r'|主数量序列化|次数量序列化|单元开工|组开工|物料容器开工|分切|groupstart|unitstart|materialcontainerstart|slitting|批量(?:冻结|解冻|关闭|非标准移站)|movenonstds|holds|releases|closes|库存转移|转移返工|返工转移|生产批次|批量开工|batchstart|serialize|inventorytransfer|transferrework|容器重开|重开容器|容器改名|容器重命名|容器属性|containerattrmaint|containerrename|容器任务|生产任务|execute_?task|execute_container_task'
 GROUP_TERMS['quality'] += r'|检查表|checklist'
 GROUP_TERMS['reference'] += r'|' + PRODUCTION_REASON_TERMS
@@ -127,6 +127,7 @@ ROUTING_SECTIONS = [
     (('reference', 'collection', 'quality'), "单位主数据用reference组list_uoms/get_uom查询，create_uom/update_uom维护。创建采集点、检验指标或其他需单位的定义时，先核实真实UOM名称/ID；不得将EACH/UNIT当作所有测量的默认单位。缺失单位且用户明确要求新增时先create_uom并核实verified=true，再引用；若名称/含义不明确先询问。重命名是全局变更，不代表单位换算，不能改写历史数值。引用影响用get_uom(include_usage=true, usage_scope=extended)，覆盖已接入的16类直接引用。删除明确单位用delete_uom并确认原ID和名称，发现引用或查询不完整时停止。换算用get_uom_conversion指定原单位和目标单位，有多条时须核对配置所属对象，直接展示原生规则和值。"),
     ((), "用户明确要求执行且参数完整时，普通少量操作不重复征询确认；新建检验指标/检验项目/抽检计划由执行层核实有效计划后可免逐项确认。需确认的操作直接交系统审批门，不先用聊天再问一遍；仅预览不执行。"),
     (('quality',), "事件检查表关闭前诊断使用get_quality_event_closure_context(include_checklist_details=true)。读取原检查表及完整有界条目/实际响应，分别报告必填响应和评论缺口；ChecklistSaved不能替代当前条目核对。接口缺少executeChecklist时保存链路受阻，不自动转用独立ExecuteChecklist改变父事件。诊断始终不授权关闭。"),
+    (('quality',), '质量事件首条失效、原因、事件级措施、外部批次、处置或交叉引用用 get_quality_event_extension_context 核对原始 ID，再 prepare_quality_event_extension。已有目标清单不得覆盖。确认后 execute_quality_transaction 单次提交，unknown 先 inspect_quality_transaction，禁止重发。'),
     (('quality',), "事件处理日志先get_quality_event_log_context，明确正文后prepare_quality_event_log_append；完整保留旧日志，追加一条记录。可明确comment_type_name选择既有未冻结标准CommentType，comment_type_instance_id仅核对同一名称；省略类别沿用无类别追加。类别名称/ID/版本在准备与执行前核验，变化使旧计划失效。作者/时间由MES当前用户和系统生成，不改删或代签。固定Load静态计划，禁止普通假预览；确认后统一执行，unknown不重试，inspect核对旧值及最终人工审计。"),
     (('quality',), "事件扩展日期沿用get_quality_event_data_context(include_date_storage=true)和prepare_quality_event_data_update，不新增工具。changes.date_received对应EventData.DateReceived/DateReceivedGMT，report_date对应EventData.ReportDate/ReportDateGMT；不能当成Event.OccurrenceDate/ReportedDate，也不能按含糊的报告日期自动代换字段。上下文未明确时先读两组原值并澄清具体字段。输入须完整带明确偏移量，最多7位小数，不补午夜/当前时间或默认时区；省略/null保持，日期清除未支持，禁止传原始GMT字段。准备自动查实际SQL类型/精度，datetime仅整秒，datetime2精确表示，不截断/舍入。Local由明确输入表达、GMT成对推导，不推断MES时区，不臆定收到/报告日期先后；同一时刻换格式/偏移量不重写。仍只有静态差异，禁止普通假预览。确认单次保存后inspect仅原ID的SQL及固定Load日期证据；同一时刻匹配亦不归因本次成功，不自动review/解锁，unknown仍需人工最终事务证据。"),
     (('quality',), "事件扩展资料先get_quality_event_data_context读取明确原事件/组织/原ID及已有8085 EventData；仅已提交Active Category1且无客户/自定义数据、流程/审批/检查表/NCR/法规报告或批次失败日志设备等复杂关联。标准文字资料使用prepare_quality_event_data_update，支持problem_description(255 UTF-16字符)、device_location、recall_number和rma_number（后三项各30），省略/null保持、显式空串清除；不补默认值，不收口令，不改分类/归属/状态。标准UpdateEventData_PreValidate会强制内部执行，准备只固定Load+静态差异，禁止普通execute=false POST假预览；完整保持原Event及28项扩展映射和禁用清单，核实当前责任人/角色组织、同次内存会话、验证证书HTTPS，签名或采集要求拒绝。系统确认后execute_quality_transaction单次UpdateEventData；unknown不重试，inspect只读原Event/原EventData及有限8752类型历史，最终人工审计后才继续。任意EventCustomData、纠正/预防/NCR评论、客户/医疗勾选和批次明细没有此写入适配，不能传通用字段字典或改走UpdateEvent/SQL/普通HTTP。"),

@@ -32,6 +32,10 @@ ASSETS = {'organization':('Organizations','Organization','OrganizationId'),
           'owner':('Employees','Employee','EmployeeId'), 'role':('Roles','RoleDef','RoleId'),
           'priority':('PriorityLevels','PriorityLevel','PriorityLevelId'), 'spec':('TriageSpecs','TriageSpec','TriageSpecId'),
           'quality_resolution':('QualityResolutionCodes','QualityResolutionCode','QualityResolutionCodeId'),
+          'failure_mode':('FailureModes','FailureMode','FailureModeId'),
+          'failure_action':('FailureActionTypes','FailureActionType','FailureActionTypeId'),
+          'cause_code':('NCRCauseCodes','NCRCauseCode','NCRCauseCodeId'),
+          'disposition':('Dispositions','Disposition','DispositionId'),
           'comment_type':('CommentTypes','CommentType','CommentTypeId')}
 
 

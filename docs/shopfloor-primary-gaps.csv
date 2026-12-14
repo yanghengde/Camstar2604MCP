@@ -138,10 +138,4 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 质量与事件,ResolveCAR,POST /api/ResolveCAR,ResolveCAR,/swagger/ResolveCAR/swagger.json
 质量与事件,SamplingLotTxn,POST /api/SamplingLotTxn,SamplingLotTxn,/swagger/SamplingLotTxn/swagger.json
 质量与事件,UpdateEventChecklist,POST /api/UpdateEventChecklist,UpdateEventChecklist,/swagger/UpdateEventChecklist/swagger.json
-质量与事件,UpdateEventCrossRefs,POST /api/UpdateEventCrossRefs,UpdateEventCrossRefs,/swagger/UpdateEventCrossRefs/swagger.json
 质量与事件,UpdateEventDetails,POST /api/UpdateEventDetails,UpdateEventDetails,/swagger/UpdateEventDetails/swagger.json
-质量与事件,UpdateEventDispositions,POST /api/UpdateEventDispositions,UpdateEventDispositions,/swagger/UpdateEventDispositions/swagger.json
-质量与事件,UpdateEventFailureActions,POST /api/UpdateEventFailureActions,UpdateEventFailureActions,/swagger/UpdateEventFailureActions/swagger.json
-质量与事件,UpdateEventFailureCauses,POST /api/UpdateEventFailureCauses,UpdateEventFailureCauses,/swagger/UpdateEventFailureCauses/swagger.json
-质量与事件,UpdateEventFailures,POST /api/UpdateEventFailures,UpdateEventFailures,/swagger/UpdateEventFailures/swagger.json
-质量与事件,UpdateEventLots,POST /api/UpdateEventLots,UpdateEventLots,/swagger/UpdateEventLots/swagger.json
