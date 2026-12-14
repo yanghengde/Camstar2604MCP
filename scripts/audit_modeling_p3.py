@@ -207,6 +207,14 @@ class Mapper:
         return '未见映射', '', '未匹配当前规则'
 
     def match(self, g, op, a):
+        if g in self.catalog.extra.CONTEXT and a in ('event', 'advanced'):
+            operation = 'advanced_event' if a == 'advanced' else 'perform_event'
+            keyed = '{key}' in op
+            if (self.catalog.context_events.supported(g, operation, keyed)
+                    and self.accepts('perform_catalog_maintenance_event', g)):
+                event = 'Load' if keyed else 'New'
+                return '原生入口', 'perform_catalog_maintenance_event', (
+                    f'entity={g},advanced={str(a == "advanced").lower()},event_name={event}，按 context_fields 绑定')
         old = self.old.get((g, op))
         if old:
             if old['主入口']:

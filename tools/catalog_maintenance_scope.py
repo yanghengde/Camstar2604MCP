@@ -37,9 +37,7 @@ BLOCKED = {
         'UIProviderComponentMaint', 'UserCodeMaint', 'UserCodeWithWMMaint', 'Maintenance',
     ), 'base_or_abstract'),
     **dict.fromkeys((
-        'AssignedMaintReqMaint', 'ResourceMaintReqMaint', 'MaintClassMaintReqMaint', 'EmployeeRoleMaint',
-        'TrainingRecordMaint', 'DelegationTaskMaint', 'WIPMsgMaint', 'UIPersonalizationMaint',
-        'SubentityMaintenance', 'MfgCalendarUpdateCalShiftMaint',
+        'WIPMsgMaint', 'SubentityMaintenance',
     ), 'parent_or_business_context'),
     **dict.fromkeys((
         'V4_InstanceSecurity', 'V4_ObjectTypeSecurity', 'V4_Security', 'V4_ServiceSecurity',
@@ -52,7 +50,12 @@ BLOCKED = {
 }
 
 
-Service = Literal[tuple((*BY_SERVICE, *BLOCKED))]
+CONTEXT = frozenset({
+    'AssignedMaintReqMaint', 'ResourceMaintReqMaint', 'MaintClassMaintReqMaint', 'EmployeeRoleMaint',
+    'TrainingRecordMaint', 'DelegationTaskMaint', 'UIPersonalizationMaint', 'MfgCalendarUpdateCalShiftMaint',
+})
+ContextService = Literal[tuple(sorted(CONTEXT))]
+Service = Literal[tuple((*BY_SERVICE, *BLOCKED, *sorted(CONTEXT)))]
 
 
 class ChannelError(ValueError):
@@ -72,7 +75,7 @@ def channel_failure(*, preview=False, certificate=False):
 @asynccontextmanager
 async def channel(entity, enabled):
     """Use the existing trusted Modeling CA for new service calls, including target checks."""
-    if not enabled or entity not in ROUTES:
+    if not enabled or (entity not in ROUTES and entity not in CONTEXT):
         yield
         return
     try:

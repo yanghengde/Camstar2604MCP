@@ -14,6 +14,7 @@ from tools import catalog_maintenance_put as maintenance_put, catalog_maintenanc
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business, catalog_dispatch as dispatch
 from tools import catalog_context_choices as context_choices, catalog_definitions as definitions
+from tools import catalog_context_events as context_events
 from tools import catalog_members as members
 from tools import catalog_image_revision as image_revision
 from tools import change_management as change
@@ -2647,8 +2648,13 @@ async def get_catalog_contract(
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None, concrete_entity: str | None = None,
 ) -> str:
-    """读取现场 Swagger。维护事件传 maintenance=true，集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
+    """读取现场 Swagger。维护事件传 maintenance=true，集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        if maintenance and context_events.supported(entity, operation, keyed):
+            if concrete_entity is not None or (schema_name and preflight is not None):
+                raise ValueError('上下文事件不接受具体类型覆盖，预查请使用根契约。')
+            return await context_events.handle(entity, operation, keyed, key_format, args=preflight,
+                                               preview=True, schema_name=schema_name)
         event_entity = events.ALL_SERVICES.get(entity, entity)
         if (maintenance and entity in extra.BLOCKED and entity not in review.REVIEW_SERVICES
                 and entity not in READ_ONLY_NATIVE_CONTRACTS):
@@ -3397,14 +3403,25 @@ async def update_catalog_maintenance(
 
 @mcp.tool
 async def perform_catalog_maintenance_event(
-    entity: MaintenanceEntity | events.Entity | extra.EventEntity, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
+    entity: MaintenanceEntity | events.Entity | extra.EventEntity | extra.ContextService, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
     instance_id: str | None = None, expected_name: str | None = None, expected_revision: str | None = None,
     key_format: native.EventKeyFormat = 'auto', advanced: bool = False, second_event_name: str | None = None,
     second_parameters: list[dict] | None = None, before_event_data: dict | None = None,
-    after_event_data: dict | None = None,
+    after_event_data: dict | None = None, context: dict | None = None,
 ) -> str:
-    """调用明确的现场原生维护事件。若契约含 allowed_events，仅允许集合 New 或实例 Load，advanced=true 仅第一事件，禁止传变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
+    """调用明确的现场原生维护事件。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。若契约含 allowed_events，仅允许集合 New 或实例 Load，advanced=true 仅第一事件，禁止传变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
     try:
+        if entity in extra.CONTEXT:
+            if any(v is not None for v in (parameters, fields, expected_name, expected_revision, second_event_name,
+                                           second_parameters, before_event_data, after_event_data)):
+                raise ValueError('上下文服务仅允许 context 及明确事件和实例键。')
+            args = dict(event_name=event_name, context=context)
+            if instance_id is not None:
+                args['instance_id'] = instance_id
+            op = 'advanced_event' if advanced else 'perform_event'
+            return await context_events.handle(entity, op, instance_id is not None, key_format, args=args)
+        if context is not None:
+            raise ValueError('此服务不接受 context。')
         if entity in events.ALL_ROUTES:
             if any(v is not None for v in (parameters, fields, second_event_name, second_parameters,
                                            before_event_data, after_event_data)):

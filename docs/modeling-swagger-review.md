@@ -1,5 +1,53 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-22 父子对象与上下文维护事件（2026-12-14）
+
+扩展 `perform_catalog_maintenance_event` 和 `get_catalog_contract`，使用原生服务名作为 entity，以 context 传递业务上下文。工具总数保持 398。下表各服务均支持普通及高级实例 Load，仅前三行支持高级集合 New。集合普通 PerformEvent 无数据槽，继续关闭。高级事件仅提交 firstEvent 和 beforeEventData，禁止第二事件、保存、授权、转派、启停及任意字段透传。PUT 范围保持不变。
+
+| 服务 | context 字段与约束 | 高级 New |
+|---|---|---|
+| AssignedMaintReqMaint | parent 指定 Resources 或 MaintenanceClasses，related 指定保养要求具体子类和固定版本 | 支持 |
+| ResourceMaintReqMaint、MaintClassMaintReqMaint | parent 分别为设备、保养类，related 同上 | 支持 |
+| TrainingRecordMaint | parent 为 Employees，related 为带 revision 的 TrainingRequirements | 支持 |
+| EmployeeRoleMaint | parent 为 Employees，related 为 Roles，定位既有 EmployeeRoleId | 关闭 |
+| DelegationTaskMaint | assigned_employee 与 target_employee 均为 Employees，仅变更管理委托，核实双方并只传子记录引用 | 关闭 |
+| UIPersonalizationMaint | parent 为 UIVirtualPages，workspace_id 为非负 int32，仅允许 OwnerId 为空且页面匹配的记录 | 关闭 |
+| MfgCalendarUpdateCalShiftMaint | parent 为 MfgCalendars，shift_start、shift_end 为含时区的时间戳，按班次开始时间左闭右开，输出通过校验的返回条数 | 关闭 |
+
+### 调用示例
+
+以下为 `get_catalog_contract` 只读预查示例。实例 Load 须将示例 ID、名称和版本替换为真实值。instance_id 为子记录 ID，日历服务例外，使用日历自身 ID。保养要求仅接受 DateReqs、RecurringDateReqs 或 ThruputReqs。
+
+```json
+{
+  "entity": "ResourceMaintReqMaint",
+  "maintenance": true,
+  "operation": "perform_event",
+  "keyed": true,
+  "key_format": "odata",
+  "preflight": {
+    "event_name": "Load",
+    "instance_id": "3333333333333333",
+    "context": {
+      "parent": {"entity": "Resources", "instance_id": "1111111111111111", "name": "P522_RESOURCE"},
+      "related": {"entity": "DateReqs", "instance_id": "2222222222222222", "name": "P522_REQ", "revision": "A"}
+    }
+  }
+}
+```
+
+高级集合草稿预查使用 operation=advanced_event、keyed=false、key_format=path 和 event_name=New，省略最外层子记录 instance_id，仍需明确父对象和关联版本。提交使用同一 entity，将 preflight 内各参数平铺到事件工具，按契约传 advanced 和 key_format。New 仅请求初始化，不能代替实际创建。New、Load 均可能留下审计记录。
+
+工具在提交前重复核对引用和持久关联，草稿要求不存在相同关联。提交后核对上下文回显和持久关系。回执缺失或冲突、窗口不符、提交后漂移均标记 unknown，不自动重发。acknowledged 不代表持久化效果已验证。只返回核验摘要，不返还角色、员工、页面内容或原始响应。
+
+### 覆盖率与限制
+
+按 P5-6 快照合并两种键格式后新增 20 项，含 16 项实例 Load、4 项集合 New。事件入口 1,068 / 1,196，PUT 248 / 299。总映射 3,529 / 3,836（约 92.00%），余 307 项。WIPMsgMaint 与 SubentityMaintenance 尚缺可靠的目标绑定，继续仅提供契约或既有选择值。
+
+已读取现场 Swagger 和 EDM，验证 36 种本地请求构造，11 条只读关联 SQL 以空结果条件检查语法和列名。保养关联、培训和委托缺少现场样本。培训、班次的受信任预查均遇到 certificate_verify_failed，未越过 Swagger 读取阶段。现场未发送业务事件或写入，服务端键及回显语义仍待核实。运行 `venv\Scripts\python.exe -X utf8 scripts\validate_modeling_p5_22.py` 可复查契约和注册。
+
+[逐服务字段及路径](modeling-p5-22-review.json) · [虚拟机核查任务](modeling-p5-22-vm-handoff.md)
+
 ## P5-21 剩余原生 Maintenance 服务（2026-12-14）
 
 对 P5-20 后剩余 60 个服务逐项核对。扩展 `get_catalog_contract`、`perform_catalog_maintenance_event`、`update_catalog_maintenance`，MCP 仍为 398 个工具。现场 Swagger 与 EDM 取样后，在本地完成 170 个请求构造检查。新入口提交和回读仅执行模拟测试。

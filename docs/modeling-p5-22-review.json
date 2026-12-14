@@ -1,0 +1,257 @@
+{
+  "checked_at": "2026-12-14T01:08:57+00:00",
+  "tools": 398,
+  "services": 8,
+  "wire_checks": 36,
+  "normalized_paths": 20,
+  "submission_state": "not_submitted",
+  "write_permission": "unverified",
+  "rows": [
+    {
+      "service": "AssignedMaintReqMaint",
+      "paths": [
+        "/api/AssignedMaintReqMaint/{key}/PerformEvent",
+        "/api/AssignedMaintReqMaint({key})/PerformEvent",
+        "/api/AssignedMaintReqMaint/{key}/AdvancedPerformEvent",
+        "/api/AssignedMaintReqMaint({key})/AdvancedPerformEvent",
+        "/api/AssignedMaintReqMaint/AdvancedPerformEvent"
+      ],
+      "context_fields": {
+        "parent": {
+          "entities": [
+            "Resources",
+            "MaintenanceClasses"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name"
+          ]
+        },
+        "related": {
+          "entities": [
+            "DateReqs",
+            "RecurringDateReqs",
+            "ThruputReqs"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name",
+            "revision"
+          ]
+        }
+      }
+    },
+    {
+      "service": "DelegationTaskMaint",
+      "paths": [
+        "/api/DelegationTaskMaint/{key}/PerformEvent",
+        "/api/DelegationTaskMaint({key})/PerformEvent",
+        "/api/DelegationTaskMaint/{key}/AdvancedPerformEvent",
+        "/api/DelegationTaskMaint({key})/AdvancedPerformEvent"
+      ],
+      "context_fields": {
+        "assigned_employee": {
+          "entities": [
+            "Employees"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name"
+          ]
+        },
+        "target_employee": {
+          "entities": [
+            "Employees"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name"
+          ]
+        }
+      }
+    },
+    {
+      "service": "EmployeeRoleMaint",
+      "paths": [
+        "/api/EmployeeRoleMaint/{key}/PerformEvent",
+        "/api/EmployeeRoleMaint({key})/PerformEvent",
+        "/api/EmployeeRoleMaint/{key}/AdvancedPerformEvent",
+        "/api/EmployeeRoleMaint({key})/AdvancedPerformEvent"
+      ],
+      "context_fields": {
+        "parent": {
+          "entities": [
+            "Employees"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name"
+          ]
+        },
+        "related": {
+          "entities": [
+            "Roles"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name"
+          ]
+        }
+      }
+    },
+    {
+      "service": "MaintClassMaintReqMaint",
+      "paths": [
+        "/api/MaintClassMaintReqMaint/{key}/PerformEvent",
+        "/api/MaintClassMaintReqMaint({key})/PerformEvent",
+        "/api/MaintClassMaintReqMaint/{key}/AdvancedPerformEvent",
+        "/api/MaintClassMaintReqMaint({key})/AdvancedPerformEvent",
+        "/api/MaintClassMaintReqMaint/AdvancedPerformEvent"
+      ],
+      "context_fields": {
+        "parent": {
+          "entities": [
+            "MaintenanceClasses"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name"
+          ]
+        },
+        "related": {
+          "entities": [
+            "DateReqs",
+            "RecurringDateReqs",
+            "ThruputReqs"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name",
+            "revision"
+          ]
+        }
+      }
+    },
+    {
+      "service": "MfgCalendarUpdateCalShiftMaint",
+      "paths": [
+        "/api/MfgCalendarUpdateCalShiftMaint/{key}/PerformEvent",
+        "/api/MfgCalendarUpdateCalShiftMaint({key})/PerformEvent",
+        "/api/MfgCalendarUpdateCalShiftMaint/{key}/AdvancedPerformEvent",
+        "/api/MfgCalendarUpdateCalShiftMaint({key})/AdvancedPerformEvent"
+      ],
+      "context_fields": {
+        "parent": {
+          "entities": [
+            "MfgCalendars"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name"
+          ]
+        },
+        "shift_start": "含起点，带时区 ISO 8601",
+        "shift_end": "不含终点，带时区 ISO 8601"
+      }
+    },
+    {
+      "service": "ResourceMaintReqMaint",
+      "paths": [
+        "/api/ResourceMaintReqMaint/{key}/PerformEvent",
+        "/api/ResourceMaintReqMaint({key})/PerformEvent",
+        "/api/ResourceMaintReqMaint/{key}/AdvancedPerformEvent",
+        "/api/ResourceMaintReqMaint({key})/AdvancedPerformEvent",
+        "/api/ResourceMaintReqMaint/AdvancedPerformEvent"
+      ],
+      "context_fields": {
+        "parent": {
+          "entities": [
+            "Resources"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name"
+          ]
+        },
+        "related": {
+          "entities": [
+            "DateReqs",
+            "RecurringDateReqs",
+            "ThruputReqs"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name",
+            "revision"
+          ]
+        }
+      }
+    },
+    {
+      "service": "TrainingRecordMaint",
+      "paths": [
+        "/api/TrainingRecordMaint/{key}/PerformEvent",
+        "/api/TrainingRecordMaint({key})/PerformEvent",
+        "/api/TrainingRecordMaint/{key}/AdvancedPerformEvent",
+        "/api/TrainingRecordMaint({key})/AdvancedPerformEvent",
+        "/api/TrainingRecordMaint/AdvancedPerformEvent"
+      ],
+      "context_fields": {
+        "parent": {
+          "entities": [
+            "Employees"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name"
+          ]
+        },
+        "related": {
+          "entities": [
+            "TrainingRequirements"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name",
+            "revision"
+          ]
+        }
+      }
+    },
+    {
+      "service": "UIPersonalizationMaint",
+      "paths": [
+        "/api/UIPersonalizationMaint/{key}/PerformEvent",
+        "/api/UIPersonalizationMaint({key})/PerformEvent",
+        "/api/UIPersonalizationMaint/{key}/AdvancedPerformEvent",
+        "/api/UIPersonalizationMaint({key})/AdvancedPerformEvent"
+      ],
+      "context_fields": {
+        "parent": {
+          "entities": [
+            "UIVirtualPages"
+          ],
+          "required": [
+            "entity",
+            "instance_id",
+            "name"
+          ]
+        },
+        "workspace_id": "int32，限无 OwnerId 的页面工作区记录"
+      }
+    }
+  ]
+}
