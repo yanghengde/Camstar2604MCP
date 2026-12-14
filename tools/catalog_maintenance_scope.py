@@ -28,14 +28,21 @@ PUT = PACKAGE | PROFILE
 EventEntity = Literal[tuple(NAMES)]
 PutEntity = Literal[tuple(sorted(PUT))]
 
-# Preserve prior workflows for non-persistent bases, child records, sessions and security services.
+# Explicit service-to-entity mapping. Never infer a service name from user input.
+BASES = {
+    'ApplicationMaint': 'Applications', 'BillMaint': 'Bills', 'DataCollectionDefMaint': 'DataCollectionDefs',
+    'DataTransportMaint': 'DataTransports', 'JobControlMaint': 'JobControls', 'MaintenanceReqMaint': 'MaintenanceReqs',
+    'NamedDataObjectMaint': 'NamedDataObjectEntitySubEntities', 'ObjectGroupMaint': 'ObjectGroups',
+    'ProcessListMaint': 'ProcessLists', 'ProcessObjectTemplateMaint': 'ProcessObjectTemplates',
+    'ProductionProcessMaint': 'ProductionProcesses', 'RevisionedObjectMaint': 'RevisionedObjectEntitySubEntities',
+    'UIProviderComponentMaint': 'UIProviderComponents', 'UserCodeMaint': 'UserCodes',
+    'UserCodeWithWMMaint': 'UserCodeWithWMs', 'Maintenance': None,
+}
+BASE_PUT = frozenset(BASES) - {'Maintenance', 'BillMaint', 'DataTransportMaint'}
+BaseService = Literal[tuple(BASES)]
+BasePutService = Literal[tuple(sorted(BASE_PUT))]
+
 BLOCKED = {
-    **dict.fromkeys((
-        'ApplicationMaint', 'BillMaint', 'DataCollectionDefMaint', 'DataTransportMaint', 'JobControlMaint',
-        'MaintenanceReqMaint', 'NamedDataObjectMaint', 'ObjectGroupMaint', 'ProcessListMaint',
-        'ProcessObjectTemplateMaint', 'ProductionProcessMaint', 'RevisionedObjectMaint',
-        'UIProviderComponentMaint', 'UserCodeMaint', 'UserCodeWithWMMaint', 'Maintenance',
-    ), 'base_or_abstract'),
     **dict.fromkeys((
         'WIPMsgMaint', 'SubentityMaintenance',
     ), 'parent_or_business_context'),
@@ -55,7 +62,7 @@ CONTEXT = frozenset({
     'TrainingRecordMaint', 'DelegationTaskMaint', 'UIPersonalizationMaint', 'MfgCalendarUpdateCalShiftMaint',
 })
 ContextService = Literal[tuple(sorted(CONTEXT))]
-Service = Literal[tuple((*BY_SERVICE, *BLOCKED, *sorted(CONTEXT)))]
+Service = Literal[tuple((*BY_SERVICE, *BLOCKED, *BASES, *sorted(CONTEXT)))]
 
 
 class ChannelError(ValueError):
@@ -75,7 +82,7 @@ def channel_failure(*, preview=False, certificate=False):
 @asynccontextmanager
 async def channel(entity, enabled):
     """Use the existing trusted Modeling CA for new service calls, including target checks."""
-    if not enabled or (entity not in ROUTES and entity not in CONTEXT):
+    if not enabled or (entity not in ROUTES and entity not in CONTEXT and entity not in BASES):
         yield
         return
     try:

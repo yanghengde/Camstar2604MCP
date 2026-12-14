@@ -1,5 +1,45 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-23 基类与抽象 Maintenance 实例操作（2026-12-14）
+
+扩展 `get_catalog_contract`、`perform_catalog_maintenance_event`、`update_catalog_maintenance`，工具总数保持 398。16 个基类服务均支持按实例调用普通或高级 Load，13 个支持有维护备注的单包关联或移除。仅开放现有具体服务已支持的操作。BillMaint、DataTransportMaint 和 Maintenance 不开放基类 PUT。所有基类均禁止透传业务字段、第二事件或集合 New。
+
+**覆盖口径**　以 P5-6 Swagger 快照为分母，合并普通键和括号键。新增 32 个事件映射和 13 个 PUT 映射。事件累计 1,100 / 1,196，原生 PUT 累计 261 / 299，整体 3,574 / 3,836（93.17%），余 262 项。类型组合、键格式和包操作方向不重复计入路径数量。
+
+### 如何调用
+
+1. 先使用 `get_catalog_contract`，entity 填基类**服务名**，传 maintenance=true、keyed=true，并选 perform_event、advanced_event 或 update。此时 write_enabled=false，查看该操作的 concrete_entities。空列表代表该操作未开放。
+2. 在外层指定 concrete_entity，再查一次契约，核对 cdo_type_name、preflight_fields、allowed_events 或 allowed_actions。下例为模拟身份，实际预查请替换为同一条子类记录的 ID、名称及固定版本。
+
+```json
+{
+  "entity": "MaintenanceReqMaint",
+  "operation": "perform_event",
+  "maintenance": true,
+  "keyed": true,
+  "key_format": "odata",
+  "concrete_entity": "DateReqs",
+  "preflight": {
+    "event_name": "Load",
+    "instance_id": "1111111111111111",
+    "expected_name": "P523_SAMPLE",
+    "expected_revision": "A"
+  }
+}
+```
+
+3. 经确认后，调用事件工具时保留 entity、concrete_entity、key_format，将 preflight 内参数平铺。高级事件另传 advanced=true。PUT 的 fields 必须包含 comments 和一项单包动作，可选原始 dataVersion。预查不证明授权。原有具体子类入口、专用准备与执行工具保持不变。
+
+工具通过具体集合按 ID 读取目标，名称和适用版本必须匹配。实际调用保留基类路径，引用类型由允许的子类映射确定。普通引用带 name、instanceId 和 cdoTypeName，版本引用另加 revision、useROR=false。通用 Maintenance 的 BaseObjectRef 只传 instanceId 和 cdoTypeName，仍按具体子类核实身份。响应缺失类型、目标不符或回读异常时标记 unknown，不自动切换服务、子类或键格式重发。
+
+### 核查和现场限制
+
+读取现场 Swagger 与 EDM，核对 415 个 Load 组合（170 个不同子类）及 247 个包操作组合（163 个不同子类），完成 2,648 次本地请求构造。用 `venv\Scripts\python.exe -X utf8 scripts\validate_modeling_p5_23.py` 可复查契约和 MCP 注册。实际 cdoTypeName 取自具体维护服务名移除 Maint 后缀，并与 EDM 类型名移除 Entity 后缀对照，尚待服务器回显证实。
+
+BillMaint 和 MaintenanceReqMaint 预查在受信任 HTTPS 通道返回 certificate_verify_failed，未发出业务事件或 PUT。P5-4 的服务授权问题仍需独立核实。变更包关联效果仅模拟，路径映射不代表现场写入通过。
+
+[具体类型与路径清单](modeling-p5-23-review.json) · [虚拟机只读核查任务](modeling-p5-23-vm-handoff.md)
+
 ## P5-22 父子对象与上下文维护事件（2026-12-14）
 
 扩展 `perform_catalog_maintenance_event` 和 `get_catalog_contract`，使用原生服务名作为 entity，以 context 传递业务上下文。工具总数保持 398。下表各服务均支持普通及高级实例 Load，仅前三行支持高级集合 New。集合普通 PerformEvent 无数据槽，继续关闭。高级事件仅提交 firstEvent 和 beforeEventData，禁止第二事件、保存、授权、转派、启停及任意字段透传。PUT 范围保持不变。

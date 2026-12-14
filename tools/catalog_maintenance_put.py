@@ -1,7 +1,9 @@
 """Reviewed Maintenance PUT routes. One target, one action and no write retries."""
 import httpx
+from config import CAMSTAR_QUERY_BASE_URL
 from core.http_client import get_client
 from tools import catalog_events as events, catalog_reads, modeling_maintenance as native
+from tools import catalog_base_maintenance as bases
 from tools import catalog_maintenance_scope as extra, catalog_special as special
 from tools.modeling_details import _has_next_link, raw_json
 from tools.process_context import ReadContext
@@ -23,6 +25,9 @@ def check(svc, op, root, schemas):
     props = root['properties']
     if svc.entity not in events.ROUTES and svc.entity not in extra.PUT:
         raise ValueError
+    if svc.name in extra.BASES:
+        bases.resolve(svc.name, 'update', svc.entity)
+        bases.validate(svc, schemas)
     kind = events.ALL_ROUTES[svc.entity][1]
     if (any(props[k].get('readOnly') for k in (ASSIGN, REMOVE, 'comments', 'objectToChange', 'dataVersion'))
             or props['comments']['type'] != 'string' or props['dataVersion']['type'] != 'integer'
@@ -40,6 +45,8 @@ def check(svc, op, root, schemas):
                 ref['properties'][k].get('readOnly') or ref['properties'][k]['type'] != typ
                 for k, typ in fields.items()):
             raise ValueError
+    if svc.name in extra.BASES:
+        return []
     changes = props[EDIT]
     model = schemas[changes['$ref'].rsplit('/', 1)[-1]]
     if svc.entity in extra.PROFILE:
@@ -84,6 +91,10 @@ def payload(svc, args, allowed, root, schemas):
         raise ValueError
     action, = fields.keys() - {'comments', 'dataVersion'}
     value = fields[action]
+    if svc.name in extra.BASES:
+        if action not in (ASSIGN, REMOVE):
+            raise ValueError
+        ref = bases.reference(svc, target)
     body = dict(fields, objectToChange=ref)
     package = None
     if action == EDIT:
@@ -152,6 +163,10 @@ async def snapshot(svc, target, changes, package, member, *, after=False):
         if issue:
             raise catalog_reads.ReadIssue(issue) from None
         raise
+    if svc.name in extra.BASES:
+        bases.check_type(row, svc.entity)
+        if not CAMSTAR_QUERY_BASE_URL.lower().startswith('https://'):
+            raise ValueError
     if (_has_next_link(row) or any(row[k] != v for k, v in target.items())
             or row['IsFrozen'] is not False or row['InstanceLocked'] is not False
             or (svc.revisioned and type(row['IsRevOfRcd']) is not bool)):
@@ -165,19 +180,23 @@ async def snapshot(svc, target, changes, package, member, *, after=False):
     return unchanged, values, state
 
 
-async def handle(entity, key_format, *, args=None, preview=False, schema_name=''):
+async def handle(entity, key_format, *, args=None, preview=False, schema_name='', concrete_entity=None):
+    svc = (bases.resolve(entity, 'update', concrete_entity) if entity in extra.BASES
+           else events.service(entity))
     try:
         async with extra.channel(entity, not preview or args is not None):
-            return await _handle(entity, key_format, args, preview, schema_name)
+            return await _handle(entity, key_format, args, preview, schema_name, svc)
     except extra.ChannelError:
         return raw_json(extra.channel_failure(preview=preview and args is not None))
 
 
-async def _handle(entity, key_format, args, preview, schema_name):
+async def _handle(entity, key_format, args, preview, schema_name, svc):
     stage = 'contract'
     result = dict(entity=entity, submission_state='not_submitted', effect_verified=False, comments_verified=False)
     try:
-        svc = events.service(entity)
+        typed = entity in extra.BASES
+        if typed:
+            result.update(concrete_entity=svc.entity)
         method, template = native._route(svc, 'update', '0'*16, key_format)
         op, root, schemas = await native._contract(svc, method, template)
         allowed = check(svc, op, root, schemas)
@@ -197,6 +216,8 @@ async def _handle(entity, key_format, args, preview, schema_name):
             if entity in extra.PROFILE:
                 result['preflight_fields'].append('special_profile')
                 result.update(special_profile_required=True, support_note='必填 comments 和绑定目标的 special_profile。仅修改 objectChanges 内的描述或备注，不修改权限、签名或关联。')
+            if typed:
+                bases.describe(result, svc)
             if args is None:
                 return raw_json(result)
         stage = 'payload'
@@ -218,9 +239,11 @@ async def _handle(entity, key_format, args, preview, schema_name):
         result.update(route=path, submission_state='unknown', request_evidence={}, readback_required=True)
         reply = await native.request(method, path, body=body, response_formatter=raw_json,
                                      request_evidence=result['request_evidence'])
-        result['target_echo'] = native.event_target_echo(reply, target, svc.revisioned)
+        result['target_echo'] = (bases.echo(reply, svc, target) if typed else
+                                 native.event_target_echo(reply, target, svc.revisioned))
         if (result['request_evidence'].get('http_status', 200) != 200
-                or not native._acknowledged(reply, method, strict=True) or result['target_echo'] == 'conflict'):
+                or not native._acknowledged(reply, method, strict=True) or result['target_echo'] == 'conflict'
+                or (typed and result['target_echo'] != 'matched')):
             raise ValueError
         stage = 'readback'
         after = await snapshot(svc, target, changes, package, int(action == ASSIGN), after=True)

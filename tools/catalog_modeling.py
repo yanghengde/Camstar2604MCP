@@ -14,7 +14,7 @@ from tools import catalog_maintenance_put as maintenance_put, catalog_maintenanc
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business, catalog_dispatch as dispatch
 from tools import catalog_context_choices as context_choices, catalog_definitions as definitions
-from tools import catalog_context_events as context_events
+from tools import catalog_context_events as context_events, catalog_base_maintenance as base_maint
 from tools import catalog_members as members
 from tools import catalog_image_revision as image_revision
 from tools import change_management as change
@@ -2648,15 +2648,31 @@ async def get_catalog_contract(
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None, concrete_entity: str | None = None,
 ) -> str:
-    """读取现场 Swagger。维护事件传 maintenance=true，集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
+    """读取现场 Swagger。维护事件传 maintenance=true，使用基类服务名时先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        if maintenance and entity in extra.BASES and operation in (*native.EVENT_OPERATIONS, 'update'):
+            if schema_name and preflight is not None:
+                raise ValueError('预查只接受根契约。')
+            if not keyed:
+                if concrete_entity is not None or preflight is not None or operation == 'update':
+                    raise ValueError('基类服务须使用实例路径。集合 New 请查询具体子类服务。')
+            elif concrete_entity is None:
+                if preflight is not None:
+                    raise ValueError('请在预查外层指定 concrete_entity。')
+                return await base_maint.discovery(entity, operation, key_format, schema_name)
+            elif operation == 'update':
+                return await maintenance_put.handle(entity, key_format, args=preflight, preview=True,
+                                                    schema_name=schema_name, concrete_entity=concrete_entity)
+            else:
+                return await events.handle(entity, operation, True, key_format, args=preflight,
+                                           preview=True, schema_name=schema_name, concrete_entity=concrete_entity)
         if maintenance and context_events.supported(entity, operation, keyed):
             if concrete_entity is not None or (schema_name and preflight is not None):
                 raise ValueError('上下文事件不接受具体类型覆盖，预查请使用根契约。')
             return await context_events.handle(entity, operation, keyed, key_format, args=preflight,
                                                preview=True, schema_name=schema_name)
         event_entity = events.ALL_SERVICES.get(entity, entity)
-        if (maintenance and entity in extra.BLOCKED and entity not in review.REVIEW_SERVICES
+        if (maintenance and (entity in extra.BLOCKED or entity in extra.BASES) and entity not in review.REVIEW_SERVICES
                 and entity not in READ_ONLY_NATIVE_CONTRACTS):
             if operation not in (*native.EVENT_OPERATIONS, 'update') or concrete_entity is not None or preflight is not None:
                 raise ValueError('该服务名仅用于查询原生 PUT 或事件契约。')
@@ -3378,20 +3394,23 @@ async def revise_catalog_item(
 
 @mcp.tool
 async def update_catalog_maintenance(
-    entity: MaintenanceEntity | events.Entity | extra.PutEntity, instance_id: str, expected_name: str, fields: dict,
+    entity: MaintenanceEntity | events.Entity | extra.PutEntity | extra.BasePutService, instance_id: str, expected_name: str, fields: dict,
     expected_revision: str | None = None, key_format: native.KeyFormat = 'path', special_profile: str | None = None,
+    concrete_entity: str | None = None,
 ) -> str:
-    """按实体选择原生维护服务的 PUT，先查 get_catalog_contract(maintenance=true,operation='update')。若有 allowed_actions，fields 需 comments，可带原始 dataVersion，并选一项 objectChanges（仅 metadata_fields）、changePackageToAssign（name 与 instanceId）或 changePackagesToRemove（单元素数组）。版本对象必传 expected_revision。special_profile_required 时传服务端绑定的 special_profile。普通 CRUD 沿用实体工具。"""
+    """按实体选择原生维护服务的 PUT，先查 get_catalog_contract(maintenance=true,operation='update')。按基类服务名提交时须指定 concrete_entity，仅支持单包操作。若有 allowed_actions，fields 需 comments，可带原始 dataVersion，并选一项 objectChanges（仅 metadata_fields）、changePackageToAssign（name 与 instanceId）或 changePackagesToRemove（单元素数组）。版本对象必传 expected_revision。special_profile_required 时传服务端绑定的 special_profile。普通 CRUD 沿用实体工具。"""
     try:
+        if concrete_entity is not None and entity not in extra.BASE_PUT:
+            raise ValueError('此服务不接受基类 PUT 分派。')
         if special_profile is not None and entity not in extra.PROFILE:
             raise ValueError('此维护服务不接受 special_profile。')
-        if entity in events.ROUTES or entity in extra.PUT:
+        if entity in events.ROUTES or entity in extra.PUT or entity in extra.BASE_PUT:
             args = dict(instance_id=instance_id, expected_name=expected_name, fields=fields)
             if special_profile is not None:
                 args['special_profile'] = special_profile
             if expected_revision is not None:
                 args['expected_revision'] = expected_revision
-            return await maintenance_put.handle(entity, key_format, args=args)
+            return await maintenance_put.handle(entity, key_format, args=args, concrete_entity=concrete_entity)
         if entity not in {item for group in get_args(MaintenanceEntity) for item in get_args(group)}:
             raise ValueError('该实体未开放原生 PUT。')
         _check_specialized_actions(entity, fields)
@@ -3403,14 +3422,16 @@ async def update_catalog_maintenance(
 
 @mcp.tool
 async def perform_catalog_maintenance_event(
-    entity: MaintenanceEntity | events.Entity | extra.EventEntity | extra.ContextService, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
+    entity: MaintenanceEntity | events.Entity | extra.EventEntity | extra.ContextService | extra.BaseService, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
     instance_id: str | None = None, expected_name: str | None = None, expected_revision: str | None = None,
     key_format: native.EventKeyFormat = 'auto', advanced: bool = False, second_event_name: str | None = None,
     second_parameters: list[dict] | None = None, before_event_data: dict | None = None,
-    after_event_data: dict | None = None, context: dict | None = None,
+    after_event_data: dict | None = None, context: dict | None = None, concrete_entity: str | None = None,
 ) -> str:
-    """调用明确的现场原生维护事件。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。若契约含 allowed_events，仅允许集合 New 或实例 Load，advanced=true 仅第一事件，禁止传变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
+    """调用明确的现场原生维护事件。基类服务名仅允许实例 Load，须按契约传 concrete_entity。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。若契约含 allowed_events，仅允许集合 New 或实例 Load，advanced=true 仅第一事件，禁止传变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
     try:
+        if concrete_entity is not None and entity not in extra.BASES:
+            raise ValueError('此事件服务不接受 concrete_entity。')
         if entity in extra.CONTEXT:
             if any(v is not None for v in (parameters, fields, expected_name, expected_revision, second_event_name,
                                            second_parameters, before_event_data, after_event_data)):
@@ -3422,7 +3443,7 @@ async def perform_catalog_maintenance_event(
             return await context_events.handle(entity, op, instance_id is not None, key_format, args=args)
         if context is not None:
             raise ValueError('此服务不接受 context。')
-        if entity in events.ALL_ROUTES:
+        if entity in events.ALL_ROUTES or entity in extra.BASES:
             if any(v is not None for v in (parameters, fields, second_event_name, second_parameters,
                                            before_event_data, after_event_data)):
                 raise ValueError('该服务只允许单个无参数 New 或 Load。')
@@ -3434,7 +3455,7 @@ async def perform_catalog_maintenance_event(
             if expected_revision is not None:
                 args['expected_revision'] = expected_revision
             return await events.handle(entity, 'advanced_event' if advanced else 'perform_event',
-                                       instance_id is not None, key_format, args=args)
+                                       instance_id is not None, key_format, args=args, concrete_entity=concrete_entity)
         if entity not in {item for group in get_args(MaintenanceEntity) for item in get_args(group)}:
             raise ValueError('该实体未开放原生事件。')
         service = _native_service(entity)

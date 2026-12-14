@@ -317,7 +317,9 @@ async def get_contract(service, operation, keyed, key_format, schema_name):
                                         'reference': 'objectToChange', 'default_event_key_format': 'odata',
                                         'identity_fields': ['name', 'instanceId'] + (
                                             ['revision', 'useROR'] if ref_type == 'RevisionedObjectRef' else [])}
-        from tools.catalog_maintenance_scope import BLOCKED, CONTEXT
+        from tools.catalog_maintenance_scope import BLOCKED, CONTEXT, BASES
+        if service.name in BASES and operation != 'selection_values':
+            result.update(write_enabled=False, blocker='base_or_abstract', preflight_supported=False)
         if service.name in CONTEXT and operation != 'selection_values':
             result.update(write_enabled=False, blocker='requires_context_event', preflight_supported=False)
         if service.name in BLOCKED and operation != 'selection_values':

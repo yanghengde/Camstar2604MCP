@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Literal
 
 from tools import modeling_maintenance as native, catalog_maintenance_scope as extra
+from tools import catalog_base_maintenance as bases
 from tools.modeling_details import _has_next_link, raw_json
 from tools.process_context import ReadContext
 from tools.production_reporting import identifier
@@ -50,13 +51,20 @@ def check(service, operation, keyed, op, root, schemas):
         raise ValueError
     if keyed or advanced:
         ref(props[ctx], service.name)
-    kind = ALL_ROUTES[service.entity][1]
+    typed = service.name in extra.BASES
+    if typed:
+        bases.validate(service, schemas)
+    kind = bases.kind(service) if typed else ALL_ROUTES[service.entity][1]
     ref(schemas[service.name]['properties']['objectToChange'], kind)
     if keyed:
         if set(schemas[service.name].get('required', [])) - {'objectToChange'}:
             raise ValueError
         fields = {'name':'string', 'instanceId':'string'}
-        if service.revisioned:
+        if typed:
+            fields.update(cdoTypeName='string')
+        if kind == 'BaseObjectRef':
+            fields.pop('name')
+        elif service.revisioned:
             fields.update(revision='string', useROR='boolean')
         if set(schemas[kind].get('required', [])) - set(fields):
             raise ValueError
@@ -86,6 +94,12 @@ def returned_fields(reply, svc, schemas):
 def payload(service, operation, target, schema, schemas):
     slot = 'event' if operation == 'perform_event' else 'firstEvent'
     body = {slot: {'eventName': 'Load' if target else 'New'}}
+    if service.name in extra.BASES:
+        if not target:
+            raise ValueError
+        ctx = 'data' if operation == 'perform_event' else 'beforeEventData'
+        body[ctx] = {'objectToChange': bases.reference(service, target)}
+        return native.normalize_modeling_payload(service.name, body, schema, schemas, strict=True, allow_object_to_change=True)
     if target:
         return native.bind_event_target(service, operation, body, target, schema, schemas)
     return native.normalize_modeling_payload(service.name, body, schema, schemas, strict=True)
@@ -117,23 +131,33 @@ def target_identity(service, args):
 
 async def verify_target(service, target):
     row = await ReadContext(1).get(service.entity, target['InstanceID'], params={'$select': ','.join(target)})
+    if service.name in extra.BASES:
+        bases.check_type(row, service.entity)
     if _has_next_link(row) or any(row[k] != v for k,v in target.items()):
         raise ValueError
 
 
-async def handle(entity, operation, keyed, key_format, *, args=None, preview=False, schema_name=''):
+async def handle(entity, operation, keyed, key_format, *, args=None, preview=False, schema_name='', concrete_entity=None):
+    if entity in extra.BASES:
+        if not keyed:
+            raise ValueError('基类维护只支持实例 Load。')
+        svc = bases.resolve(entity, operation, concrete_entity)
+    else:
+        svc = service(entity)
     try:
         async with extra.channel(entity, not preview or args is not None):
-            return await _handle(entity, operation, keyed, key_format, args, preview, schema_name)
+            return await _handle(entity, operation, keyed, key_format, args, preview, schema_name, svc)
     except extra.ChannelError:
         return raw_json(extra.channel_failure(preview=preview and args is not None))
 
 
-async def _handle(entity, operation, keyed, key_format, args, preview, schema_name):
+async def _handle(entity, operation, keyed, key_format, args, preview, schema_name, svc):
     stage = 'contract'
     result = dict(entity=entity, submission_state='not_submitted', effect_verified=False)
     try:
-        svc = service(entity)
+        typed = entity in extra.BASES
+        if typed:
+            result.update(concrete_entity=svc.entity, response_scope='identity_only')
         if operation not in native.EVENT_OPERATIONS:
             raise ValueError
         fmt = ('odata' if keyed else 'path') if key_format == 'auto' else key_format
@@ -155,6 +179,8 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
                 result['target_binding'] = dict(context='data' if operation=='perform_event' else 'beforeEventData',
                     reference='objectToChange', default_event_key_format='odata',
                     identity_fields=['name','instanceId'] + (['revision','useROR'] if svc.revisioned else []))
+            if typed:
+                bases.describe(result, svc)
             if args is None:
                 return raw_json(result)
         stage = 'identity'
@@ -181,12 +207,13 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
             raise ValueError
         if target:
             stage = 'readback'
-            result['target_echo'] = native.event_target_echo(reply, target, svc.revisioned)
+            result['target_echo'] = (bases.echo(reply, svc, target) if typed else
+                                     native.event_target_echo(reply, target, svc.revisioned))
             await verify_target(svc, target)
             result['identity_readback_verified'] = True
             if result['target_echo'] != 'matched':
                 raise ValueError
-        if entity in extra.ROUTES:
+        if typed or entity in extra.ROUTES:
             result['response_scope'] = 'identity_only'
         else:
             result['populated_change_fields'] = returned_fields(reply, svc, schemas)

@@ -207,6 +207,13 @@ class Mapper:
         return '未见映射', '', '未匹配当前规则'
 
     def match(self, g, op, a):
+        if g in self.catalog.extra.BASES and '{key}' in op and a in ('event', 'advanced', 'native_update'):
+            operation = {'event':'perform_event', 'advanced':'advanced_event', 'native_update':'update'}[a]
+            tool = 'update_catalog_maintenance' if operation == 'update' else 'perform_catalog_maintenance_event'
+            if (self.accepts(tool, g) and 'concrete_entity' in self.tools[tool]
+                    and self.catalog.base_maint.candidates(g, operation)):
+                mode = '仅单个变更包操作' if operation == 'update' else f'Load,advanced={str(a == "advanced").lower()}'
+                return '原生入口', tool, f'entity={g}，显式 concrete_entity，{mode}'
         if g in self.catalog.extra.CONTEXT and a in ('event', 'advanced'):
             operation = 'advanced_event' if a == 'advanced' else 'perform_event'
             keyed = '{key}' in op
