@@ -337,6 +337,9 @@ def verify_collection_echo(body, data, extra):
 
 
 async def build(args):
+    if args['kind'] in ('hv_setup','class_activation'):
+        from tools.resource_extensions import snapshot
+        return await snapshot(args)
     if args['kind'] in ('part_lifecycle','part_fulfilment'):
         from tools.part_lifecycle import snapshot
         return await snapshot(args)
@@ -515,6 +518,41 @@ async def prepare_resource_change(action: Literal['create','update'], resource_n
 
 
 @mcp.tool
+async def get_maintenance_class_activation(maintenance_class_name:str, maintenance_class_id:str,
+        maintenance_req_name:str,maintenance_req_revision:str,
+        maintenance_req_kind:Literal['date','recurring_date','throughput']='date')->str:
+    """只读核对维护类指定版本保养要求及全部成员，限 1 至 50 台独立设备。返回 resource_ids 供逐项确认。"""
+    from tools.resource_extensions import resolve_class
+    try:
+        cls,req,scope = await resolve_class(locals(),[])
+        return encode(dict(complete=True,maintenance_class=cls,requirement=req,**scope))
+    except (ValueError,KeyError,TypeError,AttributeError,TimeoutError) as exc:
+        return encode(dict(complete=False,error=str(exc)))
+
+
+@mcp.tool
+async def prepare_resource_class_activation(maintenance_class_name:str,maintenance_class_id:str,
+        maintenance_req_name:str,maintenance_req_revision:str,activated:Annotated[bool,Field(strict=True)],
+        resource_ids:Annotated[list[str],Field(min_length=1,max_length=50)],
+        maintenance_req_kind:Literal['date','recurring_date','throughput']='date',comments:str='')->str:
+    """准备整类保养要求启停。必须提供 get_maintenance_class_activation 核实的完整设备 ID 清单。
+    不改变设备可用性。确认全类影响后 execute_resource_change，再 reconcile_resource_change 核实。"""
+    return await prepare(dict(kind='class_activation',**locals()))
+
+
+@mcp.tool
+async def prepare_resource_hv_setup(resource_name:str,resource_instance_id:str,
+        device_id:Annotated[int,Field(strict=True,ge=0,le=2147483647)],
+        mc_id:Annotated[int,Field(strict=True,ge=0,le=2147483647)],
+        slot:Annotated[int,Field(strict=True,ge=0,le=2147483647)],
+        sub_slot:Annotated[int,Field(strict=True,ge=0,le=2147483647)],
+        component_id:str,component_name:str,lot_no:str,product_name:str,product_revision:str,comments:str='')->str:
+    """为启用 HV 追溯的独立设备准备首次单槽组件上料。明确设备和机台编号、槽位、组件、批号与固定产品版本。
+    不覆盖原配置，不发料。确认后 execute_resource_change，再 reconcile_resource_change 核实。"""
+    return await prepare(dict(kind='hv_setup',**locals()))
+
+
+@mcp.tool
 async def prepare_resource_activation(resource_name: str, maintenance_req_name: str, maintenance_req_revision: str, activated: bool, maintenance_req_kind: Literal['date','recurring_date','throughput']='date', resource_instance_id: str | None=None, comments: str='') -> str:
     """为一个独立设备准备明确版本保养要求的直接启用或停用计划。ResourceActivation 启用时建立直接关联，停用时移除关联。按 date、recurring_date 或 throughput 选择现有定义。维护类继承关联由独立配置管理。"""
     return await prepare(dict(kind='activation',**locals()))
@@ -610,6 +648,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 
 
 async def verify(snap,outcome):
+    if snap['kind'] in ('hv_setup','class_activation'):
+        from tools.resource_extensions import receipt
+        return await receipt(snap,outcome)
     if snap['kind'] in ('part_lifecycle','part_fulfilment'):
         from tools.part_lifecycle import receipt
         return await receipt(snap)

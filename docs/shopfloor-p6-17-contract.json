@@ -1,0 +1,272 @@
+{
+  "HVResourceSetup": {
+    "HVResourceSetup": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "deviceId": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "mcId": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/HVResourceSetupDetail"
+          },
+          "nullable": true
+        }
+      },
+      "required": [
+        "resource"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "HVResourceSetupDetail": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "instanceID": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "smartBarcode": {
+          "type": "string",
+          "nullable": true
+        },
+        "compId": {
+          "type": "string"
+        },
+        "compName": {
+          "type": "string",
+          "nullable": true
+        },
+        "historyDetail": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "lotNo": {
+          "type": "string",
+          "nullable": true
+        },
+        "product": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "slot": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "subSlot": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      },
+      "required": [
+        "compId"
+      ]
+    }
+  },
+  "MaintClassActivation": {
+    "MaintClassActivation": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "printLabels": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "maintenanceReq": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/MaintClassActivationDetails"
+          },
+          "nullable": true
+        }
+      },
+      "required": [
+        "maintenanceReq"
+      ]
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": []
+    },
+    "MaintClassActivationDetails": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "instanceID": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "historyDetail": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "smartBarcode": {
+          "type": "string",
+          "nullable": true
+        },
+        "activated": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "activeCount": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "inactiveCount": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "isBatchActivation": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "isBatchProcessing": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "maintenanceClass": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "maintenanceClassName": {
+          "type": "string",
+          "nullable": true
+        },
+        "originalActivated": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "resourceCount": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        }
+      },
+      "required": []
+    }
+  }
+}

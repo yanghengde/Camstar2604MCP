@@ -666,7 +666,7 @@ HVComponentRemove,普通事件,POST /api/HVComponentRemove/PerformEvent,未发�
 HVComponentRemove,候选值,POST /api/HVComponentRemove/RequestSelectionValues,未发现封装,,,HVComponentRemove,/api/HVComponentRemove/RequestSelectionValues,593e9417b9eeb30b1ddbfc96f4f597908422a1c32a0b97c5e01e43784de4f184
 HVComponentRemove,带键高级事件,POST /api/HVComponentRemove/{key}/AdvancedPerformEvent,未发现封装,,,HVComponentRemoveAdvancedPerformEventModel,/api/HVComponentRemove({key})/AdvancedPerformEvent /api/HVComponentRemove/{key}/AdvancedPerformEvent,593e9417b9eeb30b1ddbfc96f4f597908422a1c32a0b97c5e01e43784de4f184
 HVComponentRemove,带键更新,PUT /api/HVComponentRemove/{key},未发现封装,,,HVComponentRemove,/api/HVComponentRemove({key}) /api/HVComponentRemove/{key},593e9417b9eeb30b1ddbfc96f4f597908422a1c32a0b97c5e01e43784de4f184
-HVResourceSetup,主事务,POST /api/HVResourceSetup,未发现封装,,,HVResourceSetup,/api/HVResourceSetup,263a069849301c65489eae90c29fe7baaa59276809cc0720eb37a9c387fac6f0
+HVResourceSetup,主事务,POST /api/HVResourceSetup,主事务已接入,prepare_resource_hv_setup execute_resource_change,,HVResourceSetup,/api/HVResourceSetup,263a069849301c65489eae90c29fe7baaa59276809cc0720eb37a9c387fac6f0
 HVResourceSetup,高级事件,POST /api/HVResourceSetup/AdvancedPerformEvent,未发现封装,,,HVResourceSetupAdvancedPerformEventModel,/api/HVResourceSetup/AdvancedPerformEvent,263a069849301c65489eae90c29fe7baaa59276809cc0720eb37a9c387fac6f0
 HVResourceSetup,普通事件,POST /api/HVResourceSetup/PerformEvent,未发现封装,,,HVResourceSetupShopfloorPerformEventModel,/api/HVResourceSetup/PerformEvent,263a069849301c65489eae90c29fe7baaa59276809cc0720eb37a9c387fac6f0
 HVResourceSetup,候选值,POST /api/HVResourceSetup/RequestSelectionValues,未发现封装,,,HVResourceSetup,/api/HVResourceSetup/RequestSelectionValues,263a069849301c65489eae90c29fe7baaa59276809cc0720eb37a9c387fac6f0
@@ -786,7 +786,7 @@ LogTxn,普通事件,POST /api/LogTxn/PerformEvent,未发现封装,,,LogTxnShopfl
 LogTxn,候选值,POST /api/LogTxn/RequestSelectionValues,未发现封装,,,LogTxn,/api/LogTxn/RequestSelectionValues,2aff222b920a0a202afc790f4380378ca727e21abfbcaf31d25330f24ecd4ce5
 LogTxn,带键高级事件,POST /api/LogTxn/{key}/AdvancedPerformEvent,未发现封装,,,LogTxnAdvancedPerformEventModel,/api/LogTxn({key})/AdvancedPerformEvent /api/LogTxn/{key}/AdvancedPerformEvent,2aff222b920a0a202afc790f4380378ca727e21abfbcaf31d25330f24ecd4ce5
 LogTxn,带键更新,PUT /api/LogTxn/{key},未发现封装,,,LogTxn,/api/LogTxn({key}) /api/LogTxn/{key},2aff222b920a0a202afc790f4380378ca727e21abfbcaf31d25330f24ecd4ce5
-MaintClassActivation,主事务,POST /api/MaintClassActivation,未发现封装,,,MaintClassActivation,/api/MaintClassActivation,03182e2ac08fb9ef9ed081f060b9d081d64689b8fc13fbc6815a618f1ad97a6c
+MaintClassActivation,主事务,POST /api/MaintClassActivation,主事务已接入,prepare_resource_class_activation execute_resource_change,,MaintClassActivation,/api/MaintClassActivation,03182e2ac08fb9ef9ed081f060b9d081d64689b8fc13fbc6815a618f1ad97a6c
 MaintClassActivation,高级事件,POST /api/MaintClassActivation/AdvancedPerformEvent,未发现封装,,,MaintClassActivationAdvancedPerformEventModel,/api/MaintClassActivation/AdvancedPerformEvent,03182e2ac08fb9ef9ed081f060b9d081d64689b8fc13fbc6815a618f1ad97a6c
 MaintClassActivation,普通事件,POST /api/MaintClassActivation/PerformEvent,未发现封装,,,MaintClassActivationShopfloorPerformEventModel,/api/MaintClassActivation/PerformEvent,03182e2ac08fb9ef9ed081f060b9d081d64689b8fc13fbc6815a618f1ad97a6c
 MaintClassActivation,候选值,POST /api/MaintClassActivation/RequestSelectionValues,未发现封装,,,MaintClassActivation,/api/MaintClassActivation/RequestSelectionValues,03182e2ac08fb9ef9ed081f060b9d081d64689b8fc13fbc6815a618f1ad97a6c

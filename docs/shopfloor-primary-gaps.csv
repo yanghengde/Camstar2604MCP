@@ -103,9 +103,7 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 打印与文档,ReprintNCRLabel,POST /api/ReprintNCRLabel,ReprintNCRLabel,/swagger/ReprintNCRLabel/swagger.json
 打印与文档,ReprintQualityObjectLabel,POST /api/ReprintQualityObjectLabel,ReprintQualityObjectLabel,/swagger/ReprintQualityObjectLabel/swagger.json
 打印与文档,XShareAttachDocument,POST /api/XShareAttachDocument,XShareAttachDocument,/swagger/XShareAttachDocument/swagger.json
-设备与维修,HVResourceSetup,POST /api/HVResourceSetup,HVResourceSetup,/swagger/HVResourceSetup/swagger.json
 设备与维修,JobTxn,POST /api/JobTxn,JobTxn,/swagger/JobTxn/swagger.json
-设备与维修,MaintClassActivation,POST /api/MaintClassActivation,MaintClassActivation,/swagger/MaintClassActivation/swagger.json
 设备与维修,MaintenanceReqTxn,POST /api/MaintenanceReqTxn,MaintenanceReqTxn,/swagger/MaintenanceReqTxn/swagger.json
 设备与维修,PartTxn,POST /api/PartTxn,PartTxn,/swagger/PartTxn/swagger.json
 设备与维修,ResourceTxn,POST /api/ResourceTxn,ResourceTxn,/swagger/ResourceTxn/swagger.json

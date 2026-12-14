@@ -97,7 +97,7 @@ QUALITY = {
     'DelegateTask':'quality_approval_delegation', 'DelegateTasks':'quality_approval_delegation_batch',
     'UpdateEventData':'quality_event_data_update', 'UpdateEventLogs':'quality_event_log_append',
 }
-RESOURCE = {'ResourceSetup':'setup', 'ResourceSetupTransition':'setup', 'ResourceActivation':'activation',
+RESOURCE = {'HVResourceSetup':'hv_setup','MaintClassActivation':'class_activation','ResourceSetup':'setup', 'ResourceSetupTransition':'setup', 'ResourceActivation':'activation',
             'CompleteMaintenance':'maintenance_completion', 'ResourceThruput':'throughput',
             'CollectResourceData':'collection'}
 ACTIVITIES = {'ActivityStart':'start','ActivityEndProcessing':'end_processing','ActivityComplete':'complete'}

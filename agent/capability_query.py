@@ -34,6 +34,9 @@ BUSINESS_CAPABILITIES = (
     )),
     ('设备与维修', (
         ('get_resource_operational_state', '查询设备状态'),
+        ('get_maintenance_class_activation', '核对维护类成员与要求关联'),
+        ('prepare_resource_class_activation', '准备整类保养要求启停'),
+        ('prepare_resource_hv_setup', '准备设备首次单槽 HV 上料'),
         ('prepare_resource_activation', '准备启停保养要求'),
         ('prepare_resource_maintenance_completion', '准备登记已完成的简单保养'),
         ('prepare_resource_log_entry', '登记设备操作日志'),

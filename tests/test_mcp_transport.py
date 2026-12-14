@@ -93,6 +93,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         assert 'prepare_quality_lifecycle_action' in listed_tools
         assert 'rework' in listed_tools
         assert 'get_resource_part_request' in listed_tools
+        assert {'get_maintenance_class_activation','prepare_resource_class_activation','prepare_resource_hv_setup'} <= listed_tools.keys()
         assert 'prepare_part_lifecycle' in listed_tools
         assert {'issue','complete'} <= set(listed_tools['prepare_resource_part_request']['properties']['action']['enum'])
         assert 'prepare_resource_part_request' in listed_tools
