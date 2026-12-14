@@ -112,7 +112,7 @@ AUX = {'Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_a
        'StopTimer':'stop_timer', 'PauseTaskTimer':'pause_task_timer', 'AttachDocument':'attach_document',
        'DetachDocument':'detach_document'}
 PROCESS_OBJECTS = {a.title()+'ProcessObject':a for a in ('open','designate','route','complete','void')}
-PROCESS_OBJECTS.update(CompleteActivity='submit_activity',CompleteActivityInvestigation='investigate',
+PROCESS_OBJECTS.update(Assignment='reassign',ReorderProcessObject='reorder',CompleteActivity='submit_activity',CompleteActivityInvestigation='investigate',
                        CompleteActivityDisposition='disposition',ReprocessActivity='reprocess')
 PACKAGE_BATCH = {'OpenCPStatuses':'reopen','CloseCPStatuses':'close','VoidCPStatuses':'void'}
 PACKAGE_STATUS = {'OpenCPStatus':'reopen','CloseCPStatus':'close','VoidCPStatus':'void'}

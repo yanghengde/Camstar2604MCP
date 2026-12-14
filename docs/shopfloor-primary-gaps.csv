@@ -12,8 +12,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 作业与流程,ModifyProcessObject,POST /api/ModifyProcessObject,ModifyProcessObject,/swagger/ModifyProcessObject/swagger.json
 作业与流程,ProcessObjectTxn,POST /api/ProcessObjectTxn,ProcessObjectTxn,/swagger/ProcessObjectTxn/swagger.json
 作业与流程,RecipeDispense,POST /api/RecipeDispense,RecipeDispense,/swagger/RecipeDispense/swagger.json
-作业与流程,ReorderProcessObject,POST /api/ReorderProcessObject,ReorderProcessObject,/swagger/ReorderProcessObject/swagger.json
-其他或需辨明语义,Assignment,POST /api/Assignment,Assignment,/swagger/Assignment/swagger.json
 其他或需辨明语义,BroadcastMessageTxn,POST /api/BroadcastMessageTxn,BroadcastMessageTxn,/swagger/BroadcastMessageTxn/swagger.json
 其他或需辨明语义,ChangeStatusTxn,POST /api/ChangeStatusTxn,ChangeStatusTxn,/swagger/ChangeStatusTxn/swagger.json
 其他或需辨明语义,ChangeStatusTxns,POST /api/ChangeStatusTxns,ChangeStatusTxns,/swagger/ChangeStatusTxns/swagger.json

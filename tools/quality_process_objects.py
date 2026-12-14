@@ -15,11 +15,14 @@ from tools.quality_definitions import resources
 from tools.quality_spc_annotations import iid
 from tools.component_corrections import native_contract
 from tools.modeling_details import raw_json
+from tools import quality_process_changes as changes
 
 
 
 # Base_InSite ProcessObjectActionsEnum (8067), StageEnum (7663)
 SERVICES = {
+    'reassign': ('Assignment',7689,16,(20,45)),
+    'reorder': ('ReorderProcessObject',8075,2,(20,)),
     'submit_activity': ('CompleteActivity', 8030, 32, (45,)),
     'investigate': ('CompleteActivityInvestigation', 8031, 32, (45,)),
     'disposition': ('CompleteActivityDisposition', 8039, 32, (45,)),
@@ -52,6 +55,10 @@ async def chain(activity_id,action=None):
         if kind=='Activity':
             typ = SUBTYPES.get(action,typ)
             fields += ','+EXTRA
+        if kind=='Activity' and action=='reassign':
+            fields += ',AllowReassignment'
+        if kind=='Plan' and action=='reorder':
+            fields += ',AssigneeId,AssigneeRoleId'
         rows = await q.sql_rows(f"SELECT TOP 2 {fields} FROM {table} WHERE {kind}Id='{key}'",2)
         if len(rows)!=1 or not set(fields.split(','))<=rows[0].keys():
             raise ValueError('流程层级或字段不完整。')
@@ -80,6 +87,8 @@ async def source(a):
     if (iid(model['ProcessModelId'])!=event['ProcessModelId'] or iid(model['ParentId'])!=event['EventId']
             or model['Stage']!=b['process']['Stage'] or model['ChangeCount']!=b['process']['ChangeCount']):
         raise ValueError('任务不属于该事件的当前流程或版本变化。')
+    if a['action'] in changes.PARAMS:
+        await changes.enrich(a,b)
     if a['action'] in COMPLETIONS or a['action']=='reprocess':
         from tools.quality_activity_details import details
         b.update(await details(a,b))
@@ -96,6 +105,9 @@ def root(b,marker,comments=''):
     body = data.root_body(b,marker,comments)
     task = b['chain']['Activity']
     body['processObject'] = dict(name=task['ActivityName'],instanceId=iid(task['ActivityId']))
+    if 'siblings' in b:
+        plan = b['chain']['Plan']
+        body['processObject'] = dict(name=plan['PlanName'],instanceId=iid(plan['PlanId']))
     return body
 
 
@@ -103,6 +115,7 @@ def body_for(a,b,marker):
     action = a['action']
     from tools.quality_activity_details import validate
     validate(a)
+    changes.validate(a)
     task = b['chain']['Activity']
     event = b['event']
     policy = b['notification_policy']
@@ -126,7 +139,9 @@ def body_for(a,b,marker):
         raise ValueError('禁止自动执行、附加资料、作废必做任务或重复指定。')
     update.text_value(a['comments'],'处置说明',150,required=True)
     body = root(b,marker,a['comments'])
-    if action=='open':
+    if action in changes.PARAMS:
+        changes.apply(body,a,b)
+    elif action=='open':
         body['childOpenOption'] = 2
     elif action=='route':
         body.update(assignee=triage.ref(b['owner']),childRoutingOption=1)
@@ -144,6 +159,10 @@ async def load(a,before,marker,headers):
     select = ('ProcessObject,ProcessObjectDetails,ApprovalSheetDetails,QualityObject,Organization,Comments,AvailableActions,IgnoreProcessModel,Employee,User,'
               'ProcessESignatures,ESigRequirement,AdditionalESigReqs,ESigDetails,QualityESigDetail,'
               'DataCollectionDef,ParametricData,QualityObjectDetail')
+    if a['action']=='reassign':
+        select += ',CurrentAssignee,CurrentRole'
+    if a['action']=='reorder':
+        select += ',ServiceDetails'
     if a['action'] in COMPLETIONS:
         select += ',Activity,Submit,CompletionComments'
         if a['action']=='investigate':
@@ -159,13 +178,15 @@ async def load(a,before,marker,headers):
     if a['action'] in COMPLETIONS:
         from tools.quality_activity_details import verify
         verify(a,before,d)
+    if a['action'] in changes.PARAMS:
+        changes.verify(a,before,d)
     actor = iid(q.identifier(d['Employee']))
     if (proof['available_actions_raw']<0 or actor!=before['event']['OwnerId'] or iid(q.identifier(d['User']))!=actor
             or not update.i.wire_bool(d['ProcessESignatures'],'签名校验') or d['ESigDetails'] not in ([],None)
             or any(d[k] is not None for k in ('QualityESigDetail','DataCollectionDef','ParametricData'))):
         raise ValueError('原生权限、签名或数据采集上下文不符。')
     if (proof['available_actions_raw'] & RESTRICTED or d['ApprovalSheetDetails'] not in (None,[])
-            or iid(q.identifier(d['ProcessObjectDetails']))!=iid(a['activity_id'])):
+            or iid(q.identifier(d['ProcessObjectDetails']))!=payload['processObject']['instanceId']):
         raise ValueError('流程受限、存在审批或任务回显不符。')
     return actor,proof['available_actions_raw']
 
@@ -173,12 +194,15 @@ async def load(a,before,marker,headers):
 async def build(a,marker,execution_binding=None):
     service = SERVICES[a['action']][0]
     with verified_channel():
+        changes.validate(a)
         before = await source(a)
         body = body_for(a,before,marker)
         headers = auth.capture_headers(service)
         actor,mask = await load(a,before,marker,headers)
         proof = await auth.membership(actor,before['organization'],before['role'])
         schema,schemas = await native_contract(service)
+        if a['action'] in changes.PARAMS:
+            changes.check_contract(a['action'],schema,schemas)
         if a['action'] in COMPLETIONS:
             field = {'submit_activity':'submit','investigate':'failures','disposition':'serviceDetails'}[a['action']]
             prop = schema['properties'][field]
@@ -197,12 +221,19 @@ async def build(a,marker,execution_binding=None):
         reads = set()
         for k in ('organization','owner','role','priority'):
             reads.update(resources(before[k]['entity'],before[k]))
+        if 'recipient' in before:
+            reads.update(resources('Employees',before['recipient']['actor']))
         if 'code' in before:
             reads.update(resources(before['code']['entity'],before['code']))
+        writes = ['runtime:quality-event:id:'+row['EventId']]
+        writes.extend('runtime:quality-activity:id:'+iid(item['ActivityId'])
+                      for item in before.get('siblings',[before['chain']['Activity']]))
+        if 'siblings' in before:
+            writes.append('runtime:quality-plan:id:'+iid(before['chain']['Plan']['PlanId']))
         return dict(kind='process_object',action=a['action'],service=service,name=row['EventName'],
             target_id=row['EventId'],scope_key='quality-event:id:'+row['EventId'],arguments=a,body=body,
             marker=marker,environment=plans.environment(),before=before,resource_reads=sorted(reads),
-            resource_writes=['runtime:quality-event:id:'+row['EventId'],'runtime:quality-activity:id:'+iid(a['activity_id'])],
+            resource_writes=writes,
             actor_authorization=proof,preview=dict(employee_id=actor,available_actions_raw=mask,
                 static_preview_only=True,verified_success=False,note='仅固定 Load 与静态契约校验。未知结果须人工核实。'))
 
@@ -227,14 +258,19 @@ async def inspect(s):
     if s['action'] in COMPLETIONS:
         table = 'CompleteActivityHistory'
         subtype = f" AND CDOTypeId={COMPLETIONS[s['action']]}"
-    history = await q.sql_rows(f"SELECT TOP 10 HistoryMainlineId,EmployeeId,TxnId,HistoryId FROM {table} "
-        f"WHERE ProcessObjectId='{key}' AND QualityObjectId='{event}'{subtype} ORDER BY TxnId DESC",10)
-    return dict(activity_id=key,event_id=event,current=await chain(key,s['action']),history_candidates=history,
+    target = iid(s['body']['processObject']['instanceId'])
+    fields = ',AssigneeId,AssigneeRoleId' if s['action']=='reassign' else ''
+    history = await q.sql_rows(f"SELECT TOP 10 HistoryMainlineId,EmployeeId,TxnId,HistoryId{fields} FROM {table} "
+        f"WHERE ProcessObjectId='{target}' AND QualityObjectId='{event}'{subtype} ORDER BY TxnId DESC",10)
+    current = await chain(key,s['action'])
+    if s['action']=='reorder':
+        current['siblings'] = await changes.siblings(target)
+    return dict(activity_id=key,event_id=event,current=current,history_candidates=history,
                 verified_success=False,retry_allowed=False,note='同对象历史无法单独证明本次成功，请人工对账。')
 
 
 @mcp.tool
-async def get_quality_process_object_context(action:Literal['submit_activity','investigate','disposition','reprocess','open','designate','modify','route','complete','void'],
+async def get_quality_process_object_context(action:Literal['reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','modify','route','complete','void'],
         event_name:str,event_id:str,organization_name:str,activity_id:str)->str:
     """核对质量事件流程活动层级、阶段和指定动作权限。modify 仅查询。"""
     a = dict(locals())
@@ -245,18 +281,22 @@ async def get_quality_process_object_context(action:Literal['submit_activity','i
             actor,mask = await load(a,b,'MCP-QUAL:'+uuid.uuid4().hex,headers)
             await auth.membership(actor,b['organization'],b['role'])
             return raw_json(dict(action=action,employee_id=actor,available_actions_raw=mask,
-                hierarchy=b['chain'],assignment=b.get('assignment'),disposition=b.get('code'),submitted=False,write_supported=action!='modify'))
+                hierarchy=b['chain'],siblings=b.get('siblings'),assignment=b.get('assignment'),disposition=b.get('code'),submitted=False,write_supported=action!='modify'))
     except Exception:
         return raw_json(dict(submitted=False,error='无法核实事件、流程层级或当前动作权限。'))
 
 
 @mcp.tool
-async def prepare_quality_process_object(action:Literal['submit_activity','investigate','disposition','reprocess','open','designate','route','complete','void'],
+async def prepare_quality_process_object(action:Literal['reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','route','complete','void'],
         event_name:str,event_id:str,organization_name:str,activity_id:str,activity_name:str,
         expected_stage:StrictInt,comments:str,failure_mode:str|None=None,finding:str|None=None,
         disposition_name:str|None=None,assignment_id:str|None=None,event_lot_id:str|None=None,
-        quantity:StrictInt|None=None,conforming:StrictInt|None=None)->str:
+        quantity:StrictInt|None=None,conforming:StrictInt|None=None,
+        new_assignee_name:str|None=None,new_assignee_id:str|None=None,
+        activity_plan_id:str|None=None,ordered_activity_ids:list[str]|None=None)->str:
     """准备质量事件叶活动重开、指定、路由至现受派人、完成或作废。传原始阶段与说明。
+    reassign 需 new_assignee_name 和 new_assignee_id，保持角色。reorder 以一个原活动定位父计划，
+    需 activity_plan_id 和完整目标顺序 ordered_activity_ids，仅同计划 2 至 20 个待处理普通活动。
     submit_activity 正式提交活动，investigate 需 failure_mode、finding，disposition 需 disposition_name、
     assignment_id、event_lot_id、全额 quantity 及合格数 conforming。reprocess 仅限已完成普通活动。
     确认后 execute_quality_transaction 单次提交，未知结果用 inspect_quality_transaction 核实。"""

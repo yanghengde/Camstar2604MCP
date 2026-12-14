@@ -72,6 +72,13 @@ async def checklist_body(owner, cid, answers):
     if await q.sql_rows(f"SELECT TOP 1 EventId FROM Event WHERE EventId='{identifier(owner)}' OR ChecklistId='{identifier(cid)}'", 1):
         raise ValueError('事件检查表须走父事务')
     state = await check.read_checklist(owner, cid, None)
+    details = await answer_details(state,cid,answers)
+    return {'trackableObject':{'instanceId':owner},
+            'checklist':{'instanceId':cid,'parent':{'instanceId':owner}},
+            'serviceDetails':details,'submit':True}, state
+
+
+async def answer_details(state,cid,answers):
     root = state['checklist']
     if root['IsFrozen'] or state['responses'] or not state['entries']:
         raise ValueError('仅允许未冻结的首次提交')
@@ -104,9 +111,7 @@ async def checklist_body(owner, cid, answers):
         elif entry['EntryRequired'] or answer.comment is None:
             raise ValueError('缺少响应')
         details.append(detail)
-    return {'trackableObject':{'instanceId':owner},
-            'checklist':{'instanceId':cid,'parent':{'instanceId':owner}},
-            'serviceDetails':details,'submit':True}, state
+    return details
 
 
 async def run(service, key, builder):
