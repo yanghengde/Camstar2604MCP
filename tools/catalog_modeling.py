@@ -13,7 +13,7 @@ from tools import catalog_connections as connections, catalog_special as special
 from tools import catalog_maintenance_put as maintenance_put, catalog_maintenance_scope as extra
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business, catalog_dispatch as dispatch
-from tools import catalog_restricted_reads as restricted_reads
+from tools import catalog_restricted_reads as restricted_reads, catalog_service_routes as service_routes
 from tools import catalog_base_definition as base_definition
 from tools import catalog_maintenance_choices as maintenance_choices
 from tools import catalog_context_choices as context_choices, catalog_definitions as definitions
@@ -2658,10 +2658,15 @@ async def get_catalog_contract(
     entity: CatalogEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | Literal['Resources'] | review.ReviewService | dispatch.Base | events.Entity | extra.EventEntity | extra.Service, operation: CatalogOperation | native.MaintenanceOperation,
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None, concrete_entity: str | None = None,
-    direct_definition: bool = False,
+    direct_definition: bool = False, native_scope: service_routes.Scope | None = None,
 ) -> str:
-    """独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
+    """按服务名查询受限原生路径传 maintenance=true 和 native_scope，draft 为空表单 New，identity 为实例 Load，collection_load 为集合高级 Load，package 为单包 PUT，review 仅查未开放路径的限制。独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        if native_scope is not None:
+            if not maintenance or direct_definition:
+                raise ValueError('native_scope 只用于原生维护契约。')
+            return await service_routes.route(entity, operation, keyed, key_format, native_scope, preflight,
+                                              preview=True, child=concrete_entity, schema_name=schema_name)
         if direct_definition:
             if (entity != base_definition.ENTITY or operation not in base_definition.METHODS or maintenance
                     or schema_name or key_format != 'path' or concrete_entity is not None):
@@ -3486,12 +3491,21 @@ async def revise_catalog_item(
 
 @mcp.tool
 async def update_catalog_maintenance(
-    entity: MaintenanceEntity | events.Entity | extra.PutEntity | extra.BasePutService, instance_id: str, expected_name: str, fields: dict,
+    entity: MaintenanceEntity | events.Entity | extra.PutEntity | extra.BasePutService | extra.PackageService, instance_id: str, expected_name: str, fields: dict,
     expected_revision: str | None = None, key_format: native.KeyFormat = 'path', special_profile: str | None = None,
-    concrete_entity: str | None = None,
+    concrete_entity: str | None = None, native_scope: Literal["package"] | None = None, context: dict | None = None,
 ) -> str:
-    """按实体选择原生维护服务的 PUT，先查 get_catalog_contract(maintenance=true,operation='update')。按基类服务名提交时须指定 concrete_entity，仅支持单包操作。若有 allowed_actions，fields 需 comments，可带原始 dataVersion，并选一项 objectChanges（仅 metadata_fields）、changePackageToAssign（name 与 instanceId）或 changePackagesToRemove（单元素数组）。版本对象必传 expected_revision。special_profile_required 时传服务端绑定的 special_profile。普通 CRUD 沿用实体工具。"""
+    """受限服务名传 native_scope=package，仅单包关联或移除。子记录须传 context，expected_name 为父对象或受派员工名。按实体选择原生维护服务的 PUT，先查 get_catalog_contract(maintenance=true,operation='update')。按基类服务名提交时须指定 concrete_entity，仅支持单包操作。若有 allowed_actions，fields 需 comments，可带原始 dataVersion，并选一项 objectChanges（仅 metadata_fields）、changePackageToAssign（name 与 instanceId）或 changePackagesToRemove（单元素数组）。版本对象必传 expected_revision。special_profile_required 时传服务端绑定的 special_profile。普通 CRUD 沿用实体工具。"""
     try:
+        if context is not None and (native_scope != 'package' or entity not in extra.ContextPackage):
+            raise ValueError('此维护 PUT 不接受 context。')
+        if native_scope is not None:
+            if special_profile is not None or expected_revision is not None:
+                raise ValueError('受限单包操作不接受版本和专用配置。')
+            args = dict(instance_id=instance_id, expected_name=expected_name, fields=fields)
+            if context is not None:
+                args['context'] = context
+            return await service_routes.route(entity,'update',True,key_format,native_scope,args,child=concrete_entity)
         if concrete_entity is not None and entity not in extra.BASE_PUT:
             raise ValueError('此服务不接受基类 PUT 分派。')
         if special_profile is not None and entity not in extra.PROFILE:
@@ -3514,14 +3528,28 @@ async def update_catalog_maintenance(
 
 @mcp.tool
 async def perform_catalog_maintenance_event(
-    entity: MaintenanceEntity | events.Entity | extra.EventEntity | extra.ContextService | extra.BaseService | extra.SecurityService, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
+    entity: MaintenanceEntity | events.Entity | extra.EventEntity | extra.ContextService | extra.BaseService | extra.SecurityService | extra.DraftService, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
     instance_id: str | None = None, expected_name: str | None = None, expected_revision: str | None = None,
     key_format: native.EventKeyFormat = 'auto', advanced: bool = False, second_event_name: str | None = None,
     second_parameters: list[dict] | None = None, before_event_data: dict | None = None,
     after_event_data: dict | None = None, context: dict | None = None, concrete_entity: str | None = None,
+    native_scope: service_routes.EventScope | None = None,
 ) -> str:
-    """调用明确的现场原生维护事件。基类集合 New 初始化空表单，不传子类。基类实例 Load 须按契约传 concrete_entity。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。按 allowed_events 选择事件。安全服务用服务名，V4 仅 advanced=true 的集合主体加载，RolePermissionsMaint 需 context.permission_type。受限服务禁止第二事件、变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
+    """受限服务名传 native_scope=draft 初始化空表单 New、identity 加载指定实例、collection_load 用高级集合路由加载明确实例。基类集合 New 初始化空表单，不传子类。基类实例 Load 须按契约传 concrete_entity。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。按 allowed_events 选择事件。安全服务用服务名，V4 仅 advanced=true 的集合主体加载，RolePermissionsMaint 需 context.permission_type。受限服务禁止第二事件、变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
     try:
+        if native_scope is not None:
+            if any(v is not None for v in (parameters, fields, expected_revision, second_event_name,
+                                           second_parameters, before_event_data, after_event_data)):
+                raise ValueError('受限事件仅允许单个 New 或 Load，不接受参数或变更。')
+            args = dict(event_name=event_name)
+            if instance_id is not None:
+                args['instance_id'] = instance_id
+            if expected_name is not None:
+                args['expected_name'] = expected_name
+            if context is not None:
+                args['context'] = context
+            return await service_routes.route(entity,'advanced_event' if advanced else 'perform_event',
+                                              native_scope=='identity',key_format,native_scope,args,child=concrete_entity)
         if concrete_entity is not None and entity not in extra.BASES:
             raise ValueError('此事件服务不接受 concrete_entity。')
         if entity in extra.SECURITY:

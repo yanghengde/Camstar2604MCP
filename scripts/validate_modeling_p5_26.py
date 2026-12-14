@@ -71,7 +71,11 @@ def reconcile(mapper):
             if status != '原生入口' or tool != (bases.UPDATE if action == 'native_update' else bases.EVENT):
                 raise ValueError(path)
         elif status != old['当前映射']:
-            raise ValueError(path)
+            from tools.catalog_service_routes import mode
+            operation = {'event':'perform_event','advanced':'advanced_event','native_update':'update'}[action]
+            if not mode(g,operation,'{key}' in path) or status!='原生入口':
+                raise ValueError(path)
+            status, tool = old['当前映射'], ''
         rows.append([g, path, action, status, tool, note if expected else old['下一步']])
     if len(rows) != 120:
         raise ValueError('原生缺口基线变化')

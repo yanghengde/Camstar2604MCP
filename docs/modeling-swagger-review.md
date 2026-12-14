@@ -1,5 +1,33 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-30 原生 Maintenance 事件与 PUT 深度适配（2026-12-14）
+
+以 P5-26 保留的 85 条路径为基线，覆盖 35 个服务。本轮 32 条事件和 27 条 PUT 新增受限调用入口。另 26 条仅可查询阻塞原因，不计入覆盖。当前 399 个工具覆盖 3,738 / 3,836 条归一化操作（97.45%）。剩余 98 条包含 26 条原生操作、40 条 DELETE、14 条新增、14 条修改和 4 条升版。
+
+[85 条路径及子类清单](modeling-p5-30-routes.csv) · [统计](modeling-p5-30-review.json) · [虚拟机核查任务](modeling-p5-30-vm-handoff.md)
+
+### 调用约定
+
+沿用 `get_catalog_contract`、`perform_catalog_maintenance_event` 和 `update_catalog_maintenance`，保留不传 `native_scope` 时的限制。用服务名作 entity，查询契约时传 maintenance=true。执行工具仍需确认，使用可信 HTTPS，结果未知时不自动重发。
+
+| native_scope | 路径数 | 可用动作 |
+| --- | ---: | --- |
+| draft | 21 | 无键普通或高级事件，只传 New 初始化空表单。禁止指定父对象或保存，不保证服务接受缺少业务上下文的表单 |
+| identity | 6 | ResourceMaint、SPCControlMaint、SubentityMaintenance 的带键 Load。前两者核实 ID 和名称，后者核实具体子类型与父子关系。SPC 持久化查询仍可能被拒 |
+| collection_load | 5 | DelegationTaskMaint、EmployeeRoleMaint、MfgCalendarUpdateCalShiftMaint、UIPersonalizationMaint、RolePermissionsMaint 的无键高级 Load，传 advanced=true 和精确实例及 context，以 beforeEventData.objectToChange 绑定目标 |
+| package | 27 | PUT 仅允许 comments、可选 dataVersion 和单个 changePackageToAssign 或 changePackagesToRemove。禁止 objectChanges、连接参数、成员或授权修改。提交前复查，提交后核对身份回显和直接包成员关系 |
+| review | 26 | 仅查询契约和 support_note，未提供执行入口。V4 安全服务 16 条、ProcessTimerMaint、SetSessionFilterTagMaint、WIPMsgMaint 各 3 条、RolePermissionsMaint 1 条 |
+
+例如查询 `get_catalog_contract` 的父子对象 PUT 契约可使用以下参数，返回 context_fields 和 preflight_fields。预查时在同一调用的 preflight 内传入字段，不会执行 PUT。
+
+```json
+{"entity":"EmployeeRoleMaint","operation":"update","maintenance":true,"keyed":true,"native_scope":"package"}
+```
+
+子记录的 expected_name 为父对象或受派员工名称，instance_id 为子记录 ID，日历窗口则指定日历 ID。SubentityMaintenance 实例操作和 DataTransportMaint 的 PUT 须先按返回的 concrete_entities 选择 concrete_entity。包引用须提供 name 与 instanceId，移除用单元素数组。核对直接包成员变化只证明本次关联效果，不能据此判断子对象一定可独立打包、配置可安全导出或下游已部署。
+
+`scripts/validate_modeling_p5_30.py` 只向 MES 请求 Swagger GET，按 35 份契约在本地 MCP 核对 97 个路径与子类组合。模拟调用覆盖全部 59 条新增路径，未向 MES 提交事件、PUT、权限变更或变更包操作。现场授权、实际回显和业务效果均待实测。
+
 ## P5-29 剩余查询、选择值及文件接口（2026-12-14）
 
 本次新增 14 条 Swagger 路径映射。3,836 条归一化操作中已有 3,679 条 MCP 映射（95.91%），注册工具 399 个。剩余 157 条包括原生 Maintenance 事件与 PUT 85 条、删除 40 条、新增和修改各 14 条、升版 4 条。详见[逐条映射和现场证据](modeling-p5-29-routes.csv)、[统计](modeling-p5-29-review.json)和[虚拟机核查任务](modeling-p5-29-vm-handoff.md)。

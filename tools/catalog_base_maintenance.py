@@ -9,11 +9,11 @@ VERSIONED = {'BillMaint', 'DataCollectionDefMaint', 'MaintenanceReqMaint', 'Proc
 GENERIC = ('NamedDataObjectEntitySubEntities', 'RevisionedObjectEntitySubEntities')
 
 
-def candidates(group, operation):
+def candidates(group, operation, *, package_only=False):
     from tools.catalog_events import ROUTES
     if group not in scope.BASES or operation not in (*native.EVENT_OPERATIONS, 'update'):
         return []
-    if operation == 'update' and group not in scope.BASE_PUT:
+    if operation == 'update' and group not in scope.BASE_PUT and not (package_only and group=='DataTransportMaint'):
         return []
     if group == 'BillMaint':
         return sorted(BILLS)
@@ -31,9 +31,9 @@ def candidates(group, operation):
                   if group == 'Maintenance' or (ROUTES[e][1] == 'RevisionedObjectRef') == (group in VERSIONED))
 
 
-def resolve(group, operation, child):
+def resolve(group, operation, child, *, package_only=False):
     from tools.catalog_events import ALL_ROUTES
-    if not isinstance(child, str) or child not in candidates(group, operation):
+    if not isinstance(child, str) or child not in candidates(group, operation, package_only=package_only):
         raise ValueError('请使用服务契约 concrete_entities 中明确的子类。禁止自动改道。')
     revisioned = group in VERSIONED or (group == 'Maintenance' and ALL_ROUTES[child][1] == 'RevisionedObjectRef')
     return native.MaintenanceService(group, child, 'item', revisioned)

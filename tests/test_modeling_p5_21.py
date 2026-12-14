@@ -97,7 +97,10 @@ def test_mcp(io):
     with review.prior.prev.session() as (schemas, invoke):
         for tool, entities in ((review.UPDATE, scope.PUT),(review.EVENT, scope.NAMES)):
             choices = review.prior.audit.choices(schemas[tool]['entity'])
-            assert set(entities) <= choices and not choices.intersection(scope.BLOCKED)
+            assert set(entities) <= choices
+            allowed = scope.PACKAGE_SERVICES | scope.ContextPackage if tool == review.UPDATE else scope.BLOCKED.keys()
+            assert choices.intersection(scope.BLOCKED) <= set(allowed)
+            assert 'native_scope' in schemas[tool]
             if tool==review.UPDATE:
                 assert not choices.intersection(scope.NAMES.keys()-scope.PUT)
         info = json.loads(invoke('get_catalog_contract', dict(entity='FactoryMaint', operation='update',

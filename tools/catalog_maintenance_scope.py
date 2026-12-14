@@ -67,6 +67,23 @@ ContextService = Literal[tuple(sorted(CONTEXT))]
 Service = Literal[tuple((*BY_SERVICE, *BLOCKED, *BASES, *sorted(CONTEXT), *sorted(SECURITY)))]
 
 
+# Service-name-only entry points. Never expose the generic objectChanges branch.
+PACKAGE_TARGETS = {
+    **{name: BY_SERVICE[name] for name in (
+        'AIServerMaint','ESigMeaningMaint','ESigRequirementMaint','ESigRoleGroupMaint',
+        'EmployeeGroupMaint','FTPTransportMaint','MSMQTransportMaint','SMTPTransportMaint',
+        'SPCConnectionMaint','SetupAccessMaint','SignalRConfigurationMaint','TargetSystemMaint',
+        'WebServiceTransportMaint',
+    )},
+    'EmployeeMaint':'Employees', 'RoleMaint':'Roles',
+    'ResourceMaint':'Resources', 'SPCControlMaint':'SPCControls',
+}
+PACKAGE_SERVICES = frozenset(PACKAGE_TARGETS) | {'DataTransportMaint'}
+ContextPackage = CONTEXT | {'SubentityMaintenance'}
+PackageService = Literal[tuple(sorted(PACKAGE_SERVICES | ContextPackage))]
+DraftService = Literal[tuple(BLOCKED)]
+
+
 class ChannelError(ValueError):
     pass
 
@@ -84,7 +101,8 @@ def channel_failure(*, preview=False, certificate=False):
 @asynccontextmanager
 async def channel(entity, enabled):
     """Use the existing trusted Modeling CA for new service calls, including target checks."""
-    if not enabled or (entity not in ROUTES and entity not in CONTEXT and entity not in BASES and entity not in SECURITY):
+    if not enabled or (entity not in ROUTES and entity not in CONTEXT and entity not in BASES
+                       and entity not in BLOCKED and entity not in PACKAGE_SERVICES and entity not in SECURITY):
         yield
         return
     try:

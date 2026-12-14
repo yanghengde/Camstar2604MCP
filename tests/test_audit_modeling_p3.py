@@ -47,7 +47,7 @@ def test_index_only_get_and_explicit_error(mapper):
     ('SampleTests', 'GET', '/{key}', '业务入口', 'get_quality_reference_details'),
     ('SampleTests', 'PATCH', '', '业务入口', 'prepare_inspection_definition'),
     ('ComponentDefectReasons', 'GET', '', '业务入口', 'list_production_reasons'),
-    ('AssignedMaintReqMaint', 'PUT', '/{key}', '仅契约', ''),
+    ('AssignedMaintReqMaint', 'PUT', '/{key}', '原生入口', 'update_catalog_maintenance'),
     ('SpecMaint', 'POST', '({key})/AdvancedPerformEvent', '原生入口', 'perform_spec_maintenance_advanced_event'),
     ('PartMaint', 'POST', '/PerformEvent', '原生入口', 'perform_catalog_maintenance_event'),
     ('ActionCategoryMaint', 'POST', '/RequestSelectionValues', '原生入口', 'request_catalog_selection_values'),

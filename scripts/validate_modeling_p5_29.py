@@ -38,7 +38,13 @@ def reconcile(mapper):
         rows.append([g, path, action, status, tool, note])
     if len(rows) != 14:
         raise ValueError('P5-29 清单变化')
-    return rows, {k:counts[k] for k in ('total','covered','remaining','remaining_actions')}
+    # Preserve the scope of this historical report after native route expansion.
+    previous = json.loads((prior.audit.DOCS/'modeling-p5-28-review.json').read_text(encoding='utf8'))
+    from collections import Counter
+    actions = Counter(r[2] for r in current if r[4] not in prior.audit.ENTRY and r[2] in ('delete','create','update','revise'))
+    actions.update(r['动作'] for r in prior.audit.load_rows('modeling-p5-26-routes.csv') if not r['工具'])
+    return rows, dict(total=counts['total'], covered=previous['covered']+len(rows),
+                      remaining=previous['remaining']-len(rows), remaining_actions=actions)
 
 
 def run():

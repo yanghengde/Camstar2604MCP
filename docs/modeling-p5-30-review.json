@@ -1,0 +1,26 @@
+{
+  "total": 3836,
+  "covered": 3738,
+  "remaining": 98,
+  "remaining_actions": {
+    "delete": 40,
+    "create": 14,
+    "update": 14,
+    "revise": 4,
+    "advanced": 7,
+    "event": 11,
+    "native_update": 8
+  },
+  "modes": {
+    "package": 27,
+    "draft": 21,
+    "collection_load": 5,
+    "identity": 6
+  },
+  "added": 59,
+  "native_remaining": 26,
+  "tools": 399,
+  "services": 35,
+  "contract_checks": 97,
+  "submission_state": "not_submitted"
+}

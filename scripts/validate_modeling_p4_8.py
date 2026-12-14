@@ -85,6 +85,8 @@ def classify(g, op, entry, reads, native, previous, special):
         return '现场失败', 'P4-1', 'HTTP 400，未核验下载哈希', '暂停上传，核对原请求日志和目录配置'
     if g == 'ProcessTimerMaint' and action == 'event' and '{key}' in op:
         return '目标未核实', 'P4-5 至 P4-7', 'Freeze 失败，Load 回执无目标，事务归属未证实', '保持关闭，核对请求与事务关联'
+    if status == '原生入口' and 'native_scope=' in note:
+        return '待核实', 'P5-30', note, '已适配受限操作，未提交'
     if status == '仅契约':
         if family == '文件':
             return status, 'P4-1', note, '核实暂存归属与清理机制'

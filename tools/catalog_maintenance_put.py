@@ -24,9 +24,13 @@ def check(svc, op, root, schemas):
         raise ValueError
     props = root['properties']
     if svc.name in extra.BASES:
-        bases.resolve(svc.name, 'update', svc.entity)
+        bases.resolve(svc.name, 'update', svc.entity, package_only=True)
         bases.validate(svc, schemas)
         kind = bases.kind(svc)
+    elif svc.name in extra.PACKAGE_TARGETS:
+        if extra.PACKAGE_TARGETS[svc.name] != svc.entity:
+            raise ValueError
+        kind = 'RevisionedObjectRef' if svc.revisioned else 'NamedObjectRef'
     elif svc.entity in events.ROUTES or svc.entity in extra.PUT:
         kind = events.ALL_ROUTES[svc.entity][1]
     else:
@@ -49,7 +53,7 @@ def check(svc, op, root, schemas):
                 ref['properties'][k].get('readOnly') or ref['properties'][k]['type'] != typ
                 for k, typ in fields.items()):
             raise ValueError
-    if svc.name in extra.BASES:
+    if svc.name in extra.BASES or svc.name in extra.PACKAGE_TARGETS:
         return []
     changes = props[EDIT]
     model = schemas[changes['$ref'].rsplit('/', 1)[-1]]
@@ -109,20 +113,24 @@ def payload(svc, args, allowed, root, schemas):
             special.profile(svc.entity, 'PUT', dict(args, fields=value))
         body[action] = {**changes, **value}
     elif action in (ASSIGN, REMOVE) and svc.entity not in extra.PROFILE:
-        if action == REMOVE:
-            if not isinstance(value, list) or len(value) != 1:
-                raise ValueError
-            value = value[0]
-        if (not isinstance(value, dict) or set(value) != {'name', 'instanceId'}
-                or not text(value['name']) or identifier(value['instanceId']) == '0'*16):
-            raise ValueError
-        package = value
+        package = package_ref(action, value)
     else:
         raise ValueError
     wire = native.normalize_modeling_payload(svc.name, body, root, schemas, strict=True, allow_object_to_change=True)
     if wire != body:
         raise ValueError
     return target, action, package, wire
+
+
+def package_ref(action, value):
+    if action == REMOVE:
+        if not isinstance(value, list) or len(value) != 1:
+            raise ValueError
+        value = value[0]
+    if (action not in (ASSIGN, REMOVE) or not isinstance(value, dict) or set(value) != {'name', 'instanceId'}
+            or not text(value['name']) or identifier(value['instanceId']) == '0'*16):
+        raise ValueError
+    return value
 
 
 def package_sql(key, pid):
@@ -169,7 +177,7 @@ async def snapshot(svc, target, changes, package, member, *, after=False):
         raise
     if svc.name in extra.BASES:
         bases.check_type(row, svc.entity)
-    if svc.name in extra.BASES or svc.entity == 'ShopFloorSettingses':
+    if svc.name in extra.BASES or svc.name in extra.PACKAGE_TARGETS or svc.entity == 'ShopFloorSettingses':
         if not CAMSTAR_QUERY_BASE_URL.lower().startswith('https://'):
             raise ValueError
     if (_has_next_link(row) or any(row[k] != v for k, v in target.items())
@@ -186,8 +194,12 @@ async def snapshot(svc, target, changes, package, member, *, after=False):
 
 
 async def handle(entity, key_format, *, args=None, preview=False, schema_name='', concrete_entity=None):
-    svc = (bases.resolve(entity, 'update', concrete_entity) if entity in extra.BASES
-           else events.service(entity))
+    if entity in extra.PACKAGE_TARGETS:
+        svc = native.MaintenanceService(entity, extra.PACKAGE_TARGETS[entity], 'item')
+    elif entity in extra.BASES:
+        svc = bases.resolve(entity, 'update', concrete_entity, package_only=True)
+    else:
+        svc = events.service(entity)
     try:
         async with extra.channel(entity, not preview or args is not None):
             return await _handle(entity, key_format, args, preview, schema_name, svc)
@@ -216,6 +228,9 @@ async def _handle(entity, key_format, args, preview, schema_name, svc):
                           preflight_fields=['instance_id', 'expected_name', 'fields'] +
                                            (['expected_revision'] if svc.revisioned else []),
                           support_note='必填 comments，可选原始 dataVersion。一次仅一项操作，变更包必须指定 name 和 instanceId，移除传单元素数组。预查不证明写权限。')
+            if entity in extra.PACKAGE_SERVICES:
+                result.update(verified_tls_required=True, maintenance_entity=entity, identity_entity=svc.entity,
+                              native_scope='package', object_changes_enabled=False)
             if entity in extra.ROUTES:
                 result.update(verified_tls_required=True, maintenance_entity=entity)
             if entity in extra.PROFILE:
@@ -248,8 +263,10 @@ async def _handle(entity, key_format, args, preview, schema_name, svc):
                                  native.event_target_echo(reply, target, svc.revisioned))
         if (result['request_evidence'].get('http_status', 200) != 200
                 or not native._acknowledged(reply, method, strict=True) or result['target_echo'] == 'conflict'
-                or ((typed or entity == 'ShopFloorSettingses') and result['target_echo'] != 'matched')):
+                or ((typed or entity in extra.PACKAGE_SERVICES or entity == 'ShopFloorSettingses') and result['target_echo'] != 'matched')):
             raise ValueError
+        if entity in extra.PACKAGE_TARGETS:
+            native.verify_named_echo(reply, target)
         stage = 'readback'
         after = await snapshot(svc, target, changes, package, int(action == ASSIGN), after=True)
         if before[0] != after[0] or before[2][:-1] != after[2][:-1]:

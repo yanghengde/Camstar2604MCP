@@ -48,13 +48,13 @@ def describe(group, operation, keyed):
                 support_note='只初始化草稿或加载上下文，可能产生审计。不保存，不授予、撤销或复制权限。返回数量不代表有效权限。')
 
 
-def check(group, operation, keyed, op, root, schemas):
+def check(group, operation, keyed, op, root, schemas, *, collection_load=False):
     choices = allowed(group, operation, keyed)
     if not choices:
         raise ValueError
     draft = group in NAMED and not keyed
     for event in choices:
-        slot, key, validate = ctx.check_envelope(group, operation, keyed, op, root, schemas, event,
+        slot, key, validate = ctx.check_envelope(group, operation, keyed and not collection_load, op, root, schemas, event,
                                                 with_data=not draft)
     model = schemas[group]
     props = model['properties']
@@ -187,7 +187,7 @@ def summary(group, reply, data):
     return dict(returned_permission_count=len(rows))
 
 
-async def handle(group, operation, keyed, key_format, *, args=None, preview=False, schema_name=''):
+async def handle(group, operation, keyed, key_format, *, args=None, preview=False, schema_name='', collection_load=False):
     if not allowed(group,operation,keyed):
         raise ValueError('该安全服务不支持此事件路径。请查询对应契约。')
     stage = 'context'
@@ -200,14 +200,14 @@ async def handle(group, operation, keyed, key_format, *, args=None, preview=Fals
             raise ValueError
         fmt = ('odata' if keyed else 'path') if key_format=='auto' else key_format
         svc = native.MaintenanceService(group,'','item')
-        method, template = native._route(svc,operation,'1'*16 if keyed else None,fmt)
+        method, template = native._route(svc,operation,'1'*16 if keyed and not collection_load else None,fmt)
         async with scope.channel(group, args is not None):
             stage = 'contract'
             op, root, schemas = await native._contract(svc,method,template)
             if preview:
                 result.update(method=method,path=template,parameters=op.get('parameters',[]),
                               schema=schemas[schema_name] if schema_name else root, selection_enabled=False)
-            slots = check(group,operation,keyed,op,root,schemas)
+            slots = check(group,operation,keyed,op,root,schemas,collection_load=collection_load)
             if preview:
                 result.update(describe(group,operation,keyed), preflight_supported=not schema_name)
                 if args is None:

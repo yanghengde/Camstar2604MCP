@@ -166,6 +166,20 @@ def bind_event_target(service, operation, body, target, schema, schemas):
     return normalize_modeling_payload(service.name, bound, schema, schemas, strict=True, allow_object_to_change=True)
 
 
+def verify_named_echo(response, target):
+    # Additional strict check for service-name routes. Reject contradictory change data.
+    from tools.catalog_base_maintenance import unique
+    data = json.loads(response, object_pairs_hook=unique)
+    if event_target_echo(response, target, False) != 'matched':
+        raise ValueError
+    changes = data.get('objectchanges')
+    if changes is not None and (not isinstance(changes, dict)
+            or changes.get('name') not in (None, '', target['Name'])
+            or changes.get('instanceid') not in (None, '', target['InstanceID'])
+            or 'error' in changes or 'errorcode' in changes):
+        raise ValueError
+
+
 def event_target_echo(response, target, revisioned):
     """The root InstanceID belongs to the maintenance service, not the edited entity."""
     try:

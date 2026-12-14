@@ -210,6 +210,21 @@ class Mapper:
         return '未见映射', '', '未匹配当前规则'
 
     def match(self, g, op, a):
+        if a in ('event','advanced','native_update'):
+            operation = {'event':'perform_event','advanced':'advanced_event','native_update':'update'}[a]
+            selected = self.catalog.service_routes.mode(g,operation,'{key}' in op)
+            if selected:
+                tool = 'update_catalog_maintenance' if operation=='update' else 'perform_catalog_maintenance_event'
+                if not self.accepts(tool,g) or not self.accepts(tool,selected,'native_scope'):
+                    return self.unresolved(g)
+                args = f'entity={g},native_scope={selected}'
+                if selected=='package':
+                    args += '，仅单包关联或移除'
+                else:
+                    args += f',advanced={a=="advanced"},event_name={"New" if selected=="draft" else "Load"}'
+                if g in ('SubentityMaintenance','DataTransportMaint') and selected!='draft':
+                    args += '，须 concrete_entity'
+                return '原生入口', tool, args
         reads = self.catalog.restricted_reads
         if a == 'selection_values' and g in reads.GROUPS:
             tool = 'request_catalog_selection_values'

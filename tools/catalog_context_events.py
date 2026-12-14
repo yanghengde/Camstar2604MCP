@@ -137,30 +137,41 @@ def check_envelope(group, operation, keyed, op, root, schemas, event, *, with_da
         raise ValueError
     advanced = operation == 'advanced_event'
     slot, ctx = ('firstEvent', 'beforeEventData') if advanced else ('event', 'data')
-    def validate(schema, fields):
-        if set(schema.get('required', [])) - set(fields):
-            raise ValueError
-        for name, kind in fields.items():
-            prop = schema['properties'][name]
-            if prop.get('readOnly'):
-                raise ValueError
-            if kind in ('string', 'integer', 'boolean'):
-                if prop.get('type') != kind:
-                    raise ValueError
-            elif prop.get('$ref') != '#/components/schemas/' + kind:
-                raise ValueError
+    validate = validate_fields
     validate(root, {slot:'EventToPerform', **({ctx:group} if with_data else {})})
     validate(schemas['EventToPerform'], {'eventName':'string'})
     return slot, ctx, validate
 
 
-def check(group, operation, keyed, op, root, schemas):
+def validate_fields(schema, fields):
+    if set(schema.get('required', [])) - set(fields):
+        raise ValueError
+    for name, kind in fields.items():
+        prop = schema['properties'][name]
+        if prop.get('readOnly'):
+            raise ValueError
+        if kind in ('string', 'integer', 'boolean'):
+            if prop.get('type') != kind:
+                raise ValueError
+        elif prop.get('$ref') != '#/components/schemas/' + kind:
+            raise ValueError
+
+
+def check(group, operation, keyed, op, root, schemas, *, collection_load=False):
     if not supported(group, operation, keyed):
         raise ValueError
     event = 'Load' if keyed else 'New'
-    slot, ctx, validate = check_envelope(group, operation, keyed, op, root, schemas, event)
-    fields = {}
-    if group == CALENDAR:
+    slot, ctx, validate = check_envelope(group, operation, keyed and not collection_load, op, root, schemas, event)
+    validate_model(group, keyed, schemas)
+    return slot, ctx
+
+
+def validate_model(group, keyed, schemas, extra_fields=None):
+    validate = validate_fields
+    fields = dict(extra_fields or {})
+    if group == 'SubentityMaintenance':
+        fields.update(parentDataObject='BaseObjectRef',objectToChange='SubentityRef')
+    elif group == CALENDAR:
         fields.update(objectToChange='NamedObjectRef', shiftStart='string', shiftEnd='string')
         if any(schemas[group]['properties'][k]['format'] != 'date-time' for k in ('shiftStart','shiftEnd')):
             raise ValueError
@@ -182,10 +193,11 @@ def check(group, operation, keyed, op, root, schemas):
         child = dict(instanceId='string')
         if group != DELEGATION:
             child['parent'] = 'BaseObjectRef'
+        if group == 'SubentityMaintenance':
+            child['cdoTypeName'] = 'string'
         validate(schemas['SubentityRef'], child)
     if group == ASSIGNED or (keyed and group not in (CALENDAR, DELEGATION)):
         validate(schemas['BaseObjectRef'], dict(instanceId='string'))
-    return slot, ctx
 
 
 def payload(group, args, slots, data, root, schemas):
@@ -317,15 +329,21 @@ async def handle(group, operation, keyed, key_format, *, args=None, preview=Fals
         return raw_json(scope.channel_failure(preview=preview))
 
 
-async def invoke(group, operation, keyed, key_format, args, preview, schema_name):
+async def invoke(group, operation, keyed, key_format, args, preview, schema_name, *, collection_load=False, generic_child=False):
     stage = 'contract'
     result = dict(entity=group, submission_state='not_submitted', effect_verified=False)
     try:
-        service = native.MaintenanceService(group, '', 'item')
+        service = native.MaintenanceService('SubentityMaintenance' if generic_child else group, '', 'item')
         fmt = ('odata' if keyed else 'path') if key_format == 'auto' else key_format
-        method, template = native._route(service, operation, '1'*16 if keyed else None, fmt)
+        route_keyed = keyed and not collection_load
+        method, template = native._route(service, operation, '1'*16 if route_keyed else None, fmt)
         op, root, schemas = await native._contract(service, method, template)
-        slots = check(group, operation, keyed, op, root, schemas)
+        if generic_child:
+            slot, ctx, validate = check_envelope(service.name, operation, True, op, root, schemas, 'Load')
+            validate_model(service.name, True, schemas)
+            slots = slot, ctx
+        else:
+            slots = check(group, operation, keyed, op, root, schemas, collection_load=collection_load)
         if preview:
             result.update(describe(group, keyed), method=method, path=template, parameters=op.get('parameters', []),
                           schema=schemas[schema_name] if schema_name else root, preflight_supported=not schema_name)
@@ -333,7 +351,11 @@ async def invoke(group, operation, keyed, key_format, args, preview, schema_name
                 return raw_json(result)
         stage = 'context'
         data = prepare(group, keyed, args)
-        body = payload(group, args, slots, data, root, schemas)
+        if generic_child:
+            child = data['objectToChange']
+            child['cdoTypeName'] = TABLES[group][0]
+            data = dict(parentDataObject=child['parent'], objectToChange=child)
+        body = payload(service.name, args, slots, data, root, schemas)
         stage = 'relationship'
         before = await snapshot(group, args)
         if preview:
@@ -344,7 +366,7 @@ async def invoke(group, operation, keyed, key_format, args, preview, schema_name
         if await snapshot(group, args) != before:
             raise ValueError
         key = args.get('instance_id')
-        path = template.replace('{key}', f"'{key}'" if fmt == 'odata' else key) if keyed else template
+        path = template.replace('{key}', f"'{key}'" if fmt == 'odata' else key) if route_keyed else template
         stage = 'submission'
         result.update(route=path, event_name=args['event_name'], submission_state='unknown', request_evidence={},
                       readback_required=True, note='可能产生维护审计记录，须按原请求号核实，禁止自动重发。')

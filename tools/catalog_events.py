@@ -1,5 +1,6 @@
 """Allowlisted native draft and load events. Never submit object changes or replay events."""
 import json
+import httpx
 from pathlib import Path
 from typing import Literal
 
@@ -54,7 +55,12 @@ def check(service, operation, keyed, op, root, schemas):
     typed = service.name in extra.BASES
     if typed:
         bases.validate(service, schemas)
-    kind = bases.kind(service) if typed else ALL_ROUTES[service.entity][1]
+    if service.name in extra.BLOCKED:
+        if not keyed or service.name not in ('ResourceMaint','SPCControlMaint'):
+            raise ValueError
+        kind = 'NamedObjectRef'
+    else:
+        kind = bases.kind(service) if typed else ALL_ROUTES[service.entity][1]
     ref(schemas[service.name]['properties']['objectToChange'], kind)
     if keyed:
         if set(schemas[service.name].get('required', [])) - {'objectToChange'}:
@@ -175,7 +181,13 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
             result.update(method=method, path=template, parameters=op.get('parameters', []),
                           schema=schemas[schema_name] if schema_name else root, verified_tls_required=True,
                           response_scope='identity_only')
-        event = check(svc, operation, keyed, op, root, schemas)
+        empty_form = not keyed and entity in (extra.BLOCKED.keys() | extra.CONTEXT | {'RolePermissionsMaint'})
+        if empty_form:
+            from tools.catalog_context_events import check_envelope
+            check_envelope(entity, operation, False, op, root, schemas, 'New', with_data=False)
+            event = 'New'
+        else:
+            event = check(svc, operation, keyed, op, root, schemas)
         if preview:
             result.update(method=method, path=template, schema=schemas[schema_name] if schema_name else root,
                           parameters=op.get('parameters', []), write_enabled=True, event_entity=entity,
@@ -222,11 +234,23 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
                                      native.event_target_echo(reply, target, svc.revisioned))
             await verify_target(svc, target)
             result['identity_readback_verified'] = True
+            if entity in extra.BLOCKED:
+                native.verify_named_echo(reply, target)
             if result['target_echo'] != 'matched':
                 raise ValueError
         if draft:
             stage = 'draft_response'
             result['populated_change_fields'] = bases.draft_fields(reply, svc, schemas)
+        elif empty_form:
+            response = json.loads(reply, object_pairs_hook=bases.unique)
+            changes = response.get('objectchanges')
+            if (not isinstance(changes, dict) or _has_next_link(response) or _has_next_link(changes)
+                    or response.get('objecttochange') or any(changes.get(k) for k in ('name','instanceid','revision'))
+                    or 'error' in changes or 'errorcode' in changes):
+                raise ValueError
+            result['response_scope'] = 'draft_only'
+        elif entity in extra.BLOCKED:
+            result['response_scope'] = 'identity_only'
         elif typed or entity in extra.ROUTES:
             result['response_scope'] = 'identity_only'
         else:
@@ -237,7 +261,7 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
             result['warning'] = '提交后无法核实，请按原请求号核对，不要重发。'
             return raw_json(result)
         return raw_json(extra.channel_failure(preview=preview and args is not None, certificate=True))
-    except ERRORS:
+    except (*ERRORS, httpx.HTTPError):
         result['stage'] = stage
         if result['submission_state'] == 'unknown':
             result['warning'] = '回执、目标回显或回读未核实，禁止重发。'
