@@ -14,11 +14,25 @@
 
 本轮扩展已有查询视图，Swagger 路径覆盖仍为 3,783 / 3,836，工具数仍为 399。
 
+## P5-35 剩余新增、修改与升版（2026-12-15）
+
+[20 条逐项结果](modeling-p5-35-writes.csv) · [统计](modeling-p5-35-review.json) · [虚拟机核查清单](modeling-p5-35-vm-handoff.md)
+
+新增 3 条原路径受限封装。当前覆盖 3,786 / 3,836（98.70%），剩余 50 条。现场只读核实 Swagger 和零行 SQL，写入及回读仅模拟。尚未确认服务端是否接受空任务数组或继承保养日期。
+
+| 原路径 | MCP 工具 | 条件 |
+| --- | --- | --- |
+| PUT /api/ProcessLists/{key} | update_catalog_item | 仅空 TaskLists 当前版，保留执行模式 |
+| PATCH /api/ProcessLists | revise_catalog_item | 单版本空 TaskLists，不切换当前版 |
+| PATCH /api/MaintenanceReqs | revise_catalog_item | 单版本 DateReqs，无清单、提醒、分配或历史关联，回读核实原因和日程 |
+
+先通过 get_catalog_contract 设置 typed_base=true、concrete_entity 和 operation，按 preflight_fields 提供 preflight。实际提交同样指定基类及子类，fields 仅接受 description、notes。升版使用 create_revision，提交前复核原版本，回读不符返回 unknown，禁止重发。服务端拒绝加载时不改道。
+
 ## P5 待办（按 P5-34 基线保留）
 
-[53 条待办及映射备注](modeling-p5-backlog.csv)按分组和归一化操作定位。转入 P6 后保留以下未完成任务。
+[53 条待办及映射备注](modeling-p5-backlog.csv)按分组和归一化操作定位。按 P5-35状态 筛选待补证可查看当前 50 条。
 
-- **P5-35 优先 20 条**。新增 14、修改 4、升版 2。逐条核实基类与具体类型、定位、查重或源版本、确认及回读。仅有契约或子类替代路径时不计入覆盖。
+- **P5-35 原 20 条剩余 17 条**。新增 14、修改 3。逐条核实基类与具体类型、定位、查重或源版本、确认及回读。仅有契约或子类替代路径时不计入覆盖。
 - 其余 33 条。删除 11 条按 [P5-34 核查单](modeling-p5-34-vm-handoff.md) 补证。普通事件 9 条、高级事件 5 条、原生 PUT 8 条按 [P5-33 路径表](modeling-p5-33-routes.csv) 核实上下文与持久化效果。
 
 ## P5-34 受限 DELETE（2026-12-14）
