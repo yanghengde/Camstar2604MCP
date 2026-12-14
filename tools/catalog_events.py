@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from typing import Literal
 
-from tools import modeling_maintenance as native
+from tools import modeling_maintenance as native, catalog_maintenance_scope as extra
 from tools.modeling_details import _has_next_link, raw_json
 from tools.process_context import ReadContext
 from tools.production_reporting import identifier
@@ -11,11 +11,13 @@ from tools.production_reporting import identifier
 ROUTES = json.loads((Path(__file__).resolve().parents[1]/'core/catalog_event_routes.json').read_text('utf8'))
 BY_SERVICE = {name: entity for entity, (name, _) in ROUTES.items()}
 Entity = Literal[tuple(ROUTES)]
+ALL_ROUTES = {**ROUTES, **extra.ROUTES}
+ALL_SERVICES = {**BY_SERVICE, **extra.BY_SERVICE}
 ERRORS = (ValueError, KeyError, TypeError, AttributeError, OSError, IndexError)
 
 
 def service(entity):
-    name, kind = ROUTES[entity]
+    name, kind = ALL_ROUTES[entity]
     if kind not in ('NamedObjectRef', 'RevisionedObjectRef'):
         raise ValueError
     return native.MaintenanceService(name, entity, 'item', kind == 'RevisionedObjectRef')
@@ -48,7 +50,7 @@ def check(service, operation, keyed, op, root, schemas):
         raise ValueError
     if keyed or advanced:
         ref(props[ctx], service.name)
-    kind = ROUTES[service.entity][1]
+    kind = ALL_ROUTES[service.entity][1]
     ref(schemas[service.name]['properties']['objectToChange'], kind)
     if keyed:
         if set(schemas[service.name].get('required', [])) - {'objectToChange'}:
@@ -120,6 +122,15 @@ async def verify_target(service, target):
 
 
 async def handle(entity, operation, keyed, key_format, *, args=None, preview=False, schema_name=''):
+    try:
+        async with extra.channel(entity, not preview or args is not None):
+            return await _handle(entity, operation, keyed, key_format, args, preview, schema_name)
+    except (OSError, ValueError):
+        return raw_json(dict(stage='tls', submission_state='not_submitted', write_enabled=False,
+                             error='受信任 HTTPS 通道初始化失败。'))
+
+
+async def _handle(entity, operation, keyed, key_format, args, preview, schema_name):
     stage = 'contract'
     result = dict(entity=entity, submission_state='not_submitted', effect_verified=False)
     try:
@@ -129,6 +140,10 @@ async def handle(entity, operation, keyed, key_format, *, args=None, preview=Fal
         fmt = ('odata' if keyed else 'path') if key_format == 'auto' else key_format
         method, template = native._route(svc, operation, '0'*16 if keyed else None, fmt)
         op, root, schemas = await native._contract(svc, method, template)
+        if preview and entity in extra.ROUTES:
+            result.update(method=method, path=template, parameters=op.get('parameters', []),
+                          schema=schemas[schema_name] if schema_name else root, verified_tls_required=True,
+                          response_scope='identity_only')
         event = check(svc, operation, keyed, op, root, schemas)
         if preview:
             result.update(method=method, path=template, schema=schemas[schema_name] if schema_name else root,
@@ -162,7 +177,8 @@ async def handle(entity, operation, keyed, key_format, *, args=None, preview=Fal
                       readback_required=True, note='可能产生维护审计记录。请按请求号核实，不要自动重发。')
         reply = await native.request(method, path, body=body, response_formatter=raw_json,
                                      request_evidence=result['request_evidence'])
-        if not native._acknowledged(reply, method, strict=True):
+        if (result['request_evidence'].get('http_status', 200) != 200
+                or not native._acknowledged(reply, method, strict=True)):
             raise ValueError
         if target:
             stage = 'readback'
@@ -171,7 +187,10 @@ async def handle(entity, operation, keyed, key_format, *, args=None, preview=Fal
             result['identity_readback_verified'] = True
             if result['target_echo'] != 'matched':
                 raise ValueError
-        result['populated_change_fields'] = returned_fields(reply, svc, schemas)
+        if entity in extra.ROUTES:
+            result['response_scope'] = 'identity_only'
+        else:
+            result['populated_change_fields'] = returned_fields(reply, svc, schemas)
         result['submission_state'] = 'acknowledged'
     except ERRORS:
         result['stage'] = stage
