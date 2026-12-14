@@ -359,7 +359,7 @@ def test_audit_failure_rolls_back_release(setup):
 
 def test_real_capa_echo_normalization_and_wrong_echo_rejected():
     from pathlib import Path
-    data=json.loads(Path('docs/quality-fixtures/capa-preview-echo.json').read_text(encoding='utf-8'))
+    data=json.loads(Path('tests/fixtures/capa-preview-echo.json').read_text(encoding='utf-8'))
     response=data['response'].get('data',data['response'])
     assert p.wire_matches(data['request'],response)
     wrong=copy.deepcopy(response);wrong['Submit']='true'

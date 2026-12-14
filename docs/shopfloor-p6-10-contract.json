@@ -92,14 +92,16 @@
        "items": {
         "$ref": "#/components/schemas/EventFailureActionDetail"
        },
-       "nullable": true
+       "nullable": true,
+       "description": "CdoId: 8767; FieldId: 25975; Workspace: csi; Flags: None; Annotations: Identifies a failure action for Event."
       },
       "eventFailureDetails": {
        "type": "array",
        "items": {
         "$ref": "#/components/schemas/EventFailureDetail"
        },
-       "nullable": true
+       "nullable": true,
+       "description": "CdoId: 8767; FieldId: 25976; Workspace: csi; Flags: None; Annotations: Service Details to assign the Failure information to an Event."
       }
      }
     },
@@ -251,7 +253,8 @@
        "items": {
         "$ref": "#/components/schemas/EventFailureDetail"
        },
-       "nullable": true
+       "nullable": true,
+       "description": "CdoId: 8766; FieldId: 25973; Workspace: csi; Flags: None; Annotations: Service Details to assign the Failure information to an Event."
       }
      }
     },
@@ -403,7 +406,8 @@
        "items": {
         "$ref": "#/components/schemas/EventFailureDetail"
        },
-       "nullable": true
+       "nullable": true,
+       "description": "CdoId: 8760; FieldId: 25939; Workspace: csi; Flags: None; Annotations: Service Details to assign the Failure information to an Event."
       }
      }
     },
@@ -555,7 +559,8 @@
        "items": {
         "$ref": "#/components/schemas/EventLotDetail"
        },
-       "nullable": true
+       "nullable": true,
+       "description": "CdoId: 8765; FieldId: 25972; Workspace: csi; Flags: None; Annotations: Identifies the Lots to assign to the Event."
       }
      }
     },
@@ -786,7 +791,8 @@
        "items": {
         "$ref": "#/components/schemas/EventLotDetail"
        },
-       "nullable": true
+       "nullable": true,
+       "description": "CdoId: 8759; FieldId: 25937; Workspace: csi; Flags: None; Annotations: Identifies the Lots to assign to the Event."
       }
      }
     },
@@ -1017,7 +1023,8 @@
        "items": {
         "$ref": "#/components/schemas/QualityCrossReferenceDetail"
        },
-       "nullable": true
+       "nullable": true,
+       "description": "CdoId: 8763; FieldId: 25945; Workspace: csi; Flags: None; Annotations: New structure for CrossReference processing."
       }
      }
     },

@@ -1,8 +1,8 @@
 # Shopfloor Swagger 与 MCP 封装评审
 
-2026-12-14，P6-9 后共注册 410 个 MCP 工具。249 个 Shopfloor 主事务中，103 个找到调用链，146 个未发现封装，接入率 41.37%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
+2026-12-14，P6-10 后共注册 412 个 MCP 工具。249 个 Shopfloor 主事务中，109 个找到调用链，140 个未发现封装，接入率 43.78%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
 
-[146 个主事务缺口](shopfloor-primary-gaps.csv) · [全部路径与代表工具](shopfloor-operations-review.csv) · [P6-2 组件缺陷与返工](shopfloor-p6-2.md)
+[140 个主事务缺口](shopfloor-primary-gaps.csv) · [全部路径与代表工具](shopfloor-operations-review.csv) · [P6-2 组件缺陷与返工](shopfloor-p6-2.md)
 
 [P6-3 生产任务与检查表](shopfloor-p6-3.md)
 
@@ -18,6 +18,8 @@
 
 [P6-9 扩展开工、序列化与分切](shopfloor-p6-9.md)
 
+[P6-10 质量事件扩展与缺陷处置](shopfloor-p6-10.md)
+
 ## 建议的 P6 开发顺序
 
 | 顺序 | 主事务候选 | 契约和已有能力边界 |
@@ -25,20 +27,20 @@
 | 2 | UpdateEventChecklist | 已接入固定 Load，根模型缺少 executeChecklist，事件保存仍待接入。 |
 | 3 | ChgContainerAttribute | 根模型没有公开属性修改明细，用户属性维护使用 ContainerAttrMaint。 |
 
-剩余 2 条主事务候选。排序按现有能力可复用程度与业务闭环判断。另核对了 JobClockOn、JobClockOff 的 jobOrder、resource 必填项。未发现封装的分组也包含基类、批量变体和可能等效的服务，需逐项判断业务效果，不能据此直接安排 146 个新工具。
+剩余 2 条主事务候选。排序按现有能力可复用程度与业务闭环判断。另核对了 JobClockOn、JobClockOff 的 jobOrder、resource 必填项。未发现封装的分组也包含基类、批量变体和可能等效的服务，需逐项判断业务效果，不能据此直接安排 140 个新工具。
 
 ## 操作口径
 
 | 归一化操作 | 总数 | 已有入口或限定调用 | 未发现封装 |
 | --- | ---: | ---: | ---: |
-| POST 主事务 | 249 | 103 | 146 |
+| POST 主事务 | 249 | 109 | 140 |
 | RequestSelectionValues | 249 | 3 | 246 |
-| PerformEvent | 249 | 9 | 240 |
+| PerformEvent | 249 | 15 | 234 |
 | AdvancedPerformEvent 无键 | 249 | 0 | 249 |
 | AdvancedPerformEvent 带键 | 249 | 0 | 249 |
 | PUT 带键 | 249 | 0 | 249 |
 | DocAttachmentsTxn/Download | 1 | 0 | 1 |
-| 合计 | 1,495 | 115 | 1,380 |
+| 合计 | 1,495 | 127 | 1,368 |
 
 原始操作 1,993 条。按方法及路径合并 249 对 PUT 和 249 对带键高级事件的括号键与斜杠键，检查请求模型一致性。无键和带键操作分别统计。候选值仅 Start、ComponentIssue、CloseQualityObject 有入口。普通事件仅计实际调用的 Load、LoadESigDetails 或 GetAttributes，不能任意指定事件。Modeling 文档下载不计入 Shopfloor 附件下载。
 
@@ -52,7 +54,7 @@
 | 作业与流程 | 28 | ExecuteRecipeTask、ExecuteProductionProcess |
 | 设备与维修 | 18 | PartRequest、PartScrap |
 | 变更管理 | 19 | StartChangePkg、DeployChangePkg |
-| 质量与事件 | 17 | UpdateEventFailures、UpdateEventLots、ResolveCAR |
+| 质量与事件 | 11 | UpdateEventDetails、UpdateEventChecklist、ResolveCAR |
 | 打印与文档 | 11 | PrintNCRLabel、ReprintQualityObjectLabel |
 | 物料与库存 | 0 | 已接入受限调用路径，待现场验收 |
 | 审批与权限 | 5 | RouteApproval、CancelApproval、SignatureApproval |

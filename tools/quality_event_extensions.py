@@ -3,6 +3,8 @@ import json
 import re
 from typing import Literal
 
+from pydantic import StrictBool, StrictInt
+
 from config import CAMSTAR_SHOPFLOOR_BASE_URL
 from core.http_client import request
 from core.modeling_payload import normalize_modeling_payload
@@ -66,6 +68,15 @@ async def records(action,key):
     if (len(rows)>20 or any(not set(columns.split(','))<=r.keys() or iid(r[fk])!=iid(key) for r in rows)
             or len({iid(r[pk]) for r in rows})!=len(rows)):
         raise ValueError('明细清单超限、归属不符或不完整。')
+    if action=='disposition':
+        fields = 'DispositionsId,EventLotId,FieldId,Sequence'
+        await schema_check({'EventLotEventDispositions':fields})
+        links = await q.sql_rows('SELECT TOP 21 '+fields+' FROM EventLotEventDispositions '
+                                  f"WHERE EventLotId='{iid(key)}' ORDER BY Sequence,DispositionsId",21)
+        if (len(links)!=len(rows) or any(iid(r['EventLotId'])!=iid(key)
+                or u.i.wire_int(r['FieldId'],'处置关联字段')!=21122 for r in links)
+                or {iid(r['DispositionsId']) for r in links}!={iid(r[pk]) for r in rows}):
+            raise ValueError('批次处置关联表与原处置明细不一致。')
     return rows
 
 
@@ -97,6 +108,11 @@ async def contract(service):
         post = doc['paths']['/api/'+service+path]['post']
         if post['requestBody']['content']['application/json']['schema']['$ref'].split('/')[-1]!=expected:
             raise ValueError('事件主事务或 Load 契约变化。')
+    root = schemas[service]['properties']
+    field = e.wire(FIELDS[next(k for k,v in SERVICES.items() if v==service)])
+    if (root[field]['type']!='array' or root[field].get('readOnly')
+            or not root[field].get('description','').startswith(f'CdoId: {TYPES[service]};')):
+        raise ValueError('事件服务类型或明细契约变化。')
     if schemas[model]['properties']['inputData']['$ref'].split('/')[-1]!=service:
         raise ValueError('Load 输入类型不匹配。')
     return schemas
@@ -263,6 +279,28 @@ def validate_transport(snap):
         raise ValueError('质量事件明细服务、原身份或保存内容不符。')
 
 
+def matches_intent(snap,row):
+    action = snap['action']
+    args = snap['arguments']
+    key = (snap['code'] or {}).get('InstanceID')
+    if action=='lot':
+        return (row['Lot']==args['lot_name'] and not row['ContainerId']
+                and not any(u.i.wire_bool(row[k],k) for k in ('PlaceOnHold','IsContainer'))
+                and number(row['Qty'])==number(row['QtySampled'])==args['qty']
+                and number(row['QtyDefective'])==args['defective_qty'])
+    if action=='disposition':
+        return iid(row['DispositionId'])==key and number(row['Qty'])==args['qty']
+    if action=='cross_reference':
+        return iid(row['CrossReferenceId'])==snap['related']['EventId']
+    if row['Comments']!=args['comments']:
+        return False
+    if action=='action':
+        return iid(row['ActionTypeId'])==key
+    if action=='cause':
+        return iid(row['CauseCodeId'])==key and u.i.wire_bool(row['IsRootCause'],'根因') is args['is_root_cause']
+    return iid(row['FailureModeId'])==key and row['Description']==args['description']
+
+
 async def inspect(snap):
     validate_transport(snap)
     action = snap['action']
@@ -280,7 +318,8 @@ async def inspect(snap):
         if rows!=await records(action,before['detail_key']) or row!=await u.event_record(instance_id=snap['target_id']):
             raise ValueError('证据读取期间记录发生变化。')
         return dict(complete=True,original_event_id=snap['target_id'],parent_id=before['detail_key'],
-            current_rows=rows,expected=snap['body'][e.wire(FIELDS[action])],history_candidates=history,
+            current_rows=rows,matching_ids=[r[TABLES[action][2].split(',')[0]] for r in rows if matches_intent(snap,r)],
+            expected=snap['body'][e.wire(FIELDS[action])],history_candidates=history,
             verified_success=False,retry_allowed=False,note='仅提供原 ID 明细与历史候选，最终事务须人工核实。')
 
 
@@ -307,11 +346,16 @@ async def get_quality_event_extension_context(event_name:str,organization_name:s
 @mcp.tool
 async def prepare_quality_event_extension(event_name:str,organization_name:str,action:Action,comments:str,
         event_instance_id:str|None=None,code_name:str|None=None,description:str|None=None,
-        parent_id:str|None=None,is_root_cause:bool|None=None,lot_name:str|None=None,
-        qty:int|None=None,defective_qty:int|None=None,related_event_name:str|None=None,
+        parent_id:str|None=None,is_root_cause:StrictBool|None=None,lot_name:str|None=None,
+        qty:StrictInt|None=None,defective_qty:StrictInt|None=None,related_event_name:str|None=None,
         related_event_id:str|None=None)->str:
     """准备活动事件首条明细。failure 传 code_name、description；cause 传 parent_id、code_name、is_root_cause；
     action 传 code_name 登记事件级措施；lot 传 lot_name、qty、defective_qty 登记全检外部批次；
     disposition 传 parent_id、code_name、qty 全量处置；cross_reference 传 related_event_name、related_event_id。
     需确认后 execute_quality_transaction，未知结果用 inspect_quality_transaction 取证，禁止重发。"""
-    return await p.prepare('event_extension',dict(locals()))
+    args = dict(locals())
+    try:
+        validate_args(args)
+    except (TypeError,KeyError,ValueError) as exc:
+        return raw_json({'submitted':False,'error':str(exc)})
+    return await p.prepare('event_extension',args)

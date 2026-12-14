@@ -325,7 +325,7 @@ def test_native_columns_and_event_detail_model_are_primary_contract_evidence():
             if x['query']['kind']=='column':cols[x['query']['owner']]={r['name'] for r in x['result'].get('records',[])}
     for x in json.loads(Path('docs/quality-fixtures/event-triage-native-links.json').read_text(encoding='utf-8'))['metadata']['results']:
         if x['query']['kind']=='column':cols[x['query']['owner']]={r['name'] for r in x['result'].get('records',[])}
-    for r in json.loads(Path('docs/quality-fixtures/table-columns.json').read_text(encoding='utf-8')):cols.setdefault(r['TABLE_NAME'],set()).add(r['COLUMN_NAME'])
+    for r in json.loads(Path('tests/fixtures/table-columns.json').read_text(encoding='utf-8')):cols.setdefault(r['TABLE_NAME'],set()).add(r['COLUMN_NAME'])
     assert all(set(v.split(','))<=cols[k] for k,v in u.SCHEMA.items())
     default=json.loads(Path('docs/quality-fixtures/event-update-native-defaults.json').read_text(encoding='utf-8'))['results']
     detail=next(x['result'] for x in default if x['query']['kind']=='cdo')

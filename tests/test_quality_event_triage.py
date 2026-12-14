@@ -331,7 +331,7 @@ def test_native_type_action_mask_and_column_mappings_are_not_invented():
     nested=json.loads(Path('docs/quality-fixtures/event-triage-native-links.json').read_text(encoding='utf-8'))['metadata']
     for r in nested['results']:
         if r['query']['kind']=='column':columns[r['query']['owner']]={c['name'] for c in r['result'].get('records',[])}
-    for row in json.loads(Path('docs/quality-fixtures/table-columns.json').read_text(encoding='utf-8')):
+    for row in json.loads(Path('tests/fixtures/table-columns.json').read_text(encoding='utf-8')):
         columns.setdefault(row['TABLE_NAME'],set()).add(row['COLUMN_NAME'])
     assert all(set(cols.split(','))<=columns[table] for table,cols in t.SCHEMA.items())
     actions=json.loads(Path('docs/quality-fixtures/event-triage-native-actions.json').read_text(encoding='utf-8'))['results']

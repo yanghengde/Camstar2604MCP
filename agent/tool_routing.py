@@ -233,7 +233,8 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
     # Explicit topic switches should not retain unrelated domains or write intent.
     # For elliptical follow-ups, inherit only the nearest identifiable topic.
     current_groups = {group for group, pattern in GROUP_TERMS.items() if re.search(pattern, current)}
-    inherit_topic = not current_groups or (
+    classification_followup = re.fullmatch(r'(?:请|帮我)?(?:补齐|补充|修改|调整)(?:分类和子分类|子分类|分类)[。！]?',current.strip())
+    inherit_topic = not current_groups or classification_followup or (
         current_groups == {"query"} and not re.search(r"query|inquiry|sql", current)
     ) or (
         current_groups == {"resource"} and re.search(r"设备位置",current) and not re.search(r"资源|resource|机台",current)

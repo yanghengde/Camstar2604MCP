@@ -74,13 +74,7 @@ def env(update_env,monkeypatch):
         s['lifecycle_requests'].append((method,path,copy.deepcopy(kw)))
         if method=='GET':
             service=path.split('/')[2]
-            if service=='ChangeOwner':
-                # Explicit mock of fields found in native ChangeOwner metadata;
-                # not a claimed current deployed Swagger capture.
-                props=copy.deepcopy(contracts['Shopfloor/TriageQualityObject']['components']['schemas']['TriageQualityObject']['properties'])
-                props.update(owner={'$ref':'#/components/schemas/NamedObjectRef'},role={'$ref':'#/components/schemas/NamedObjectRef'})
-                doc={'components':{'schemas':{'ChangeOwner':{'properties':props}}}}
-            else:doc=copy.deepcopy(contracts['Shopfloor/'+service])
+            doc=copy.deepcopy(contracts['Shopfloor/'+service])
             if s['contract_bad']:doc['components']['schemas'][service]['properties'].pop('organization')
             return json.dumps(doc)
         assert path in ('/api/OpenQualityObject','/api/ChangeOwner','/api/CloseQualityObject')
