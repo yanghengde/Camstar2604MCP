@@ -187,7 +187,12 @@ NOTES = {
     'RouteApprovalSheet':'action=route','CancelApprovalSheet':'action=cancel',
     'Thruput':'service=Thruput','MoveWithThruput':'service=MoveWithThruput',
 }
+ADVANCED_KEYED = {
+    'ExportImportController':('prepare_export_import_control execute_resource_change',
+                              'Execute / StopProcess, ResumeProcess, RestartProcess'),
+}
 EVENTS = {
+    'ExportImportController':('prepare_export_import_control','Load'),
     'ActivateChangePkg':('prepare_change_package_deployment','Load'),
     **{g:('prepare_change_package_approval','Load') for g in PACKAGE_APPROVAL},
     'CompleteRiskAssessment':('prepare_quality_lifecycle_action','Load'),
@@ -236,6 +241,8 @@ def rows_for(group, record):
             tools, note = PRIMARY.get(group,''), NOTES.get(group,'')
         elif kind == '普通事件':
             tools, note = EVENTS.get(group, ('',''))
+        elif kind == '带键高级事件':
+            tools, note = ADVANCED_KEYED.get(group, ('',''))
         elif kind == '候选值':
             tools = SELECTION.get(group,'')
         if tools and (path not in variants or not model):
@@ -248,7 +255,7 @@ def report(data, registry):
     if not data or any(not r.get('operations') for r in data.values()):
         raise ValueError('Incomplete Swagger inventory')
     rows = [row for g,r in sorted(data.items()) for row in rows_for(g,r)]
-    if {r[0] for r in rows if r[1]=='主事务'} != data.keys() or (PRIMARY.keys() | EVENTS.keys() | SELECTION.keys()) - data.keys():
+    if {r[0] for r in rows if r[1]=='主事务'} != data.keys() or (PRIMARY.keys() | ADVANCED_KEYED.keys() | EVENTS.keys() | SELECTION.keys()) - data.keys():
         raise ValueError('Service list changed')
     for row in rows:
         for tool in row[4].split():

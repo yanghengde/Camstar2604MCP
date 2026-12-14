@@ -340,6 +340,9 @@ async def build(args,*,binding=None):
     if args['kind']=='mfg_operation':
         from tools.mfg_operation import snapshot
         return await snapshot(args,binding)
+    if args['kind']=='export_control':
+        from tools.export_import_control import snapshot
+        return await snapshot(args,binding)
     if args['kind']=='rpt_update':
         from tools.rpt_limits import snapshot
         return await snapshot(args,binding)
@@ -549,6 +552,30 @@ async def prepare_rpt_control_limits_update(factory_name:str,factory_id:str,prod
     明确 allow_queue_consumption 后核对样本和预计上下限。原生按工厂队列重算，不能指定新限值或原子锁定组合。
     确认后 execute_resource_change。未知用 reconcile_resource_change 核实，不重发。"""
     return await prepare(dict(kind='rpt_update',**locals()))
+
+
+@mcp.tool
+async def list_export_import_queue(task_type:Literal['export','import','import_set'],
+        status:Literal['pending','running','failed','cancelled'],limit:StrictInt=20,
+        before_header_id:StrictInt|None=None)->str:
+    """按类型和状态查看本地任务及排队、持锁数量。每页 1 到 50 条。下一页传 next_before_header_id。
+    控制前须用 get_export_import_progress 复查。此查询不会领取、解锁或更改任务。"""
+    from tools.export_import_progress import queue_page
+    try:
+        return encode(await queue_page(task_type,status,limit,before_header_id))
+    except (ValueError,TypeError,KeyError,AttributeError):
+        return encode(dict(submitted=False,error='无法核对队列清单，请检查类型、状态、分页及查询权限。'))
+
+
+@mcp.tool
+async def prepare_export_import_control(action:Literal['stop','resume','restart'],task_name:str,
+        task_type:Literal['export','import'],header_id:StrictInt,expected_update_gmt:str,comments:str,
+        allow_async_control:StrictBool=False)->str:
+    """先 get_export_import_progress 核对唯一任务，传原 LastUpdateDateGMT、整数头 ID 及原因。
+    stop 请求停止持锁运行任务，resume 恢复已取消任务，restart 重启零进度失败任务。
+    仅本人本地独立任务，排除导入集、远端目标及部分完成导入的再次处理。明确 allow_async_control，
+    确认后 execute_resource_change，未知只用 reconcile_resource_change。停止不会回滚。"""
+    return await prepare(dict(kind='export_control',**locals()))
 
 
 @mcp.tool
@@ -851,6 +878,9 @@ async def verify(snap,outcome):
     if snap['kind']=='mfg_operation':
         from tools.mfg_operation import receipt
         return await receipt(snap)
+    if snap['kind']=='export_control':
+        from tools.export_import_control import receipt
+        return await receipt(snap,outcome)
     if snap['kind']=='rpt_update':
         from tools.rpt_limits import receipt
         return await receipt(snap)

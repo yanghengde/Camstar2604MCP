@@ -22,6 +22,8 @@ def reconcile(mapper):
         g,path,a=row['实体'],row['归一化操作'],row['动作']
         status,tool,note=mapper.match(g,path,a)
         options=typed.choices(g,a)
+        if (g,a) in typed.P535:
+            status,tool,options=row['直接映射'],'',()
         if options:
             if (status,tool)!=('参数匹配',a+'_catalog_item') or not set(options)<=set(row['可选子类'].split(' | ')):
                 raise ValueError(path)
@@ -33,8 +35,11 @@ def reconcile(mapper):
     report={k:counts[k] for k in ('total','covered','remaining','remaining_actions')}
     added=sum(bool(r[4]) for r in rows)
     previous=json.loads((prior.audit.DOCS/'modeling-p5-31-review.json').read_text(encoding='utf8'))
-    for key in ('event','advanced','native_update'):
+    for key in ('event','advanced','native_update','revise','update'):
         report['remaining_actions'][key]=previous['remaining_actions'][key]
+    for r in rows:
+        if r[4]:
+            report['remaining_actions'][r[2]]-=1
     report.update(covered=previous['covered']+added,remaining=previous['remaining']-added,
                   added=added,write_remaining=len(rows)-added)
     return rows,report

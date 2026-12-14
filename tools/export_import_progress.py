@@ -22,7 +22,7 @@ async def observe(name,kind,expected):
             or header['ExportImportName']!=name or bp.number(header['ExportImportType'])!=typ):
         raise ValueError('任务名、类型或头 ID 不匹配。')
     queue=await r.query_rows("SELECT TOP 21 RequestAction,CreationDate,"
-        "CASE WHEN LockGUID IS NULL THEN 0 ELSE 1 END AS HasLock FROM ExportImportQueue "
+        "CASE WHEN NULLIF(LTRIM(RTRIM(LockGUID)),'') IS NULL THEN 0 ELSE 1 END AS HasLock FROM ExportImportQueue "
         f"WHERE ExportImportHeaderId={hid} ORDER BY ExportImportQueueId")
     if len(queue)>20:
         raise ValueError('队列超过 20 项，未截断判定。')
@@ -44,3 +44,32 @@ async def progress(name,kind,expected):
     if first!=await observe(name,kind,expected):
         raise ValueError('查询期间任务状态变化，请重新读取。')
     return dict(first,submitted=False,scope='仅本地任务证据。明细与日志状态按原码分别统计，日志可重复，头完成不证明远端交付或激活。')
+
+
+async def queue_page(kind,status,limit,before):
+    if (type(limit) is not int or not 1<=limit<=50 or before is not None
+            and (type(before) is not int or not 1<=before<=2147483647)):
+        raise ValueError('分页参数不符。')
+    typ=TYPES[kind]
+    code={'pending':0,'running':1,'failed':3,'cancelled':4}[status]
+    cursor='' if before is None else f' AND h.ExportImportHeaderId<{before}'
+    rows=await r.query_rows(f"SELECT TOP {limit+1} h.ExportImportHeaderId,h.ExportImportName,h.Status,"
+        "h.ExportImportType,h.ProcessedObjectCount,h.TotalObjectCount,h.LastUpdateDateGMT,"
+        "(SELECT COUNT(*) FROM ExportImportQueue q WHERE q.ExportImportHeaderId=h.ExportImportHeaderId) AS QueueCount,"
+        "(SELECT COUNT(*) FROM ExportImportQueue q WHERE q.ExportImportHeaderId=h.ExportImportHeaderId "
+        "AND NULLIF(LTRIM(RTRIM(q.LockGUID)),'') IS NOT NULL) AS LockedCount FROM ExportImportHeader h "
+        f"WHERE h.ExportImportType={typ} AND h.Status={code}{cursor} ORDER BY h.ExportImportHeaderId DESC")
+    items=[]
+    previous=before or 2147483648
+    for row in rows:
+        hid=bp.number(row['ExportImportHeaderId'])
+        queued,locked=bp.number(row['QueueCount']),bp.number(row['LockedCount'])
+        if (not 0<hid<previous or bp.number(row['Status'])!=code or bp.number(row['ExportImportType'])!=typ
+                or locked>queued or not row['ExportImportName']):
+            raise ValueError('队列清单不一致。')
+        previous=hid
+        items.append(dict(header_id=hid,task_name=row['ExportImportName'],queue_count=queued,locked_count=locked,
+            processed=row['ProcessedObjectCount'],total=row['TotalObjectCount'],last_update_gmt=row['LastUpdateDateGMT']))
+    return dict(task_type=kind,header_status=STATUS[code],items=items[:limit],
+                next_before_header_id=items[limit-1]['header_id'] if len(items)>limit else None,
+                scope='按头 ID 降序的本地状态快照，含无队列记录的任务。锁存在不代表工作者仍在线。')

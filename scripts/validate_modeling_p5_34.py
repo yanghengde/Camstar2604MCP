@@ -35,6 +35,9 @@ def reconcile(mapper):
     if len(rows)!=25 or {r[0] for r in rows if r[3]}!=typed.ROUTES:
         raise ValueError('DELETE 基线变化')
     report={k:totals[k] for k in ('total','covered','remaining','remaining_actions')}
+    previous=json.loads((prior.audit.DOCS/'modeling-p5-33-review.json').read_text(encoding='utf8'))
+    report.update(covered=previous['covered']+len(typed.ROUTES),remaining=previous['remaining']-len(typed.ROUTES),
+                  remaining_actions=dict(previous['remaining_actions'],delete=totals['remaining_actions']['delete']))
     report.update(added=len(typed.ROUTES),delete_remaining=len(rows)-len(typed.ROUTES))
     if report['remaining_actions']['delete']!=report['delete_remaining']:
         raise ValueError('DELETE 总数不符')

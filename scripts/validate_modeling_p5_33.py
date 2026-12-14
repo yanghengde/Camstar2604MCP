@@ -43,7 +43,8 @@ def reconcile(mapper):
     report={k:counts[k] for k in ('total','covered','remaining','remaining_actions')}
     added=sum(bool(r[4]) for r in rows)
     previous_totals=json.loads((prior.audit.DOCS/'modeling-p5-32-review.json').read_text(encoding='utf8'))
-    report['remaining_actions']['delete']=previous_totals['remaining_actions']['delete']
+    for action in ('delete','update','revise'):
+        report['remaining_actions'][action]=previous_totals['remaining_actions'][action]
     report.update(covered=previous_totals['covered']+added,remaining=previous_totals['remaining']-added,
                   added=added,native_remaining=len(rows)-added)
     return rows,report

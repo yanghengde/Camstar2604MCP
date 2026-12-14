@@ -61,7 +61,9 @@ BUSINESS_CAPABILITIES = (
     ('变更包管理', (
         ('get_change_package_context', '查询流程和成员'),
         ('prepare_change_package', '准备创建或更新变更包'),
+        ('list_export_import_queue', '按状态分页查看本地导入导出任务及队列锁数量'),
         ('get_export_import_progress', '查询本地导入导出任务进度、队列和日志计数'),
+        ('prepare_export_import_control', '准备本地导入导出任务停止、恢复或重启'),
         ('get_change_package_deployment', '查询变更包目标部署跟踪和激活状态'),
         ('prepare_change_package_deployment', '准备变更包首次部署、失败整头重新处理或本地激活'),
         ('prepare_change_package_approval', '准备变更包首次审批路由或撤销'),

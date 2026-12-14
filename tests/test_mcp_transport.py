@@ -95,6 +95,8 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         assert 'get_quality_process_object_context' in listed_tools
         assert 'prepare_quality_process_object' in listed_tools
         assert 'get_quality_event_closure_context' in listed_tools
+        assert 'list_export_import_queue' in listed_tools
+        assert 'prepare_export_import_control' in listed_tools
         assert 'get_export_import_progress' in listed_tools
         assert 'get_production_event_label_context' in listed_tools
         assert 'prepare_quality_lifecycle_action' in listed_tools

@@ -221,7 +221,7 @@ class Mapper:
             name=a+'_catalog_item'
             expected=('PUT /api/'+g+'/{key}' if a=='update' else 'PATCH /api/'+g)
             if op==expected and self.accepts(name,g) and {'typed_base','concrete_entity'} <= self.tools[name].keys():
-                return '参数匹配',name,'typed_base=true，按 concrete_entity 绑定实例，仅描述和备注'
+                return '参数匹配',name,'typed_base=true，按 concrete_entity 绑定实例，仅描述和备注。'+self.catalog.typed.P535.get((g,a),'')
             return self.unresolved(g)
         if a in ('event','advanced','native_update'):
             operation = {'event':'perform_event','advanced':'advanced_event','native_update':'update'}[a]

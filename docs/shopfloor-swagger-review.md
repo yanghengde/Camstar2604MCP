@@ -1,6 +1,6 @@
 # Shopfloor Swagger 与 MCP 封装评审
 
-2026-12-15，P6-35 后共注册 443 个 MCP 工具。249 个 Shopfloor 主事务中，187 个找到调用链，62 个未发现封装，接入率 75.10%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
+2026-12-15，P6-36 后共注册 445 个 MCP 工具。249 个 Shopfloor 主事务中，187 个找到调用链，62 个未发现封装，接入率 75.10%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
 
 [62 个主事务缺口](shopfloor-primary-gaps.csv) · [全部路径与代表工具](shopfloor-operations-review.csv) · [P6-2 组件缺陷与返工](shopfloor-p6-2.md)
 
@@ -63,6 +63,8 @@
 
 [P6-35 缺口重新分级、生产事件补印及导入导出进度](shopfloor-p6-35.md)
 
+[P6-36 导入导出任务控制与异步队列](shopfloor-p6-36.md)
+
 ## 建议的 P6 开发顺序
 
 | 顺序 | 主事务候选 | 契约和已有能力边界 |
@@ -78,14 +80,14 @@
 | --- | ---: | ---: | ---: |
 | POST 主事务 | 249 | 187 | 62 |
 | RequestSelectionValues | 249 | 10 | 239 |
-| PerformEvent | 249 | 40 | 209 |
+| PerformEvent | 249 | 41 | 208 |
 | AdvancedPerformEvent 无键 | 249 | 0 | 249 |
-| AdvancedPerformEvent 带键 | 249 | 0 | 249 |
+| AdvancedPerformEvent 带键 | 249 | 1 | 248 |
 | PUT 带键 | 249 | 0 | 249 |
 | DocAttachmentsTxn/Download | 1 | 0 | 1 |
-| 合计 | 1,495 | 237 | 1,258 |
+| 合计 | 1,495 | 239 | 1,256 |
 
-原始操作 1,993 条。按方法及路径合并 249 对 PUT 和 249 对带键高级事件的括号键与斜杠键，检查请求模型一致性。无键和带键操作分别统计。候选值覆盖 Start、ComponentIssue、CloseQualityObject、ResolveCAR、Defect 以及 P6-12 的 5 个质量服务。普通事件仅计实际调用的 Load、LoadESigDetails 或 GetAttributes，不能任意指定事件。Modeling 文档下载不计入 Shopfloor 附件下载。
+原始操作 1,993 条。按方法及路径合并 249 对 PUT 和 249 对带键高级事件的括号键与斜杠键，检查请求模型一致性。无键和带键操作分别统计。候选值覆盖 Start、ComponentIssue、CloseQualityObject、ResolveCAR、Defect 以及 P6-12 的 5 个质量服务。普通事件仅计实际调用的 Load、LoadESigDetails 或 GetAttributes，不能任意指定事件。带键高级事件仅计 ExportImportController 的固定 Execute 路径及三种控制动作。Modeling 文档下载不计入 Shopfloor 附件下载。
 
 ## 主事务缺口初筛
 

@@ -32,9 +32,16 @@ def contract(g,method,path):
     if g=='MaintenanceReqs':
         props.update(maintenanceReason=ref('NamedObjectRef'))
         required.append('maintenanceReason')
+    if g=='ProcessLists':
+        props['executionMode']=dict(type='integer')
+        required.append('executionMode')
+        for k,suffix in [('tasks',''),('tasks-Expanded','ExpandedListItem')]:
+            props[k]=dict(type='array',items=ref('ProcessItemChanges'+suffix))
+            required.append(k)
     schemas={model:dict(type='object',properties=props,required=required),
              'NamedObjectRef':dict(type='object',properties=named),
              'RevisionedObjectRef':dict(type='object',properties=dict(named,revision=text,useROR=flag))}
+    schemas.update(ProcessItemChanges=dict(type='object'),ProcessItemChangesExpandedListItem=dict(type='object'))
     params=[{'name':'key','in':'path','required':True,'schema':text}] if method=='PUT' else []
     return dict(parameters=params,responses={'200':{}},
                 requestBody=dict(content={'application/json':dict(schema=ref(model))})),schemas
@@ -52,7 +59,7 @@ def io(monkeypatch):
     monkeypatch.setattr(t.native,'request',send)
     def setup(child,revise=False):
         async def read(client,path,params):
-            if path=='/api/ERPBOMs':
+            if path=='/api/'+child:
                 rows=[dict(InstanceID=ID,Name=NAME,Revision='A',IsRevOfRcd=True)]
                 if send.await_count:
                     rows.append(dict(InstanceID=NEW,Name=NAME,Revision='B',IsRevOfRcd=False))
@@ -60,11 +67,11 @@ def io(monkeypatch):
             key=path.split('/')[-1]
             changed=send.await_count and (not revise or key==NEW)
             return dict(InstanceID=key,Name=NAME,IsFrozen=False,InstanceLocked=False,Description='after' if changed else 'before',
-                        Notes=None,Revision='A' if key==ID else 'B',IsRevOfRcd=key==ID)
+                        Tasks=[],ExecutionMode=1,Notes=None,Revision='A' if key==ID else 'B',IsRevOfRcd=key==ID)
         async def query(sql):
             key=NEW if NEW in sql else ID
             return [dict(TargetId=key,TargetName=NAME,CDOName=child[:-1],ChangeCount=2 if send.await_count and not revise else 1,
-                         IsFrozen=False,CurrentId=ID,VersionCount=2 if send.await_count and revise else 1,Rev='A' if key==ID else 'B',ReasonName='Reason',ReasonId='3'*16,Status=1)]
+                         IsFrozen=False,CurrentId=ID,VersionCount=2 if send.await_count and revise else 1,Rev='A' if key==ID else 'B',ReasonName='Reason',ReasonId='3'*16,Status=1,ExecutionMode=1,**dict.fromkeys(t.DATE_FIELDS))]
         monkeypatch.setattr(t.net,'read',AsyncMock(side_effect=read))
         monkeypatch.setattr(t.net,'locate',AsyncMock(side_effect=lambda client,path,name:'3'*16 if name=='Reason' else ID))
         monkeypatch.setattr(t,'query_rows',AsyncMock(side_effect=query))
@@ -93,8 +100,9 @@ def test_update(io,base,child):
 
 @pytest.mark.parametrize('base',sorted(t.REVISE))
 def test_revision(io,base):
-    send=io('ERPBOMs',True)
-    out=run(c.revise_catalog_item(base,'create_revision',NAME,'B',ID,'A',FIELDS,concrete_entity='ERPBOMs',typed_base=True))
+    child=t.CHILDREN[base][0]
+    send=io(child,True)
+    out=run(c.revise_catalog_item(base,'create_revision',NAME,'B',ID,'A',FIELDS,concrete_entity=child,typed_base=True))
     assert out['instance_id']==NEW and out['revision_verified']
     send.assert_awaited_once()
     assert send.await_args.args==('PATCH','/api/'+base)
