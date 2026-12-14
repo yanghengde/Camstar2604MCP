@@ -91,6 +91,7 @@ GROUP_TERMS['quality'] += r'|' + QUALITY_MODELING_TERMS
 GROUP_TERMS['quality'] += r'|自动冻结|containerautoholdreqs?|损失原因|lossreasons?'
 GROUP_TERMS['reference'] += r'|' + PRODUCTION_REASON_TERMS
 GROUP_TERMS['resource'] += r'|' + MAINTENANCE_ASSIGNMENT_TERMS
+GROUP_TERMS['material'] += r'|(?:员工|角色|分流规范|employees|roles|triagespecs).{0,16}(?:引用|反查|依赖|where_used)'
 GROUP_TERMS['material'] += (r'|评论类型|备注类型|文档查看器|邮件分发|邮件模板|日志类型组|门户菜单|联签原因|职业|优先级代码|优先级码|保养要求|用户代码|用户常量|用户标签|汇总表定义|过滤标签|操作员日志'
                             r'|(?<![a-z0-9_])(?:' + '|'.join(sorted(g.lower() for g in PROJECTED | REVIEW_SERVICES)) + r')(?![a-z0-9_])')
 WRITE_TERMS = re.compile(r"保存草稿|补齐|补充资料|正式提交|提交事件|提交草稿|转派|委托给|(?:角色替代|角色授权).{0,20}(?:批准|拒绝|签批)|(?:批准|拒绝|签批).{0,20}(?:角色替代|角色授权)|挂接审批|挂接检查表|挂审批|重提|重新提交审批|发起审批|路由|取消审批|撤回审批|开启|重开|重新分派|分派|reassign|reopen|损失|扣量|报废|scrap|loss|冻结|解冻|关闭|登记|创建|新建|新增|修改|更新|调整|调到|变更|改成|改为|删除|重建|绑定|解绑|升版|导入|启动|开工|移站|过站|进站|出站|返工|不良|投料|补投|确认|继续执行|(?:停止|暂停).{0,8}计时|stoptimer|pausetasktimer|挂起|释放|create|update|delete|patch|start|move|rework|import", re.I)
@@ -152,7 +153,7 @@ ROUTING_SECTIONS = [
     (('material',), "模式2批量容器来源用prepare_bulk_component_issue准备单来源增量。部分量和补投先用preview_bulk_component_issue查当前差异原因，再明确传入名称。确认后issue_components单次提交，源与目标共享占用，unknown先用reconcile_component_issue核实原生历史。"),
     (('material',), "模式1单件序列全退后可补投。模式2用prepare_bulk_component_issue，模式3/4用prepare_component_issue指定批号或库存点。模式1–5可选择原需求允许的固定版本替代料，模式5可组合部分量或首次完整双单位。prepare_component_correction按原IssueActualsHistoryId准备模式1–5单单位退料和替换，追踪模式替换须明确新来源，退回去向以MES历史为准。模式2一源多目标用preview_component_distribution，用户要求执行时传prepare_plan=true，展示所有目标经确认后用issue_components单次提交，再用reconcile_component_issue逐目标核实。"),
     (('resource',), "工厂主数据引用反查用 get_factory_modeling_object(view=where_used)，资源组用 get_resource_group_details(view=where_used)。仅按已检查字段报告直接引用，不能据此授权删除。"),
-    (('material', 'quality'), "文档查看器、门户菜单、邮件消息及分发、容器缺陷或返工原因组反查用 get_catalog_item(view=where_used)。容器缺陷或返工原因本身用 get_quality_reference_details(view=where_used)。未核实不等于无引用。"),
+    (('material', 'quality'), "员工 Employees、角色 Roles、分流规范 TriageSpecs、文档查看器、门户菜单、邮件消息及分发、容器缺陷或返工原因组反查用 get_catalog_item(view=where_used)。容器缺陷或返工原因本身用 get_quality_reference_details(view=where_used)。未核实不等于无引用。"),
     (('resource',), "制造日历排班、跨日及重叠用 get_factory_modeling_object(entity=MfgCalendars,view=shift_window)，shift_start 和 shift_end 须明确相同 UTC 偏移，窗口按开始时间左闭右开。Shifts 是班次主档，窗口检查不执行维护事件。"),
     (('resource',), "设备删除影响、反向引用用 get_resource_details(view=deletion_impact)，分别报告已有引用和未知项。当前不支持设备删除，不能用停机、解绑保养或通用维护事件替代。"),
     (('resource',), "设备主数据先prepare_resource_change；维护要求激活/停用用prepare_resource_activation，不等于Up/Down；设置/可用性/状态转换用prepare_resource_setup。设备吞吐用prepare_resource_throughput，设备采集用prepare_resource_collection。核对后execute_resource_change单次提交，再reconcile_resource_change核实。设备吞吐不代替容器报工/工单完工；采集不推断质量。独立资源范围，未知结果保留占用，原计划不重放；get_resource_operational_state/history读状态历史。"),

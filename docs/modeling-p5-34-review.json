@@ -1,0 +1,22 @@
+{
+  "total": 3836,
+  "covered": 3783,
+  "remaining": 53,
+  "remaining_actions": {
+    "create": 14,
+    "update": 4,
+    "delete": 11,
+    "revise": 2,
+    "advanced": 5,
+    "event": 9,
+    "native_update": 8
+  },
+  "added": 14,
+  "delete_remaining": 11,
+  "tools": 399,
+  "swagger_paths": 25,
+  "contracts": 49,
+  "sql_checks": 19,
+  "metadata_checks": 19,
+  "submission_state": "not_submitted"
+}

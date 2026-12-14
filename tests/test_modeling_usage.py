@@ -98,7 +98,8 @@ def test_reports_and_routing():
     rows = check.audit.load_rows('modeling-p3-5-usage.csv')
     assert {r['维护服务'] for r in matrix} == {
         r['分组'] for r in check.audit.load_rows('modeling-p3-groups.csv') if r['类别'] == '维护服务'}
-    assert len(rows) == len(usage.SCOPE) == 24
+    assert len(rows) == 24
+    assert {r['实体'] for r in rows} == usage.SCOPE.keys() - usage.PERSONNEL_AND_TRIAGE.keys()
     assert sum(int(r['字段数']) for r in rows) == 69
     for r in rows:
         g = r['实体']

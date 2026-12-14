@@ -7,7 +7,7 @@ import httpx
 
 from config import CAMSTAR_BASE_URL, CAMSTAR_QUERY_BASE_URL
 from core import http_client
-from tools import catalog_connections as net, catalog_reads, modeling_maintenance as native
+from tools import catalog_connections as net, catalog_reads, modeling_maintenance as native, catalog_typed_delete as typed
 from tools.modeling_details import raw_json
 from tools.production_reporting import query_rows, sql_boolean, sql_number
 from tools.catalog_maintenance_choices import unique
@@ -58,37 +58,47 @@ LINKS = {
 
 
 def table(g):
-    if g not in ENTITIES:
+    if g not in ENTITIES and g not in typed.DIRECT and not any(g in v for v in typed.BASES.values()):
         raise ValueError
+    if g in typed.TABLES:
+        return typed.TABLES[g]
     return 'DataTransport' if g in TRANSPORT else 'TargetSystem' if g in TARGET else g[:-1]
 
 
 def references(g):
-    return COMMON + LINKS[g] + ((table(g)+'Base.RevOfRcdId',) if g in VERSIONED else ())
+    if g in ('Occupations','PriorityCodes','BonusReasonGroups'):
+        from tools.catalog_deletion import LINKS as ordinary
+        links=ordinary[g]
+    else:
+        links=typed.LINKS[g] if g in typed.LINKS else LINKS[g]
+    return COMMON + links + ((table(g)+'Base.RevOfRcdId',) if g in VERSIONED | typed.VERSIONED else ())
 
 
 def contract(g):
     return dict(write_enabled=True, verified_tls_required=True, deletion_profile_required=True,
-                expected_revision_required=g in VERSIONED, checked_references=list(references(g)),
+                expected_revision_required=g in VERSIONED | typed.VERSIONED, checked_references=list(references(g)),
                 support_note='仅部署端按环境、类型、名称、ID、变更次数及版本绑定的目标。须先核实外部和文本引用。版本对象仅允许非当前版。')
 
 
 def sql(g, key=None):
     t = table(g)
-    cdo = g[:-1]
+    cdo = typed.cdo(g)
     ident = f'd.[{t}Id]'
     where = '1=0' if key is None else f"{ident}='{catalog_reads.instance(key)}'"
     fields = [ident+' AS TargetId','d.ChangeCount','d.IsFrozen']
     source = f'[{t}] d'
-    known = [*references(g),f'{t}.{t}Id']
-    if g in VERSIONED:
-        rev = 'DataCollectionDefRevision' if g=='DataCollectionDefs' else 'Revision'
+    if g in VERSIONED | typed.VERSIONED:
+        rev = t+'Revision' if g in ('DataCollectionDefs','TaskLists','ERPBOMs') else 'Revision'
+        if g in typed.VERSIONED:
+            where += ' AND ror.CDOTypeId=d.CDOTypeId'
         source += (f' JOIN [{t}Base] b ON b.[{t}BaseId]=d.[{t}BaseId]'
                    f' JOIN [{t}] ror ON ror.[{t}Id]=b.RevOfRcdId AND ror.[{t}BaseId]=b.[{t}BaseId]')
         fields += [f'b.[{t}Name] AS TargetName',f'd.[{rev}] AS TargetRevision',
                    'b.RevOfRcdId AS CurrentId',f'ror.[{rev}] AS CurrentRevision','b.ChangeCount AS BaseToken']
     else:
         fields.append(f'd.[{t}Name] AS TargetName')
+    if g in typed.EXTRA:
+        where += ' AND '+typed.EXTRA[g]
     if g in TARGET:
         where += ' AND d.IsSourceSystem=0'
     if g=='SummaryTableDefs':
@@ -96,19 +106,27 @@ def sql(g, key=None):
     for i, link in enumerate(references(g)):
         src,col = link.split('.')
         value = f'd.[{t}BaseId]' if col.endswith('BaseId') else ident
+        if link=='Activity.ActivityName':
+            value='d.[ActivityTemplateName]'
         fields.append(f'(SELECT COUNT_BIG(*) FROM [{src}] x WHERE x.[{col}]={value}) AS N{i}')
+    return f"""SELECT {','.join(fields)} FROM {source}
+    JOIN CDODefinition c ON c.CDODefID=d.CDOTypeId AND c.CDOName='{cdo}' AND c.IsAbstract=0
+    WHERE {where} AND NOT EXISTS ({unknown_references(g)})"""
+
+
+def unknown_references(g):
+    t, cdo = table(g), typed.cdo(g)
+    known = [*references(g),f'{t}.{t}Id']
     names = ','.join(f"'{v}'" for v in known)
-    types = set((cdo,t))
+    types = {cdo,t,typed.PARENT.get(g,cdo)}
     if g=='UserConstants':
         types.add('TextVariable')
     models = ','.join(f"'{v}'" for v in sorted(types))
-    return f"""SELECT {','.join(fields)} FROM {source}
-    JOIN CDODefinition c ON c.CDODefID=d.CDOTypeId AND c.CDOName='{cdo}' AND c.IsAbstract=0
-    WHERE {where} AND NOT EXISTS (SELECT 1 FROM FieldDefinitions f
+    return f"""SELECT t.DBTableName,b1.ColumnName FROM FieldDefinitions f
     JOIN CDODefinition m ON m.CDODefID=f.CDODefID
     JOIN CDOFields x ON x.FieldDefID=f.FieldDefID JOIN DBColumns b1 ON b1.DBColumnID=x.DBColumnID
     JOIN DBTableDefinition t ON t.DBTableID=b1.DBTableID
-    WHERE m.CDOName IN ({models}) AND CONCAT(t.DBTableName,'.',b1.ColumnName) NOT IN ({names}))"""
+    WHERE m.CDOName IN ({models}) AND CONCAT(t.DBTableName,'.',b1.ColumnName) NOT IN ({names})"""
 
 
 async def lookup(client,g,name,revision):
@@ -127,7 +145,8 @@ async def lookup(client,g,name,revision):
     return catalog_reads.instance(rows[0]['InstanceID'])
 
 
-async def snapshot(client,g,key,name,rev):
+async def snapshot(client,g,key,name,rev,base=None):
+    await typed.check_detail(net,client,base,g,key,name,rev)
     if await lookup(client,g,name,rev)!=key:
         raise ValueError
     cols='InstanceID,Name,IsFrozen,InstanceLocked'+(',Revision,IsRevOfRcd' if rev else '')
@@ -162,19 +181,26 @@ async def check_current(client,g,name,current):
         raise ValueError
 
 
-def approved(g,key,name,rev,token):
+def approved(g,key,name,rev,token,base=None):
     config=json.loads(os.getenv('CAMSTAR_DELETE_TARGET') or 'null',object_pairs_hook=unique)
     return (isinstance(config,dict) and type(config.get('change_count')) is int and config==dict(
         base_url=CAMSTAR_BASE_URL.rstrip('/'),query_url=CAMSTAR_QUERY_BASE_URL.rstrip('/'),
-        entity=g,instance_id=key,name=name,revision=rev,change_count=token))
+        entity=base or g,instance_id=key,name=name,revision=rev,change_count=token,
+        **({'concrete_entity':g} if base else {})))
 
 
-async def handle(g,key,name,rev,*,execute=False):
+async def handle(g,key,name,rev,*,execute=False,base=None):
+    if base is not None:
+        typed.validate(base,g)
+    elif g not in ENTITIES | typed.DIRECT:
+        raise ValueError('不允许直接使用此删除路径。')
     out=dict(entity=g,view='deletion_impact',submission_state='not_submitted',complete=False,decision='unknown')
+    if base:
+        out.update(entity=base,concrete_entity=g,typed_base=True)
     stage='identity'
     try:
         catalog_reads.instance(key)
-        if (not net.text(name) or (not net.text(rev) if g in VERSIONED else rev is not None)):
+        if (not net.text(name) or (not net.text(rev) if g in VERSIONED | typed.VERSIONED else rev is not None)):
             raise ValueError
         stage='tls'
         if not net.https(CAMSTAR_QUERY_BASE_URL):
@@ -183,20 +209,20 @@ async def handle(g,key,name,rev,*,execute=False):
             token=http_client._request_client.set(client)
             try:
                 stage='contract'
-                template='/api/'+g+'/{key}'
-                op,_=await native.read_operation_contract(g,'DELETE',template)
+                template='/api/'+(base or g)+'/{key}'
+                op,_=await native.read_operation_contract(base or g,'DELETE',template)
                 from tools import catalog_deletion
-                catalog_deletion.contract(g,op)
+                catalog_deletion.contract(base or g,op)
                 stage='references'
-                before=await snapshot(client,g,key,name,rev)
+                before=await snapshot(client,g,key,name,rev,base)
                 out.update(change_count=before[0],references=before[1],blockers=before[2])
-                if not approved(g,key,name,rev,before[0]):
+                if not approved(g,key,name,rev,before[0],base):
                     out['blockers'].append('deployment_target')
                 if out['blockers']:
                     out.update(decision='blocked',complete=True)
                     return out
                 stage='stability'
-                if await snapshot(client,g,key,name,rev)!=before or not approved(g,key,name,rev,before[0]):
+                if await snapshot(client,g,key,name,rev,base)!=before or not approved(g,key,name,rev,before[0],base):
                     raise ValueError
                 out.update(decision='no_findings_in_scope',complete=True)
                 if not execute:
@@ -216,6 +242,10 @@ async def handle(g,key,name,rev,*,execute=False):
                 raw=await native.request('GET',path,params={'$select':'InstanceID,Name'},response_formatter=raw_json)
                 if not raw.startswith('❌ HTTP 404 Error\n') or await lookup(client,g,name,rev) is not None:
                     raise ValueError
+                if base:
+                    raw=await native.request('GET',f'/api/{g}/{key}',params={'$select':'InstanceID,Name'},response_formatter=raw_json)
+                    if not raw.startswith('❌ HTTP 404 Error\n'):
+                        raise ValueError
                 t=table(g)
                 if await query_rows(f"SELECT [{t}Id] AS TargetId FROM [{t}] WHERE [{t}Id]='{key}'"):
                     raise ValueError

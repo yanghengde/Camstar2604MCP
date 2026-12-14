@@ -133,6 +133,9 @@ def contract(entity, op):
             or params[0].get('name') != 'key' or params[0].get('in') != 'path'
             or params[0].get('required') is not True or params[0].get('schema', {}).get('type') != 'string'):
         raise ValueError('现场删除契约与单实例路径键不一致。')
+    if entity in guarded.typed.DIRECT:
+        return dict(guarded.contract(entity),writable_fields=[],empty_group_required=False,
+                    support_note=guarded.typed.NOTES[entity])
     if entity in guarded.ENTITIES:
         return dict(writable_fields=[], empty_group_required=False, **guarded.contract(entity))
     note = LIMITS.get(entity) or OTHER_LIMITS.get(entity)

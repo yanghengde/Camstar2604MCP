@@ -92,7 +92,7 @@ def test_ledger_matches_registered_routes():
     assert len(rows) == len(historical)
     for current, original in zip(rows, historical):
         assert current[:4] == original[:4]
-        if current[2] == 'delete' and current[0] in review.deletion.dependencies.ENTITIES | review.deletion.guarded.ENTITIES:
+        if current[2] == 'delete' and current[0] in review.deletion.dependencies.ENTITIES | review.deletion.guarded.ENTITIES | c.typed_delete.ROUTES:
             assert current[4:6] == ['参数匹配', 'delete_catalog_item']
         elif c.typed.choices(current[0],current[2]):
             assert current[4:6]==['参数匹配',current[2]+'_catalog_item']

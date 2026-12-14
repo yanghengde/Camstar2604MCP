@@ -14,7 +14,7 @@ from tools import catalog_maintenance_put as maintenance_put, catalog_maintenanc
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business, catalog_dispatch as dispatch
 from tools import catalog_restricted_reads as restricted_reads, catalog_service_routes as service_routes
-from tools import catalog_base_definition as base_definition, catalog_typed_base as typed
+from tools import catalog_base_definition as base_definition, catalog_typed_base as typed, catalog_typed_delete as typed_delete
 from tools import catalog_maintenance_choices as maintenance_choices
 from tools import catalog_context_choices as context_choices, catalog_definitions as definitions
 from tools import catalog_context_events as context_events, catalog_base_maintenance as base_maint
@@ -2474,14 +2474,19 @@ async def list_catalog_items(
 
 @mcp.tool
 async def get_catalog_item(
-    entity: DetailEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | catalog_deletion.guarded.Entity, name: str = '', revision: str | None = None, instance_id: str | None = None,
+    entity: DetailEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | catalog_deletion.guarded.Entity | typed_delete.Entity, name: str = '', revision: str | None = None, instance_id: str | None = None,
     include_details: bool = False, detail_fields: list[str] | None = None,
     view: Literal['details', 'deletion_impact', 'where_used', 'copy_preview', 'change_package_impact'] = 'details',
     concrete_entity: str | None = None,
 ) -> str:
-    """仅 details 可用 concrete_entity 指定具体类型。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。读取目录实体详情。组及邮件分发用 include_details=true 展开直接成员或收件人，外部地址仅返回索引。copy_preview 预览可复制的基础字段，change_package_impact 统计变更包明细与锁记录。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。容器缺陷原因、返工原因、AQLLevels 和 InspectionLevels 仅支持 deletion_impact。deletion_impact 只读检查目录引用。受限目标传名称和 ID，版本对象另传 revision，不执行删除。"""
+    """details 和受限基类 deletion_impact 可用 concrete_entity 指定具体类型。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。读取目录实体详情。组及邮件分发用 include_details=true 展开直接成员或收件人，外部地址仅返回索引。copy_preview 预览可复制的基础字段，change_package_impact 统计变更包明细与锁记录。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查员工、角色、分流规范、文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。容器缺陷原因、返工原因、AQLLevels 和 InspectionLevels 仅支持 deletion_impact。deletion_impact 只读检查目录引用。受限目标传名称和 ID，版本对象另传 revision，不执行删除。"""
     try:
-        if entity in catalog_deletion.guarded.ENTITIES and view=='deletion_impact':
+        if entity in typed_delete.BASES and view=='deletion_impact':
+            typed_delete.validate(entity,concrete_entity)
+            if include_details or detail_fields is not None:
+                raise ValueError('仅接受精确删除目标。')
+            return raw_json(await catalog_deletion.guarded.handle(concrete_entity,instance_id,name,revision,base=entity))
+        if entity in catalog_deletion.guarded.ENTITIES | typed_delete.DIRECT and view=='deletion_impact':
             if concrete_entity is not None or include_details or detail_fields is not None:
                 raise ValueError('仅接受精确删除目标。')
             return raw_json(await catalog_deletion.guarded.handle(entity,instance_id,name,revision))
@@ -2664,11 +2669,26 @@ async def get_catalog_contract(
     schema_name: str = '', preflight: dict | None = None, concrete_entity: str | None = None,
     direct_definition: bool = False, native_scope: service_routes.Scope | None = None, typed_base: bool = False,
 ) -> str:
-    """typed_base=true 查看基类原路径限制，选择 concrete_entity 后可预查允许的修改或升版。按服务名查询受限原生路径传 maintenance=true 和 native_scope，draft 为空表单 New，identity 为实例 Load，collection_load 为集合高级 Load，package 为单包 PUT，review 仅查未开放路径的限制。独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
+    """typed_base=true 查看基类原路径限制，删除时须选择 concrete_entity，选择 concrete_entity 后可预查允许的修改或升版。按服务名查询受限原生路径传 maintenance=true 和 native_scope，draft 为空表单 New，identity 为实例 Load，collection_load 为集合高级 Load，package 为单包 PUT，review 仅查未开放路径的限制。独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
         if typed_base:
             if maintenance or direct_definition or native_scope is not None or schema_name or key_format!='path':
                 raise ValueError('基类直连仅使用普通根契约。')
+            if operation=='delete':
+                if entity not in typed_delete.BASES or not keyed or preflight is not None:
+                    raise ValueError('仅限允许的基类实例删除契约。影响检查使用 deletion_impact。')
+                path='/api/'+entity+'/{key}'
+                op,_=await native.read_operation_contract(entity,'DELETE',path)
+                info=catalog_deletion.contract(entity,op)
+                if concrete_entity is not None:
+                    typed_delete.validate(entity,concrete_entity)
+                    info.update(catalog_deletion.guarded.contract(concrete_entity),
+                                empty_group_required=concrete_entity=='BonusReasonGroups')
+                info.update(method='DELETE',path=path,parameters=op['parameters'],typed_base=True,
+                            concrete_entity=concrete_entity,concrete_entities=list(typed_delete.BASES[entity]),
+                            concrete_entity_required=True,support_note=typed_delete.NOTES[entity],
+                            deletion_profile_required=True,submission_state='not_submitted')
+                return raw_json(info)
             return await typed.handle(entity,operation,concrete_entity,preflight,preview=True)
         if native_scope is not None:
             if not maintenance or direct_definition:
@@ -3415,11 +3435,19 @@ async def update_catalog_item(
 
 @mcp.tool
 async def delete_catalog_item(
-    entity: DeletableCatalogEntity | catalog_deletion.Deletable | catalog_deletion.guarded.Entity, instance_id: str, expected_name: str, expected_revision: str | None = None,
+    entity: DeletableCatalogEntity | catalog_deletion.Deletable | catalog_deletion.guarded.Entity | typed_delete.Entity,
+    instance_id: str, expected_name: str, expected_revision: str | None = None,
+    typed_base: bool = False, concrete_entity: str | None = None,
 ) -> str:
-    """删除明确实例。deletion_profile_required=true 时须由部署端绑定目标并核实外部引用。抽检、采集定义仅支持显式 expected_revision 的非当前版。基础目录、抽检等级、质量原因及空组、SPC 违例与空图组、界面配置、KPI 矩阵、文档查看器、门户菜单、邮件模板、分发及邮件组先核实引用、锁定和冻结状态。可用 get_catalog_item(view=deletion_impact) 预查。仅限单实例。标准 BOM 整份删除使用 prepare_bom_change(action=delete)。"""
+    """删除明确实例。基类路径须显式 typed_base=true 及 concrete_entity，双路径核对，禁止改道。deletion_profile_required=true 时须由部署端绑定目标并核实外部引用。抽检、采集定义仅支持显式 expected_revision 的非当前版。基础目录、抽检等级、质量原因及空组、SPC 违例与空图组、界面配置、KPI 矩阵、文档查看器、门户菜单、邮件模板、分发及邮件组先核实引用、锁定和冻结状态。可用 get_catalog_item(view=deletion_impact) 预查。仅限单实例。标准 BOM 整份删除使用 prepare_bom_change(action=delete)。"""
     try:
-        if entity in catalog_deletion.guarded.ENTITIES:
+        if typed_base:
+            typed_delete.validate(entity,concrete_entity)
+            return raw_json(await catalog_deletion.guarded.handle(concrete_entity,instance_id,expected_name,
+                                                                  expected_revision,execute=True,base=entity))
+        if concrete_entity is not None or entity in typed_delete.BASES:
+            raise ValueError('基类删除需同时指定 typed_base=true 和 concrete_entity。')
+        if entity in catalog_deletion.guarded.ENTITIES | typed_delete.DIRECT:
             return raw_json(await catalog_deletion.guarded.handle(entity,instance_id,expected_name,expected_revision,execute=True))
         method, path, op, _ = await _contract(entity, 'delete')
         if entity in catalog_deletion.ENABLED:

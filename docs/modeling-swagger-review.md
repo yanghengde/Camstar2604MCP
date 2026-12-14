@@ -1,5 +1,39 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P6-1 人员与质量分流引用反查（2026-12-14）
+
+沿用[建模开发计划](modeling-mcp-development-plan.md)第六阶段的业务范围，先扩展已有 MCP 入口。用 `get_catalog_item(entity="Roles", name="示例角色", view="where_used")` 反查，也可使用 instance_id 精确定位。
+
+| entity | 直接引用字段 | 统计含义 |
+| --- | --- | --- |
+| Employees | EmployeeRole.EmployeeId、TriageSpecDetail.OwnerId、Event.OwnerId | 角色关联、分流负责人、事件负责人 |
+| Roles | EmployeeRole.RoleId、TriageSpecDetail.RoleId、Event.RoleId | 员工关联、分流角色、事件角色 |
+| TriageSpecs | CategoryMap.TriageSpecId、TriageSpecDetail.TriageSpecId | 类别映射及规范自身的明细行 |
+
+每个字段分别计数，不返回引用方名单。事件未按状态过滤，明细行也计入结果。两轮身份、变更次数和计数一致才返回完整结果。unknown 表示未核实，零行仅表示所列字段无匹配，不能据此判断有效权限或允许删除。字段依据见 tools/catalog_context_events.py 和 tools/quality_event_triage.py。现场表列及非空样本待核实，可对上表每个实体单独调用 scripts.validate_modeling_p3_5.sample 做只读核查。
+
+本轮扩展已有查询视图，Swagger 路径覆盖仍为 3,783 / 3,836，工具数仍为 399。
+
+## P5 待办（按 P5-34 基线保留）
+
+[53 条待办及映射备注](modeling-p5-backlog.csv)按分组和归一化操作定位。转入 P6 后保留以下未完成任务。
+
+- **P5-35 优先 20 条**。新增 14、修改 4、升版 2。逐条核实基类与具体类型、定位、查重或源版本、确认及回读。仅有契约或子类替代路径时不计入覆盖。
+- 其余 33 条。删除 11 条按 [P5-34 核查单](modeling-p5-34-vm-handoff.md) 补证。普通事件 9 条、高级事件 5 条、原生 PUT 8 条按 [P5-33 路径表](modeling-p5-33-routes.csv) 核实上下文与持久化效果。
+
+## P5-34 受限 DELETE（2026-12-14）
+
+P5-31 留下的 25 条中新增 14 条条件式封装，11 条继续关闭。399 个 MCP 工具覆盖 3,783 / 3,836 条归一化操作（98.62%）。剩余 53 条包括 11 条删除、14 条新增、4 条修改、2 条升版、9 条普通事件、5 条高级事件和 8 条原生 PUT。覆盖按原始路径及可调用参数统计，未做现场删除验收。
+
+[25 条路径及引用检查](modeling-p5-34-delete.csv) · [统计](modeling-p5-34-review.json) · [虚拟机只读任务](modeling-p5-34-vm-handoff.md)
+
+- 12 条基类路径限定 24 个基类与子类组合。先用 `get_catalog_contract(entity=基类, operation="delete", typed_base=true)` 查看 concrete_entities，再带 concrete_entity 查具体约束。未指定子类时保持关闭。
+- 2 条直接路径包括无已知关联的 ActivityTmpltDisps 和无文件、无附件的 isImages 非当前版。直接路径不传 typed_base 和 concrete_entity。
+- `get_catalog_item(view="deletion_impact")` 传 entity、instance_id、name，版本对象加 revision，基类加 concrete_entity。仅核实已知引用范围。文本、外部系统及级联行为需要另行核实。
+- `delete_catalog_item` 使用 instance_id、expected_name、适用时的 expected_revision。基类须同时传 typed_base=true 和 concrete_entity，只向原基类路径提交。先核实 TLS、现场契约、具体 CDO、身份、锁、冻结、引用及版本，提交前再查一次。预查与提交之间仍存在并发窗口。
+- 部署端 CAMSTAR_DELETE_TARGET 严格绑定 base_url、query_url、entity、instance_id、name、revision、change_count。非版本对象 revision 为 null。基类另须 concrete_entity，子类单独授权无效。执行仍需确认。基类或子类读取失败即停止，包括 2424886、13369354。提交后核实原路径及适用的子类路径 404、子类精确查询和数据库记录消失、原当前版保留。结果不明不重试。
+- `scripts/validate_modeling_p5_34.py` 只读检查 25 条 Swagger、49 组 MCP 契约、19 组零行 SQL 和 19 组元数据引用列。未设置删除目标，未修改证书或权限。上轮客户端证书验证问题和基类现场加载能力仍需独立核实。
+
 ## P5-33 受限原生 Maintenance 路径（2026-12-14）
 
 对 P5-30 保留的 26 条路径逐条核对。本轮新增 4 条带键事件的受限调用入口，其余 22 条仅提供契约和缺失证据。399 个 MCP 工具覆盖 3,769 / 3,836 条归一化操作（98.25%）。剩余 67 条包括 25 条 DELETE、14 条新增、4 条修改、2 条升版，以及 9 条普通事件、5 条高级事件和 8 条原生 PUT。

@@ -1,0 +1,54 @@
+﻿任务,动作,分组,归一化操作,P5-34映射备注
+P5-35,create,Applications,POST /api/Applications,现场查询返回 2424886，无法可靠查重及定位。
+P5-35,create,Bills,POST /api/Bills,现场查询返回 2424886，无法可靠查重及定位。
+P5-35,create,DataTransports,POST /api/DataTransports,传输和目标系统配置需要独立的凭据与连接验证。
+P5-35,create,MaintenanceReqs,POST /api/MaintenanceReqs,基类详情被拒绝，请使用实际保养要求子类。
+P5-35,create,NamedDataObjectEntitySubEntities,POST /api/NamedDataObjectEntitySubEntities,现场查询返回 2424886，无法可靠查重及定位。
+P5-35,create,ObjectGroups,POST /api/ObjectGroups,现场查询返回 2424886，无法可靠查重及定位。
+P5-35,create,ProcessLists,POST /api/ProcessLists,基类查询返回 2424886，按实际任务清单子类维护。
+P5-35,create,ProcessObjectTemplates,POST /api/ProcessObjectTemplates,目录契约标记 write_enabled=false
+P5-35,create,RevisionedObjectEntitySubEntities,POST /api/RevisionedObjectEntitySubEntities,现场查询返回 2424886，无法可靠查重及定位。
+P5-35,create,SPCControls,POST /api/SPCControls,目录契约标记 write_enabled=false
+P5-35,create,SetSessionFilterTags,POST /api/SetSessionFilterTags,契约将名称及描述标为只读，涉及会话状态。
+P5-35,create,UIProviderComponents,POST /api/UIProviderComponents,现场查询返回 2424886，无法可靠查重及定位。
+P5-35,create,UserCodeWithWMs,POST /api/UserCodeWithWMs,现场查询返回 2424886，无法可靠查重及定位。
+P5-35,create,UserCodes,POST /api/UserCodes,现场查询返回 2424886，无法可靠查重及定位。
+P5-35,revise,MaintenanceReqs,PATCH /api/MaintenanceReqs,基类详情拒绝授权，须先核实具体 DateReqs、RecurringDateReqs 或 ThruputReqs 子类。
+P5-35,revise,ProcessLists,PATCH /api/ProcessLists,通用任务清单无法核实源 ROR 与任务继承，请核对实际 TaskLists 或 MfgOrderTaskLists 子类。
+P5-35,update,DataTransports,PUT /api/DataTransports/{key},传输和目标系统配置需要独立的凭据与连接验证。
+P5-35,update,ProcessLists,PUT /api/ProcessLists/{key},基类查询返回 2424886，按实际任务清单子类维护。
+P5-35,update,SPCControls,PUT /api/SPCControls/{key},目录契约标记 write_enabled=false
+P5-35,update,SetSessionFilterTags,PUT /api/SetSessionFilterTags/{key},契约将名称及描述标为只读，涉及会话状态。
+P5,advanced,ProcessTimerMaint,POST /api/ProcessTimerMaint/{key}/AdvancedPerformEvent,get_catalog_contract entity=ProcessTimers
+P5,advanced,V4_InstanceSecurity,POST /api/V4_InstanceSecurity/{key}/AdvancedPerformEvent,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+P5,advanced,V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/{key}/AdvancedPerformEvent,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+P5,advanced,V4_Security,POST /api/V4_Security/{key}/AdvancedPerformEvent,"get_catalog_contract entity=V4_Security,maintenance=true"
+P5,advanced,V4_ServiceSecurity,POST /api/V4_ServiceSecurity/{key}/AdvancedPerformEvent,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+P5,delete,ExternalPermissions,DELETE /api/ExternalPermissions/{key},外部授权配置缺少权限变更及回读验证。
+P5,delete,FilterTags,DELETE /api/FilterTags/{key},标签可能按文本保存在多个实体中，未核实全部关联。
+P5,delete,MessageCategoryLabels,DELETE /api/MessageCategoryLabels/{key},未核实语言、标签编号及界面引用。
+P5,delete,ModelingESigReqs,DELETE /api/ModelingESigReqs/{key},电子签名要求涉及继承及审批控制，未核实专用维护语义。
+P5,delete,OperatorLogs,DELETE /api/OperatorLogs/{key},操作日志关联业务实例，未核实审计记录维护语义。
+P5,delete,Resources,DELETE /api/Resources/{key},P2 暂缓设备删除
+P5,delete,RevisionedObjectGroups,DELETE /api/RevisionedObjectGroups/{key},通用分组的成员类型、继承和反向引用尚未核实。
+P5,delete,SPCControls,DELETE /api/SPCControls/{key},目录契约标记 write_enabled=false
+P5,delete,SetSessionFilterTags,DELETE /api/SetSessionFilterTags/{key},契约将名称及描述标为只读，涉及会话状态。
+P5,delete,UserLabels,DELETE /api/UserLabels/{key},未核实语言、标签编号及界面引用。
+P5,delete,V4_SystemSecurityGroups,DELETE /api/V4_SystemSecurityGroups/{key},安全组涉及域身份和权限映射，未核实变更效果。
+P5,event,ProcessTimerMaint,POST /api/ProcessTimerMaint/{key}/PerformEvent,get_catalog_contract entity=ProcessTimers
+P5,event,V4_InstanceSecurity,POST /api/V4_InstanceSecurity/PerformEvent,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+P5,event,V4_InstanceSecurity,POST /api/V4_InstanceSecurity/{key}/PerformEvent,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+P5,event,V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/PerformEvent,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+P5,event,V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/{key}/PerformEvent,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+P5,event,V4_Security,POST /api/V4_Security/PerformEvent,"get_catalog_contract entity=V4_Security,maintenance=true"
+P5,event,V4_Security,POST /api/V4_Security/{key}/PerformEvent,"get_catalog_contract entity=V4_Security,maintenance=true"
+P5,event,V4_ServiceSecurity,POST /api/V4_ServiceSecurity/PerformEvent,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+P5,event,V4_ServiceSecurity,POST /api/V4_ServiceSecurity/{key}/PerformEvent,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+P5,native_update,ProcessTimerMaint,PUT /api/ProcessTimerMaint/{key},get_catalog_contract entity=ProcessTimers
+P5,native_update,RolePermissionsMaint,PUT /api/RolePermissionsMaint/{key},get_catalog_contract entity=RolePermissionses
+P5,native_update,SetSessionFilterTagMaint,PUT /api/SetSessionFilterTagMaint/{key},"get_catalog_contract entity=SetSessionFilterTagMaint,maintenance=true"
+P5,native_update,V4_InstanceSecurity,PUT /api/V4_InstanceSecurity/{key},"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+P5,native_update,V4_ObjectTypeSecurity,PUT /api/V4_ObjectTypeSecurity/{key},"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+P5,native_update,V4_Security,PUT /api/V4_Security/{key},"get_catalog_contract entity=V4_Security,maintenance=true"
+P5,native_update,V4_ServiceSecurity,PUT /api/V4_ServiceSecurity/{key},"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+P5,native_update,WIPMsgMaint,PUT /api/WIPMsgMaint/{key},"get_catalog_contract entity=WIPMsgMaint,maintenance=true"

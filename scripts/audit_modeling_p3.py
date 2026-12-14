@@ -210,6 +210,13 @@ class Mapper:
         return '未见映射', '', '未匹配当前规则'
 
     def match(self, g, op, a):
+        if a=='delete' and g in self.catalog.typed_delete.ROUTES:
+            tool='delete_catalog_item'
+            if (op==f'DELETE /api/{g}/{{key}}' and self.accepts(tool,g) and self.accepts('get_catalog_item',g)
+                    and {'typed_base','concrete_entity'} <= self.tools[tool].keys()):
+                prefix='typed_base=true，指定 concrete_entity。' if g in self.catalog.typed_delete.BASES else ''
+                return '参数匹配',tool,prefix+self.catalog.typed_delete.NOTES[g]
+            return self.unresolved(g)
         if self.catalog.typed.choices(g,a):
             name=a+'_catalog_item'
             expected=('PUT /api/'+g+'/{key}' if a=='update' else 'PATCH /api/'+g)

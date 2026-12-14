@@ -39,7 +39,13 @@ RESOURCE_GROUP = {
                        'Setup.ResourceGroupId', 'WorkCenter.ResourceGroupId', 'Spec.ResourceGroupId',
                        'ProcessTimerDtl.ResourceGroupId', 'BillOfProcessOverride.ResourceGroupId')),
 }
+PERSONNEL_AND_TRIAGE = {
+    'Employees': ('Employee', 'Employee', ('EmployeeRole.EmployeeId', 'TriageSpecDetail.OwnerId', 'Event.OwnerId')),
+    'Roles': ('RoleDef', 'Role', ('EmployeeRole.RoleId', 'TriageSpecDetail.RoleId', 'Event.RoleId')),
+    'TriageSpecs': ('TriageSpec', 'TriageSpec', ('CategoryMap.TriageSpecId', 'TriageSpecDetail.TriageSpecId')),
+}
 CATALOG = {
+    **PERSONNEL_AND_TRIAGE,
     'DocumentViewers': ('DocumentViewer', 'DocumentViewer', ('Document.ViewerId',)),
     'PortalMenuDefinitions': ('PortalMenuDefinition', 'PortalMenuDefinition', (
         'Employee.PortalMenuDefinitionId', 'Employee.PortalMobileMenuDefinitionId', 'Employee.PortalV8MenuDefinitionId',

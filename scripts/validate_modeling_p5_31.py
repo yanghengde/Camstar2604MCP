@@ -25,6 +25,8 @@ def reconcile(mapper):
             if (status,tool)!=('参数匹配','delete_catalog_item'):
                 raise ValueError(g)
             note=guarded.contract(g)['support_note']
+        elif g in guarded.typed.ROUTES and tool=='delete_catalog_item':
+            status,tool,note=item['当前映射'],'',item['范围或限制']
         elif tool or status in prior.audit.ENTRY:
             raise ValueError(g)
         rows.append([g,path,status,tool,note,' | '.join(guarded.references(g)) if tool else ''])
@@ -67,7 +69,7 @@ def run():
             raise ValueError('delete policy')
         for g,path,_,tool,_,_ in rows:
             info=json.loads(invoke('get_catalog_contract',dict(entity=g,operation='delete')))
-            if info.get('write_enabled') is not bool(tool) or 'DELETE '+info.get('path','')!=path:
+            if info.get('write_enabled') is not bool(tool or g in guarded.typed.DIRECT) or 'DELETE '+info.get('path','')!=path:
                 raise ValueError(g)
             if tool and (not info['deletion_profile_required'] or info['checked_references']!=list(guarded.references(g))):
                 raise ValueError(g)

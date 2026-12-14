@@ -55,7 +55,7 @@ async def samples():
     async def check(g):
         async with limit:
             return await sample(g)
-    groups = sorted(usage.SCOPE)
+    groups = sorted(usage.SCOPE.keys() - usage.PERSONNEL_AND_TRIAGE.keys())
     return dict(zip(groups, await asyncio.gather(*(check(g) for g in groups))))
 
 

@@ -256,7 +256,7 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'list_catalog_items': '目录覆盖业务流程、活动、业务规则、计划规则、动作与切换规则，也支持作业指导、设备、排程及质量等主数据。职业、优先级代码等目录仅返回身份字段。员工、权限、签名及现场设置列表返回名称和实例 ID。',
         'count_catalog_items': '直接读取目录 $count，按现场权限返回总数。失败时不可用选择值数量代替。',
         'request_catalog_selection_values': '维护服务名如 FactoryMaint 使用 maintenance=true、ObjectToChange 和空表单。基础目录的普通表单使用 ObjectToChange 或契约声明的引用字段，候选范围受表单上下文影响。',
-        'get_catalog_item': 'copy_preview 预览复制字段，change_package_impact 统计变更包及锁记录。view=where_used 反查文档查看器、门户菜单、邮件消息与分发、容器缺陷或返工原因组。职业、优先级代码等目录提供基础字段。SPC 图组、日志类型组、Bonus、Buy、Rollup 和 Sell 原因组可展开成员。用 include_details 展开作业指导、保养检查表、质量模板、查询参数、历史视图、终端界面、法规报告映射和主数据目录明细。培训要求组和查询组可读取 Entries、Groups 和继承后的 ResolvedEntries。',
+        'get_catalog_item': 'copy_preview 预览复制字段，change_package_impact 统计变更包及锁记录。view=where_used 反查员工、角色、分流规范、文档查看器、门户菜单、邮件消息与分发、容器缺陷或返工原因组。职业、优先级代码等目录提供基础字段。SPC 图组、日志类型组、Bonus、Buy、Rollup 和 Sell 原因组可展开成员。用 include_details 展开作业指导、保养检查表、质量模板、查询参数、历史视图、终端界面、法规报告映射和主数据目录明细。培训要求组和查询组可读取 Entries、Groups 和继承后的 ResolvedEntries。',
         'get_catalog_contract': '查看目录实体的现场字段、引用和可展开明细。直接按维护服务名查契约时使用 maintenance=true，核对 selection_enabled 和 write_enabled。职业、优先级代码等目录按 create 或 update 核对 write_enabled 和 writable_fields。支持查询维修工单 JobOrders、维修模型 JobModels、阶段、控制、原因码和现象码的契约。',
         'update_catalog_item': '按实际 ID 和名称维护目录。支持员工角色、员工组与签名角色组成员、权限及签名规则。按原集合核对增量目标，写入后返回 field_checks 和 collection_checks。',
         'create_catalog_item': '复制基础字段用原 copy_from 和仅含新 name 的 fields，提交后检查 copy_verified。按现场 Swagger 创建主数据，覆盖人员、权限、签名定义及现场设置。使用 get_catalog_contract 查看各实体字段。',
