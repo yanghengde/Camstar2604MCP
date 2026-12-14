@@ -17,6 +17,12 @@ def test_read_gap_reconciliation():
         if action not in review.prev.prior.READS:
             continue
         status, name, _ = mapper.match(group, row['归一化操作'], action)
+        if group in c.restricted_reads.GROUPS and action=='selection_values':
+            assert status in review.audit.ENTRY and name == review.TOOL
+            continue
+        if group == 'SPCControls' and action in c.restricted_reads.SPC_TOOLS:
+            assert name == c.restricted_reads.SPC_TOOLS[action]
+            continue
         if group in (c.context_choices.FIELDS | c.maintenance_choices.FIELDS) and action == 'selection_values':
             assert (status, name) == ('原生入口', review.TOOL)
             continue

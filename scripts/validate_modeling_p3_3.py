@@ -228,6 +228,16 @@ def verify_scope(mapper, groups):
     restricted = [r for r in audit.load_rows('modeling-p3-review.csv') if r['判定'] == '受限']
     for r in restricted:
         decision = mapper.match(r['分组'], r['归一化操作'], r['动作'])
+        reads = mapper.catalog.restricted_reads
+        if (r['分组'] in reads.GROUPS and r['动作'] == 'selection_values'
+                and decision[0] in audit.ENTRY and decision[1] == 'request_catalog_selection_values'):
+            continue
+        if (r['分组'] == reads.SPC and r['动作'] in reads.SPC_TOOLS
+                and decision[1] == reads.SPC_TOOLS[r['动作']]):
+            continue
+        if (r['动作'] in ('service_download', 'service_create')
+                and decision[1] == ('download_document_file' if r['动作']=='service_download' else 'create_document_with_file')):
+            continue
         if (r['分组'] == mapper.catalog.base_definition.ENTITY and r['动作'] in mapper.catalog.base_definition.METHODS
                 and decision[:2] == ('参数匹配', r['动作'] + '_catalog_item')):
             continue

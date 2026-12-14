@@ -1,0 +1,15 @@
+﻿实体,归一化操作,动作,映射,MCP 工具,范围,现场证据
+CreateDocuments,POST /api/CreateDocuments/Service/{serviceName},service_create,业务入口,create_document_with_file,仅部署指定 service_name,仅核对 Swagger，未传输文件
+Download,GET /api/Download/Service/{serviceName}/{documentName},service_download,业务入口,download_document_file,仅部署指定 service_name，use_ror=true 并核对预期摘要,仅核对 Swagger，未传输文件
+Download,GET /api/Download/Service/{serviceName}/{documentName}/{revision},service_download,业务入口,download_document_file,仅部署指定 service_name,仅核对 Swagger，未传输文件
+RolePermissionsMaint,POST /api/RolePermissionsMaint/RequestSelectionValues,selection_values,原生入口,request_catalog_selection_values,"entity=RolePermissionsMaint,maintenance=True，按 selection_scope",仅核对契约，未提交候选查询。字段 PermissionType
+RolePermissionses,POST /api/RolePermissionses/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,"entity=RolePermissionses,maintenance=False，按 selection_scope",仅核对契约，未提交候选查询。字段 ObjectToChange
+SPCControls,GET /api/SPCControls,list,业务入口,list_quality_references,native_query=true，仅查询身份或计数,GET 受限，MES 2424886
+SPCControls,GET /api/SPCControls/{key},get,业务入口,get_quality_reference_details,native_query=true，仅查询身份或计数,无可信实例 ID，未实测详情
+SPCControls,GET /api/SPCControls/$count,count,参数匹配,count_catalog_items,native_query=true，仅查询身份或计数,GET 受限，MES 2424886
+SPCControls,POST /api/SPCControls/RequestSelectionValues,selection_values,参数匹配,request_catalog_selection_values,"entity=SPCControls,maintenance=False，按 selection_scope",仅核对契约，未提交候选查询。字段 ObjectToChange
+Upload,POST /api/Upload,upload,业务入口,stage_modeling_file,独立暂存，默认关闭，HTTP 回执不证明归属和持久化,仅核对 Swagger，未传输文件
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/RequestSelectionValues,selection_values,原生入口,request_catalog_selection_values,"entity=V4_InstanceSecurity,maintenance=True，按 selection_scope","仅核对契约，未提交候选查询。字段 MaintenanceLevel, Factory"
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/RequestSelectionValues,selection_values,原生入口,request_catalog_selection_values,"entity=V4_ObjectTypeSecurity,maintenance=True，按 selection_scope","仅核对契约，未提交候选查询。字段 MaintenanceLevel, Factory"
+V4_Security,POST /api/V4_Security/RequestSelectionValues,selection_values,原生入口,request_catalog_selection_values,"entity=V4_Security,maintenance=True，按 selection_scope","仅核对契约，未提交候选查询。字段 MaintenanceLevel, Factory"
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/RequestSelectionValues,selection_values,原生入口,request_catalog_selection_values,"entity=V4_ServiceSecurity,maintenance=True，按 selection_scope","仅核对契约，未提交候选查询。字段 MaintenanceLevel, Factory"

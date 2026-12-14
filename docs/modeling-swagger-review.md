@@ -1,5 +1,18 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-29 剩余查询、选择值及文件接口（2026-12-14）
+
+本次新增 14 条 Swagger 路径映射。3,836 条归一化操作中已有 3,679 条 MCP 映射（95.91%），注册工具 399 个。剩余 157 条包括原生 Maintenance 事件与 PUT 85 条、删除 40 条、新增和修改各 14 条、升版 4 条。详见[逐条映射和现场证据](modeling-p5-29-routes.csv)、[统计](modeling-p5-29-review.json)和[虚拟机核查任务](modeling-p5-29-vm-handoff.md)。
+
+| 范围 | 调用方式 | 实测边界 |
+| --- | --- | --- |
+| SPCControls 的 3 条 GET | 列表和详情用 `list_quality_references`、`get_quality_reference_details`，传 `kind=spc_control`，详情传明确 instance_id。计数用 `count_catalog_items` 传 `entity=SPCControls`。三者均需 `native_query=true` | 列表和计数返回 2424886，工具标记不完整。没有可信实例 ID，未发详情请求。只投影名称与 ID 或计数 |
+| 7 条选择值 | 先调用 `get_catalog_contract`，指定 `operation=selection_values`。再按 selection_scope 调用 `request_catalog_selection_values`。普通 RolePermissionses、SPCControls 传 name 查询 ObjectToChange。四个 V4 安全服务传 maintenance=true 和空表单查询 MaintenanceLevel 或 Factory。RolePermissionsMaint 传 maintenance=true、objectToChange 的 name 与 instanceId 及整数 permissionType，先核实身份再查 PermissionType | 已核对 Swagger 并模拟候选响应。现场可选字段和返回结构待确认，身份预查被拒即停止 |
+| 3 条指定服务的文件路径 | 部署端设置单个 `CAMSTAR_DOCUMENT_SERVICE` 后，`create_document_with_file`、`verify_document_upload` 和 `download_document_file` 传匹配的 service_name。下载指定 revision，或用 use_ror=true 与可信 expected_sha256 走名称路径 | 仅模拟传输。创建后按版本 1 在相同服务回读并核对摘要。未配置时不启用指定服务路径 |
+| 1 条独立暂存 | 新工具 `stage_modeling_file` 使用 filename 和 content_base64。默认隐藏、要求确认，部署开关 `CAMSTAR_ALLOW_FILE_STAGING` 默认关闭 | 仅模拟传输。即使 HTTP 200，也保留 unknown 和日志，不能据此认定存储或清理成功。创建与暂存共享重名保护，禁止换路径重试 |
+
+复核脚本 `scripts/validate_modeling_p5_29.py` 仅向 MES 发送 GET。本轮没有真实上传、下载、候选 POST 或权限变更。
+
 ## P5-28 独立采集定义与基类升版分派（2026-12-14）
 
 在 35 条新增、修改和升版缺口中，DataCollectionDefs 的 POST、PUT、PATCH 各增加 1 条直接映射。按 3,836 条归一化操作计，覆盖 3,665 条（95.54%），剩余 171 条，工具总数仍为 398。另有 32 条原始写入路径受限。子类替代路径不计为原始路径覆盖。[逐条清单](modeling-p5-28-writes.csv)列出了各路径的直接入口、限制和可选子类。

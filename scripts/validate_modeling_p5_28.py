@@ -33,7 +33,10 @@ def reconcile(mapper):
         rows.append([g, path, action, status, tool, note, len(children), ' | '.join(children)])
     if len(rows) != 35:
         raise ValueError('基线变化')
-    return rows, {k:counts[k] for k in ('total','covered','remaining')}
+    # Report this phase against the frozen P5-27 baseline, excluding later query additions.
+    previous = json.loads((prior.audit.DOCS/'modeling-p5-27-review.json').read_text(encoding='utf8'))
+    added = sum(row[3] in prior.audit.ENTRY for row in rows)
+    return rows, dict(total=counts['total'], covered=previous['covered']+added, remaining=previous['remaining']-added)
 
 
 async def metadata(rows):

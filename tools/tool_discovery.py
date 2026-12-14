@@ -229,6 +229,7 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'resolve_component_issue_outcome': '人工最终事务证据核实，非自动验证；原计划不能重用。',
         'check_mfgorder_readiness': '只读有界配置汇总；可选include_tasks/include_documents。文档必需性仅来自明确documents_required，元数据/待办不证明允许开工。',
         'download_document_file': '指定版本或 use_ror=true，通过固定版本下载端点验证当前账号访问，10MiB/60秒；不访问Identifier，不执行文件或证明其他账号权限。',
+        'stage_modeling_file': '仅独立 Upload 暂存，部署须开启且需明确确认。HTTP 200 不证明持久化。',
         'verify_document_upload': 'preflight 只读核实上传与下载契约、同名文档及本地日志。verify 按原文件名检查版本1与下载哈希，不能证明请求归属。',
         'create_document_with_file': '外部MCP可调用的 CreateDocuments 上传。单文件最多10MiB，单次提交，按版本1文档及下载哈希核实。现场写入验收仍待通过。',
         'resolve_collection_submission_outcome': '仅人工最终事务/审计证据核实，非自动验证；原采集计划不可重用。',

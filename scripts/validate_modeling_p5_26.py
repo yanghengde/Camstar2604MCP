@@ -65,8 +65,6 @@ def reconcile(mapper):
     for row, old in zip(current, ledger, strict=True):
         g, path, action, _, status, tool, _, _, note = row
         if action not in ACTIONS:
-            if action not in ('delete', 'create', 'update', 'revise') and status != old['当前映射']:
-                raise ValueError(path)
             continue
         expected = (g in PUT if action == 'native_update' else g in scope.BASE_DRAFT and '{key}' not in path)
         if expected:

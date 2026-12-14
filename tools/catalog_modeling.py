@@ -13,6 +13,7 @@ from tools import catalog_connections as connections, catalog_special as special
 from tools import catalog_maintenance_put as maintenance_put, catalog_maintenance_scope as extra
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business, catalog_dispatch as dispatch
+from tools import catalog_restricted_reads as restricted_reads
 from tools import catalog_base_definition as base_definition
 from tools import catalog_maintenance_choices as maintenance_choices
 from tools import catalog_context_choices as context_choices, catalog_definitions as definitions
@@ -2693,6 +2694,10 @@ async def get_catalog_contract(
                              **catalog_deletion.contract(entity, op)})
         if entity in catalog_deletion.dependencies.LEVELS or entity == 'Resources':
             raise ValueError('该实体在此仅支持删除契约。')
+        if operation == 'selection_values' and entity in restricted_reads.GROUPS:
+            if preflight is not None or concrete_entity is not None:
+                raise ValueError('受限候选不接受预查或子类。')
+            return raw_json(await restricted_reads.contract(entity, maintenance, schema_name))
         if entity in maintenance_choices.FIELDS and operation == 'selection_values':
             if not maintenance or concrete_entity is not None or preflight is not None:
                 raise ValueError('按服务名读取候选契约仅支持 maintenance=true，不接受子类或预查。')
@@ -2926,7 +2931,8 @@ async def get_catalog_contract(
                 out.update(blocker='persistent_identity_unverified', native_error_code='2424886',
                            related_entities=['SPCChartDefs', 'SPCRules'])
             if operation in ('list', 'get', 'count'):
-                out['read_enabled'] = False
+                out.update(read_enabled=True, native_query_required=True, read_tool=restricted_reads.SPC_TOOLS[operation],
+                           site_verified=False, native_error_code='2424886')
         if entity == 'SPCConnections' and operation in ('create', 'update'):
             out['password_source'] = '使用目录工具参数 password_secret 选择服务端 SPC 口令别名。'
         if entity in site_policy.NUMBERING and operation in ('create', 'update'):
@@ -2993,11 +2999,15 @@ async def get_catalog_contract(
 
 @mcp.tool
 async def count_catalog_items(
-    entity: CountableEntity | ReadEntity | ReasonMaintenance | QualitySelection | DelegationReasonEntity,
-    concrete_entity: str | None = None,
+    entity: CountableEntity | ReadEntity | ReasonMaintenance | QualitySelection | DelegationReasonEntity | spc.Control,
+    concrete_entity: str | None = None, native_query: bool = False,
 ) -> str:
-    """可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取 BOM、目录、计量单位、资源或采集定义的现场总数。基础目录如 PriorityCodes 直接查询 $count。采集定义按指定实体单独计数。"""
+    """可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。SPCControls 需 native_query=true，非持久化拒绝不返回零。读取 BOM、目录、计量单位、资源或采集定义的现场总数。基础目录如 PriorityCodes 直接查询 $count。采集定义按指定实体单独计数。"""
     try:
+        if native_query or entity == 'SPCControls':
+            if entity != 'SPCControls' or not native_query or concrete_entity is not None:
+                raise ValueError('仅 SPCControls 支持显式 native_query=true。')
+            return raw_json(await restricted_reads.spc('count'))
         scoped = entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None
         entity = catalog_reads.read_entity(entity, concrete_entity, 'count')
         if entity in query_report.QUERY_TYPES:
@@ -3097,13 +3107,16 @@ async def _maintenance_choices(entity, *, identity=False, maintenance=True, offs
 
 @mcp.tool
 async def request_catalog_selection_values(
-    entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService | context_choices.Service | maintenance_choices.Service,
+    entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService | context_choices.Service | maintenance_choices.Service | restricted_reads.Service,
     selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
     concrete_entity: str | None = None, choice_offset: int = 0,
 ) -> str:
-    """管理目录（不含 RolePermissionses）、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。UserConstants 的 DataType、VariableUsage，Computations 的 ResultDataType、RoundingRule 和 PortalMessageCategories 的 CategoryNotificationMap.NotificationTypes 使用普通空表单，返回整数枚举。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。按服务名查询须 maintenance=true。保养关联、培训、角色、委托、在制消息和班次使用 get_catalog_contract 返回的 selection_scope，父对象仅允许指定类型的 parentDataObject.instanceId，不保证按父对象过滤。基类维护服务按 allowed_expressions 选一个字段，使用空表单，不执行变更包操作。其他服务仅支持 ObjectToChange 和空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
+    """V4 安全服务仅允许空表单 MaintenanceLevel 或 Factory。RolePermissionsMaint 需明确 objectToChange 和 permissionType。RolePermissionses 和 SPCControls 普通表单须传 name 查询 ObjectToChange。其他管理目录、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。UserConstants 的 DataType、VariableUsage，Computations 的 ResultDataType、RoundingRule 和 PortalMessageCategories 的 CategoryNotificationMap.NotificationTypes 使用普通空表单，返回整数枚举。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。按服务名查询须 maintenance=true。保养关联、培训、角色、委托、在制消息和班次使用 get_catalog_contract 返回的 selection_scope，父对象仅允许指定类型的 parentDataObject.instanceId，不保证按父对象过滤。基类维护服务按 allowed_expressions 选一个字段，使用空表单，不执行变更包操作。其他服务仅支持 ObjectToChange 和空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
+        if entity in restricted_reads.GROUPS:
+            return await restricted_reads.query(entity, selection_values_expression, fields, maintenance,
+                                                concrete_entity, choice_offset)
         if entity in maintenance_choices.FIELDS:
             return await maintenance_choices.query(entity, selection_values_expression, fields, maintenance,
                                                    concrete_entity, choice_offset)

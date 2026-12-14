@@ -200,6 +200,7 @@ TOOL_POLICIES = {
     "resolve_component_issue_outcome": ToolPolicy("material", "update", True, True),
     "download_document_file": ToolPolicy("spec"),
     "create_document_with_file": ToolPolicy("spec", "create", default_visible=False, always_confirm=True),
+    "stage_modeling_file": ToolPolicy("spec", "create", default_visible=False, always_confirm=True),
     "verify_document_upload": ToolPolicy("spec"),
     "recover_collection_submission_attempt": ToolPolicy("collection", "update", True, True),
     "resolve_collection_submission_outcome": ToolPolicy("collection", "update", True, True),

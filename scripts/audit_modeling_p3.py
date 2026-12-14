@@ -210,6 +210,33 @@ class Mapper:
         return '未见映射', '', '未匹配当前规则'
 
     def match(self, g, op, a):
+        reads = self.catalog.restricted_reads
+        if a == 'selection_values' and g in reads.GROUPS:
+            tool = 'request_catalog_selection_values'
+            if self.accepts(tool, g) and op == f'POST /api/{g}/RequestSelectionValues':
+                native = g not in reads.ORDINARY
+                return ('原生入口' if native else '参数匹配'), tool, f'entity={g},maintenance={native}，按 selection_scope'
+            return self.unresolved(g)
+        if g == reads.SPC and a in reads.SPC_TOOLS:
+            tool = reads.SPC_TOOLS[a]
+            if ('native_query' in self.tools.get(tool, {}) and
+                    (self.accepts(tool, g) if a == 'count' else self.accepts(tool, 'spc_control', 'kind'))):
+                return ('参数匹配' if a == 'count' else '业务入口'), tool, 'native_query=true，仅查询身份或计数'
+            return self.unresolved(g)
+        if a in ('service_create', 'service_download','upload'):
+            tool = {'service_create':'create_document_with_file','service_download':'download_document_file',
+                    'upload':'stage_modeling_file'}[a]
+            props = self.tools.get(tool, {})
+            if a == 'upload' and {'filename','content_base64'} <= props.keys():
+                return '业务入口', tool, '独立暂存，默认关闭，HTTP 回执不证明归属和持久化'
+            if a != 'upload' and 'service_name' in props:
+                note = '仅部署指定 service_name'
+                if a == 'service_download' and not op.endswith('/{revision}'):
+                    if not {'expected_sha256','use_ror'} <= props.keys():
+                        return self.unresolved(g)
+                    note += '，use_ror=true 并核对预期摘要'
+                return '业务入口', tool, note
+            return self.unresolved(g)
         direct = self.catalog.base_definition
         if g == direct.ENTITY and a in direct.METHODS:
             tool = a + '_catalog_item'
@@ -262,10 +289,6 @@ class Mapper:
             return '受限', '', '原因及组不开放升版'
         if g in ('SPCControls', 'ProcessObjectTemplates') and a in ('create', 'update', 'delete', 'revise'):
             return '受限', '', '目录契约标记 write_enabled=false'
-        if g == 'SPCControls' and a in ('get', 'list'):
-            return '受限', '', '质量参考查询返回 supported=false'
-        if (g, a) == ('Upload', 'upload') and self.accepts('verify_document_upload', 'preflight', 'view'):
-            return '仅契约', '', 'verify_document_upload view=preflight，独立暂存文件的归属与核实方式未明确'
         if (g, a) == ('CreateDocuments', 'create'):
             return '业务入口', 'create_document_with_file', '文档上传'
         if g in self.catalog.PROJECTED and a in ('create', 'update'):
@@ -277,14 +300,10 @@ class Mapper:
             note = (deletion.LIMITS if a == 'delete' else deletion.REVISION_LIMITS).get(g)
             if note:
                 return '受限', '', note
-        if g == 'SPCControls' and a == 'count':
-            return '受限', '', '现场计数返回 2424886，缺少持久化名称字段'
         if g in self.catalog.QUALITY_SELECTIONS and a == 'delete':
             return '受限', '', '抽检定义关联检验批和执行历史，专用变更流程未开放删除'
         if a == 'download_by_name' and 'use_ror' in self.tools.get('download_document_file', {}):
             return '业务入口', 'download_document_file', 'use_ror=true，解析为固定版本下载，不调用无版本路径'
-        if a in ('service_create', 'service_download'):
-            return '受限', '', '未核实 serviceName 范围、服务授权和文件归属'
         if a == 'download':
             return '业务入口', 'download_document_file', '文件下载'
         if a == 'list' and g in self.reasons and self.accepts('list_production_reasons', self.reasons[g], 'kind'):
