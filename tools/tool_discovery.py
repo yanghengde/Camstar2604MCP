@@ -275,6 +275,8 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'revise_catalog_item': '写后用 revision_verified 核实版本身份与 ROR。支持作业指导、任务清单、路线、生产过程、检查表模板及流程模型模板升版或切换当前版本。编辑现有版本的明细用 update_catalog_item。',
         'delete_catalog_item': '按 ID、预期名称及适用版本删除明确的目录实例。生产原因及空组、抽检等级、SPC 和界面配置等目录可用 get_catalog_item(view=deletion_impact) 预查，执行时重新检查并核对原 ID 与名称。',
         'prepare_resource_maintenance_completion': '仅限已激活且无检查表、采集、文档或特定签名要求的保养。共用资源事务执行和原生核实。现场写入待验收。',
+        'get_resource_part_request': '回读单行备件申请状态及数量。',
+        'prepare_resource_part_request': '准备设备备件申请、确认、首次分配数量、修改申请总数、取消及取消确认。',
         'prepare_resource_repair': '准备设备维修开单、派工、接单、计时、完工、阶段推进 progress 或取消 cancel。推进指定目标阶段和序号，取消写明原因。使用原生维修主历史、任务及人员明细核实。现场写入待验收。',
         'delete_uom': '按单位ID和原名称复核冻结、锁定状态，删除后按原ID回查。MES校验引用，跨资料影响检查和现场删除验收待补。',
         'prepare_production_labor_submission': '绑定已有人工记录及原工序，专用CollectData七点定义保存实际分钟；明确分钟UOM，不猜TaskTime，不自动改生产配置。',

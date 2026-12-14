@@ -76,7 +76,7 @@ GROUP_TERMS = {
                  + r"|" + PRODUCTION_REASON_TERMS + r"|" + EQUIPMENT_STATUS_TERMS
                  + r"|" + MAINTENANCE_ASSIGNMENT_TERMS + r"|" + TRAINING_STATUS_TERMS
                  + r"|" + RECORD_CONTRACT_TERMS + r"|" + QUERY_REPORT_TERMS + r"|" + FACILITY_CATALOG_TERMS),
-    "resource": r"resource|设备|资源|机台|维修|报修|保养|job(?:create|assign|acknowledge|clockon|clockoff|complete|progress|cancel)|工厂|企业|工作中心|组织|物理位置|制造日历|班次|培训记录|area|区域|车间|工厂层级|factory.?hierarchy|cell|工作单元|trainingrecords?|factories|factory|enterprise|workcenters?|organizations?|physicallocations?|mfgcalendars?|shifts?",
+    "resource": r"resource|备件|零件申请|partrequest|设备|资源|机台|维修|报修|保养|job(?:create|assign|acknowledge|clockon|clockoff|complete|progress|cancel)|工厂|企业|工作中心|组织|物理位置|制造日历|班次|培训记录|area|区域|车间|工厂层级|factory.?hierarchy|cell|工作单元|trainingrecords?|factories|factory|enterprise|workcenters?|organizations?|physicallocations?|mfgcalendars?|shifts?",
     "workflow": r"workflow|工艺|路线|step|步骤|路径|分支|返工",
     "spec": r"spec|\bsp[-_][a-z0-9]|allowreprocess|allowoverrides|allowreworkto|规格|工艺|工序|作业指导书|文档|文件下载|文件上传|上传文件|上传预查|作业文件|document|upload|sop",
     "operation": r"operation|工序|工作中心",
@@ -197,6 +197,7 @@ ROUTING_SECTIONS = [
     (('material',), "销售订单、客户、供应商、订单类型、所有者、发运目的地与组和打印配置使用现有目录工具。标签定义可用 revise_catalog_item 升版；维护模板路径或打印队列配置不调用现场发运、打印或补打事务。"),
     (('material',), "培训要求组和现场基础配置分别用 TrainingReqGroups、ShopFloorSettingses、StartReasons 和 ReleaseReasons。培训成员可明确引用固定版本或当前版本，现场默认路线按同一版本语义解析。释放原因列表继续用 list_production_reasons(kind=release)。实际开工、释放和培训记录仍使用原业务工具。"),
     (('material',), "维修工单资料、维修模型、阶段、控制、原因码和现象码用目录工具选择 JobOrders、JobModels、JobStages、JobControls、JobCauseCodes、JobSymptomCodes。JobModels 可读取阶段、检查表及转换，JobOrders 可读取设备与技术员。现场派工、确认、计时和完工需要独立 Job 事务。"),
+    (('resource',), '设备零件申请、维修备件先用 get_resource_part_request 查原单。新申请或变更用 prepare_resource_part_request，明确类型、编号规则或原单身份，分配数量不等于领用或维修派工。确认后 execute_resource_change，再 reconcile_resource_change。'),
     (('resource',), "现场维修用 prepare_resource_repair，按明确动作分别准备开单、派工、接单、计时开始、计时停止、阶段推进、取消或完工。progress 要求明确模型允许的 to_stage_name 和 to_stage_sequence，不能将百分比换算为阶段；cancel 需要明确取消指令及 comments 原因。均须先停止计时。每一步分别确认、提交及核实。维修完工不自动恢复设备可用性或完成保养。已完成的无附加要求保养用 prepare_resource_maintenance_completion。"),
     (('spec',), "Spec 使用反查用 get_spec_usage，区分固定版本与跟随 ROR。指定事务的静态配置用 get_spec_transaction_requirements，未知事务编号或动态要求保持未知。版本比较用 compare_modeling_versions(kind=Specs)。升版或切换 ROR 先 prepare_spec_revision，看到使用范围和精确请求后确认 execute_spec_revision，再 reconcile_spec_revision。创建新版本与切换 ROR 是独立计划；结果未知只核实，不重放，人工结案须有最终 MES 审计证据。"),
     ((), "用户询问能力、支持的功能或工具参数时，先调用 get_capabilities，据实际目录回答；按 group 查询领域，按 tool_name 查询参数。不得把 registered 说成现场已验收，不得推荐 disabled 工具。"),

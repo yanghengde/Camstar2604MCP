@@ -337,6 +337,9 @@ def verify_collection_echo(body, data, extra):
 
 
 async def build(args):
+    if args['kind'] == 'part_request':
+        from tools.part_requests import snapshot
+        return await snapshot(args)
     if args['kind'] == 'repair_job':
         from tools.repair_jobs import snapshot
         return await snapshot(args)
@@ -420,6 +423,36 @@ async def prepare_resource_maintenance_completion(
 ) -> str:
     """为已经实际完成的简单保养准备 CompleteMaintenance 计划。核对设备、激活的明确版本及空检查表。共用 execute_resource_change。"""
     return await prepare(dict(kind='maintenance_completion', _native_preflight=True, **locals()))
+
+
+@mcp.tool
+async def get_resource_part_request(resource_name: str, resource_instance_id: str, request_order_id: str) -> str:
+    """按明确设备名、设备ID及备件申请单ID回读单行物料申请的状态、物料ID、申请和分配数。不代表可执行。"""
+    from tools.part_requests import read_order
+    try:
+        rid = identifier(resource_instance_id)
+        device = await read_resource(name(resource_name), rid)
+        if device['InstanceID'] != rid or device['Name'] != name(resource_name):
+            raise ValueError('设备身份不一致。')
+        return encode(dict(complete=True, resource_id=rid, **await read_order(rid,request_order_id)))
+    except (ValueError, TypeError, KeyError, AttributeError, asyncio.TimeoutError) as exc:
+        return encode(dict(complete=False,error=str(exc)))
+
+
+@mcp.tool
+async def prepare_resource_part_request(
+    action: Literal['create','acknowledge','assign','update','cancel','cancel_acknowledge'],
+    resource_name: str, resource_instance_id: str, request_order_name: str | None = None,
+    request_order_id: str | None = None, material_name: str | None = None, material_revision: str | None = None,
+    quantity: Annotated[int, Field(strict=True, ge=1, le=2147483647)] | None = None,
+    request_type: Annotated[int, Field(strict=True, ge=0, le=2147483647)] | None = None,
+    numbering_rule_name: str | None = None, comments: str = '',
+) -> str:
+    """准备独立设备单行备件申请。create 指定现场申请类型码和编号规则，其余动作指定原申请名及ID。
+    create、update 指定物料产品名、固定版本、申请总数，assign 指定同一物料版本和首次分配数。
+    acknowledge 为申请确认，cancel 须在 comments 填原因，cancel_acknowledge 为取消确认。
+    不发邮件、不领用、不自动完结。确认后 execute_resource_change，随后 reconcile_resource_change。"""
+    return await prepare(dict(kind='part_request', **locals()))
 
 
 @mcp.tool
@@ -547,6 +580,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 
 
 async def verify(snap,outcome):
+    if snap['kind'] == 'part_request':
+        from tools.part_requests import receipt
+        return await receipt(snap)
     if snap['kind'] == 'repair_job':
         from tools.repair_jobs import receipt
         return await receipt(snap)

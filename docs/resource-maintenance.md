@@ -107,3 +107,7 @@ ProductionStatus累计计数在本环境未同步保存单位ID或LastThruputDat
 客户端执行前重读属于变更检查，不能替代MES对其他外部客户端并发修改的事务控制。维护类/自动状态模型或业务规则仍由MES负责最终验证。
 
 部署时需重启当前8030服务并刷新WorkBuddy MCP清单；本次未终止用户在VS Code启动的进程。
+
+## 维修备件申请
+
+[零件申请与维修备件管理](shopfloor-p6-14.md)使用 get_resource_part_request 回读单行申请，prepare_resource_part_request 准备新建、确认、首次分配数量、修改申请总数、取消和取消确认。与维修工单共用设备占用和单次执行机制。当前仅支持独立申请，未接入领用与完结。

@@ -1,0 +1,1312 @@
+{
+  "PartRequest": {
+    "PartRequest": {
+      "type": "object",
+      "required": [
+        "requestType",
+        "resource"
+      ],
+      "properties": {
+        "additionalESigReqs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "nullable": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "emailGroup": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "eSigRequirement": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "processESignatures": {
+          "type": "boolean",
+          "nullable": true,
+          "readOnly": true
+        },
+        "dataCollectionDef": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "autoComplete": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "job": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "jobOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrderParts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartRequestOrderPart"
+          },
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestStatus": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestStatusExpected": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "numbering_Rule": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestType": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "requireAcknowledgeEmail": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartTxnServiceDetail"
+          },
+          "nullable": true
+        }
+      }
+    },
+    "PartTxnServiceDetail": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "instanceID": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "historyDetail": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "smartBarcode": {
+          "type": "string",
+          "nullable": true
+        },
+        "assignPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "maintenanceReq": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "part": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partToReplace": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partToReplaceName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partToReplaceQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "physicalLocation": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "physicalPosition": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requiredPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true,
+          "readOnly": true
+        },
+        "scrapQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      }
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      }
+    }
+  },
+  "PartRequestAcknowledge": {
+    "PartRequestAcknowledge": {
+      "type": "object",
+      "required": [
+        "requestOrder",
+        "resource"
+      ],
+      "properties": {
+        "additionalESigReqs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "nullable": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "emailGroup": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "eSigRequirement": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "processESignatures": {
+          "type": "boolean",
+          "nullable": true,
+          "readOnly": true
+        },
+        "dataCollectionDef": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "autoComplete": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "job": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "jobOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrderParts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartRequestOrderPart"
+          },
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestStatus": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requireAcknowledgeEmail": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestStatusExpected": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartTxnServiceDetail"
+          },
+          "nullable": true
+        }
+      }
+    },
+    "PartTxnServiceDetail": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "instanceID": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "historyDetail": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "smartBarcode": {
+          "type": "string",
+          "nullable": true
+        },
+        "assignPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "maintenanceReq": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "part": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partToReplace": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partToReplaceName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partToReplaceQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "physicalLocation": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "physicalPosition": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requiredPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true,
+          "readOnly": true
+        },
+        "scrapQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      }
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      }
+    }
+  },
+  "PartRequestAssign": {
+    "PartRequestAssign": {
+      "type": "object",
+      "required": [
+        "requestOrder",
+        "resource"
+      ],
+      "properties": {
+        "additionalESigReqs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "nullable": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "emailGroup": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "eSigRequirement": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "processESignatures": {
+          "type": "boolean",
+          "nullable": true,
+          "readOnly": true
+        },
+        "dataCollectionDef": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "autoComplete": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "job": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "jobOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrderParts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartRequestOrderPart"
+          },
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestStatus": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requireAcknowledgeEmail": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestStatusExpected": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartTxnServiceDetail"
+          },
+          "nullable": true
+        }
+      }
+    },
+    "PartTxnServiceDetail": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "instanceID": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "historyDetail": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "smartBarcode": {
+          "type": "string",
+          "nullable": true
+        },
+        "assignPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "maintenanceReq": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "part": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partToReplace": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partToReplaceName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partToReplaceQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "physicalLocation": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "physicalPosition": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requiredPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true,
+          "readOnly": true
+        },
+        "scrapQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      }
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      }
+    }
+  },
+  "PartRequestCancel": {
+    "PartRequestCancel": {
+      "type": "object",
+      "required": [
+        "requestOrder",
+        "resource"
+      ],
+      "properties": {
+        "additionalESigReqs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "nullable": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "emailGroup": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "eSigRequirement": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "processESignatures": {
+          "type": "boolean",
+          "nullable": true,
+          "readOnly": true
+        },
+        "dataCollectionDef": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "autoComplete": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "job": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "jobOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrderParts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartRequestOrderPart"
+          },
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestStatus": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requireAcknowledgeEmail": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestStatusExpected": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartTxnServiceDetail"
+          },
+          "nullable": true
+        }
+      }
+    },
+    "PartTxnServiceDetail": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "instanceID": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "historyDetail": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "smartBarcode": {
+          "type": "string",
+          "nullable": true
+        },
+        "assignPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "maintenanceReq": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "part": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partToReplace": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partToReplaceName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partToReplaceQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "physicalLocation": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "physicalPosition": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requiredPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true,
+          "readOnly": true
+        },
+        "scrapQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      }
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      }
+    }
+  },
+  "PartRequestCancelAcknowledge": {
+    "PartRequestCancelAcknowledge": {
+      "type": "object",
+      "required": [
+        "requestOrder",
+        "resource"
+      ],
+      "properties": {
+        "additionalESigReqs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "nullable": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "emailGroup": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "eSigRequirement": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "processESignatures": {
+          "type": "boolean",
+          "nullable": true,
+          "readOnly": true
+        },
+        "dataCollectionDef": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "autoComplete": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "job": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "jobOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrderParts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartRequestOrderPart"
+          },
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestStatus": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requireAcknowledgeEmail": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestStatusExpected": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartTxnServiceDetail"
+          },
+          "nullable": true
+        }
+      }
+    },
+    "PartTxnServiceDetail": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "instanceID": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "historyDetail": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "smartBarcode": {
+          "type": "string",
+          "nullable": true
+        },
+        "assignPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "maintenanceReq": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "part": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partToReplace": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partToReplaceName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partToReplaceQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "physicalLocation": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "physicalPosition": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requiredPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true,
+          "readOnly": true
+        },
+        "scrapQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      }
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      }
+    }
+  },
+  "PartRequestUpdate": {
+    "PartRequestUpdate": {
+      "type": "object",
+      "required": [
+        "requestOrder",
+        "resource"
+      ],
+      "properties": {
+        "additionalESigReqs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "nullable": true
+        },
+        "comments": {
+          "type": "string",
+          "nullable": true
+        },
+        "emailGroup": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "eSigRequirement": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "processESignatures": {
+          "type": "boolean",
+          "nullable": true,
+          "readOnly": true
+        },
+        "dataCollectionDef": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "autoComplete": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "job": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "jobOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrder": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestOrderParts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartRequestOrderPart"
+          },
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestStatus": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "requestType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requireAcknowledgeEmail": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "resource": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestStatusExpected": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/PartTxnServiceDetail"
+          },
+          "nullable": true
+        }
+      }
+    },
+    "PartTxnServiceDetail": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "instanceID": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "historyDetail": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "smartBarcode": {
+          "type": "string",
+          "nullable": true
+        },
+        "assignPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "maintenanceReq": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "materialPart": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "part": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partToReplace": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "partToReplaceName": {
+          "type": "string",
+          "nullable": true
+        },
+        "partToReplaceQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "partType": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "physicalLocation": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "physicalPosition": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "requestPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        },
+        "requiredPartQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true,
+          "readOnly": true
+        },
+        "scrapQty": {
+          "type": "integer",
+          "format": "int32",
+          "nullable": true
+        }
+      }
+    },
+    "NamedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "RevisionedObjectRef": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "revision": {
+          "type": "string",
+          "nullable": true
+        },
+        "useROR": {
+          "type": "boolean",
+          "nullable": true
+        }
+      }
+    }
+  }
+}

@@ -113,14 +113,8 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 设备与维修,MaintClassActivation,POST /api/MaintClassActivation,MaintClassActivation,/swagger/MaintClassActivation/swagger.json
 设备与维修,MaintenanceReqTxn,POST /api/MaintenanceReqTxn,MaintenanceReqTxn,/swagger/MaintenanceReqTxn/swagger.json
 设备与维修,PartCreate,POST /api/PartCreate,PartCreate,/swagger/PartCreate/swagger.json
-设备与维修,PartRequest,POST /api/PartRequest,PartRequest,/swagger/PartRequest/swagger.json
-设备与维修,PartRequestAcknowledge,POST /api/PartRequestAcknowledge,PartRequestAcknowledge,/swagger/PartRequestAcknowledge/swagger.json
-设备与维修,PartRequestAssign,POST /api/PartRequestAssign,PartRequestAssign,/swagger/PartRequestAssign/swagger.json
-设备与维修,PartRequestCancel,POST /api/PartRequestCancel,PartRequestCancel,/swagger/PartRequestCancel/swagger.json
-设备与维修,PartRequestCancelAcknowledge,POST /api/PartRequestCancelAcknowledge,PartRequestCancelAcknowledge,/swagger/PartRequestCancelAcknowledge/swagger.json
 设备与维修,PartRequestComplete,POST /api/PartRequestComplete,PartRequestComplete,/swagger/PartRequestComplete/swagger.json
 设备与维修,PartRequestIssue,POST /api/PartRequestIssue,PartRequestIssue,/swagger/PartRequestIssue/swagger.json
-设备与维修,PartRequestUpdate,POST /api/PartRequestUpdate,PartRequestUpdate,/swagger/PartRequestUpdate/swagger.json
 设备与维修,PartScrap,POST /api/PartScrap,PartScrap,/swagger/PartScrap/swagger.json
 设备与维修,PartSetup,POST /api/PartSetup,PartSetup,/swagger/PartSetup/swagger.json
 设备与维修,PartTxn,POST /api/PartTxn,PartTxn,/swagger/PartTxn/swagger.json

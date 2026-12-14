@@ -100,6 +100,8 @@ QUALITY = {
 RESOURCE = {'ResourceSetup':'setup', 'ResourceSetupTransition':'setup', 'ResourceActivation':'activation',
             'CompleteMaintenance':'maintenance_completion', 'ResourceThruput':'throughput',
             'CollectResourceData':'collection'}
+PARTS = {'PartRequest':'create', 'PartRequestAcknowledge':'acknowledge', 'PartRequestAssign':'assign',
+         'PartRequestUpdate':'update', 'PartRequestCancel':'cancel','PartRequestCancelAcknowledge':'cancel_acknowledge'}
 JOBS = {'JobProgress':'progress', 'JobCancel':'cancel', 'JobCreate':'create', 'JobAssign':'assign', 'JobAcknowledge':'acknowledge',
         'JobClockOn':'clock_on', 'JobClockOff':'clock_off', 'JobComplete':'complete'}
 AUX = {'Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_attribute',
@@ -119,6 +121,7 @@ PRIMARY = {
     'Defect':'prepare_production_reject execute_production_reject',
     'BatchStart':'prepare_batch_start execute_production_station_transition',
     **DIRECT,
+    **{g:'prepare_resource_part_request execute_resource_change' for g in PARTS},
     **{g:'prepare_resource_repair execute_resource_change' for g in JOBS},
     **{g:f'prepare_{suffix} execute_quality_transaction' for g,suffix in QUALITY.items()},
     **{g:f'prepare_resource_{suffix} execute_resource_change' for g,suffix in RESOURCE.items()},
@@ -131,6 +134,7 @@ PRIMARY = {
 NOTES = {
     'Transfer':'action=transfer','TransferRework':'action=transfer_rework','InventoryTransfer':'action=inventory_transfer',
     **{g:'action='+a for g,a in JOBS.items()},
+    **{g:'action='+a for g,a in PARTS.items()},
     **{g:'action='+a for g,a in AUX.items()},
     'ComponentDistribute':'prepare_plan=true', 'ComponentRemove':'action=remove', 'ComponentReplace':'action=replace',
     'Close':'action=close', 'MoveNonStd':'action=nonstandard_move', 'ResourceSetup':'transition=false',

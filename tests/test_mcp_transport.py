@@ -91,6 +91,8 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         assert 'get_quality_transaction_candidates' in listed_tools
         assert 'prepare_quality_lifecycle_action' in listed_tools
         assert 'rework' in listed_tools
+        assert 'get_resource_part_request' in listed_tools
+        assert 'prepare_resource_part_request' in listed_tools
         repair = listed_tools['prepare_resource_repair']['properties']
         assert {'progress', 'cancel'} <= set(repair['action']['enum'])
         assert {'to_stage_name', 'to_stage_sequence'} <= repair.keys()
