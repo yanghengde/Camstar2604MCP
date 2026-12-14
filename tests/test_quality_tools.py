@@ -85,8 +85,8 @@ def test_closure_options_fixed_read_only_endpoint_and_raw_codes(monkeypatch):
 
 def test_archived_live_closure_options_are_parsed_without_inventing_enum(monkeypatch):
     from pathlib import Path
-    archive=json.loads(Path('docs/quality-fixtures/phase2-contracts.json').read_text(encoding='utf-8'))
-    reply=archive['close_resolution_options']
+    # Extracted verbatim from ff8c57a^:docs/quality-fixtures/phase2-contracts.json, close_resolution_options.
+    reply=json.loads((Path(__file__).parent/'fixtures/quality-close-resolution-options.json').read_text(encoding='utf-8'))
     assert reply['status']==200
     monkeypatch.setattr(q,'request',AsyncMock(return_value=reply['body']))
     out=result(q.get_quality_closure_options())

@@ -1,0 +1,4 @@
+{
+  "status": 200,
+  "body": "{\"CompletionMsg\":\"Update completed successfully\",\"ResolutionAction\":{\"RecordCount\":3,\"RowCount\":3,\"SelectionValuesEx\":[{\"Value\":\"2\",\"Name\":\"AttachToCAPA\",\"Label\":\"Attach to Existing CAPA\"},{\"Value\":\"1\",\"Name\":\"Close\",\"Label\":\"Close - No Action Required\"},{\"Value\":\"3\",\"Name\":\"CreateCAPA\",\"Label\":\"Create New CAPA\"}]}}"
+}

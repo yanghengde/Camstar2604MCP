@@ -59,11 +59,8 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 容器与生产,RemoteStart,POST /api/RemoteStart,RemoteStart,/swagger/RemoteStart/swagger.json
 打印与文档,PrintLabelTxn,POST /api/PrintLabelTxn,PrintLabelTxn,/swagger/PrintLabelTxn/swagger.json
 打印与文档,PrintLabelsTxn,POST /api/PrintLabelsTxn,PrintLabelsTxn,/swagger/PrintLabelsTxn/swagger.json
-打印与文档,PrintNCRLabel,POST /api/PrintNCRLabel,PrintNCRLabel,/swagger/PrintNCRLabel/swagger.json
-打印与文档,PrintPELabel,POST /api/PrintPELabel,PrintPELabel,/swagger/PrintPELabel/swagger.json
 打印与文档,PrintPELabels,POST /api/PrintPELabels,PrintPELabels,/swagger/PrintPELabels/swagger.json
 打印与文档,ReprintLabel,POST /api/ReprintLabel,ReprintLabel,/swagger/ReprintLabel/swagger.json
-打印与文档,ReprintNCRLabel,POST /api/ReprintNCRLabel,ReprintNCRLabel,/swagger/ReprintNCRLabel/swagger.json
 设备与维修,JobTxn,POST /api/JobTxn,JobTxn,/swagger/JobTxn/swagger.json
 设备与维修,MaintenanceReqTxn,POST /api/MaintenanceReqTxn,MaintenanceReqTxn,/swagger/MaintenanceReqTxn/swagger.json
 设备与维修,PartTxn,POST /api/PartTxn,PartTxn,/swagger/PartTxn/swagger.json

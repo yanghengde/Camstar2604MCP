@@ -1056,13 +1056,13 @@ PrintLabelsTxn,普通事件,POST /api/PrintLabelsTxn/PerformEvent,未发现封�
 PrintLabelsTxn,候选值,POST /api/PrintLabelsTxn/RequestSelectionValues,未发现封装,,,PrintLabelsTxn,/api/PrintLabelsTxn/RequestSelectionValues,ba01d4bc3b3974d9095ed797408cf07a2878629c2c8442ac095b4d34e36b2dbc
 PrintLabelsTxn,带键高级事件,POST /api/PrintLabelsTxn/{key}/AdvancedPerformEvent,未发现封装,,,PrintLabelsTxnAdvancedPerformEventModel,/api/PrintLabelsTxn({key})/AdvancedPerformEvent /api/PrintLabelsTxn/{key}/AdvancedPerformEvent,ba01d4bc3b3974d9095ed797408cf07a2878629c2c8442ac095b4d34e36b2dbc
 PrintLabelsTxn,带键更新,PUT /api/PrintLabelsTxn/{key},未发现封装,,,PrintLabelsTxn,/api/PrintLabelsTxn({key}) /api/PrintLabelsTxn/{key},ba01d4bc3b3974d9095ed797408cf07a2878629c2c8442ac095b4d34e36b2dbc
-PrintNCRLabel,主事务,POST /api/PrintNCRLabel,未发现封装,,,PrintNCRLabel,/api/PrintNCRLabel,eb7383858748faed6f4d35c654a865d8cc1c3dd89f2cddd0ba4e034462375dad
+PrintNCRLabel,主事务,POST /api/PrintNCRLabel,主事务已接入,prepare_nonconformance_report execute_quality_transaction,action=print_label,PrintNCRLabel,/api/PrintNCRLabel,eb7383858748faed6f4d35c654a865d8cc1c3dd89f2cddd0ba4e034462375dad
 PrintNCRLabel,高级事件,POST /api/PrintNCRLabel/AdvancedPerformEvent,未发现封装,,,PrintNCRLabelAdvancedPerformEventModel,/api/PrintNCRLabel/AdvancedPerformEvent,eb7383858748faed6f4d35c654a865d8cc1c3dd89f2cddd0ba4e034462375dad
 PrintNCRLabel,普通事件,POST /api/PrintNCRLabel/PerformEvent,未发现封装,,,PrintNCRLabelShopfloorPerformEventModel,/api/PrintNCRLabel/PerformEvent,eb7383858748faed6f4d35c654a865d8cc1c3dd89f2cddd0ba4e034462375dad
 PrintNCRLabel,候选值,POST /api/PrintNCRLabel/RequestSelectionValues,未发现封装,,,PrintNCRLabel,/api/PrintNCRLabel/RequestSelectionValues,eb7383858748faed6f4d35c654a865d8cc1c3dd89f2cddd0ba4e034462375dad
 PrintNCRLabel,带键高级事件,POST /api/PrintNCRLabel/{key}/AdvancedPerformEvent,未发现封装,,,PrintNCRLabelAdvancedPerformEventModel,/api/PrintNCRLabel({key})/AdvancedPerformEvent /api/PrintNCRLabel/{key}/AdvancedPerformEvent,eb7383858748faed6f4d35c654a865d8cc1c3dd89f2cddd0ba4e034462375dad
 PrintNCRLabel,带键更新,PUT /api/PrintNCRLabel/{key},未发现封装,,,PrintNCRLabel,/api/PrintNCRLabel({key}) /api/PrintNCRLabel/{key},eb7383858748faed6f4d35c654a865d8cc1c3dd89f2cddd0ba4e034462375dad
-PrintPELabel,主事务,POST /api/PrintPELabel,未发现封装,,,PrintPELabel,/api/PrintPELabel,83c4d8accc947d13ba80230b803c9e65ba7e75360827ae53744a72d288d04efc
+PrintPELabel,主事务,POST /api/PrintPELabel,主事务已接入,prepare_quality_lifecycle_action execute_quality_transaction,action=print_production_label,PrintPELabel,/api/PrintPELabel,83c4d8accc947d13ba80230b803c9e65ba7e75360827ae53744a72d288d04efc
 PrintPELabel,高级事件,POST /api/PrintPELabel/AdvancedPerformEvent,未发现封装,,,PrintPELabelAdvancedPerformEventModel,/api/PrintPELabel/AdvancedPerformEvent,83c4d8accc947d13ba80230b803c9e65ba7e75360827ae53744a72d288d04efc
 PrintPELabel,普通事件,POST /api/PrintPELabel/PerformEvent,未发现封装,,,PrintPELabelShopfloorPerformEventModel,/api/PrintPELabel/PerformEvent,83c4d8accc947d13ba80230b803c9e65ba7e75360827ae53744a72d288d04efc
 PrintPELabel,候选值,POST /api/PrintPELabel/RequestSelectionValues,未发现封装,,,PrintPELabel,/api/PrintPELabel/RequestSelectionValues,83c4d8accc947d13ba80230b803c9e65ba7e75360827ae53744a72d288d04efc
@@ -1170,7 +1170,7 @@ ReprintLabel,普通事件,POST /api/ReprintLabel/PerformEvent,未发现封装,,,
 ReprintLabel,候选值,POST /api/ReprintLabel/RequestSelectionValues,未发现封装,,,ReprintLabel,/api/ReprintLabel/RequestSelectionValues,54cc60863c3544cbea3d1edfcf238cd3d2422e308db31d07192e060396d08a98
 ReprintLabel,带键高级事件,POST /api/ReprintLabel/{key}/AdvancedPerformEvent,未发现封装,,,ReprintLabelAdvancedPerformEventModel,/api/ReprintLabel({key})/AdvancedPerformEvent /api/ReprintLabel/{key}/AdvancedPerformEvent,54cc60863c3544cbea3d1edfcf238cd3d2422e308db31d07192e060396d08a98
 ReprintLabel,带键更新,PUT /api/ReprintLabel/{key},未发现封装,,,ReprintLabel,/api/ReprintLabel({key}) /api/ReprintLabel/{key},54cc60863c3544cbea3d1edfcf238cd3d2422e308db31d07192e060396d08a98
-ReprintNCRLabel,主事务,POST /api/ReprintNCRLabel,未发现封装,,,ReprintNCRLabel,/api/ReprintNCRLabel,222d9724bbd5d54fa4f23184978d090bb742ed0291c7a450a77d0e4e300f4933
+ReprintNCRLabel,主事务,POST /api/ReprintNCRLabel,主事务已接入,prepare_nonconformance_report execute_quality_transaction,action=reprint_label,ReprintNCRLabel,/api/ReprintNCRLabel,222d9724bbd5d54fa4f23184978d090bb742ed0291c7a450a77d0e4e300f4933
 ReprintNCRLabel,高级事件,POST /api/ReprintNCRLabel/AdvancedPerformEvent,未发现封装,,,ReprintNCRLabelAdvancedPerformEventModel,/api/ReprintNCRLabel/AdvancedPerformEvent,222d9724bbd5d54fa4f23184978d090bb742ed0291c7a450a77d0e4e300f4933
 ReprintNCRLabel,普通事件,POST /api/ReprintNCRLabel/PerformEvent,未发现封装,,,ReprintNCRLabelShopfloorPerformEventModel,/api/ReprintNCRLabel/PerformEvent,222d9724bbd5d54fa4f23184978d090bb742ed0291c7a450a77d0e4e300f4933
 ReprintNCRLabel,候选值,POST /api/ReprintNCRLabel/RequestSelectionValues,未发现封装,,,ReprintNCRLabel,/api/ReprintNCRLabel/RequestSelectionValues,222d9724bbd5d54fa4f23184978d090bb742ed0291c7a450a77d0e4e300f4933

@@ -16,8 +16,9 @@ from tools.component_corrections import native_contract
 from tools.modeling_details import raw_json
 from tools.process_context import ReadContext
 
-LABELS = {'print_label','reprint_label'}
+LABELS = {'print_production_label','print_label','reprint_label'}
 SERVICES = {
+    'print_production_label':('PrintPELabel',8345,None),
     'print_label':('PrintQualityObjectLabel',8174,None),
     'reprint_label':('ReprintQualityObjectLabel',8175,None),
     'risk':('CompleteRiskAssessment',8155,2),
@@ -29,6 +30,7 @@ SERVICES = {
 }
 NAMES = frozenset(v[0] for v in SERVICES.values())
 ARGS = {
+    'print_production_label':{'label_definition','label_revision','print_queue','container_instance_id'},
     'print_label':{'label_definition','label_revision','print_queue'},
     'reprint_label':{'label_definition','label_revision','print_queue','label_history_id'},
     'risk':{'severity','occurrence','detection','rpn'},
@@ -39,7 +41,7 @@ ARGS = {
 }
 CONFIG = {'agency_name':'RegulatoryAgencies','report_type_name':'RegulatoryReportTypes',
           'tree_name':'UIPageFlows','template_name':'ProcessModelTemplates'}
-Action = Literal['print_label','reprint_label','risk','category','process','resolve_car','decision','report']
+Action = Literal['print_production_label','print_label','reprint_label','risk','category','process','resolve_car','decision','report']
 
 
 class Answer(BaseModel):
@@ -130,6 +132,9 @@ async def source(a):
                     organization_name=a['organization_name'])
         before = await life.source(args,typ,1)
         row = before['event']
+        if a['action']=='print_production_label':
+            from tools.quality_event_labels import production_context
+            before['production'] = await production_context(a,row)
         if row['CloseDateGMT'] or row['Category'] in (2,5) or row['Category']<1:
             raise ValueError('仅支持活动基础事件。')
         before['disallowed'] = await data.disallowed(row['EventId'],typ)
@@ -367,8 +372,9 @@ async def prepare_quality_lifecycle_action(action:Action,object_name:str,object_
         report_number:str|None=None,submission_required:StrictBool|None=None,
         severity:StrictInt|None=None,occurrence:StrictInt|None=None,detection:StrictInt|None=None,
         rpn:StrictInt|None=None,label_definition:str|None=None,label_revision:str|None=None,
-        print_queue:str|None=None,label_history_id:str|None=None)->str:
+        print_queue:str|None=None,label_history_id:str|None=None,container_instance_id:str|None=None)->str:
     """准备已分流事件的类别变更 category、首次流程分配 process、决策问答记录 decision、内部法规报告 report，
+    生产事件单张首印 print_production_label 传模板、版本、队列及原 container_instance_id。
     质量事件单张首印 print_label 传 label_definition、label_revision、print_queue。补印 reprint_label 另传原 label_history_id 和补印原因 comments。
     首次风险评估 risk 需明确严重度 severity、发生度 occurrence、探测度 detection 及三者乘积 rpn，禁止豁免。
     或类别 2 纠正措施请求解决 resolve_car。传原名称、ID、组织和说明。报告不向外部机构报送。

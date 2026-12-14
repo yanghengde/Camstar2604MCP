@@ -272,6 +272,9 @@ async def build(kind,args,marker,execution_binding=None):
     if kind=='process_object':
         from tools.quality_process_objects import build
         return await build(args,marker,execution_binding=execution_binding)
+    if kind=='ncr_label':
+        from tools.quality_ncr_labels import build
+        return await build(args,marker,execution_binding)
     if kind=='event_lifecycle_extension':
         from tools.quality_lifecycle_extensions import build
         return await build(args,marker,execution_binding=execution_binding)
@@ -360,16 +363,29 @@ from tools.quality_native_signatures import NativeSignatureAssignment
 
 
 @mcp.tool
-async def prepare_nonconformance_report(action:Literal['create','update','close'],report_name:str,container_name:str='',
+async def prepare_nonconformance_report(action:Literal['create','update','close','print_label','reprint_label'],report_name:str,container_name:str='',
         container_instance_id:str|None=None,failure_codes:Annotated[list[str]|None,Field(description='创建必填完整NCR失败码列表；更新省略则保留现有完整清单，明确传入则完整替换而非追加。',max_length=50)]=None,
         failure_type_name:str|None=None,cause_code_name:str|None=None,resolution_code_name:str|None=None,
         ncr_comment:str|None=None,investigation_comments:str|None=None,corrective_comments:str|None=None,preventive_comments:str|None=None,
-        require_native_esign:bool=False,native_signature_assignments:Annotated[list[NativeSignatureAssignment]|None,Field(max_length=5)]=None)->str:
-    """准备NCRCreate/NCRUpdate/NCRClose计划。创建需名称、容器和失败码；更新省略failure_codes保留完整清单；关闭需解决代码。关联变化阻止执行。
+        require_native_esign:bool=False,native_signature_assignments:Annotated[list[NativeSignatureAssignment]|None,Field(max_length=5)]=None,
+        report_id:str|None=None,label_definition:str|None=None,label_revision:str|None=None,
+        print_queue:str|None=None,label_history_id:str|None=None,print_reason:str|None=None)->str:
+    """NCR 单张 print_label、reprint_label 须提供原报告名和 report_id、容器名及 ID、label_definition、label_revision、print_queue、print_reason。补印另传 label_history_id。
+    准备NCRCreate/NCRUpdate/NCRClose计划。创建需名称、容器和失败码；更新省略failure_codes保留完整清单；关闭需解决代码。关联变化阻止执行。
     通用多签/协签仅受限Open未升级NCRUpdate，明确require_native_esign=true及每项原requirement_detail_id、signer_name，可明确cosigner_name和cosign_reason_name。
     先get_nonconformance_report(include_native_signature_context=true)读取要求。必须实际暴露ESigPasswordCapture具体口令子类型及固定LoadESigDetails契约，并核实原生认证参数映射；当前原生映射保护门禁未开放，保存的标准REST契约亦不支持，不生成签名执行计划。
     原ESigRoleGroup授权、数量和唯一主签署人均核对；口令只在独立本机页面由指定人员亲自输入确认，一次性、短期、仅内存。签名暂存不是原生验证成功，unknown不重试。不支持事件审批多签或委托。
     """
+    if action in ('print_label','reprint_label'):
+        if require_native_esign or any(v is not None for v in (failure_codes,failure_type_name,cause_code_name,
+                resolution_code_name,ncr_comment,investigation_comments,corrective_comments,preventive_comments,
+                native_signature_assignments)):
+            return encode({'error':'打印不能混入报告维护或签名参数。'})
+        return await prepare('ncr_label',dict(action=action,report_name=report_name,object_id=report_id,
+            container_name=container_name,container_instance_id=container_instance_id,label_definition=label_definition,
+            label_revision=label_revision,print_queue=print_queue,label_history_id=label_history_id,comments=print_reason))
+    if any(v is not None for v in (report_id,label_definition,label_revision,print_queue,label_history_id,print_reason)):
+        return encode({'error':'仅标签动作可传入打印参数。'})
     args=dict(action=action,report_name=report_name,container_name=container_name,container_instance_id=container_instance_id,failure_codes=failure_codes,
         failure_type_name=failure_type_name,cause_code_name=cause_code_name,resolution_code_name=resolution_code_name,ncr_comment=ncr_comment,
         investigation_comments=investigation_comments,corrective_comments=corrective_comments,preventive_comments=preventive_comments,
@@ -456,6 +472,9 @@ def transport(snapshot):
         if snapshot.get('kind')=='process_object' or snapshot.get('service') in process_services:
             from tools.quality_process_objects import validate_transport
             validate_transport(snapshot)
+        from tools import quality_ncr_labels
+        if snapshot.get('kind')=='ncr_label' or snapshot.get('service') in quality_ncr_labels.SERVICES.values():
+            quality_ncr_labels.validate_transport(snapshot)
         from tools.quality_lifecycle_extensions import NAMES as lifecycle_services
         if snapshot.get('kind')=='event_lifecycle_extension' or snapshot.get('service') in lifecycle_services:
             from tools.quality_lifecycle_extensions import validate_transport
@@ -492,7 +511,7 @@ def transport(snapshot):
         if snapshot.get('kind')=='quantity_loss' and snapshot.get('service')!='ChangeQty':
             raise ValueError('数量损失计划必须使用ChangeQty。')
         if snapshot.get('service') not in ('NCRCreate','NCRUpdate','NCRClose','NCRCloseQuality','NCREscalate','CreateCAPA','UpdateCAPA','CloseQualityObject',
-                'CollectSamplingData','CreateProductionEvent','CreateSamplingLot','CollectLotSamplingData','ExecuteSamplingLot','UpdateSamplingLot','CurrentSamplingStatusUpdate','ChangeQty','AddSPCAnnotation','RecordSPCViolation','TriageQualityObject','UpdateEvent','OpenQualityObject','ChangeOwner','CreateEvent','RouteApprovalSheet','CancelApprovalSheet','SignApproval','AssignApprovalSheet','AssignChecklistToEvent','DeleteQualityObject','DelegateTask','DelegateTasks','UpdateEventData','UpdateEventLogs',*event_services,*lifecycle_services,*process_services):
+                'CollectSamplingData','CreateProductionEvent','CreateSamplingLot','CollectLotSamplingData','ExecuteSamplingLot','UpdateSamplingLot','CurrentSamplingStatusUpdate','ChangeQty','AddSPCAnnotation','RecordSPCViolation','TriageQualityObject','UpdateEvent','OpenQualityObject','ChangeOwner','CreateEvent','RouteApprovalSheet','CancelApprovalSheet','SignApproval','AssignApprovalSheet','AssignChecklistToEvent','DeleteQualityObject','DelegateTask','DelegateTasks','UpdateEventData','UpdateEventLogs',*event_services,*quality_ncr_labels.SERVICES.values(),*lifecycle_services,*process_services):
             raise ValueError('质量服务不在执行白名单。')
         if snapshot.get('service')=='UpdateEvent':
             if snapshot.get('kind')=='event_submit':
@@ -604,7 +623,7 @@ def resource_sets(snap):
         writes.add('runtime:quality-event:id:'+snap['target_id'].lower())
     if snap['kind']=='sampling_lot':
         writes.add('runtime:lot:name:'+snap['name'].casefold())
-    if snap['kind']=='ncr':
+    if snap['kind'] in ('ncr','ncr_label') or snap.get('service')=='PrintPELabel':
         from tools.quality_lot_execution import runtime_claim
         cid=(snap.get('body',{}).get('container') or {}).get('instanceId') or (snap.get('before') or {}).get('ContainerId')
         if reads.valid_id(cid):writes.add(runtime_claim('container',cid))
@@ -651,7 +670,7 @@ async def execute_quality_transaction(plan_id:str,plan_digest:str)->str:
             except Exception:
                 return encode({'submitted':None,'state':'unknown','verified_success':False,'retry_allowed':False,
                     'error':'事件正式提交过程异常，无法确认提交阶段；请查询原计划与最终事务，不得自动重试。'})
-        if snapshot['kind'] in ('quality_approval_delegation','quality_approval_delegation_batch','event_draft_update','event_data_update','event_log_append','event_extension','event_lifecycle_extension','process_object','event_checklist_assignment','event_delete') or snapshot['kind']=='quality_approval_decision' and snapshot['preview'].get('signature_actor_policy')=='delegated':
+        if snapshot['kind'] in ('quality_approval_delegation','quality_approval_delegation_batch','event_draft_update','event_data_update','event_log_append','event_extension','ncr_label','event_lifecycle_extension','process_object','event_checklist_assignment','event_delete') or snapshot['kind']=='quality_approval_decision' and snapshot['preview'].get('signature_actor_policy')=='delegated':
             from core.signature_channel import verified_channel
             if not snapshot.get('quality_signature'):
                 try:
@@ -688,7 +707,7 @@ async def _execute_quality_transaction(plan_id,plan_digest,credential=None,signa
             snap=checked(row,plan_digest)
             if row[2]!='ready' or time.time()-row[3]>3600:raise ValueError('质量计划已使用或过期。')
             marker=snap.get('marker') or snap['body'].get('comments')
-            role_approval=(snap['kind'] in ('quality_approval_delegation','quality_approval_delegation_batch','event_draft_update','event_data_update','event_log_append','event_extension','event_lifecycle_extension','process_object','event_checklist_assignment','event_delete') or snap['kind']=='quality_approval_decision' and snap['preview'].get('signature_actor_policy') in ('role','delegated'))
+            role_approval=(snap['kind'] in ('ncr_label','quality_approval_delegation','quality_approval_delegation_batch','event_draft_update','event_data_update','event_log_append','event_extension','event_lifecycle_extension','process_object','event_checklist_assignment','event_delete') or snap['kind']=='quality_approval_decision' and snap['preview'].get('signature_actor_policy') in ('role','delegated'))
             signed_approval=bool(snap.get('quality_signature'))
             protected_approval=role_approval or signed_approval
             if signed_approval!=(credential is not None):raise ValueError('质量签名输入与计划要求不符，未提交。')
@@ -771,6 +790,9 @@ async def inspect_quality_transaction(plan_id:str,plan_digest:str)->str:
                 return encode(await inspect(snap))
             if snap['kind']=='process_object':
                 from tools.quality_process_objects import inspect
+                return encode(await inspect(snap))
+            if snap['kind']=='ncr_label':
+                from tools.quality_ncr_labels import inspect
                 return encode(await inspect(snap))
             if snap['kind']=='event_lifecycle_extension':
                 from tools.quality_lifecycle_extensions import inspect

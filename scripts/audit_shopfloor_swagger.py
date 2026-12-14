@@ -81,6 +81,7 @@ LIFECYCLE = ('ChangeCategory','ChangeProcess','ResolveCAR','RecordDecisionTree',
 QUALITY = {
     **{g:'quality_lifecycle_action' for g in LIFECYCLE},
     **{g:'quality_event_extension' for g in EVENT_EXTENSIONS},
+    'PrintNCRLabel':'nonconformance_report','ReprintNCRLabel':'nonconformance_report',
     'NCRCreate':'nonconformance_report', 'NCRUpdate':'nonconformance_report', 'NCRClose':'nonconformance_report',
     'NCRCloseQuality':'quality_ncr_closure', 'NCREscalate':'ncr_escalation',
     'CreateCAPA':'capa', 'UpdateCAPA':'capa', 'CloseQualityObject':'quality_event_closure',
@@ -124,7 +125,7 @@ PRIMARY = {
     **{g:'prepare_change_package execute_resource_change' for g in PACKAGE_MAINTENANCE},
     **{g:'prepare_change_package_status_batch execute_resource_change' for g in PACKAGE_BATCH},
     **{g:'prepare_change_package_status execute_resource_change' for g in PACKAGE_STATUS},
-    **{g:'prepare_quality_lifecycle_action execute_quality_transaction' for g in ('PrintQualityObjectLabel','ReprintQualityObjectLabel')},
+    **{g:'prepare_quality_lifecycle_action execute_quality_transaction' for g in ('PrintQualityObjectLabel','ReprintQualityObjectLabel','PrintPELabel')},
     'CompleteRiskAssessment':'prepare_quality_lifecycle_action execute_quality_transaction',
     **{g:'prepare_quality_process_object execute_quality_transaction' for g in PROCESS_OBJECTS},
     **{g:'prepare_container_relocation execute_production_station_transition' for g in ('Transfer','TransferRework','InventoryTransfer')},
@@ -157,6 +158,7 @@ PRIMARY = {
 }
 NOTES = {
     **{g:'action='+a for g,a in (PACKAGE_STATUS | PACKAGE_BATCH | PACKAGE_MAINTENANCE).items()},
+    'PrintPELabel':'action=print_production_label','PrintNCRLabel':'action=print_label','ReprintNCRLabel':'action=reprint_label',
     'PrintQualityObjectLabel':'action=print_label','ReprintQualityObjectLabel':'action=reprint_label',
     'CompleteRiskAssessment':'action=risk',
     **{g:'action='+a for g,a in PROCESS_OBJECTS.items()},
