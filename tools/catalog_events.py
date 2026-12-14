@@ -1,0 +1,180 @@
+"""Allowlisted native draft and load events. Never submit object changes or replay events."""
+import json
+from pathlib import Path
+from typing import Literal
+
+from tools import modeling_maintenance as native
+from tools.modeling_details import _has_next_link, raw_json
+from tools.process_context import ReadContext
+from tools.production_reporting import identifier
+
+ROUTES = json.loads((Path(__file__).resolve().parents[1]/'core/catalog_event_routes.json').read_text('utf8'))
+BY_SERVICE = {name: entity for entity, (name, _) in ROUTES.items()}
+Entity = Literal[tuple(ROUTES)]
+ERRORS = (ValueError, KeyError, TypeError, AttributeError, OSError, IndexError)
+
+
+def service(entity):
+    name, kind = ROUTES[entity]
+    if kind not in ('NamedObjectRef', 'RevisionedObjectRef'):
+        raise ValueError
+    return native.MaintenanceService(name, entity, 'item', kind == 'RevisionedObjectRef')
+
+
+def check(service, operation, keyed, op, root, schemas):
+    event = 'Load' if keyed else 'New'
+    if event not in op.get('declared_context_events', ()) or '200' not in op.get('responses', {}):
+        raise ValueError
+    params = op.get('parameters', [])
+    if any(p.get('required') and p.get('in') != 'path' for p in params):
+        raise ValueError
+    keys = [p for p in params if p.get('in') == 'path']
+    if len(keys) != int(keyed) or (keys and (keys[0]['name']!='key' or keys[0]['schema']['type']!='string')):
+        raise ValueError
+    advanced = operation == 'advanced_event'
+    slot = 'firstEvent' if advanced else 'event'
+    ctx = 'beforeEventData' if advanced else 'data'
+    props = root['properties']
+    if set(root.get('required', [])) - ({slot, ctx} if keyed else {slot}):
+        raise ValueError
+    def ref(prop, target):
+        if prop.get('$ref') != '#/components/schemas/' + target or prop.get('readOnly'):
+            raise ValueError
+    ref(props[slot], 'EventToPerform')
+    event_schema = schemas['EventToPerform']
+    if (event_schema['properties']['eventName'].get('type') != 'string'
+            or event_schema['properties']['eventName'].get('readOnly')
+            or set(event_schema.get('required', [])) - {'eventName'}):
+        raise ValueError
+    if keyed or advanced:
+        ref(props[ctx], service.name)
+    kind = ROUTES[service.entity][1]
+    ref(schemas[service.name]['properties']['objectToChange'], kind)
+    if keyed:
+        if set(schemas[service.name].get('required', [])) - {'objectToChange'}:
+            raise ValueError
+        fields = {'name':'string', 'instanceId':'string'}
+        if service.revisioned:
+            fields.update(revision='string', useROR='boolean')
+        if set(schemas[kind].get('required', [])) - set(fields):
+            raise ValueError
+        for k, typ in fields.items():
+            prop = schemas[kind]['properties'][k]
+            if prop.get('type') != typ or prop.get('readOnly'):
+                raise ValueError
+    return event
+
+
+def returned_fields(reply, svc, schemas):
+    """Expose declared property names with values, never raw object or credential data."""
+    try:
+        envelope = json.loads(reply)
+    except (ValueError, TypeError):
+        return []
+    changes = envelope.get('objectChanges', envelope.get('ObjectChanges')) if isinstance(envelope, dict) else None
+    if not isinstance(changes, dict):
+        return []
+    definition = schemas[svc.name]['properties'].get('objectChanges', {})
+    model = definition.get('$ref', '').rsplit('/', 1)[-1]
+    present = {k.casefold() for k, v in changes.items() if v is not None}
+    return sorted(k for k in schemas.get(model, {}).get('properties', {})
+                  if k.casefold() in present and k.casefold() not in native.SECRET_FIELDS)
+
+
+def payload(service, operation, target, schema, schemas):
+    slot = 'event' if operation == 'perform_event' else 'firstEvent'
+    body = {slot: {'eventName': 'Load' if target else 'New'}}
+    if target:
+        return native.bind_event_target(service, operation, body, target, schema, schemas)
+    return native.normalize_modeling_payload(service.name, body, schema, schemas, strict=True)
+
+
+def identity(service, keyed, args):
+    required = {'event_name'}
+    if keyed:
+        required.update(('instance_id', 'expected_name'))
+        if service.revisioned:
+            required.add('expected_revision')
+    if (not isinstance(args, dict) or set(args) != required
+            or any(not isinstance(v, str) or not v.strip() or v != v.strip() or not v.isprintable()
+                   for v in args.values()) or args['event_name'] != ('Load' if keyed else 'New')):
+        raise ValueError
+    if not keyed:
+        return None
+    target = dict(InstanceID=identifier(args['instance_id']), Name=args['expected_name'])
+    if target['InstanceID'] == '0'*16:
+        raise ValueError
+    if service.revisioned:
+        target['Revision'] = args['expected_revision']
+    return target
+
+
+async def verify_target(service, target):
+    row = await ReadContext(1).get(service.entity, target['InstanceID'], params={'$select': ','.join(target)})
+    if _has_next_link(row) or any(row[k] != v for k,v in target.items()):
+        raise ValueError
+
+
+async def handle(entity, operation, keyed, key_format, *, args=None, preview=False, schema_name=''):
+    stage = 'contract'
+    result = dict(entity=entity, submission_state='not_submitted', effect_verified=False)
+    try:
+        svc = service(entity)
+        if operation not in native.EVENT_OPERATIONS:
+            raise ValueError
+        fmt = ('odata' if keyed else 'path') if key_format == 'auto' else key_format
+        method, template = native._route(svc, operation, '0'*16 if keyed else None, fmt)
+        op, root, schemas = await native._contract(svc, method, template)
+        event = check(svc, operation, keyed, op, root, schemas)
+        if preview:
+            result.update(method=method, path=template, schema=schemas[schema_name] if schema_name else root,
+                          parameters=op.get('parameters', []), write_enabled=True, event_entity=entity,
+                          allowed_events=[event], preflight_supported=not schema_name,
+                          preflight_fields=['event_name'] + (['instance_id', 'expected_name'] if keyed else [])
+                          + (['expected_revision'] if keyed and svc.revisioned else []),
+                          support_note='只提交一个事件，不传参数或变更。New 不提交保存，Load 需精确身份。均可能产生审计记录。')
+            if keyed:
+                result['target_binding'] = dict(context='data' if operation=='perform_event' else 'beforeEventData',
+                    reference='objectToChange', default_event_key_format='odata',
+                    identity_fields=['name','instanceId'] + (['revision','useROR'] if svc.revisioned else []))
+            if args is None:
+                return raw_json(result)
+        stage = 'identity'
+        target = identity(svc, keyed, args)
+        if target:
+            await verify_target(svc, target)
+        stage = 'payload'
+        body = payload(svc, operation, target, root, schemas)
+        if preview:
+            result['preflight'] = dict(status='checks_passed', submission_state='not_submitted',
+                                       write_permission='unverified', event_name=event)
+            return raw_json(result)
+        path = template
+        if target:
+            key = target['InstanceID']
+            path = template.replace('{key}', f"'{key}'" if fmt=='odata' else key)
+        stage = 'submission'
+        result.update(route=path, event_name=event, submission_state='unknown', request_evidence={},
+                      readback_required=True, note='可能产生维护审计记录。请按请求号核实，不要自动重发。')
+        reply = await native.request(method, path, body=body, response_formatter=raw_json,
+                                     request_evidence=result['request_evidence'])
+        if not native._acknowledged(reply, method, strict=True):
+            raise ValueError
+        if target:
+            stage = 'readback'
+            result['target_echo'] = native.event_target_echo(reply, target, svc.revisioned)
+            await verify_target(svc, target)
+            result['identity_readback_verified'] = True
+            if result['target_echo'] != 'matched':
+                raise ValueError
+        result['populated_change_fields'] = returned_fields(reply, svc, schemas)
+        result['submission_state'] = 'acknowledged'
+    except ERRORS:
+        result['stage'] = stage
+        if result['submission_state'] == 'unknown':
+            result['warning'] = '回执、目标回显或回读未核实，禁止重发。'
+        else:
+            result.update(write_enabled=False, error='请核对事件声明、契约和目标身份。集合仅 New，实例仅 Load。')
+            if preview and args is not None:
+                result['preflight'] = dict(status='blocked', submission_state='not_submitted', stage=stage)
+    return raw_json(result)

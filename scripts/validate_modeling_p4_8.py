@@ -109,6 +109,8 @@ def classify(g, op, entry, reads, native, previous, special):
             return '缺少样本', 'P4-8', result, '准备可见样本并按 ID 核实'
         return '查询待修复', 'P4-8', result, ('复核读取角色' if result == '权限不足' else '核对持久化类型、取样路径和表单上下文')
     if status == '参数匹配':
+        if action in ('create', 'update') and catalog.catalog_changes.special.handles(g, 'POST' if action == 'create' else 'PUT'):
+            return '写入契约通过', 'P5-18', '特殊定义绑定配置与模拟提交', '隔离环境验证实际持久化'
         if g in catalog.catalog_changes.connections.ENTITIES and action in ('create', 'update'):
             return '写入契约通过', 'P5-16', '服务端绑定配置模拟提交与回读', '隔离环境按目标配置并验收'
         if (g in catalog.catalog_changes.SPC and action in ('create', 'update')) or (g == 'isImages' and action == 'update'):
@@ -132,6 +134,8 @@ def classify(g, op, entry, reads, native, previous, special):
         if result not in ('专用参数本地通过', '基础字段通过', '单实例契约通过'):
             return '待核实', source, result, '补齐请求验证'
         return '写入契约通过', source, result, '隔离环境验证业务效果和回读'
+    if status == '原生入口' and g in catalog.events.BY_SERVICE and action in ('event', 'advanced'):
+        return '原生写入待验', 'P5-19', '仅集合 New 和实例 Load，契约与模拟验证', '按请求号核对事件回显和事务'
     if status == '原生入口':
         return '原生写入待验', 'P4-6', '已有入口，事件或维护更新效果未逐项验证', '逐事件验证目标与效果，禁止自动重试'
     if action == 'download_by_name':

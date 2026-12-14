@@ -193,6 +193,15 @@ def matches(row, expected):
     return all(type(row[k]) is type(v) and row[k] == v for k, v in expected.items())
 
 
+def check_reply(reply, method):
+    if reply.status_code not in (200, 201, 204):
+        raise ValueError
+    if reply.content.strip():
+        from tools.modeling_maintenance import _acknowledged
+        if not isinstance(reply.json(), dict) or not _acknowledged(reply.text, method, strict=True):
+            raise ValueError
+
+
 async def change(g, method, args, schema, *, preview):
     result = dict(entity=g, submission_state='not_submitted', write_permission='unverified',
                   credential_readback_verified=False, connectivity_verified=False)
@@ -232,12 +241,7 @@ async def change(g, method, args, schema, *, preview):
             stage = 'submission'
             result.update(submission_state='unknown', readback_required=True)
             reply = await http.request(method, url, headers=headers, json=body)
-            if reply.status_code not in (200, 201, 204):
-                raise ValueError
-            if reply.content.strip():
-                from tools.modeling_maintenance import _acknowledged
-                if not isinstance(reply.json(), dict) or not _acknowledged(reply.text, method, strict=True):
-                    raise ValueError
+            check_reply(reply, method)
             stage = 'readback'
             found = await locate(http, path, body['name'])
             if not found or (key and found != key) or not matches(await detail(http, path, found, expected), expected):

@@ -51,7 +51,7 @@ def test_index_only_get_and_explicit_error(mapper):
     ('SpecMaint', 'POST', '({key})/AdvancedPerformEvent', '原生入口', 'perform_spec_maintenance_advanced_event'),
     ('PartMaint', 'POST', '/PerformEvent', '原生入口', 'perform_catalog_maintenance_event'),
     ('ActionCategoryMaint', 'POST', '/RequestSelectionValues', '原生入口', 'request_catalog_selection_values'),
-    ('ActionCategoryMaint', 'POST', '/PerformEvent', '仅契约', ''),
+    ('ActionCategoryMaint', 'POST', '/PerformEvent', '原生入口', 'perform_catalog_maintenance_event'),
     ('Employees', 'POST', '/RequestSelectionValues', '参数匹配', 'request_catalog_selection_values'),
     ('SiteMaint', 'POST', '/RequestSelectionValues', '原生入口', 'request_catalog_selection_values'),
     ('RolePermissionses', 'POST', '/RequestSelectionValues', '受限', ''),

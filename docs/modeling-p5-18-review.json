@@ -1,0 +1,161 @@
+{
+  "checked_at": "2026-12-14T00:15:39+00:00",
+  "tools": 398,
+  "results": [
+    {
+      "route": "POST /api/ExternalPermissions",
+      "enabled": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "edm_verified": true
+    },
+    {
+      "route": "PUT /api/ExternalPermissions/{key}",
+      "enabled": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "edm_verified": true
+    },
+    {
+      "route": "POST /api/ModelingESigReqs",
+      "enabled": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "edm_verified": true
+    },
+    {
+      "route": "PUT /api/ModelingESigReqs/{key}",
+      "enabled": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "edm_verified": true
+    },
+    {
+      "route": "POST /api/OperatorLogs",
+      "enabled": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "edm_verified": true
+    },
+    {
+      "route": "PUT /api/OperatorLogs/{key}",
+      "enabled": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "edm_verified": true
+    },
+    {
+      "route": "POST /api/SPCControls",
+      "enabled": false,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "blocker": "persistent_identity_unverified"
+    },
+    {
+      "route": "PUT /api/SPCControls/{key}",
+      "enabled": false,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "blocker": "persistent_identity_unverified"
+    },
+    {
+      "route": "POST /api/SetSessionFilterTags",
+      "enabled": false,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "blocker": "session_identity_unverified"
+    },
+    {
+      "route": "PUT /api/SetSessionFilterTags/{key}",
+      "enabled": false,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "blocker": "session_identity_unverified"
+    },
+    {
+      "route": "POST /api/SummaryTableDefs",
+      "enabled": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "edm_verified": true
+    },
+    {
+      "route": "POST /api/V4_SystemSecurityGroups",
+      "enabled": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes"
+      ],
+      "edm_verified": true
+    },
+    {
+      "route": "PUT /api/V4_SystemSecurityGroups/{key}",
+      "enabled": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "tool": "update_catalog_item",
+      "fields": [
+        "description",
+        "notes"
+      ],
+      "edm_verified": true
+    },
+    {
+      "route": "POST /api/isImages",
+      "enabled": true,
+      "submission_state": "not_submitted",
+      "write_permission": "unverified",
+      "tool": "create_catalog_item",
+      "fields": [
+        "description",
+        "name",
+        "notes",
+        "revision"
+      ],
+      "edm_verified": true
+    }
+  ]
+}

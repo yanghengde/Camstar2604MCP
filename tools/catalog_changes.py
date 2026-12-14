@@ -3,7 +3,7 @@ from typing import Literal, get_args
 
 from core.catalog_reads import PROJECTED, ReasonMaintenance
 from tools import site_policy_catalog as policy, catalog_definitions as definitions
-from tools import catalog_members as members, catalog_connections as connections
+from tools import catalog_members as members, catalog_connections as connections, catalog_special as special
 
 BasicCreate = Literal['NamedObjectGroups', 'RevisionedObjectGroups', 'UserCodeGroups', 'DocumentViewers',
                       'EMailDistributions', 'UIPageFlows', 'UIPreferences', 'UIVirtualPages']
@@ -12,7 +12,7 @@ NEW_CREATE = BASIC_CREATE | {'EMailMessages'}
 MAIL_FIELDS = {'sender': 'Sender', 'subject': 'Subject', 'message': 'Message'}
 SPCDefinition = Literal['SPCChartDefGroups', 'SPCViolations']
 SPC = frozenset(get_args(SPCDefinition))
-Create = connections.Entity | SPCDefinition | ReasonMaintenance | BasicCreate | definitions.Definition | Literal[
+Create = special.Entity | connections.Entity | SPCDefinition | ReasonMaintenance | BasicCreate | definitions.Definition | Literal[
     'EMailMessages', 'EmailGroups',
     'CommentTypes', 'ESigCosignReasons', 'LogEntryTypeGroups', 'PortalMenuDefinitions',
     'ActionsMenus', 'ActivityTmpltDisps', 'BonusReasonGroups', 'BonusReasons', 'BuyReasonGroups',
@@ -20,11 +20,10 @@ Create = connections.Entity | SPCDefinition | ReasonMaintenance | BasicCreate | 
     'LogEntryTypes', 'MenuDefinitions', 'MessageCategoryLabels', 'Occupations', 'PortalTabs', 'PriorityCodes',
     'RollupReasonGroups', 'RollupReasons', 'SellReasonGroups', 'SellReasons', 'TextVariables', 'UserLabels', 'WebParts',
 ]
-MetadataOnly = Literal['SummaryTableDefs', 'isImages']
-Update = Create | MetadataOnly
+Update = Create
 CREATABLE = frozenset(value for part in get_args(Create) for value in get_args(part))
 PREFLIGHT_CREATE = SPC | NEW_CREATE | definitions.ENTITIES | {members.EMPLOYEES}
-UPDATABLE = CREATABLE.union(get_args(MetadataOnly))
+UPDATABLE = CREATABLE
 LABELS = {'MessageCategoryLabels', 'UserLabels'}
 BLOCKED = {
     'ProcessLists': '基类查询返回 2424886，按实际任务清单子类维护。',
@@ -34,15 +33,8 @@ BLOCKED = {
                     '现场查询返回 2424886，无法可靠查重及定位。'),
     'MaintenanceReqs': '基类详情被拒绝，请使用实际保养要求子类。',
     'SetSessionFilterTags': '契约将名称及描述标为只读，涉及会话状态。',
-    'ModelingESigReqs': '电子签名要求涉及继承及审批控制，未核实专用维护语义。',
-    'ExternalPermissions': '外部授权配置缺少权限变更及回读验证。',
-    'V4_SystemSecurityGroups': '安全组涉及域身份和权限映射，未核实变更效果。',
-    'OperatorLogs': '操作日志关联业务实例，未核实审计记录维护语义。',
 }
-CREATE_LIMITS = {
-    'isImages': '涉及文件与版本关联，未核实文件持久化及回读。',
-    'SummaryTableDefs': '创建需要 SQL 与目标表，当前仅支持修改描述和备注。',
-}
+CREATE_LIMITS = {}
 
 
 def reason(entity, method):
@@ -60,6 +52,8 @@ def reason(entity, method):
 def writable(entity, method):
     if reason(entity, method):
         return set()
+    if special.handles(entity, method):
+        return special.META | ({'name'} if method == 'POST' else set()) | ({'revision'} if entity == special.IMAGE else set())
     allowed = {'description', 'notes'}
     if entity in members.FIELDS:
         allowed.update(members.writable(entity, method))
@@ -80,6 +74,8 @@ def writable(entity, method):
 def scope(entity, method, schema, schemas=None):
     if entity in connections.ENTITIES:
         return connections.scope(entity, method, schema)
+    if special.handles(entity, method):
+        return special.scope(entity, method, schema)
     props = schema['properties']
     fields = sorted(k for k in writable(entity, method) if k in props and not props[k].get('readOnly'))
     note = reason(entity, method)
@@ -133,6 +129,8 @@ def scope(entity, method, schema, schemas=None):
 def validate(entity, method, body, schema, schemas=None):
     if entity in connections.ENTITIES:
         raise ValueError('连接配置须通过绑定的服务端配置提交。')
+    if special.handles(entity, method):
+        raise ValueError('特殊业务配置须使用 special_profile。')
     rule = scope(entity, method, schema, schemas)
     if not rule['write_enabled'] or body.keys() - set(rule['writable_fields']):
         raise ValueError('此操作仅开放 ' + ', '.join(rule['writable_fields']) + '。')

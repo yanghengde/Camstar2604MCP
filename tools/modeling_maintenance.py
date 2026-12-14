@@ -45,6 +45,15 @@ def _route(service, operation, instance_id, key_format):
     return method, f'/api/{service.name}' + key + suffix
 
 
+def context_events(doc):
+    description = doc.get('info', {}).get('description', '')
+    if not isinstance(description, str):
+        return []
+    text = re.sub(r'<[^>]*>', '', description)
+    _, marker, events = text.partition('List of events:')
+    return sorted({'Load', 'New'} & {v.strip() for v in events.split(';')}) if marker else []
+
+
 async def read_operation_contract(group, method, path):
     raw = await request('GET', f'/swagger/{group}/swagger.json', response_formatter=raw_json)
     try:
@@ -52,6 +61,8 @@ async def read_operation_contract(group, method, path):
         op = doc['paths'][path][method.lower()]
         if not isinstance(op, dict):
             raise TypeError
+        if path.endswith(('/PerformEvent', '/AdvancedPerformEvent')):
+            op = {**op, 'declared_context_events': context_events(doc)}
         if group == 'ProcessTimerMaint' and path.endswith('/PerformEvent'):
             names = re.findall(r'\b(?:Freeze|UnFreeze|AssignChangePackage|RemoveChangePackages)\b',
                                doc.get('info', {}).get('description', ''))

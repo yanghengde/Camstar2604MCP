@@ -1,5 +1,69 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-19 原生 Maintenance 事件（2026-12-14）
+
+扩展 `perform_catalog_maintenance_event` 及 `get_catalog_contract`，工具总数保持 398。新增 225 个维护服务，其中 193 个按名称管理，32 个显式指定版本。旧入口仍按各自的契约处理，OperationMaint、SpecMaint 继续使用专用工具。
+
+| 请求路径 | 本轮新增服务允许的事件 | 目标绑定 |
+|---|---|---|
+| POST /api/{service}/PerformEvent | New | 只发 event，不传业务变更 |
+| POST /api/{service}/AdvancedPerformEvent | New | 只发 firstEvent |
+| POST /api/{service}/{key}/PerformEvent | Load | data.objectToChange |
+| POST /api/{service}/{key}/AdvancedPerformEvent | Load | beforeEventData.objectToChange |
+
+**计数口径**　每服务有 2 条集合路径和 2 条实例路径。实例路径同时核对普通路径键和 OData 括号键，共 1,350 种请求构造，按 P5-6 规则合并键格式后新增 900 条映射。事件路径已映射 956 / 1,196，仍有 60 个服务的 240 条路径仅提供契约。整体映射 3,183 / 3,836（82.98%），余 653 项。每条路径可能声明多种事件，此统计不能代表所有事件或 MES 写入效果均已验收。
+
+### 调用和预查
+
+用 `get_catalog_contract` 查看 allowed_events、event_entity 和 preflight_fields。调用事件使用返回的 event_entity。以下为只读预查参数示例，实际使用时替换目标身份。
+
+```json
+{
+  "entity": "TaskLists",
+  "operation": "advanced_event",
+  "maintenance": true,
+  "keyed": true,
+  "key_format": "odata",
+  "preflight": {
+    "event_name": "Load",
+    "instance_id": "1111111111111111",
+    "expected_name": "示例任务清单",
+    "expected_revision": "A"
+  }
+}
+```
+
+- 集合预查使用 keyed=false、key_format=path，preflight 只传 event_name=New。New 初始化维护上下文，不发送 Execute 或保存动作。持久创建仍用实体创建或专用计划工具。
+- 实例预查核对 ID、名称及适用版本。执行时将 preflight 参数传入事件工具，另传 entity，高级路径传 advanced=true。实例键默认使用带引号的 OData 格式，显式 path 才使用普通路径键。版本对象固定 useROR=false。
+- 本轮新增服务拒绝自定义参数、第二事件、前后数据和任意对象变更。执行前再次读取 Swagger，核对事件声明、路径、引用类型和目标。不会根据失败结果切换键、服务或实体重发。ProcessTimerMaint 的历史限制保留。
+- 原生调用保留确认策略。New 和 Load 均可能留下审计记录。事件返回请求证据、已填充的已知字段名及可用的目标核验状态，不回传原始响应或字段值。Load 回显缺失、与原目标冲突、回读失败或超时均按 unknown 处理。acknowledged 只代表可确认的回执，effect_verified 保持 false，按请求号复查事务。
+- 本轮现场使用 GET 核对 Swagger 和 EDM。已通过认证 MCP 会话核对工具目录、策略及代表性契约。全部提交用模拟 MES 测试。没有向现场发送原生事件。
+
+[服务与类型清单](modeling-p5-19-review.json) · [事件实现](../tools/catalog_events.py) · [只读核对脚本](../scripts/validate_modeling_p5_19.py) · [模拟测试](../tests/test_modeling_p5_19.py) · [虚拟机只读核查任务](modeling-p5-19-vm-handoff.md)
+
+## P5-18 特殊业务实体写入（2026-12-14）
+
+在 `create_catalog_item`、`update_catalog_item` 和 `get_catalog_contract` 中增加服务端配置别名 special_profile 及对应预查。14 条待处理路径中新增 6 条 POST、4 条 PUT，另 4 条保留限制。按 P5-6 快照重新计算，共映射 2,283 / 3,836（59.52%），剩余 1,553 项，注册工具仍为 398 个。剩余创建和修改各 15 条，其中各 13 条可按 P5-17 选择具体子类，基类本身未直连。
+
+| 实体 | POST | PUT |
+|---|---|---|
+| ExternalPermissions | 创建非系统必需的外部权限定义 | 描述、备注，保留 SRC 字段和 Required |
+| V4_SystemSecurityGroups | 创建绑定域与全名的组定义 | 描述、备注，保留域及全名 |
+| ModelingESigReqs | 引用四项已有签名要求，核对解析结果 | 描述、备注，核对直接要求、解析结果和继承状态 |
+| OperatorLogs | 创建与已有资源和日志类型组关联的定义 | 描述、备注，核对原关联 |
+| SummaryTableDefs | 创建禁用的单表投影汇总定义，不接收自由 SQL | 沿用已有描述、备注工具 |
+| isImages | 创建首个外部 HTTPS 引用版本 | 沿用 P5-15 元数据修改 |
+| SetSessionFilterTags | 受限 | 受限 |
+| SPCControls | 受限 | 受限 |
+
+本轮新增操作仅接受具体实体名，不经通用基类转发。配置别名绑定实体、名称及适用的版本或实例 ID。预查使用 get_catalog_contract 的 preflight，传 special_profile 和 fields，修改另传 instance_id、expected_name。实际提交仅一次，结果不明确时只读复查。
+
+SetSessionFilterTags 的 name 同时必填且只读，会话目标与持久化语义未确认。SPCControls 既往按名称定位失败，错误码 2424886。两者的写入契约返回 blocker，未开放直接提交。
+
+现场仅核对认证 MCP 注册、Swagger 和 EDM，模拟 MES 验证提交、回读及异常分支。未使用真实配置、未修改现场权限和签名、未执行 SQL 或访问外部图像。实际授权、引用格式、业务副作用及持久化需另行验收。
+
+[配置和调用示例](modeling-p5-18-profiles.md) · [虚拟机只读核查任务](modeling-p5-18-vm-handoff.md) · [现场报告](modeling-p5-18-review.json) · [实现](../tools/catalog_special.py) · [模拟测试](../tests/test_modeling_p5_18.py)
+
 ## P5-17 基类与具体子类写入分派（2026-12-14）
 
 在 `get_catalog_contract`、`create_catalog_item`、`update_catalog_item` 接入可选参数 `concrete_entity`。原清单 11 组之外，Applications 和 UIProviderComponents 也有可核实的具体类型。本轮共 13 组，26 个基类与操作组合。按实际子类去重，创建可选 182 类，修改可选 184 类。工具总数仍为 398。

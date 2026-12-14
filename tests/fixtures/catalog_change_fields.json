@@ -742,6 +742,43 @@
         "notes": {
           "type": "string",
           "nullable": true
+        },
+        "appendToTable": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "forceExecute": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "forceRefresh": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "isEnabled": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "isManuallyExecuted": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "isView": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "summarySQL": {
+          "type": "string"
+        },
+        "targetSchema": {
+          "type": "string",
+          "nullable": true
+        },
+        "targetTableName": {
+          "type": "string"
         }
       },
       "required": [
@@ -1301,12 +1338,36 @@
           "type": "string",
           "nullable": true
         },
+        "isRevOfRcd": {
+          "type": "boolean",
+          "nullable": true
+        },
         "notes": {
           "type": "string",
           "nullable": true
         },
         "revision": {
           "type": "string"
+        },
+        "status": {
+          "type": "integer",
+          "nullable": true
+        },
+        "authenticationType": {
+          "type": "integer",
+          "nullable": true
+        },
+        "identifier": {
+          "type": "string",
+          "nullable": true
+        },
+        "isAttachment": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "uploadFile": {
+          "type": "boolean",
+          "nullable": true
         },
         "name": {
           "type": "string"
@@ -1584,6 +1645,218 @@
         "mdbVersion",
         "name",
         "userName"
+      ]
+    },
+    "ExternalPermissions": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "srcApplication": {
+          "type": "string",
+          "nullable": true
+        },
+        "srcLevel": {
+          "type": "string",
+          "nullable": true
+        },
+        "srcModule": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "ModelingESigReqs": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "createReqClearInherit": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "createRequirement": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "deleteReqClearInherit": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "deleteRequirement": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "freezeReqClearInherit": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "freezeRequirement": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "updateReqClearInherit": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "updateRequirement": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        }
+      },
+      "required": []
+    },
+    "OperatorLogs": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "isContainer": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "isNDO": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "isQualityObject": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "isRDO": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "logEntryTypeGroup": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "logObjectType": {
+          "type": "integer",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "namedDataObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "objectInstanceId": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "SPCControls": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "SetSessionFilterTags": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "domainName": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "filterTagsSession": {
+          "type": "string",
+          "nullable": true
+        },
+        "fullName": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        },
+        "name": {
+          "type": "string",
+          "readOnly": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true,
+          "readOnly": true
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "V4_SystemSecurityGroups": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "domainName": {
+          "type": "string",
+          "nullable": true
+        },
+        "fullName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
       ]
     }
   },

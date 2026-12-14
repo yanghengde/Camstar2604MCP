@@ -228,6 +228,10 @@ def verify_scope(mapper, groups):
     restricted = [r for r in audit.load_rows('modeling-p3-review.csv') if r['判定'] == '受限']
     for r in restricted:
         decision = mapper.match(r['分组'], r['归一化操作'], r['动作'])
+        if (r['动作'] in ('create', 'update') and mapper.catalog.catalog_changes.special.handles(
+                r['分组'], 'POST' if r['动作'] == 'create' else 'PUT')
+                and decision[:2] == ('参数匹配', r['动作'] + '_catalog_item')):
+            continue
         if (r['分组'] in mapper.catalog.catalog_changes.connections.ENTITIES and r['动作'] in ('create', 'update')
                 and decision[:2] == ('参数匹配', r['动作'] + '_catalog_item')):
             continue

@@ -13,7 +13,7 @@ from tools import catalog_connections as conn
 from core.http_client import build_url, close_client, get_client, get_headers
 
 
-async def metadata():
+async def metadata(entities=conn.ENTITIES):
     try:
         res = await get_client().get(build_url('/api/$metadata'), headers={**get_headers(), 'Accept': 'application/xml'})
         res.raise_for_status()
@@ -22,7 +22,7 @@ async def metadata():
         sets = {}
         for e in root.findall('.//{*}EntitySet'):
             g = e.get('Name')
-            if g not in conn.ENTITIES:
+            if g not in entities:
                 continue
             t = e.get('EntityType').split('.')[-1]
             names = set()
