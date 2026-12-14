@@ -58,6 +58,8 @@ def test_inventory(mocks,row):
     op = review.OPS[row['动作']]
     keyed = '{key}' in path
     selected = routes.mode(group,op,keyed)
+    if selected=='bound_load':
+        selected=None  # Exercise the historical review and reject legacy execution modes.
     params = dict(entity=group,native_scope=selected or 'review')
     if not selected:
         check = run(c.get_catalog_contract(**params,operation=op,maintenance=True,keyed=keyed))

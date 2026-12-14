@@ -33,6 +33,8 @@ def reconcile(mapper):
         group,path,action = row['分组'],row['归一化操作'],row['动作']
         state,tool,note = mapper.match(group,path,action)
         mode = routes.mode(group,OPS[action],'{key}' in path)
+        if mode=='bound_load':
+            state,tool,mode=row['当前映射'],'',None
         if mode:
             if state!='原生入口' or tool!=(UPDATE if action=='native_update' else EVENT):
                 raise ValueError((path,state,tool))

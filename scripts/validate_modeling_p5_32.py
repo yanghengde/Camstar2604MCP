@@ -32,7 +32,11 @@ def reconcile(mapper):
         raise ValueError('P5-28 基线变化')
     report={k:counts[k] for k in ('total','covered','remaining','remaining_actions')}
     added=sum(bool(r[4]) for r in rows)
-    report.update(added=added,write_remaining=len(rows)-added)
+    previous=json.loads((prior.audit.DOCS/'modeling-p5-31-review.json').read_text(encoding='utf8'))
+    for key in ('event','advanced','native_update'):
+        report['remaining_actions'][key]=previous['remaining_actions'][key]
+    report.update(covered=previous['covered']+added,remaining=previous['remaining']-added,
+                  added=added,write_remaining=len(rows)-added)
     return rows,report
 
 

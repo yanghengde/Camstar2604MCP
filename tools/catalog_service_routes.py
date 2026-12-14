@@ -1,5 +1,6 @@
 """Explicit service routes that cannot be inferred from an ordinary entity name."""
 import json
+from tools import catalog_bound_load as bound
 from typing import Literal
 
 from tools import catalog_events as events, catalog_context_events as ctx, catalog_security_events as security
@@ -7,8 +8,8 @@ from tools import catalog_base_maintenance as bases, catalog_maintenance_put as 
 from tools import catalog_maintenance_scope as scope, modeling_maintenance as native
 from tools.modeling_details import raw_json
 
-EventScope = Literal['draft','identity','collection_load']
-Scope = Literal['draft','identity','collection_load','package','review']
+EventScope = Literal['draft','identity','collection_load','bound_load']
+Scope = Literal['draft','identity','collection_load','package','review','bound_load']
 GENERIC = 'SubentityMaintenance'
 CHILDREN = {ctx.ASSIGNED,ctx.ROLE,ctx.TRAINING,ctx.PAGE}
 COLLECTION = (scope.CONTEXT - ctx.DRAFTS) | {security.PERMISSIONS}
@@ -21,12 +22,29 @@ def mode(group, operation, keyed):
     if operation not in native.EVENT_OPERATIONS:
         return None
     if keyed:
+        if group in bound.GROUPS:
+            return 'bound_load'
         return 'identity' if group in NAMED | {GENERIC} else None
     if operation == 'advanced_event' and group in COLLECTION:
         return 'collection_load'
     if group in scope.BLOCKED or (operation == 'perform_event' and group in scope.CONTEXT | {security.PERMISSIONS}):
         return 'draft'
     return None
+
+
+def missing_evidence(group, operation, keyed):
+    if group in security.V4:
+        if operation=='update':
+            return ['permission_snapshot','effective_scope','rollback']
+        if keyed:
+            return ['service_instance_key','subject_binding']
+        return ['subject_parameter_contract']
+    return {
+        'ProcessTimerMaint':['request_transaction_correlation','revision_echo'],
+        'RolePermissionsMaint':['permission_type_readback','service_authorization'],
+        'SetSessionFilterTagMaint':['session_scope','filter_tag_restore'],
+        'WIPMsgMaint':['message_type','detail_binding','parent_package_semantics'],
+    }[group]
 
 
 def blocker(group, operation, keyed):
@@ -39,21 +57,25 @@ def blocker(group, operation, keyed):
     return {
         'ProcessTimerMaint':'历史 Load 未回显目标，事务与请求尚未关联。',
         'RolePermissionsMaint':'权限分类与目标绑定不可独立回读，历史详情拒绝 13369354。',
-        'SetSessionFilterTagMaint':'尚无证据证明实例键与当前会话的归属。',
-        'WIPMsgMaint':'缺少目标消息、业务对象和消息类型的可靠关联。',
+        'SetSessionFilterTagMaint':'员工映射已核实，未确认会话标签变更范围及恢复方式。',
+        'WIPMsgMaint':'管理记录与父对象可核对，明细键、消息类型及变更包归属未核实。',
     }[group]
 
 
 async def route(group, operation, keyed, fmt, selected, args, *, preview=False, child=None, schema_name=''):
     if (selected=='review' and preview and args is None and child is None
             and operation in (*native.EVENT_OPERATIONS,'update') and (keyed or operation!='update')
-            and not mode(group,operation,keyed)
+            and mode(group,operation,keyed) in (None,'bound_load')
             and (group in security.V4 or group in {'ProcessTimerMaint','SetSessionFilterTagMaint','WIPMsgMaint'}
                  or (group==security.PERMISSIONS and operation=='update'))):
         svc = native.MaintenanceService(group,'','item')
         info = json.loads(await native.get_contract(svc,operation,keyed,fmt,schema_name))
+        if mode(group,operation,keyed)=='bound_load':
+            info['available_scope']='bound_load'
+        else:
+            info['missing_evidence']=missing_evidence(group,operation,keyed)
         info.update(write_enabled=False,preflight_supported=False,submission_state='not_submitted',
-                    support_note=blocker(group,operation,keyed),native_scope='review')
+                    support_note=bound.describe(group)['support_note'] if 'available_scope' in info else blocker(group,operation,keyed),native_scope='review')
         return raw_json(info)
     if not selected or selected != mode(group, operation, keyed) or (schema_name and args is not None):
         raise ValueError('请核对 native_scope、服务、操作及键类型。')
@@ -91,7 +113,7 @@ async def route(group, operation, keyed, fmt, selected, args, *, preview=False, 
                                         schema_name=schema_name,collection_load=True)
         else:
             async with scope.channel(group, not preview or args is not None):
-                if generic or selected=='collection_load':
+                if generic or selected in ('collection_load','bound_load'):
                     raw = await ctx.invoke(child if generic else group,operation,True,fmt,args,preview,schema_name,
                                            collection_load=not keyed,generic_child=generic)
                 else:

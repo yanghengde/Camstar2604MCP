@@ -1,5 +1,30 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-33 受限原生 Maintenance 路径（2026-12-14）
+
+对 P5-30 保留的 26 条路径逐条核对。本轮新增 4 条带键事件的受限调用入口，其余 22 条仅提供契约和缺失证据。399 个 MCP 工具覆盖 3,769 / 3,836 条归一化操作（98.25%）。剩余 67 条包括 25 条 DELETE、14 条新增、4 条修改、2 条升版，以及 9 条普通事件、5 条高级事件和 8 条原生 PUT。
+
+[26 条路径与证据](modeling-p5-33-routes.csv) · [统计](modeling-p5-33-review.json) · [虚拟机证书与服务核查任务](modeling-p5-33-vm-handoff.md)
+
+### 调用范围
+
+在 `get_catalog_contract` 查询时指定 `maintenance=true`、`keyed=true`、`native_scope="bound_load"` 和 `operation="perform_event"` 或 `"advanced_event"`。以下示例仅读取接口契约。
+
+```json
+{"entity":"WIPMsgMaint","operation":"advanced_event","maintenance":true,"keyed":true,"native_scope":"bound_load"}
+```
+
+`perform_catalog_maintenance_event` 仍需确认。沿用 entity、native_scope，执行时传 event_name=Load、instance_id 和 expected_name。高级事件用 advanced=true。不接受第二事件、额外参数、业务变更或任意前后数据。
+
+- SetSessionFilterTagMaint 仅加载当前配置登录名对应的员工。要求 Employees 和 SetSessionFilterTags 两个集合均能按名称及 ID 双向核对，详情允许登录、未冻结、未锁定。使用独立可信客户端，拒绝已有会话 Cookie。禁止设置过滤标签。
+- WIPMsgMaint 仅加载未指定类型的 WIPMsgDefMgr 管理记录。instance_id 为管理记录 ID，expected_name 为父对象名。另传 context.parent_entity 和 context.parent_id。支持 Operations、Factories、Resources、ContainerLevels。提交前复核双向关联、类型、冻结、锁定及变更次数。回执必须回显目标及父对象，随后复查关联。未开放消息正文、明细和 PUT。
+
+仅在回显与身份复查通过时标记 acknowledged，effect_verified 仍为 false。Load 可能产生审计，结果 unknown 时禁止重试或改道。其他受限路径可用 native_scope=review 查看 missing_evidence。
+
+### 验证情况
+
+现场 GET 核对到相同员工 ID。只读 SELECT 确认四类父对象共 75 条符合条件的管理记录关联（工序 48、工厂 2、设备 14、容器层级 11）。这些数值不代表服务已接受 Load。可信 HTTPS 预查返回 certificate_verify_failed，未提交事件或 PUT。未修改证书或配置。复核脚本 `scripts/validate_modeling_p5_33.py` 在本地 MCP 核对 48 个契约组合，包含两种实例键格式。
+
 ## P5-32 剩余新增、修改与升版路径（2026-12-14）
 
 以 P5-28 剩余 32 条写入路径为基线，新增 10 条基类 PUT 和 2 条基类 PATCH 的受限执行入口。399 个工具覆盖 3,765 / 3,836 条归一化操作（98.15%）。尚余 71 条，包括 14 条 POST、4 条普通 PUT、2 条 PATCH、25 条 DELETE 及 26 条原生 Maintenance 操作。

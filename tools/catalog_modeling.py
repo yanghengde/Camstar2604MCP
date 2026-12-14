@@ -3557,7 +3557,7 @@ async def perform_catalog_maintenance_event(
     after_event_data: dict | None = None, context: dict | None = None, concrete_entity: str | None = None,
     native_scope: service_routes.EventScope | None = None,
 ) -> str:
-    """受限服务名传 native_scope=draft 初始化空表单 New、identity 加载指定实例、collection_load 用高级集合路由加载明确实例。基类集合 New 初始化空表单，不传子类。基类实例 Load 须按契约传 concrete_entity。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。按 allowed_events 选择事件。安全服务用服务名，V4 仅 advanced=true 的集合主体加载，RolePermissionsMaint 需 context.permission_type。受限服务禁止第二事件、变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
+    """SetSessionFilterTagMaint 和 WIPMsgMaint 实例 Load 用 native_scope=bound_load，前者仅当前员工，后者需 context.parent_entity 和 parent_id，expected_name 为父对象名。受限服务名传 native_scope=draft 初始化空表单 New、identity 加载指定实例、collection_load 用高级集合路由加载明确实例。基类集合 New 初始化空表单，不传子类。基类实例 Load 须按契约传 concrete_entity。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。按 allowed_events 选择事件。安全服务用服务名，V4 仅 advanced=true 的集合主体加载，RolePermissionsMaint 需 context.permission_type。受限服务禁止第二事件、变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
     try:
         if native_scope is not None:
             if any(v is not None for v in (parameters, fields, expected_revision, second_event_name,
@@ -3571,7 +3571,7 @@ async def perform_catalog_maintenance_event(
             if context is not None:
                 args['context'] = context
             return await service_routes.route(entity,'advanced_event' if advanced else 'perform_event',
-                                              native_scope=='identity',key_format,native_scope,args,child=concrete_entity)
+                                              native_scope in ('identity','bound_load'),key_format,native_scope,args,child=concrete_entity)
         if concrete_entity is not None and entity not in extra.BASES:
             raise ValueError('此事件服务不接受 concrete_entity。')
         if entity in extra.SECURITY:

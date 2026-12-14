@@ -331,6 +331,8 @@ async def handle(group, operation, keyed, key_format, *, args=None, preview=Fals
 
 async def invoke(group, operation, keyed, key_format, args, preview, schema_name, *, collection_load=False, generic_child=False):
     stage = 'contract'
+    from tools import catalog_bound_load as bound
+    restricted = group in bound.GROUPS
     result = dict(entity=group, submission_state='not_submitted', effect_verified=False)
     try:
         service = native.MaintenanceService('SubentityMaintenance' if generic_child else group, '', 'item')
@@ -338,48 +340,55 @@ async def invoke(group, operation, keyed, key_format, args, preview, schema_name
         route_keyed = keyed and not collection_load
         method, template = native._route(service, operation, '1'*16 if route_keyed else None, fmt)
         op, root, schemas = await native._contract(service, method, template)
-        if generic_child:
+        if restricted:
+            if not route_keyed or generic_child:
+                raise ValueError
+            slots = bound.check(group, operation, op, root, schemas)
+        elif generic_child:
             slot, ctx, validate = check_envelope(service.name, operation, True, op, root, schemas, 'Load')
             validate_model(service.name, True, schemas)
             slots = slot, ctx
         else:
             slots = check(group, operation, keyed, op, root, schemas, collection_load=collection_load)
         if preview:
-            result.update(describe(group, keyed), method=method, path=template, parameters=op.get('parameters', []),
+            result.update(bound.describe(group) if restricted else describe(group, keyed), method=method, path=template, parameters=op.get('parameters', []),
                           schema=schemas[schema_name] if schema_name else root, preflight_supported=not schema_name)
             if args is None:
                 return raw_json(result)
         stage = 'context'
-        data = prepare(group, keyed, args)
+        data = bound.prepare(group,args) if restricted else prepare(group, keyed, args)
         if generic_child:
             child = data['objectToChange']
             child['cdoTypeName'] = TABLES[group][0]
             data = dict(parentDataObject=child['parent'], objectToChange=child)
         body = payload(service.name, args, slots, data, root, schemas)
         stage = 'relationship'
-        before = await snapshot(group, args)
+        capture = bound.snapshot if restricted else snapshot
+        before = await capture(group, args)
         if preview:
             result['preflight'] = dict(status='checks_passed', submission_state='not_submitted',
                                        write_permission='unverified', event_name=args['event_name'])
             return raw_json(result)
         stage = 'recheck'
-        if await snapshot(group, args) != before:
+        if await capture(group, args) != before:
             raise ValueError
         key = args.get('instance_id')
         path = template.replace('{key}', f"'{key}'" if fmt == 'odata' else key) if route_keyed else template
         stage = 'submission'
-        result.update(route=path, event_name=args['event_name'], submission_state='unknown', request_evidence={},
+        result.update(route=template if restricted else path, event_name=args['event_name'], submission_state='unknown', request_evidence={},
                       readback_required=True, note='可能产生维护审计记录，须按原请求号核实，禁止自动重发。')
         reply = await native.request(method, path, body=body, response_formatter=raw_json,
                                      request_evidence=result['request_evidence'])
-        if (result['request_evidence'].get('http_status', 200) != 200
+        if (result['request_evidence'].get('http_status', None if restricted else 200) != 200
                 or not native._acknowledged(reply, method, strict=True)):
             raise ValueError
         stage = 'echo'
         response = echo(reply, data)
         count = shifts(response, data) if group == CALENDAR else None
+        if restricted:
+            bound.verify(group,response,data)
         stage = 'readback'
-        if await snapshot(group, args) != before:
+        if await capture(group, args) != before:
             raise ValueError
         result.update(submission_state='acknowledged', context_echo_verified=True, identity_readback_verified=True)
         if count is not None:

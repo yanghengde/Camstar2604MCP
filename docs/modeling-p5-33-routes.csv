@@ -1,0 +1,27 @@
+﻿分组,归一化操作,动作,映射,工具,native_scope,适用范围,缺失证据
+ProcessTimerMaint,POST /api/ProcessTimerMaint/{key}/AdvancedPerformEvent,advanced,仅契约,,review,历史 Load 未回显目标，事务与请求尚未关联。,request_transaction_correlation | revision_echo
+ProcessTimerMaint,POST /api/ProcessTimerMaint/{key}/PerformEvent,event,仅契约,,review,历史 Load 未回显目标，事务与请求尚未关联。,request_transaction_correlation | revision_echo
+ProcessTimerMaint,PUT /api/ProcessTimerMaint/{key},native_update,仅契约,,review,历史 Load 未回显目标，事务与请求尚未关联。,request_transaction_correlation | revision_echo
+RolePermissionsMaint,PUT /api/RolePermissionsMaint/{key},native_update,仅契约,,review,权限分类与目标绑定不可独立回读，历史详情拒绝 13369354。,permission_type_readback | service_authorization
+SetSessionFilterTagMaint,POST /api/SetSessionFilterTagMaint/{key}/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,bound_load,仅当前连接登录名对应的员工，双集合核对。不设置标签，不保存。Load 可能产生审计。,
+SetSessionFilterTagMaint,POST /api/SetSessionFilterTagMaint/{key}/PerformEvent,event,原生入口,perform_catalog_maintenance_event,bound_load,仅当前连接登录名对应的员工，双集合核对。不设置标签，不保存。Load 可能产生审计。,
+SetSessionFilterTagMaint,PUT /api/SetSessionFilterTagMaint/{key},native_update,仅契约,,review,员工映射已核实，未确认会话标签变更范围及恢复方式。,session_scope | filter_tag_restore
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,,review,无法证明路径键与安全主体或会话的绑定。,service_instance_key | subject_binding
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/{key}/PerformEvent,event,仅契约,,review,无法证明路径键与安全主体或会话的绑定。,service_instance_key | subject_binding
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/PerformEvent,event,仅契约,,review,普通集合事件没有主体上下文。请明确使用无键 advanced_event 的主体加载。,subject_parameter_contract
+V4_InstanceSecurity,PUT /api/V4_InstanceSecurity/{key},native_update,仅契约,,review,权限 PUT 缺少可独立核实的授权差异及回退契约。,permission_snapshot | effective_scope | rollback
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,,review,无法证明路径键与安全主体或会话的绑定。,service_instance_key | subject_binding
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/{key}/PerformEvent,event,仅契约,,review,无法证明路径键与安全主体或会话的绑定。,service_instance_key | subject_binding
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/PerformEvent,event,仅契约,,review,普通集合事件没有主体上下文。请明确使用无键 advanced_event 的主体加载。,subject_parameter_contract
+V4_ObjectTypeSecurity,PUT /api/V4_ObjectTypeSecurity/{key},native_update,仅契约,,review,权限 PUT 缺少可独立核实的授权差异及回退契约。,permission_snapshot | effective_scope | rollback
+V4_Security,POST /api/V4_Security/{key}/AdvancedPerformEvent,advanced,仅契约,,review,无法证明路径键与安全主体或会话的绑定。,service_instance_key | subject_binding
+V4_Security,POST /api/V4_Security/{key}/PerformEvent,event,仅契约,,review,无法证明路径键与安全主体或会话的绑定。,service_instance_key | subject_binding
+V4_Security,POST /api/V4_Security/PerformEvent,event,仅契约,,review,普通集合事件没有主体上下文。请明确使用无键 advanced_event 的主体加载。,subject_parameter_contract
+V4_Security,PUT /api/V4_Security/{key},native_update,仅契约,,review,权限 PUT 缺少可独立核实的授权差异及回退契约。,permission_snapshot | effective_scope | rollback
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,,review,无法证明路径键与安全主体或会话的绑定。,service_instance_key | subject_binding
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/{key}/PerformEvent,event,仅契约,,review,无法证明路径键与安全主体或会话的绑定。,service_instance_key | subject_binding
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/PerformEvent,event,仅契约,,review,普通集合事件没有主体上下文。请明确使用无键 advanced_event 的主体加载。,subject_parameter_contract
+V4_ServiceSecurity,PUT /api/V4_ServiceSecurity/{key},native_update,仅契约,,review,权限 PUT 缺少可独立核实的授权差异及回退契约。,permission_snapshot | effective_scope | rollback
+WIPMsgMaint,POST /api/WIPMsgMaint/{key}/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,bound_load,instance_id 为管理记录 ID，expected_name 为父对象名称。仅加载管理对象，不指定消息类型或明细。,
+WIPMsgMaint,POST /api/WIPMsgMaint/{key}/PerformEvent,event,原生入口,perform_catalog_maintenance_event,bound_load,instance_id 为管理记录 ID，expected_name 为父对象名称。仅加载管理对象，不指定消息类型或明细。,
+WIPMsgMaint,PUT /api/WIPMsgMaint/{key},native_update,仅契约,,review,管理记录与父对象可核对，明细键、消息类型及变更包归属未核实。,message_type | detail_binding | parent_package_semantics

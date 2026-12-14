@@ -1,0 +1,25 @@
+{
+  "total": 3836,
+  "covered": 3769,
+  "remaining": 67,
+  "remaining_actions": {
+    "delete": 25,
+    "create": 14,
+    "update": 4,
+    "revise": 2,
+    "advanced": 5,
+    "event": 9,
+    "native_update": 8
+  },
+  "added": 4,
+  "native_remaining": 22,
+  "tools": 399,
+  "contract_checks": 48,
+  "wip_parent_links": {
+    "Operations": 48,
+    "Factories": 2,
+    "Resources": 14,
+    "ContainerLevels": 11
+  },
+  "submission_state": "not_submitted"
+}
