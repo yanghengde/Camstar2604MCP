@@ -34,7 +34,10 @@ def reconcile(mapper):
         routes[g] = [path, status, tool, note]
     if len(routes) != 63 or not deps.ENTITIES <= routes.keys():
         raise ValueError('DELETE 基线不一致')
-    return routes, dict(total=summary['total'], covered=summary['covered'], remaining=summary['remaining'],
+    # Use the P5-26 snapshot for historical totals. Subsequent non-delete routes are independent.
+    previous = json.loads((prior.audit.DOCS / 'modeling-p5-26-review.json').read_text('utf8'))
+    return routes, dict(total=summary['total'], covered=previous['covered']+len(deps.ENTITIES),
+                        remaining=previous['remaining']-len(deps.ENTITIES),
                         added=len(deps.ENTITIES), delete_remaining=len(routes)-len(deps.ENTITIES))
 
 

@@ -5,6 +5,8 @@ from typing import Literal, get_args
 from tools import catalog_reads as reads
 from tools.modeling_details import raw_json
 
+RevisionBase = Literal['Bills', 'ProcessLists', 'MaintenanceReqs', 'RevisionedObjectEntitySubEntities', 'DataCollectionDefs']
+REVISION_BASES = frozenset(get_args(RevisionBase))
 Base = Literal['Applications', 'Bills', 'DataCollectionDefs', 'DataTransports', 'MaintenanceReqs',
                'NamedDataObjectEntitySubEntities', 'ObjectGroups', 'ProcessLists', 'ProcessObjectTemplates',
                'RevisionedObjectEntitySubEntities', 'UIProviderComponents', 'UserCodes', 'UserCodeWithWMs']
@@ -13,6 +15,27 @@ COLLECTIONS = {'UserDataCollectionDefs': 'user', 'DataPointCollectionDefs': 'poi
 PLANS = {'BOMs', *COLLECTIONS}
 CHILDREN = {g: frozenset(reads.IDENTITY_TYPES.get(g, reads.SUBTYPES.get(g, ()))) for g in BASES}
 CHILDREN['DataCollectionDefs'] = frozenset(COLLECTIONS)
+
+
+def revision_children(base, revisioned):
+    if base not in REVISION_BASES:
+        raise ValueError('该实体不是可分派的版本基类。')
+    return sorted(CHILDREN[base] & (revisioned | PLANS))
+
+
+def revision_summary(base, revisioned):
+    children = revision_children(base, revisioned)
+    alternatives = []
+    for child in children:
+        if child in PLANS:
+            info = plan_contract(base, child, 'revise')
+            alternatives.append(dict(entity=child, tool=info['prepare_tool'], action='revise',
+                                     execute_tool=info['execute_tool']))
+        else:
+            alternatives.append(dict(entity=child, tool='revise_catalog_item', action='create_revision'))
+    return dict(base_entity=base, concrete_entities=children, concrete_entity_required=True,
+                plan_entities=sorted(PLANS.intersection(children)), revision_alternatives=alternatives,
+                write_enabled=False, writable_fields=[])
 
 
 def choices(base, operation, writable):
@@ -50,7 +73,7 @@ def plan_contract(base, child, operation):
                 support_note='只生成待确认计划。修改用 instance_id、expected_name、expected_revision 指定目标，确认后用专用执行工具。')
 
 
-async def prepare(base, child, operation, fields, *, key=None, name=None, revision=None):
+async def prepare(base, child, operation, fields, *, key=None, name=None, revision=None, source_revision=None):
     from tools import bom_modeling, collection_modeling
     info = plan_contract(base, child, operation)
     if not isinstance(fields, dict) or set(fields) != set(info['fields']) or not isinstance(fields['changes'], dict):
@@ -62,6 +85,11 @@ async def prepare(base, child, operation, fields, *, key=None, name=None, revisi
     if any(not isinstance(v, str) or not v.strip() or v != v.strip() for v in (name, revision)):
         raise ValueError('请明确提供名称和版本。')
     args = dict(action=operation, name=name, revision=revision, changes=fields['changes'], expected_instance_id=key)
+    if operation == 'revise':
+        if (not isinstance(source_revision, str) or not source_revision.strip()
+                or source_revision != source_revision.strip() or source_revision.casefold() == revision.casefold()):
+            raise ValueError('请指定当前源版本和不同的目标版本。')
+        args['source_revision'] = source_revision
     if child == 'BOMs':
         raw = await bom_modeling.prepare_bom_change(**args)
     else:

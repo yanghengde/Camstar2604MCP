@@ -1,0 +1,162 @@
+{
+  "total": 3836,
+  "covered": 3665,
+  "remaining": 171,
+  "tools": 398,
+  "added": 3,
+  "write_gaps": 32,
+  "submission_state": "not_submitted",
+  "create_preflight": "checks_passed",
+  "revision_bindings": 43,
+  "types": {
+    "Applications": {
+      "change_id": 8491,
+      "model": "Application",
+      "required_readonly": false,
+      "change_type": "ApplicationChanges",
+      "change_abstract": true,
+      "type_name": "Application",
+      "cdo_id": 8489,
+      "abstract": true
+    },
+    "Bills": {
+      "change_id": 6100,
+      "model": "Bill",
+      "required_readonly": false,
+      "change_type": "BillChanges",
+      "change_abstract": true,
+      "type_name": "Bill",
+      "cdo_id": 6090,
+      "abstract": true
+    },
+    "DataCollectionDefs": {
+      "change_id": 6340,
+      "model": "DataCollectionDef",
+      "required_readonly": false,
+      "change_type": "DataCollectionDefChanges",
+      "change_abstract": false,
+      "type_name": "DataCollectionDef",
+      "cdo_id": 1790,
+      "abstract": false
+    },
+    "DataTransports": {
+      "change_id": 7005,
+      "model": "DataTransport",
+      "required_readonly": false,
+      "change_type": "DataTransportChanges",
+      "change_abstract": true,
+      "type_name": "DataTransport",
+      "cdo_id": 7003,
+      "abstract": true
+    },
+    "MaintenanceReqs": {
+      "change_id": 7329,
+      "model": "MaintenanceReq",
+      "required_readonly": false,
+      "change_type": "MaintenanceReqChanges",
+      "change_abstract": true,
+      "type_name": "MaintenanceReq",
+      "cdo_id": 7325,
+      "abstract": true
+    },
+    "NamedDataObjectEntitySubEntities": {
+      "change_id": 3590,
+      "model": "NamedDataObject",
+      "required_readonly": false,
+      "change_type": "NamedDataObjectChanges",
+      "change_abstract": true,
+      "type_name": "NamedDataObject",
+      "cdo_id": 1020,
+      "abstract": true
+    },
+    "ObjectGroups": {
+      "change_id": 3800,
+      "model": "ObjectGroup",
+      "required_readonly": false,
+      "change_type": "ObjectGroupChanges",
+      "change_abstract": true,
+      "type_name": "ObjectGroup",
+      "cdo_id": 1520,
+      "abstract": true
+    },
+    "ProcessLists": {
+      "change_id": 6798,
+      "model": "ProcessList",
+      "required_readonly": false,
+      "change_type": "ProcessListChanges",
+      "change_abstract": true,
+      "type_name": "ProcessList",
+      "cdo_id": 6795,
+      "abstract": true
+    },
+    "ProcessObjectTemplates": {
+      "change_id": 7669,
+      "model": "ProcessObjectTemplate",
+      "required_readonly": false,
+      "change_type": "ProcessObjectTmpltChanges",
+      "change_abstract": true,
+      "type_name": "ProcessObjectTemplate",
+      "cdo_id": 7664,
+      "abstract": true
+    },
+    "RevisionedObjectEntitySubEntities": {
+      "change_id": 3620,
+      "model": "RevisionedObject",
+      "required_readonly": false,
+      "change_type": "RevisionedObjectChanges",
+      "change_abstract": true,
+      "type_name": "RevisionedObject",
+      "cdo_id": 1050,
+      "abstract": true
+    },
+    "SPCControls": {
+      "change_id": 4752664,
+      "model": "SPCControl",
+      "required_readonly": false,
+      "change_type": "SPCControlChanges",
+      "change_abstract": true,
+      "type_name": "SPCControl",
+      "cdo_id": 4751374,
+      "abstract": true
+    },
+    "SetSessionFilterTags": {
+      "change_id": 8778,
+      "model": "SetSessionFilterTag",
+      "required_readonly": true,
+      "change_type": "SetSessionFilterTagChanges",
+      "change_abstract": false,
+      "type_name": "unconfirmed",
+      "abstract": null
+    },
+    "UIProviderComponents": {
+      "change_id": 7750,
+      "model": "UIProviderComponent",
+      "required_readonly": false,
+      "change_type": "UIProviderComponentChanges",
+      "change_abstract": true,
+      "type_name": "UIProviderComponent",
+      "cdo_id": 7748,
+      "abstract": true
+    },
+    "UserCodeWithWMs": {
+      "change_id": 4240,
+      "model": "UserCodeWithWM",
+      "required_readonly": false,
+      "change_type": "UserCodeWithWMChanges",
+      "change_abstract": true,
+      "type_name": "UserCodeWithWM",
+      "cdo_id": 1300,
+      "abstract": true
+    },
+    "UserCodes": {
+      "change_id": 4190,
+      "model": "UserCode",
+      "required_readonly": false,
+      "change_type": "UserCodeChanges",
+      "change_abstract": true,
+      "type_name": "UserCode",
+      "cdo_id": 1290,
+      "abstract": true
+    }
+  }
+}

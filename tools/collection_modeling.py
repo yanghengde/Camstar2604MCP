@@ -374,10 +374,10 @@ def save_plan(snapshot, arguments):
 async def prepare_data_collection_definition(kind:Literal['user','point'],action:Literal['create','update','revise','delete'],
         name:str,revision:str,changes:Annotated[dict,Field(description='受控的定义/采集点/分组变更。所有限值是表达式字符串或null；常量上限95请传"95"，不要传数字。',json_schema_extra=CHANGE_SCHEMA)],source_revision:str='',
         expected_instance_id: str | None = None)->str:
-    """准备采集定义/参数维护计划，不写MES。changes根字段description/layout/display_limits/status/instructions；user用points，point用groups[].points；每项op=add/update/remove，name定位，可new_name重命名。点data_type支持integer/float/fixed/string/object/timestamp/boolean/decimal，required、unit、lower_limit/upper_limit等；分组用minimum_samples/inner_*_limit/outer_*_limit。新增用派生CDO，修改用Expanded按键增量，未涉及项保留。revise须source_revision为当前ROR；delete明确版本。修改时可用 expected_instance_id 额外核对目标。执行须确认。"""
+    """准备采集定义/参数维护计划，不写MES。changes根字段description/layout/display_limits/status/instructions；user用points，point用groups[].points；每项op=add/update/remove，name定位，可new_name重命名。点data_type支持integer/float/fixed/string/object/timestamp/boolean/decimal，required、unit、lower_limit/upper_limit等；分组用minimum_samples/inner_*_limit/outer_*_limit。新增用派生CDO，修改用Expanded按键增量，未涉及项保留。revise须source_revision为当前ROR；delete明确版本。修改或升版时可用 expected_instance_id 核对源实例。执行须确认。"""
     try:
         snapshot=await asyncio.wait_for(build_definition(kind,action,name,revision,changes,source_revision),60)
-        if expected_instance_id is not None and (action != 'update' or snapshot['target_id'] != expected_instance_id):
+        if expected_instance_id is not None and (action not in ('update', 'revise') or snapshot['target_id'] != expected_instance_id):
             raise ValueError('采集定义修改目标与预期实例不符。')
         snapshot['environment']=CAMSTAR_BASE_URL.rstrip('/')
         arguments={'kind':kind,'action':action,'definition_name':name,'revision':revision,'changes':changes,'source_revision':source_revision}

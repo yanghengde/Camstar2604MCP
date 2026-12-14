@@ -102,7 +102,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
                     assert BASES <= allowed and 'concrete_entity' in listed_tools[tool]['properties']
                 expected = {'create_catalog_item': CREATABLE | (BASES & PROJECTED),
                             'update_catalog_item': UPDATABLE | (BASES & PROJECTED),
-                            'delete_catalog_item': DELETABLE & PROJECTED, 'revise_catalog_item': {'isImages'}}
+                            'delete_catalog_item': DELETABLE & PROJECTED, 'revise_catalog_item': {'isImages', 'Bills', 'ProcessLists', 'MaintenanceReqs', 'RevisionedObjectEntitySubEntities'}}
                 assert PROJECTED.intersection(allowed) == expected.get(tool, set())
         assert 'deletion_impact' in listed_tools['get_catalog_item']['properties']['view']['enum']
         assert PROJECTED <= choices(listed_tools['get_catalog_contract']['properties']['entity'])
@@ -148,7 +148,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
             for name in ('count_catalog_items', 'request_catalog_selection_values'):
                 assert repr(entity) in str(listed_tools[name]['properties']['entity'])
             for name in ('create_catalog_item', 'update_catalog_item', 'delete_catalog_item', 'revise_catalog_item'):
-                via_plan = entity == 'DataCollectionDefs' and name in ('create_catalog_item', 'update_catalog_item')
+                via_plan = entity == 'DataCollectionDefs' and name in ('create_catalog_item', 'update_catalog_item', 'revise_catalog_item')
                 assert (entity in choices(listed_tools[name]['properties']['entity'])) == via_plan
         assert 'base' in listed_tools['list_data_collections']['properties']['kind']['enum']
         assert 'base' not in listed_tools['prepare_data_collection_definition']['properties']['kind']['enum']

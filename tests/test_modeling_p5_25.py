@@ -94,6 +94,8 @@ def test_ledger_matches_registered_routes():
         assert current[:4] == original[:4]
         if current[2] == 'delete' and current[0] in review.deletion.dependencies.ENTITIES:
             assert current[4:6] == ['参数匹配', 'delete_catalog_item']
+        elif current[0] == 'DataCollectionDefs' and current[2] in ('create', 'update', 'revise'):
+            assert current[4:6] == ['参数匹配', current[2]+'_catalog_item']
         elif current[2] not in ('event', 'advanced', 'native_update'):
             assert current == original
     assert report['covered'] >= 3604 and report['remaining'] <= 232

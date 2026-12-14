@@ -1,5 +1,28 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-28 独立采集定义与基类升版分派（2026-12-14）
+
+在 35 条新增、修改和升版缺口中，DataCollectionDefs 的 POST、PUT、PATCH 各增加 1 条直接映射。按 3,836 条归一化操作计，覆盖 3,665 条（95.54%），剩余 171 条，工具总数仍为 398。另有 32 条原始写入路径受限。子类替代路径不计为原始路径覆盖。[逐条清单](modeling-p5-28-writes.csv)列出了各路径的直接入口、限制和可选子类。
+
+### 直接操作独立 DataCollectionDef
+
+显式指定 `entity="DataCollectionDefs", direct_definition=true`，不可同时传 concrete_entity。普通调用保持原有子类分派行为。独立定义只支持 description、notes 基础字段，至少提供一个。采集点、分组和绑定仍走采集专用计划。
+
+- 创建使用 create_catalog_item，fields 还需 name、revision，要求名称未被任一类型占用，请求首版为 ROR。
+- 修改使用 update_catalog_item，提供 instance_id、expected_name、expected_revision，要求准确匹配当前 ROR。
+- 升版使用 revise_catalog_item，传 action="create_revision"、name、instance_id、expected_revision 和新 revision，请求新版本为非当前版，核实原 ROR 未变化。
+- 仅预查时，调用 get_catalog_contract，传相同 entity 和 direct_definition，operation 选 create、update 或 revise。按 preflight_fields 构造 preflight。升版预查使用 expected_name 表示源名称。示例为 `{"entity":"DataCollectionDefs","direct_definition":true,"operation":"create","preflight":{"fields":{"name":"P528-READONLY-UNUSED","revision":"A","description":"P528"}}}`。
+
+提交前核对 Swagger、CDO 物理类型、基表、源版本及重复版本。修改和升版要求源对象未冻结、未锁定。提交后核对明确版本、实例、当前版及指定字段。结果不明禁止重发。现场 Swagger 的名称字段标注对应变更类型 DataCollectionDefChanges（6340），持久对象为 DataCollectionDef（1790）。现场已有 12 条采集定义均为派生类型，没有可用的独立定义样本。创建预查不证明能成功创建独立定义。
+
+### 通过基类入口指定实际升版对象
+
+先查询 `get_catalog_contract(entity="Bills", operation="revise")` 的 concrete_entities 与 plan_entities。对 5 个基类共核对 43 个分派组合，包括 Bills 3 个、DataCollectionDefs 2 个、MaintenanceReqs 3 个、ProcessLists 3 个、RevisionedObjectEntitySubEntities 32 个。不同基类可能指向同一子类。
+
+调用 revise_catalog_item，传入具体 concrete_entity 和 action="create_revision"。普通子类复用已有升版逻辑。BOMs、UserDataCollectionDefs、DataPointCollectionDefs 仅生成待确认计划，fields 使用 changes，核对源实例 ID 后才保存计划。标准 BOM 升版按原有策略让新版本成为 ROR。基类分派不支持直接切换 ROR。
+
+[核验报告](modeling-p5-28-review.json)由 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p5_28.py` 生成。仅执行 Swagger、只读查询及预查，未提交 MES 写入。实际写入及异常回读采用模拟测试。产品限制核对见[虚拟机任务单](modeling-p5-28-vm-handoff.md)。
+
 ## P5-27 删除依赖与单实例删除（2026-12-14）
 
 P5-26 留下的 63 条 DELETE 路径均可通过 `get_catalog_contract(entity=..., operation="delete")` 查看现场契约和开放状态。23 条已接入 `delete_catalog_item`，另 40 条只提供契约、限制原因，不计入可执行覆盖。398 个工具合计映射 3,662 / 3,836 条归一化操作（95.46%），剩余 174 条。详见[路径及检查项](modeling-p5-27-delete.csv)、[只读核查结果](modeling-p5-27-review.json)。

@@ -210,6 +210,13 @@ class Mapper:
         return '未见映射', '', '未匹配当前规则'
 
     def match(self, g, op, a):
+        direct = self.catalog.base_definition
+        if g == direct.ENTITY and a in direct.METHODS:
+            tool = a + '_catalog_item'
+            route = direct.METHODS[a] + ' ' + direct.PATH + ('/{key}' if a == 'update' else '')
+            if (route == op and self.accepts(tool, g) and 'direct_definition' in self.tools[tool]):
+                return '参数匹配', tool, 'direct_definition=true，仅独立 DataCollectionDef 基础字段'
+            return self.unresolved(g)
         if g in self.catalog.extra.SECURITY and a in ('event', 'advanced'):
             operation = 'advanced_event' if a == 'advanced' else 'perform_event'
             allowed = self.catalog.security_events.allowed(g, operation, '{key}' in op)

@@ -42,7 +42,7 @@ def test_index_only_get_and_explicit_error(mapper):
 
 @pytest.mark.parametrize('group,method,suffix,status,tool', [
     ('Resources', 'DELETE', '/{key}', '受限', ''),
-    ('DataCollectionDefs', 'PATCH', '', '受限', ''),
+    ('DataCollectionDefs', 'PATCH', '', '参数匹配', 'revise_catalog_item'),
     ('Shifts', 'GET', '', '参数匹配', 'list_factory_modeling_objects'),
     ('SampleTests', 'GET', '/{key}', '业务入口', 'get_quality_reference_details'),
     ('SampleTests', 'PATCH', '', '业务入口', 'prepare_inspection_definition'),
