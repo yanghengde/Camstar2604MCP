@@ -219,3 +219,23 @@ def test_capabilities_and_inventory_disclose_native_write_dependency_without_ext
     assert '标准UpdateEvent这两字段只读' in json.dumps(result(c.q.get_quality_api_inventory()),ensure_ascii=False)
     assert 'get_quality_event_update_context' in TOOL_POLICIES
     assert 'prepare_quality_event_classification' not in TOOL_POLICIES
+
+
+@pytest.mark.parametrize('change', [None, 'QualityObject', 'Organization', 'Classification', 'SubClassification'])
+def test_details_load_crosscheck(env, monkeypatch, change):
+    data = dict(QualityObject=dict(Name='E', InstanceId=EVENT), Organization=dict(Name='Org', InstanceId=ORG),
+                Classification=dict(InstanceId=CLASS), SubClassification=dict(InstanceId=SUB))
+    if change:
+        data[change]['InstanceId'] = ALT_CLASS
+    send = AsyncMock(return_value=json.dumps(dict(data=data)))
+    monkeypatch.setattr(c.q, 'request', send)
+    out = result(u.get_quality_event_update_context('E', 'Org', purpose='verify_pending_details'))
+    assert send.await_count == 1, out
+    assert send.await_args.args == ('POST','/api/UpdateEventDetails/PerformEvent')
+    assert send.await_args.kwargs['body']['event'] == {'eventName':'Load'}
+    assert send.await_args.kwargs['require_stable_session']
+    if change:
+        assert not out.get('complete'), out
+    else:
+        assert out['details_load']['classifications_matched'] and not out['ready_for_execution']
+    assert not p.PLAN_DB.exists()

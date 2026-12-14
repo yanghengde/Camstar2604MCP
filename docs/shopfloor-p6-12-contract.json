@@ -1,0 +1,70 @@
+{
+  "QualityTxn": {
+    "sha256": "866c296ec2474c143a95c4b537538fb514fbedc52e3ae7980b536f913d2e72ce",
+    "required": [],
+    "refs": {
+      "organization": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      }
+    }
+  },
+  "NCRTxn": {
+    "sha256": "185d4a9f99e9987ccae3ed106e2338b1bff0275b1d4d9c1f73c473560e1c3d52",
+    "required": [
+      "nonconformanceReport"
+    ],
+    "refs": {
+      "nonconformanceReport": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      }
+    }
+  },
+  "SamplingLotTxn": {
+    "sha256": "306a967036dd92428cae4f867c5b863392b2f196404221e04c4619311aeb6eb5",
+    "required": [],
+    "refs": {
+      "samplingLot": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      }
+    }
+  },
+  "UpdateEventDetails": {
+    "sha256": "ff2793f33e234edfaf674ef38d0ea2769ab3ccc79f1a6d5ce56de400b0d7bc47",
+    "required": [],
+    "refs": {
+      "organization": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "classification": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "subClassification": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      }
+    }
+  },
+  "UpdateEventChecklist": {
+    "sha256": "60a6af3e587e9da0d0da3c8a55a472570ad2b7e3d7f29c359b71e54143fc94ab",
+    "required": [],
+    "refs": {
+      "organization": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "classification": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "qualityObject": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      },
+      "subClassification": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      }
+    }
+  }
+}

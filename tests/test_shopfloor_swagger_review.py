@@ -34,7 +34,7 @@ def test_shopfloor_inventory():
     assert len(data) == 249
     result = audit.report(data, registry)
     assert [r[:5] for r in result] == [list(r.values())[:5] for r in rows]
-    assert Counter(r[1] for r in result if r[4]) == {'主事务':115, '普通事件':20, '候选值':5}
+    assert Counter(r[1] for r in result if r[4]) == {'主事务':115, '普通事件':21, '候选值':10}
 
 
 def test_key_variants_must_agree():

@@ -117,6 +117,23 @@ def read_resources(config):
     return result
 
 
+async def verify_details(before, bound):
+    from tools import quality_event_update as u, quality_plans as plans
+    row = before['event']
+    body = dict(qualityObject=dict(name=row['EventName'], instanceId=row['EventId']),
+                organization=u.t.ref(before['organization']))
+    raw = await q.request('POST', '/api/UpdateEventDetails/PerformEvent',
+                          base_url=q.CAMSTAR_SHOPFLOOR_BASE_URL,
+                          body=dict(event=dict(eventName='Load'), inputData=body),
+                          params={'$select':'QualityObject,Organization,Classification,SubClassification'},
+                          bound_headers=bound, require_stable_session=True, response_formatter=q.raw_json)
+    data = u.parse_reply(raw)
+    if q._has_next_link(data) or not plans.wire_matches(body, data):
+        raise ValueError('UpdateEventDetails 未完整回显原事件和组织。')
+    verify_loaded(data, before)
+    return dict(service='UpdateEventDetails', event='Load', identity_matched=True, classifications_matched=True)
+
+
 async def read_context(args):
     from tools import quality_event_drafts as d,quality_event_update as u,quality_approval_authorization as auth
     from core.signature_channel import verified_channel
@@ -125,9 +142,15 @@ async def read_context(args):
     with verified_channel():
         before=await d.source(args);contract=await u.contract();bound=auth.capture_headers('UpdateEvent')
         loaded=await d.load(before,'MCP-QUAL:'+'0'*32,bound)
+        extra={}
+        if args.get('verify_details'):
+            detail_headers=auth.capture_headers('UpdateEventDetails')
+            if detail_headers!=bound:
+                raise ValueError('两次原生回读会话不一致。')
+            extra['details_load']=await verify_details(before, detail_headers)
         config=await configuration(before['organization'],before['classifications'],names if names[0] is not None else None)
         if await d.source(args)!=before:raise ValueError('分类核验期间原草稿、组织或分类配置变化。')
-        return dict(complete=True,original_event_id=before['event']['EventId'],before=before,native_contract=contract,
+        return dict(**extra,complete=True,original_event_id=before['event']['EventId'],before=before,native_contract=contract,
             classification_configuration=config,server_context=loaded['current'],ready_for_execution=False,ready_for_submission=False,
             changes_applied=False,classification_write_supported=False,
             note='只读比较原分类/拟选组合及原组织完整映射。组合有效不代表可改分类、可提交或已保存；既有草稿分类原生写入未核实，禁止直接改库/通用HTTP/同名CreateEvent覆盖。')

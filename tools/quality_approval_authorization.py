@@ -38,7 +38,7 @@ def entry_policy(entry,args):
 
 
 def capture_headers(service='SignApproval'):
-    if service not in ('SignApproval','NCRUpdate','DelegateTask','DelegateTasks','UpdateEvent','UpdateEventData','UpdateEventLogs',
+    if service not in ('SignApproval','NCRUpdate','DelegateTask','DelegateTasks','UpdateEvent','UpdateEventDetails','UpdateEventData','UpdateEventLogs',
                        'ChangeCategory','ChangeProcess','ResolveCAR','RecordDecisionTree','CreateRegulatoryReport',
                        'UpdateEventFailures','UpdateEventFailureCauses','UpdateEventFailureActions',
                        'UpdateEventLots','UpdateEventDispositions','UpdateEventCrossRefs',

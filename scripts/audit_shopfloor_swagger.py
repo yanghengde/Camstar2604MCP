@@ -143,6 +143,7 @@ EVENTS = {
     **{g:('prepare_quality_lifecycle_action','Load') for g in LIFECYCLE},
     **{g:('get_quality_event_extension_context','Load') for g in EVENT_EXTENSIONS},
     'ContainerAttrMaint':('prepare_container_auxiliary_action','GetAttributes, action=update_attribute'),
+    'UpdateEventDetails':('get_quality_event_update_context','Load, purpose=verify_pending_details'),
     'UpdateEventChecklist':('get_quality_event_closure_context','Load, load_event_checklist=true'),
     'UpdateEvent':('get_quality_event_update_context','Load'),
     'UpdateEventLogs':('get_quality_event_log_context','Load'),
@@ -152,7 +153,8 @@ EVENTS = {
     'SignApproval':('prepare_quality_approval_decision','LoadESigDetails'),
     'ExecuteSamplingLot':('prepare_sampling_lot_scrap','Load'),
 }
-SELECTION = {'ResolveCAR':'prepare_quality_lifecycle_action','Defect':'prepare_production_reject','Start':'request_container_start_selection_values',
+SELECTION = {**dict.fromkeys(('QualityTxn','SamplingLotTxn','NCRTxn','UpdateEventDetails','UpdateEventChecklist'),'get_quality_transaction_candidates'),
+             'ResolveCAR':'prepare_quality_lifecycle_action','Defect':'prepare_production_reject','Start':'request_container_start_selection_values',
              'ComponentIssue':'get_component_issue_difference_reasons',
              'CloseQualityObject':'get_quality_closure_options'}
 KINDS = {('POST',''):'主事务', ('POST','/PerformEvent'):'普通事件',

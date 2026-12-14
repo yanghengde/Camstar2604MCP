@@ -159,6 +159,7 @@ TOOL_POLICIES = {
     'get_nonconformance_report': ToolPolicy('quality'),
     'list_quality_objects': ToolPolicy('quality'),
     'get_quality_object_details': ToolPolicy('quality'),
+    'get_quality_transaction_candidates': ToolPolicy('quality'),
     'get_quality_closure_options': ToolPolicy('quality'),
     'get_quality_history': ToolPolicy('quality'),
     'get_container_quality_context': ToolPolicy('quality'),

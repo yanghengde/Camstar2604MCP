@@ -168,6 +168,73 @@ async def closure_options(body=None,*,service='CloseQualityObject'):
     return rows
 
 
+TXN_SELECTION = {
+    'QualityTxn': 'QualityObject',
+    'NCRTxn': 'NonconformanceReport',
+    'SamplingLotTxn': 'SamplingLot',
+    'UpdateEventDetails': 'Classification',
+    'UpdateEventChecklist': 'QualityObject',
+}
+
+
+def transaction_candidates(raw, field):
+    response = json.loads(raw)
+    data = response.get('data', response) if isinstance(response, dict) else None
+    table = data.get(field) if isinstance(data, dict) else None
+    for part in (response, data, table):
+        if (not isinstance(part, dict) or _has_next_link(part)
+                or any(part.get(k) for k in ('Error', 'error', 'ErrorCode', 'errorCode', 'Errors', 'errors'))):
+            raise ValueError('质量事务候选返回错误或分页。')
+    rows = table.get('SelectionValuesEx')
+    if (not isinstance(rows, list) or len(rows) > 100
+            or any(str(table.get(k)) != str(len(rows)) for k in ('RecordCount', 'RowCount'))):
+        raise ValueError('候选总数缺失、不一致或超过100。')
+    result, seen = [], set()
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError('候选行无效。')
+        names = [text(row[k]) for k in ('Name', field+'Name') if k in row]
+        keys = [row[k] for k in ('InstanceId','InstanceID',field+'Id',field+'ID') if k in row]
+        if len(set(names)) != 1 or not keys or not all(valid_id(k) for k in keys):
+            raise ValueError('候选名称或ID缺失、无效或有歧义。')
+        name, key = names[0], keys[0]
+        if len({k.lower() for k in keys}) != 1 or key.lower() in seen:
+            raise ValueError('候选ID缺失、无效或重复。')
+        seen.add(key.lower())
+        result.append(dict(name=name, instance_id=key.lower()))
+    return result
+
+
+@mcp.tool
+async def get_quality_transaction_candidates(
+    service: Literal['QualityTxn','NCRTxn','SamplingLotTxn','UpdateEventDetails','UpdateEventChecklist'],
+    object_name: str | None = None, object_id: str | None = None,
+) -> str:
+    """只读查询质量事务原生候选，最多100项。NCRTxn须提供原NCR名称和ID，UpdateEventDetails须提供原事件名称和ID以查询分类。
+    其余服务不传对象，分别查询质量对象、抽样批或检查表事件。候选不证明可修改或提交，不执行事务。
+    """
+    try:
+        if service not in TXN_SELECTION:
+            raise ValueError('不支持的质量事务。')
+        field = TXN_SELECTION[service]
+        body = {}
+        if service in ('NCRTxn', 'UpdateEventDetails'):
+            if not valid_id(object_id):
+                raise ValueError('须提供原对象16位ID。')
+            key = 'nonconformanceReport' if service == 'NCRTxn' else 'qualityObject'
+            body[key] = dict(name=text(object_name), instanceId=object_id.lower())
+        elif object_name is not None or object_id is not None:
+            raise ValueError('该查询不接收对象参数。')
+        raw = await request('POST', '/api/'+service+'/RequestSelectionValues',
+                            base_url=CAMSTAR_SHOPFLOOR_BASE_URL, body=body,
+                            params={'selectionValuesExpression': field}, response_formatter=raw_json,
+                            retry_read_only=True)
+        rows = transaction_candidates(raw, field)
+        return encode(dict(service=service, field=field, candidates=rows, complete=True, ready_for_execution=False))
+    except (ValueError, TypeError) as exc:
+        return encode(dict(error=str(exc), complete=False, ready_for_execution=False))
+
+
 @mcp.tool
 async def get_quality_closure_options()->str:
     """实时只读CloseQualityObject的ResolutionAction候选及原码。当前仅支持CAPA的Close（无需后续行动）关闭计划；AttachToCAPA/CreateCAPA未开放。候选存在不表示目标可关闭、审批完成或有权限。"""
