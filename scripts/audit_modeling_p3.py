@@ -160,6 +160,9 @@ class Mapper:
         if a in ('event', 'advanced') and entity and self.accepts('perform_catalog_maintenance_event', entity):
             return '原生入口', 'perform_catalog_maintenance_event', (
                 f'entity={entity},advanced={str(a == "advanced").lower()}，集合 New，实例 Load')
+        choices = self.catalog.maintenance_choices.FIELDS
+        if a == 'selection_values' and g in choices and self.accepts('request_catalog_selection_values', g):
+            return '原生入口', 'request_catalog_selection_values', f'entity={g},maintenance=true，空表单任选 {", ".join(choices[g])}'
         fields = self.catalog.context_choices.FIELDS
         if a == 'selection_values' and g in fields and self.accepts('request_catalog_selection_values', g):
             return '原生入口', 'request_catalog_selection_values', f'entity={g},maintenance=true,{fields[g]}'

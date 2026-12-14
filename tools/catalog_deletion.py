@@ -11,7 +11,9 @@ from tools.site_policy_catalog import EXTRA_GROUPS
 
 RelatedCatalog = Literal['DocumentViewers', 'PortalMenuDefinitions', 'EMailMessages', 'EMailDistributions', 'EmailGroups']
 RELATED = frozenset(get_args(RelatedCatalog))
+AdditionalCatalog = Literal['ReworkReasons', 'ContainerDefectReasons', 'KPIMatrixs']
 Deletable = Literal[
+    AdditionalCatalog,
     RelatedCatalog,
     'CommentTypes', 'LogEntryTypeGroups',
     'Occupations', 'PriorityCodes', 'CARSeverities', 'KPITypes', 'KPITimeframes', 'LogEntryTypes',
@@ -38,7 +40,6 @@ LIMITS = {
     'V4_SystemSecurityGroups': '安全组涉及域身份和权限映射，未核实变更效果。',
     'OperatorLogs': '操作日志关联业务实例，未核实审计记录维护语义。',
     'isImages': '涉及文件与版本关联，未核实文件持久化及回读。',
-    **dict.fromkeys(('ContainerDefectReasons', 'ReworkReasons'), '工序、原因组和历史事务关联尚未完整核实。'),
     'ESigCosignReasons': '未核实联签历史和签名要求的反向引用。',
     **dict.fromkeys(('UIPageFlows', 'UIPreferences', 'UIVirtualPages'), '界面布局、规则与门户依赖未完全核实。'),
     **dict.fromkeys(('ActionsMenus', 'MenuDefinitions', 'PortalTabs', 'WebParts'),
@@ -49,7 +50,6 @@ LIMITS = {
                     '表达式、调度和 SQL 依赖不能由对象 ID 完整定位。'),
     **dict.fromkeys(('NamedObjectGroups', 'RevisionedObjectGroups', 'UserCodeGroups'),
                     '通用分组的成员类型、继承和反向引用尚未核实。'),
-    'KPIMatrixs': '未核实矩阵明细及其工艺配置引用。',
     'ActivityTmpltDisps': '未核实活动模板及执行历史引用。',
     'FilterTags': '标签可能按文本保存在多个实体中，未核实全部关联。',
     'PortalMessageCategories': '未核实通知映射与消息历史。',
@@ -61,6 +61,10 @@ COMMON = ('CPModelingInstance.ObjectInstanceId', 'ModelingInstanceLock.ParentId'
           'AttachDocumentHistory.ObjectInstanceId', 'NamedObjectGroupEntries.EntriesId',
           'UserCodeGroupEntries.EntriesId')
 LINKS = {
+    'KPIMatrixs': ('KPIEntry.KPIMatrixId',),
+    'ReworkReasons': ('ES_Settings.ES_DefaultReworkReasonId', 'TxnDetails.ReworkReasonId'),
+    'ContainerDefectReasons': ('ComponentDefectHistoryDetail.ReasonCodeId', 'isDefectHistoryDetail.ReasonCodeId',
+                               'QtyHistoryDetails.ReasonCodeId'),
     'DocumentViewers': modeling_usage.CATALOG['DocumentViewers'][2] + (
         'isImage.ViewerId', 'CIOWorkflow.ViewerId', 'ES_CADInstructions.ViewerId',
         'ES_CADLayers.ViewerId', 'ES_CADPrimary.ViewerId'),
@@ -94,6 +98,10 @@ GROUP_LINKS = ('NamedObjectGroupGroups.GroupsId', 'UserCodeGroupGroups.GroupsId'
                'NamedObjectGroupGroups.NamedObjectGroupId', 'UserCodeGroupGroups.InstanceId',
                'NamedObjectGroupEntries.NamedObjectGroupId', 'UserCodeGroupEntries.InstanceId',
                'NamedObjGrpDftForObjTypes.NamedObjectGroupId', 'DataPoint.ObjectGroupId')
+for reason, (_, _, references) in modeling_usage.REASONS.items():
+    if reason in LINKS:
+        LINKS[reason] += tuple(ref for ref in references if ref not in COMMON)
+
 for group, member in EXTRA_GROUPS.items():
     if group == 'LogEntryTypeGroups':
         LINKS[group] = GROUP_LINKS + ('ShopFloorSettings.DefaultLogEntryTypeGroupId', 'OperatorLog.LogEntryTypeGroupId',
@@ -123,6 +131,8 @@ def sql(entity, instance_id=None):
         raise ValueError('该目录未开放删除。')
     table = 'CARSeverity' if entity == 'CARSeverities' else entity[:-1]
     physical = 'A_EmailGroup' if entity == 'EmailGroups' else table
+    if entity in modeling_usage.REASONS:
+        physical, table, _ = modeling_usage.REASONS[entity]
     key = f'd.[{table}Id]'
     parts = []
     for i, column in enumerate(COMMON + LINKS[entity]):

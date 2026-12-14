@@ -235,7 +235,7 @@ def verify_scope(mapper, groups):
         if (r['分组'] in mapper.catalog.catalog_changes.connections.ENTITIES and r['动作'] in ('create', 'update')
                 and decision[:2] == ('参数匹配', r['动作'] + '_catalog_item')):
             continue
-        if (r['动作'] == 'delete' and r['分组'] in mapper.catalog.catalog_deletion.RELATED
+        if (r['动作'] == 'delete' and r['分组'] in mapper.catalog.catalog_deletion.ENABLED
                 and decision[:2] == ('参数匹配', 'delete_catalog_item')):
             continue
         if (r['动作'] == 'revise' and r['分组'] == 'isImages'
@@ -248,6 +248,9 @@ def verify_scope(mapper, groups):
                 and decision[:2] == ('参数匹配', 'create_catalog_item')):
             continue
         if r['动作'] == 'selection_values':
+            if (r['分组'] in mapper.catalog.maintenance_choices.FIELDS
+                    and decision[:2] == ('原生入口', 'request_catalog_selection_values')):
+                continue
             native = r['分组'] in mapper.services
             entity = mapper.services.get(r['分组'], r['分组'])
             if (mapper.catalog.identity_selection(entity, native)

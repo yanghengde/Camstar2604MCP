@@ -13,6 +13,7 @@ from tools import catalog_connections as connections, catalog_special as special
 from tools import catalog_maintenance_put as maintenance_put, catalog_maintenance_scope as extra
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business, catalog_dispatch as dispatch
+from tools import catalog_maintenance_choices as maintenance_choices
 from tools import catalog_context_choices as context_choices, catalog_definitions as definitions
 from tools import catalog_context_events as context_events, catalog_base_maintenance as base_maint
 from tools import catalog_security_events as security_events
@@ -187,9 +188,12 @@ def _selection_scope(entity, maintenance, operation):
     if identity_selection(entity, maintenance):
         return {'selection_enabled': True, 'selection_scope': {
             'selection_values_expression': 'ObjectToChange', 'fields': {}, 'columns': ['Name', 'InstanceId']}}
-    if entity in SELECTION_BASES:
+    if maintenance and entity in maintenance_choices.FIELDS:
+        result = maintenance_choices.scope(entity)
+        if entity not in SELECTION_BASES:
+            return result
         base = SELECTION_BASES[entity]
-        return {'selection_enabled': False, 'alternative': {
+        return {**result, 'alternative': {
             'tool': 'request_catalog_selection_values', 'entity': base, 'maintenance': False,
             'selection_values_expression': 'ObjectToChange', 'concrete_entities': catalog_reads.SUBTYPES[base]}}
     if entity in ('SPCControls', 'RolePermissionses') or entity in READ_ONLY_NATIVE_CONTRACTS:
@@ -2464,17 +2468,21 @@ async def list_catalog_items(
 
 @mcp.tool
 async def get_catalog_item(
-    entity: DetailEntity | ReadEntity, name: str = '', revision: str | None = None, instance_id: str | None = None,
+    entity: DetailEntity | ReadEntity | ReasonMaintenance, name: str = '', revision: str | None = None, instance_id: str | None = None,
     include_details: bool = False, detail_fields: list[str] | None = None,
     view: Literal['details', 'deletion_impact', 'where_used', 'copy_preview', 'change_package_impact'] = 'details',
     concrete_entity: str | None = None,
 ) -> str:
-    """仅 details 可用 concrete_entity 指定具体类型。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。读取目录实体详情。组及邮件分发用 include_details=true 展开直接成员或收件人，外部地址仅返回索引。copy_preview 预览可复制的基础字段，change_package_impact 统计变更包明细与锁记录。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。deletion_impact 只读检查支持的非版本目录引用，不执行删除。"""
+    """仅 details 可用 concrete_entity 指定具体类型。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。读取目录实体详情。组及邮件分发用 include_details=true 展开直接成员或收件人，外部地址仅返回索引。copy_preview 预览可复制的基础字段，change_package_impact 统计变更包明细与锁记录。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。容器缺陷原因和返工原因仅支持 deletion_impact。deletion_impact 只读检查支持的非版本目录引用，不执行删除。"""
     try:
         if concrete_entity is not None and view != 'details':
             raise ValueError('concrete_entity 仅用于 details 详情查询。')
         identity_only = entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None
         entity = catalog_reads.read_entity(entity, concrete_entity, 'get')
+        if view == 'deletion_impact':
+            if revision is not None or include_details or detail_fields is not None:
+                raise ValueError('删除检查只接受非版本对象名称或实例 ID。')
+            return raw_json(await catalog_deletion.inspect(entity, name, instance_id))
         _route(entity, 'get')
         if identity_only:
             if include_details or detail_fields is not None:
@@ -2496,10 +2504,6 @@ async def get_catalog_item(
             if revision is not None or include_details or detail_fields is not None:
                 raise ValueError('直接引用反查仅接受名称或实例 ID。')
             return raw_json(await modeling_usage.inspect(entity, name, instance_id))
-        if view == 'deletion_impact':
-            if revision is not None or include_details or detail_fields is not None:
-                raise ValueError('删除检查只接受非版本对象名称或实例 ID。')
-            return raw_json(await catalog_deletion.inspect(entity, name, instance_id))
         if view != 'details':
             raise ValueError('不支持的目录视图。')
         if entity in PROJECTED:
@@ -2651,6 +2655,11 @@ async def get_catalog_contract(
 ) -> str:
     """读取现场 Swagger。维护事件传 maintenance=true，使用基类服务名时先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        if entity in maintenance_choices.FIELDS and operation == 'selection_values':
+            if not maintenance or concrete_entity is not None or preflight is not None:
+                raise ValueError('按服务名读取候选契约仅支持 maintenance=true，不接受子类或预查。')
+            contract = await maintenance_choices.contract(entity, schema_name)
+            return raw_json({**contract, **_selection_scope(entity, True, operation)})
         if entity in extra.SECURITY and entity not in review.REVIEW_SERVICES and not maintenance:
             raise ValueError('按安全维护服务名查询请传 maintenance=true。')
         if maintenance and entity in extra.SECURITY and operation in (*native.EVENT_OPERATIONS, 'update'):
@@ -3060,13 +3069,16 @@ async def _maintenance_choices(entity, *, identity=False, maintenance=True, offs
 
 @mcp.tool
 async def request_catalog_selection_values(
-    entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService | context_choices.Service,
+    entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService | context_choices.Service | maintenance_choices.Service,
     selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
     concrete_entity: str | None = None, choice_offset: int = 0,
 ) -> str:
-    """管理目录（不含 RolePermissionses）、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。UserConstants 的 DataType、VariableUsage，Computations 的 ResultDataType、RoundingRule 和 PortalMessageCategories 的 CategoryNotificationMap.NotificationTypes 使用普通空表单，返回整数枚举。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。按服务名查询须 maintenance=true。保养关联、培训、角色、委托、在制消息和班次使用 get_catalog_contract 返回的 selection_scope，父对象仅允许指定类型的 parentDataObject.instanceId，不保证按父对象过滤。其他服务仅支持 ObjectToChange 和空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
+    """管理目录（不含 RolePermissionses）、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。UserConstants 的 DataType、VariableUsage，Computations 的 ResultDataType、RoundingRule 和 PortalMessageCategories 的 CategoryNotificationMap.NotificationTypes 使用普通空表单，返回整数枚举。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。按服务名查询须 maintenance=true。保养关联、培训、角色、委托、在制消息和班次使用 get_catalog_contract 返回的 selection_scope，父对象仅允许指定类型的 parentDataObject.instanceId，不保证按父对象过滤。基类维护服务按 allowed_expressions 选一个字段，使用空表单，不执行变更包操作。其他服务仅支持 ObjectToChange 和空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
+        if entity in maintenance_choices.FIELDS:
+            return await maintenance_choices.query(entity, selection_values_expression, fields, maintenance,
+                                                   concrete_entity, choice_offset)
         scoped = entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None
         entity = catalog_reads.read_entity(entity, concrete_entity, 'selection_values', maintenance)
         if type(choice_offset) is not int or choice_offset < 0 or (choice_offset and not identity_selection(entity, maintenance)):
@@ -3334,7 +3346,7 @@ async def update_catalog_item(
 async def delete_catalog_item(
     entity: DeletableCatalogEntity | catalog_deletion.Deletable, instance_id: str, expected_name: str, expected_revision: str | None = None,
 ) -> str:
-    """删除明确实例。基础目录、文档查看器、门户菜单、邮件模板、分发及邮件组先核实引用、锁定和冻结状态。可用 get_catalog_item(view=deletion_impact) 预查。仅限单实例。标准 BOM 整份删除使用 prepare_bom_change(action=delete)。"""
+    """删除明确实例。基础目录、KPI 矩阵、容器缺陷原因、返工原因、文档查看器、门户菜单、邮件模板、分发及邮件组先核实引用、锁定和冻结状态。可用 get_catalog_item(view=deletion_impact) 预查。仅限单实例。标准 BOM 整份删除使用 prepare_bom_change(action=delete)。"""
     try:
         method, path, op, _ = await _contract(entity, 'delete')
         if entity in PROJECTED:

@@ -1,0 +1,249 @@
+﻿分组,归一化操作,动作,P5-24状态,当前映射,工具,分类,下一步,映射依据
+AIServerMaint,PUT /api/AIServerMaint/{key},native_update,仅契约,仅契约,,连接配置,核实敏感字段保留、依赖及脱敏回读,get_catalog_contract entity=AIServers，仅开放维护事件
+AIServers,DELETE /api/AIServers/{key},delete,受限,受限,,连接配置,核实敏感字段保留、依赖及脱敏回读,连接配置需要专用地址、凭据及脱敏回读校验。
+AQLLevels,DELETE /api/AQLLevels/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,抽检定义关联检验批和执行历史，专用变更流程未开放删除
+ActionsMenus,DELETE /api/ActionsMenus/{key},delete,受限,受限,,删除依赖,未核实门户导航、菜单和个性化配置引用。,未核实门户导航、菜单和个性化配置引用。
+ActivityTmpltDisps,DELETE /api/ActivityTmpltDisps/{key},delete,受限,受限,,删除依赖,未核实活动模板及执行历史引用。,未核实活动模板及执行历史引用。
+ApplicationMaint,POST /api/ApplicationMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=ApplicationMaint,maintenance=true"
+ApplicationMaint,POST /api/ApplicationMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=ApplicationMaint,maintenance=true"
+ApplicationMaint,POST /api/ApplicationMaint/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=ApplicationMaint,maintenance=true，空表单任选 WhereUsedConfig, ChangePackageToAssign"
+Applications,DELETE /api/Applications/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,现场查询返回 2424886，无法可靠查重及定位。
+Applications,POST /api/Applications,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+Applications,PUT /api/Applications/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+AssignedMaintReqMaint,POST /api/AssignedMaintReqMaint/PerformEvent,event,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,get_catalog_contract entity=AssignedMaintReqMaint
+AssignedMaintReqMaint,PUT /api/AssignedMaintReqMaint/{key},native_update,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,get_catalog_contract entity=AssignedMaintReqMaint
+BillMaint,POST /api/BillMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=BillMaint,maintenance=true"
+BillMaint,POST /api/BillMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=BillMaint,maintenance=true"
+BillMaint,POST /api/BillMaint/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=BillMaint,maintenance=true，空表单任选 ObjectChanges.BillType, ObjectChanges.DefaultProductType, WhereUsedConfig, ChangePackageToAssign"
+BillMaint,PUT /api/BillMaint/{key},native_update,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=BillMaint,maintenance=true"
+Bills,DELETE /api/Bills/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,现场查询返回 2424886，无法可靠查重及定位。
+Bills,PATCH /api/Bills,revise,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,BillBase 名称查询失败，无法核实源 ROR、目标版本和物料行继承。标准 BOM 使用 prepare_bom_change。
+Bills,POST /api/Bills,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+Bills,PUT /api/Bills/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+CompDefectReasonGroups,DELETE /api/CompDefectReasonGroups/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,原因及组不开放删除和升版
+ComponentDefectReasons,DELETE /api/ComponentDefectReasons/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,原因及组不开放删除和升版
+Computations,DELETE /api/Computations/{key},delete,受限,受限,,删除依赖,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+ContDefectReasonGroups,DELETE /api/ContDefectReasonGroups/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,原因及组不开放删除和升版
+ContainerDefectReasons,DELETE /api/ContainerDefectReasons/{key},delete,受限,参数匹配,delete_catalog_item,已封装单实例删除,先用 get_catalog_item 的 deletion_impact 检查引用，隔离样本待验,entity=ContainerDefectReasons
+CreateDocuments,POST /api/CreateDocuments/Service/{serviceName},service_create,受限,受限,,文件与暂存,核实 serviceName、文件归属、清理机制及哈希，禁止重放上传,未核实 serviceName 范围、服务授权和文件归属
+DataCollectionDefMaint,POST /api/DataCollectionDefMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=DataCollectionDefMaint,maintenance=true"
+DataCollectionDefMaint,POST /api/DataCollectionDefMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=DataCollectionDefMaint,maintenance=true"
+DataCollectionDefs,DELETE /api/DataCollectionDefs/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,P2 不开放基类写入，沿用子类
+DataCollectionDefs,PATCH /api/DataCollectionDefs,revise,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,P2 不开放基类写入，沿用子类
+DataCollectionDefs,POST /api/DataCollectionDefs,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,P2 不开放基类写入，沿用子类
+DataCollectionDefs,PUT /api/DataCollectionDefs/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,P2 不开放基类写入，沿用子类
+DataTransportMaint,POST /api/DataTransportMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=DataTransportMaint,maintenance=true"
+DataTransportMaint,POST /api/DataTransportMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=DataTransportMaint,maintenance=true"
+DataTransportMaint,PUT /api/DataTransportMaint/{key},native_update,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=DataTransportMaint,maintenance=true"
+DataTransports,DELETE /api/DataTransports/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,传输和目标系统配置需要独立的凭据与连接验证。
+DataTransports,POST /api/DataTransports,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,传输和目标系统配置需要独立的凭据与连接验证。
+DataTransports,PUT /api/DataTransports/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,传输和目标系统配置需要独立的凭据与连接验证。
+DelegationTaskMaint,POST /api/DelegationTaskMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,get_catalog_contract entity=DelegationTaskMaint
+DelegationTaskMaint,POST /api/DelegationTaskMaint/PerformEvent,event,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,get_catalog_contract entity=DelegationTaskMaint
+DelegationTaskMaint,PUT /api/DelegationTaskMaint/{key},native_update,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,get_catalog_contract entity=DelegationTaskMaint
+Dictionaries,DELETE /api/Dictionaries/{key},delete,受限,受限,,删除依赖,未核实语言、标签编号及界面引用。,未核实语言、标签编号及界面引用。
+Download,GET /api/Download/Service/{serviceName}/{documentName},service_download,受限,受限,,文件与暂存,核实 serviceName、文件归属、清理机制及哈希，禁止重放上传,未核实 serviceName 范围、服务授权和文件归属
+Download,GET /api/Download/Service/{serviceName}/{documentName}/{revision},service_download,受限,受限,,文件与暂存,核实 serviceName、文件归属、清理机制及哈希，禁止重放上传,未核实 serviceName 范围、服务授权和文件归属
+ESigCosignReasons,DELETE /api/ESigCosignReasons/{key},delete,受限,受限,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,未核实联签历史和签名要求的反向引用。
+ESigMeaningMaint,PUT /api/ESigMeaningMaint/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,get_catalog_contract entity=ESigMeanings，仅开放维护事件
+ESigRequirementMaint,PUT /api/ESigRequirementMaint/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,get_catalog_contract entity=ESigRequirements，仅开放维护事件
+ESigRoleGroupMaint,PUT /api/ESigRoleGroupMaint/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,get_catalog_contract entity=ESigRoleGroups，仅开放维护事件
+EmployeeGroupMaint,PUT /api/EmployeeGroupMaint/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,get_catalog_contract entity=EmployeeGroups，仅开放维护事件
+EmployeeMaint,PUT /api/EmployeeMaint/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,get_catalog_contract entity=Employees
+EmployeeRoleMaint,POST /api/EmployeeRoleMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=EmployeeRoleMaint,maintenance=true"
+EmployeeRoleMaint,POST /api/EmployeeRoleMaint/PerformEvent,event,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=EmployeeRoleMaint,maintenance=true"
+EmployeeRoleMaint,PUT /api/EmployeeRoleMaint/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=EmployeeRoleMaint,maintenance=true"
+ExternalPermissions,DELETE /api/ExternalPermissions/{key},delete,受限,受限,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,外部授权配置缺少权限变更及回读验证。
+FTPTransportMaint,PUT /api/FTPTransportMaint/{key},native_update,仅契约,仅契约,,连接配置,核实敏感字段保留、依赖及脱敏回读,get_catalog_contract entity=FTPTransports，仅开放维护事件
+FTPTransports,DELETE /api/FTPTransports/{key},delete,受限,受限,,连接配置,核实敏感字段保留、依赖及脱敏回读,连接配置需要专用地址、凭据及脱敏回读校验。
+FilterTags,DELETE /api/FilterTags/{key},delete,受限,受限,,删除依赖,标签可能按文本保存在多个实体中，未核实全部关联。,标签可能按文本保存在多个实体中，未核实全部关联。
+InspectionLevels,DELETE /api/InspectionLevels/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,抽检定义关联检验批和执行历史，专用变更流程未开放删除
+JobControlMaint,POST /api/JobControlMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,get_catalog_contract entity=JobControls
+JobControlMaint,POST /api/JobControlMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,get_catalog_contract entity=JobControls
+KPIMatrixs,DELETE /api/KPIMatrixs/{key},delete,受限,参数匹配,delete_catalog_item,已封装单实例删除,先用 get_catalog_item 的 deletion_impact 检查引用，隔离样本待验,entity=KPIMatrixs
+LocalReworkReasonGroups,DELETE /api/LocalReworkReasonGroups/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,原因及组不开放删除和升版
+LocalReworkReasons,DELETE /api/LocalReworkReasons/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,原因及组不开放删除和升版
+MSMQTransportMaint,PUT /api/MSMQTransportMaint/{key},native_update,仅契约,仅契约,,连接配置,核实敏感字段保留、依赖及脱敏回读,get_catalog_contract entity=MSMQTransports，仅开放维护事件
+MSMQTransports,DELETE /api/MSMQTransports/{key},delete,受限,受限,,连接配置,核实敏感字段保留、依赖及脱敏回读,连接配置需要专用地址、凭据及脱敏回读校验。
+MaintClassMaintReqMaint,POST /api/MaintClassMaintReqMaint/PerformEvent,event,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,get_catalog_contract entity=MaintClassMaintReqMaint
+MaintClassMaintReqMaint,PUT /api/MaintClassMaintReqMaint/{key},native_update,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,get_catalog_contract entity=MaintClassMaintReqMaint
+Maintenance,POST /api/Maintenance/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=Maintenance,maintenance=true"
+Maintenance,POST /api/Maintenance/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=Maintenance,maintenance=true"
+Maintenance,POST /api/Maintenance/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=Maintenance,maintenance=true，空表单任选 WhereUsedConfig, ChangePackageToAssign"
+Maintenance,PUT /api/Maintenance/{key},native_update,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=Maintenance,maintenance=true"
+MaintenanceReqMaint,POST /api/MaintenanceReqMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=MaintenanceReqMaint,maintenance=true"
+MaintenanceReqMaint,POST /api/MaintenanceReqMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=MaintenanceReqMaint,maintenance=true"
+MaintenanceReqs,DELETE /api/MaintenanceReqs/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,基类详情被拒绝，请使用实际保养要求子类。
+MaintenanceReqs,PATCH /api/MaintenanceReqs,revise,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,基类详情拒绝授权，须先核实具体 DateReqs、RecurringDateReqs 或 ThruputReqs 子类。
+MaintenanceReqs,POST /api/MaintenanceReqs,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,基类详情被拒绝，请使用实际保养要求子类。
+MaintenanceReqs,PUT /api/MaintenanceReqs/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,基类详情被拒绝，请使用实际保养要求子类。
+MenuDefinitions,DELETE /api/MenuDefinitions/{key},delete,受限,受限,,删除依赖,未核实门户导航、菜单和个性化配置引用。,未核实门户导航、菜单和个性化配置引用。
+MessageCategoryLabels,DELETE /api/MessageCategoryLabels/{key},delete,受限,受限,,删除依赖,未核实语言、标签编号及界面引用。,未核实语言、标签编号及界面引用。
+MfgCalendarUpdateCalShiftMaint,POST /api/MfgCalendarUpdateCalShiftMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=MfgCalendarUpdateCalShiftMaint,maintenance=true"
+MfgCalendarUpdateCalShiftMaint,POST /api/MfgCalendarUpdateCalShiftMaint/PerformEvent,event,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=MfgCalendarUpdateCalShiftMaint,maintenance=true"
+MfgCalendarUpdateCalShiftMaint,PUT /api/MfgCalendarUpdateCalShiftMaint/{key},native_update,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=MfgCalendarUpdateCalShiftMaint,maintenance=true"
+ModelingESigReqs,DELETE /api/ModelingESigReqs/{key},delete,受限,受限,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,电子签名要求涉及继承及审批控制，未核实专用维护语义。
+NamedDataObjectEntitySubEntities,DELETE /api/NamedDataObjectEntitySubEntities/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,现场查询返回 2424886，无法可靠查重及定位。
+NamedDataObjectEntitySubEntities,POST /api/NamedDataObjectEntitySubEntities,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+NamedDataObjectEntitySubEntities,PUT /api/NamedDataObjectEntitySubEntities/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+NamedDataObjectMaint,POST /api/NamedDataObjectMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=NamedDataObjectMaint,maintenance=true"
+NamedDataObjectMaint,POST /api/NamedDataObjectMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=NamedDataObjectMaint,maintenance=true"
+NamedDataObjectMaint,POST /api/NamedDataObjectMaint/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=NamedDataObjectMaint,maintenance=true，空表单任选 WhereUsedConfig, ChangePackageToAssign"
+NamedObjectGroups,DELETE /api/NamedObjectGroups/{key},delete,受限,受限,,删除依赖,通用分组的成员类型、继承和反向引用尚未核实。,通用分组的成员类型、继承和反向引用尚未核实。
+ObjectGroupMaint,POST /api/ObjectGroupMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=ObjectGroupMaint,maintenance=true"
+ObjectGroupMaint,POST /api/ObjectGroupMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=ObjectGroupMaint,maintenance=true"
+ObjectGroupMaint,POST /api/ObjectGroupMaint/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=ObjectGroupMaint,maintenance=true，空表单任选 WhereUsedConfig, ChangePackageToAssign"
+ObjectGroups,DELETE /api/ObjectGroups/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,现场查询返回 2424886，无法可靠查重及定位。
+ObjectGroups,POST /api/ObjectGroups,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+ObjectGroups,PUT /api/ObjectGroups/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+OperatorLogs,DELETE /api/OperatorLogs/{key},delete,受限,受限,,删除依赖,操作日志关联业务实例，未核实审计记录维护语义。,操作日志关联业务实例，未核实审计记录维护语义。
+PortalMessageCategories,DELETE /api/PortalMessageCategories/{key},delete,受限,受限,,删除依赖,未核实通知映射与消息历史。,未核实通知映射与消息历史。
+PortalTabs,DELETE /api/PortalTabs/{key},delete,受限,受限,,删除依赖,未核实门户导航、菜单和个性化配置引用。,未核实门户导航、菜单和个性化配置引用。
+ProcessListMaint,POST /api/ProcessListMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=ProcessListMaint,maintenance=true"
+ProcessListMaint,POST /api/ProcessListMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=ProcessListMaint,maintenance=true"
+ProcessListMaint,POST /api/ProcessListMaint/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=ProcessListMaint,maintenance=true，空表单任选 ObjectChanges.Workstation, ObjectChanges.WorkstationGroup, WhereUsedConfig, ChangePackageToAssign"
+ProcessLists,DELETE /api/ProcessLists/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,基类查询返回 2424886，按实际任务清单子类维护。
+ProcessLists,PATCH /api/ProcessLists,revise,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,通用任务清单无法核实源 ROR 与任务继承，请核对实际 TaskLists 或 MfgOrderTaskLists 子类。
+ProcessLists,POST /api/ProcessLists,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,基类查询返回 2424886，按实际任务清单子类维护。
+ProcessLists,PUT /api/ProcessLists/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,基类查询返回 2424886，按实际任务清单子类维护。
+ProcessObjectTemplateMaint,POST /api/ProcessObjectTemplateMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,get_catalog_contract entity=ProcessObjectTemplates
+ProcessObjectTemplateMaint,POST /api/ProcessObjectTemplateMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,get_catalog_contract entity=ProcessObjectTemplates
+ProcessObjectTemplates,DELETE /api/ProcessObjectTemplates/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,目录契约标记 write_enabled=false
+ProcessObjectTemplates,POST /api/ProcessObjectTemplates,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,目录契约标记 write_enabled=false
+ProcessObjectTemplates,PUT /api/ProcessObjectTemplates/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,目录契约标记 write_enabled=false
+ProcessTimerMaint,POST /api/ProcessTimerMaint/{key}/AdvancedPerformEvent,advanced,仅契约,仅契约,,实例绑定,补请求与事务关联证据，核实 Load 的实例回执,get_catalog_contract entity=ProcessTimers
+ProcessTimerMaint,POST /api/ProcessTimerMaint/{key}/PerformEvent,event,仅契约,仅契约,,实例绑定,补请求与事务关联证据，核实 Load 的实例回执,get_catalog_contract entity=ProcessTimers
+ProcessTimerMaint,POST /api/ProcessTimerMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,实例绑定,补请求与事务关联证据，核实 Load 的实例回执,get_catalog_contract entity=ProcessTimers
+ProcessTimerMaint,POST /api/ProcessTimerMaint/PerformEvent,event,仅契约,仅契约,,实例绑定,补请求与事务关联证据，核实 Load 的实例回执,get_catalog_contract entity=ProcessTimers
+ProcessTimerMaint,PUT /api/ProcessTimerMaint/{key},native_update,仅契约,仅契约,,实例绑定,补请求与事务关联证据，核实 Load 的实例回执,get_catalog_contract entity=ProcessTimers
+ProductionProcessMaint,POST /api/ProductionProcessMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,get_catalog_contract entity=ProductionProcesses
+ProductionProcessMaint,POST /api/ProductionProcessMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,get_catalog_contract entity=ProductionProcesses
+RemoveDifferenceReasons,DELETE /api/RemoveDifferenceReasons/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,原因及组不开放删除和升版
+ResourceMaint,POST /api/ResourceMaint/{key}/AdvancedPerformEvent,advanced,仅契约,仅契约,,资源专用流程,核对 prepare_resource_change 的适用动作和资源依赖,"get_catalog_contract entity=ResourceMaint,maintenance=true"
+ResourceMaint,POST /api/ResourceMaint/{key}/PerformEvent,event,仅契约,仅契约,,资源专用流程,核对 prepare_resource_change 的适用动作和资源依赖,"get_catalog_contract entity=ResourceMaint,maintenance=true"
+ResourceMaint,POST /api/ResourceMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,资源专用流程,核对 prepare_resource_change 的适用动作和资源依赖,"get_catalog_contract entity=ResourceMaint,maintenance=true"
+ResourceMaint,POST /api/ResourceMaint/PerformEvent,event,仅契约,仅契约,,资源专用流程,核对 prepare_resource_change 的适用动作和资源依赖,"get_catalog_contract entity=ResourceMaint,maintenance=true"
+ResourceMaint,PUT /api/ResourceMaint/{key},native_update,仅契约,仅契约,,资源专用流程,核对 prepare_resource_change 的适用动作和资源依赖,"get_catalog_contract entity=ResourceMaint,maintenance=true"
+ResourceMaintReqMaint,POST /api/ResourceMaintReqMaint/PerformEvent,event,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,get_catalog_contract entity=ResourceMaintReqMaint
+ResourceMaintReqMaint,PUT /api/ResourceMaintReqMaint/{key},native_update,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,get_catalog_contract entity=ResourceMaintReqMaint
+Resources,DELETE /api/Resources/{key},delete,受限,受限,,资源专用流程,核对 prepare_resource_change 的适用动作和资源依赖,P2 暂缓设备删除
+RevisionedObjectEntitySubEntities,DELETE /api/RevisionedObjectEntitySubEntities/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,现场查询返回 2424886，无法可靠查重及定位。
+RevisionedObjectEntitySubEntities,PATCH /api/RevisionedObjectEntitySubEntities,revise,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,通用版本基类无法核实具体类型、源 ROR 及子表继承。
+RevisionedObjectEntitySubEntities,POST /api/RevisionedObjectEntitySubEntities,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+RevisionedObjectEntitySubEntities,PUT /api/RevisionedObjectEntitySubEntities/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+RevisionedObjectGroups,DELETE /api/RevisionedObjectGroups/{key},delete,受限,受限,,删除依赖,通用分组的成员类型、继承和反向引用尚未核实。,通用分组的成员类型、继承和反向引用尚未核实。
+RevisionedObjectMaint,POST /api/RevisionedObjectMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=RevisionedObjectMaint,maintenance=true"
+RevisionedObjectMaint,POST /api/RevisionedObjectMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=RevisionedObjectMaint,maintenance=true"
+RevisionedObjectMaint,POST /api/RevisionedObjectMaint/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=RevisionedObjectMaint,maintenance=true，空表单任选 WhereUsedConfig, ChangePackageToAssign"
+ReworkReasonGroups,DELETE /api/ReworkReasonGroups/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,原因及组不开放删除和升版
+ReworkReasons,DELETE /api/ReworkReasons/{key},delete,受限,参数匹配,delete_catalog_item,已封装单实例删除,先用 get_catalog_item 的 deletion_impact 检查引用，隔离样本待验,entity=ReworkReasons
+RoleMaint,PUT /api/RoleMaint/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,get_catalog_contract entity=Roles
+RolePermissionsMaint,POST /api/RolePermissionsMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,get_catalog_contract entity=RolePermissionses
+RolePermissionsMaint,POST /api/RolePermissionsMaint/PerformEvent,event,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,get_catalog_contract entity=RolePermissionses
+RolePermissionsMaint,POST /api/RolePermissionsMaint/RequestSelectionValues,selection_values,受限,受限,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,维护选择值受限
+RolePermissionsMaint,PUT /api/RolePermissionsMaint/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,get_catalog_contract entity=RolePermissionses
+RolePermissionses,POST /api/RolePermissionses/RequestSelectionValues,selection_values,受限,受限,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,目录选择值被显式拒绝
+SMTPTransportMaint,PUT /api/SMTPTransportMaint/{key},native_update,仅契约,仅契约,,连接配置,核实敏感字段保留、依赖及脱敏回读,get_catalog_contract entity=SMTPTransports，仅开放维护事件
+SMTPTransports,DELETE /api/SMTPTransports/{key},delete,受限,受限,,连接配置,核实敏感字段保留、依赖及脱敏回读,传输和目标系统配置需要独立的凭据与连接验证。
+SPCChartDefGroups,DELETE /api/SPCChartDefGroups/{key},delete,受限,受限,,删除依赖,尚未核实图分组变动对现有采集计划和隔离测试图的影响。,尚未核实图分组变动对现有采集计划和隔离测试图的影响。
+SPCConnectionMaint,PUT /api/SPCConnectionMaint/{key},native_update,仅契约,仅契约,,连接配置,核实敏感字段保留、依赖及脱敏回读,get_catalog_contract entity=SPCConnections，仅开放维护事件
+SPCControlMaint,POST /api/SPCControlMaint/{key}/AdvancedPerformEvent,advanced,仅契约,仅契约,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,get_catalog_contract entity=SPCControls
+SPCControlMaint,POST /api/SPCControlMaint/{key}/PerformEvent,event,仅契约,仅契约,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,get_catalog_contract entity=SPCControls
+SPCControlMaint,POST /api/SPCControlMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,get_catalog_contract entity=SPCControls
+SPCControlMaint,POST /api/SPCControlMaint/PerformEvent,event,仅契约,仅契约,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,get_catalog_contract entity=SPCControls
+SPCControlMaint,POST /api/SPCControlMaint/RequestSelectionValues,selection_values,受限,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=SPCControlMaint,maintenance=true，空表单任选 WhereUsedConfig, ChangePackageToAssign"
+SPCControlMaint,PUT /api/SPCControlMaint/{key},native_update,仅契约,仅契约,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,get_catalog_contract entity=SPCControls
+SPCControls,DELETE /api/SPCControls/{key},delete,受限,受限,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,目录契约标记 write_enabled=false
+SPCControls,GET /api/SPCControls,list,受限,受限,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,质量参考查询返回 supported=false
+SPCControls,GET /api/SPCControls/{key},get,受限,受限,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,质量参考查询返回 supported=false
+SPCControls,GET /api/SPCControls/$count,count,受限,受限,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,现场计数返回 2424886，缺少持久化名称字段
+SPCControls,POST /api/SPCControls,create,受限,受限,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,目录契约标记 write_enabled=false
+SPCControls,POST /api/SPCControls/RequestSelectionValues,selection_values,受限,受限,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,目录选择值被显式拒绝
+SPCControls,PUT /api/SPCControls/{key},update,受限,受限,,非持久化身份,核查 2424886 及持久化替代对象，不推断实例 ID,目录契约标记 write_enabled=false
+SPCViolations,DELETE /api/SPCViolations/{key},delete,受限,受限,,删除依赖,未核实违例参数继承及规则关联，生产越限登记使用专用事务。,未核实违例参数继承及规则关联，生产越限登记使用专用事务。
+SampleDataPoints,DELETE /api/SampleDataPoints/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,抽检定义关联检验批和执行历史，专用变更流程未开放删除
+SampleTests,DELETE /api/SampleTests/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,抽检定义关联检验批和执行历史，专用变更流程未开放删除
+SamplingPlans,DELETE /api/SamplingPlans/{key},delete,受限,受限,,删除依赖,补齐反向引用、使用历史及删除后双重回查,抽检定义关联检验批和执行历史，专用变更流程未开放删除
+SetSessionFilterTagMaint,POST /api/SetSessionFilterTagMaint/{key}/AdvancedPerformEvent,advanced,仅契约,仅契约,,会话范围,确认会话归属及只读必填名称的来源,"get_catalog_contract entity=SetSessionFilterTagMaint,maintenance=true"
+SetSessionFilterTagMaint,POST /api/SetSessionFilterTagMaint/{key}/PerformEvent,event,仅契约,仅契约,,会话范围,确认会话归属及只读必填名称的来源,"get_catalog_contract entity=SetSessionFilterTagMaint,maintenance=true"
+SetSessionFilterTagMaint,POST /api/SetSessionFilterTagMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,会话范围,确认会话归属及只读必填名称的来源,"get_catalog_contract entity=SetSessionFilterTagMaint,maintenance=true"
+SetSessionFilterTagMaint,POST /api/SetSessionFilterTagMaint/PerformEvent,event,仅契约,仅契约,,会话范围,确认会话归属及只读必填名称的来源,"get_catalog_contract entity=SetSessionFilterTagMaint,maintenance=true"
+SetSessionFilterTagMaint,PUT /api/SetSessionFilterTagMaint/{key},native_update,仅契约,仅契约,,会话范围,确认会话归属及只读必填名称的来源,"get_catalog_contract entity=SetSessionFilterTagMaint,maintenance=true"
+SetSessionFilterTags,DELETE /api/SetSessionFilterTags/{key},delete,受限,受限,,会话范围,确认会话归属及只读必填名称的来源,契约将名称及描述标为只读，涉及会话状态。
+SetSessionFilterTags,POST /api/SetSessionFilterTags,create,受限,受限,,会话范围,确认会话归属及只读必填名称的来源,契约将名称及描述标为只读，涉及会话状态。
+SetSessionFilterTags,PUT /api/SetSessionFilterTags/{key},update,受限,受限,,会话范围,确认会话归属及只读必填名称的来源,契约将名称及描述标为只读，涉及会话状态。
+SetupAccessMaint,PUT /api/SetupAccessMaint/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,get_catalog_contract entity=SetupAccesses，仅开放维护事件
+ShopFloorSettingsMaint,PUT /api/ShopFloorSettingsMaint/{key},native_update,仅契约,仅契约,,专项维护,核实专用字段、目标绑定与提交后回读,get_catalog_contract entity=ShopFloorSettingses，仅开放维护事件
+SignalRConfigurationMaint,PUT /api/SignalRConfigurationMaint/{key},native_update,仅契约,仅契约,,连接配置,核实敏感字段保留、依赖及脱敏回读,get_catalog_contract entity=SignalRConfigurations，仅开放维护事件
+SignalRConfigurations,DELETE /api/SignalRConfigurations/{key},delete,受限,受限,,连接配置,核实敏感字段保留、依赖及脱敏回读,连接配置需要专用地址、凭据及脱敏回读校验。
+SubentityMaintenance,POST /api/SubentityMaintenance/{key}/AdvancedPerformEvent,advanced,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=SubentityMaintenance,maintenance=true"
+SubentityMaintenance,POST /api/SubentityMaintenance/{key}/PerformEvent,event,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=SubentityMaintenance,maintenance=true"
+SubentityMaintenance,POST /api/SubentityMaintenance/AdvancedPerformEvent,advanced,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=SubentityMaintenance,maintenance=true"
+SubentityMaintenance,POST /api/SubentityMaintenance/PerformEvent,event,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=SubentityMaintenance,maintenance=true"
+SubentityMaintenance,POST /api/SubentityMaintenance/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=SubentityMaintenance,maintenance=true，空表单任选 WhereUsedConfig, ChangePackageToAssign"
+SubentityMaintenance,PUT /api/SubentityMaintenance/{key},native_update,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=SubentityMaintenance,maintenance=true"
+SummaryTableDefs,DELETE /api/SummaryTableDefs/{key},delete,受限,受限,,删除依赖,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+TargetSystemMaint,PUT /api/TargetSystemMaint/{key},native_update,仅契约,仅契约,,连接配置,核实敏感字段保留、依赖及脱敏回读,get_catalog_contract entity=TargetSystems，仅开放维护事件
+TargetSystems,DELETE /api/TargetSystems/{key},delete,受限,受限,,连接配置,核实敏感字段保留、依赖及脱敏回读,传输和目标系统配置需要独立的凭据与连接验证。
+TextVariables,DELETE /api/TextVariables/{key},delete,受限,受限,,删除依赖,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+TrainingRecordMaint,POST /api/TrainingRecordMaint/PerformEvent,event,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,get_catalog_contract entity=TrainingRecordMaint
+TrainingRecordMaint,PUT /api/TrainingRecordMaint/{key},native_update,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,get_catalog_contract entity=TrainingRecordMaint
+UIPageFlows,DELETE /api/UIPageFlows/{key},delete,受限,受限,,删除依赖,界面布局、规则与门户依赖未完全核实。,界面布局、规则与门户依赖未完全核实。
+UIPersonalizationMaint,POST /api/UIPersonalizationMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=UIPersonalizationMaint,maintenance=true"
+UIPersonalizationMaint,POST /api/UIPersonalizationMaint/PerformEvent,event,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=UIPersonalizationMaint,maintenance=true"
+UIPersonalizationMaint,POST /api/UIPersonalizationMaint/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=UIPersonalizationMaint,maintenance=true，空表单任选 WhereUsedConfig, ChangePackageToAssign"
+UIPersonalizationMaint,PUT /api/UIPersonalizationMaint/{key},native_update,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=UIPersonalizationMaint,maintenance=true"
+UIPreferences,DELETE /api/UIPreferences/{key},delete,受限,受限,,删除依赖,界面布局、规则与门户依赖未完全核实。,界面布局、规则与门户依赖未完全核实。
+UIProviderComponentMaint,POST /api/UIProviderComponentMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=UIProviderComponentMaint,maintenance=true"
+UIProviderComponentMaint,POST /api/UIProviderComponentMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=UIProviderComponentMaint,maintenance=true"
+UIProviderComponentMaint,POST /api/UIProviderComponentMaint/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=UIProviderComponentMaint,maintenance=true，空表单任选 WhereUsedConfig, ChangePackageToAssign"
+UIProviderComponents,DELETE /api/UIProviderComponents/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,现场查询返回 2424886，无法可靠查重及定位。
+UIProviderComponents,POST /api/UIProviderComponents,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+UIProviderComponents,PUT /api/UIProviderComponents/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+UIVirtualPages,DELETE /api/UIVirtualPages/{key},delete,受限,受限,,删除依赖,界面布局、规则与门户依赖未完全核实。,界面布局、规则与门户依赖未完全核实。
+Upload,POST /api/Upload,upload,仅契约,仅契约,,文件与暂存,核实 serviceName、文件归属、清理机制及哈希，禁止重放上传,verify_document_upload view=preflight，独立暂存文件的归属与核实方式未明确
+UserCodeGroups,DELETE /api/UserCodeGroups/{key},delete,受限,受限,,删除依赖,通用分组的成员类型、继承和反向引用尚未核实。,通用分组的成员类型、继承和反向引用尚未核实。
+UserCodeMaint,POST /api/UserCodeMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=UserCodeMaint,maintenance=true"
+UserCodeMaint,POST /api/UserCodeMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=UserCodeMaint,maintenance=true"
+UserCodeMaint,POST /api/UserCodeMaint/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=UserCodeMaint,maintenance=true，空表单任选 WhereUsedConfig, ChangePackageToAssign"
+UserCodeWithWMMaint,POST /api/UserCodeWithWMMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=UserCodeWithWMMaint,maintenance=true"
+UserCodeWithWMMaint,POST /api/UserCodeWithWMMaint/PerformEvent,event,仅契约,仅契约,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,"get_catalog_contract entity=UserCodeWithWMMaint,maintenance=true"
+UserCodeWithWMMaint,POST /api/UserCodeWithWMMaint/RequestSelectionValues,selection_values,仅契约,原生入口,request_catalog_selection_values,已封装字段候选,仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange,"entity=UserCodeWithWMMaint,maintenance=true，空表单任选 WhereUsedConfig, ChangePackageToAssign"
+UserCodeWithWMs,DELETE /api/UserCodeWithWMs/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,现场查询返回 2424886，无法可靠查重及定位。
+UserCodeWithWMs,POST /api/UserCodeWithWMs,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+UserCodeWithWMs,PUT /api/UserCodeWithWMs/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+UserCodes,DELETE /api/UserCodes/{key},delete,受限,受限,,基类与继承,核对具体子类、版本及继承，子类操作不计入基类覆盖,现场查询返回 2424886，无法可靠查重及定位。
+UserCodes,POST /api/UserCodes,create,受限,受限,,已有子类分派,create_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+UserCodes,PUT /api/UserCodes/{key},update,受限,受限,,已有子类分派,update_catalog_item 指定 concrete_entity，plan_entities 只生成计划,现场查询返回 2424886，无法可靠查重及定位。
+UserConstants,DELETE /api/UserConstants/{key},delete,受限,受限,,删除依赖,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。,表达式、调度和 SQL 依赖不能由对象 ID 完整定位。
+UserLabels,DELETE /api/UserLabels/{key},delete,受限,受限,,删除依赖,未核实语言、标签编号及界面引用。,未核实语言、标签编号及界面引用。
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/{key}/PerformEvent,event,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/PerformEvent,event,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/RequestSelectionValues,selection_values,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+V4_InstanceSecurity,PUT /api/V4_InstanceSecurity/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_InstanceSecurity,maintenance=true"
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/{key}/PerformEvent,event,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/PerformEvent,event,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/RequestSelectionValues,selection_values,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+V4_ObjectTypeSecurity,PUT /api/V4_ObjectTypeSecurity/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_ObjectTypeSecurity,maintenance=true"
+V4_Security,POST /api/V4_Security/{key}/AdvancedPerformEvent,advanced,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_Security,maintenance=true"
+V4_Security,POST /api/V4_Security/{key}/PerformEvent,event,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_Security,maintenance=true"
+V4_Security,POST /api/V4_Security/PerformEvent,event,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_Security,maintenance=true"
+V4_Security,POST /api/V4_Security/RequestSelectionValues,selection_values,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_Security,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+V4_Security,PUT /api/V4_Security/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_Security,maintenance=true"
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/{key}/PerformEvent,event,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/PerformEvent,event,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/RequestSelectionValues,selection_values,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true，缺少独立对象引用或需要父对象、业务上下文。"
+V4_ServiceSecurity,PUT /api/V4_ServiceSecurity/{key},native_update,仅契约,仅契约,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,"get_catalog_contract entity=V4_ServiceSecurity,maintenance=true"
+V4_SystemSecurityGroups,DELETE /api/V4_SystemSecurityGroups/{key},delete,受限,受限,,身份与权限,核实服务权限标识、主体和组织边界，不扩大授权,安全组涉及域身份和权限映射，未核实变更效果。
+WIPMsgMaint,POST /api/WIPMsgMaint/{key}/AdvancedPerformEvent,advanced,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=WIPMsgMaint,maintenance=true"
+WIPMsgMaint,POST /api/WIPMsgMaint/{key}/PerformEvent,event,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=WIPMsgMaint,maintenance=true"
+WIPMsgMaint,POST /api/WIPMsgMaint/AdvancedPerformEvent,advanced,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=WIPMsgMaint,maintenance=true"
+WIPMsgMaint,POST /api/WIPMsgMaint/PerformEvent,event,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=WIPMsgMaint,maintenance=true"
+WIPMsgMaint,PUT /api/WIPMsgMaint/{key},native_update,仅契约,仅契约,,父子与上下文,核对父对象、子记录键及事件必填上下文,"get_catalog_contract entity=WIPMsgMaint,maintenance=true"
+WebParts,DELETE /api/WebParts/{key},delete,受限,受限,,删除依赖,未核实门户导航、菜单和个性化配置引用。,未核实门户导航、菜单和个性化配置引用。
+WebServiceTransportMaint,PUT /api/WebServiceTransportMaint/{key},native_update,仅契约,仅契约,,连接配置,核实敏感字段保留、依赖及脱敏回读,get_catalog_contract entity=WebServiceTransports，仅开放维护事件
+WebServiceTransports,DELETE /api/WebServiceTransports/{key},delete,受限,受限,,连接配置,核实敏感字段保留、依赖及脱敏回读,传输和目标系统配置需要独立的凭据与连接验证。
+isImages,DELETE /api/isImages/{key},delete,受限,受限,,删除依赖,涉及文件与版本关联，未核实文件持久化及回读。,涉及文件与版本关联，未核实文件持久化及回读。

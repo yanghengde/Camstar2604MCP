@@ -41,7 +41,7 @@ def review(schemas, invoke):
         example = outcome = ''
         enabled = contract.get('selection_enabled' if action == 'selection_values' else 'read_enabled')
         # Reproduce P5-9 scope. Field-specific service support is verified separately in P5-10.
-        if g in catalog.context_choices.FIELDS:
+        if g in catalog.context_choices.FIELDS or g in catalog.maintenance_choices.FIELDS:
             status, enabled = row['映射'], False
         if enabled is not (status in audit.ENTRY):
             raise ValueError('契约与映射不一致 ' + op)

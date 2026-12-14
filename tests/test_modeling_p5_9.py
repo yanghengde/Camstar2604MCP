@@ -17,7 +17,7 @@ def test_read_gap_reconciliation():
         if action not in review.prev.prior.READS:
             continue
         status, name, _ = mapper.match(group, row['归一化操作'], action)
-        if group in c.context_choices.FIELDS and action == 'selection_values':
+        if group in (c.context_choices.FIELDS | c.maintenance_choices.FIELDS) and action == 'selection_values':
             assert (status, name) == ('原生入口', review.TOOL)
             continue
         if status != row['映射']:
@@ -28,7 +28,8 @@ def test_read_gap_reconciliation():
     assert len(delta) == 19
     for group, base in c.SELECTION_BASES.items():
         scope = c._selection_scope(group, True, 'selection_values')
-        assert scope['selection_enabled'] is False
+        assert scope['selection_enabled'] is True
+        assert 'ObjectToChange' not in scope['allowed_expressions']
         assert review.EXAMPLES[base] in scope['alternative']['concrete_entities']
 
 

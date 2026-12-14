@@ -1,0 +1,167 @@
+{
+  "total": 3836,
+  "covered": 3604,
+  "remaining": 232,
+  "added": 16,
+  "categories": {
+    "连接配置": 15,
+    "删除依赖": 36,
+    "基类与继承": 53,
+    "已封装字段候选": 13,
+    "已有子类分派": 26,
+    "父子与上下文": 27,
+    "已封装单实例删除": 3,
+    "文件与暂存": 4,
+    "身份与权限": 39,
+    "实例绑定": 5,
+    "资源专用流程": 6,
+    "非持久化身份": 12,
+    "会话范围": 8,
+    "专项维护": 1
+  },
+  "remaining_actions": {
+    "native_update": 38,
+    "delete": 63,
+    "advanced": 37,
+    "event": 45,
+    "create": 15,
+    "update": 15,
+    "revise": 5,
+    "service_create": 1,
+    "service_download": 2,
+    "selection_values": 7,
+    "list": 1,
+    "get": 1,
+    "count": 1,
+    "upload": 1
+  },
+  "tools": 398,
+  "contracts": [
+    {
+      "route": "POST /api/ApplicationMaint/RequestSelectionValues",
+      "fields": [
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "POST /api/BillMaint/RequestSelectionValues",
+      "fields": [
+        "ObjectChanges.BillType",
+        "ObjectChanges.DefaultProductType",
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "DELETE /api/ContainerDefectReasons/{key}",
+      "references": 11,
+      "sample": "blocked",
+      "delete": "not_submitted"
+    },
+    {
+      "route": "DELETE /api/KPIMatrixs/{key}",
+      "references": 8,
+      "sample": "no_sample",
+      "delete": "not_submitted"
+    },
+    {
+      "route": "POST /api/Maintenance/RequestSelectionValues",
+      "fields": [
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "POST /api/NamedDataObjectMaint/RequestSelectionValues",
+      "fields": [
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "POST /api/ObjectGroupMaint/RequestSelectionValues",
+      "fields": [
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "POST /api/ProcessListMaint/RequestSelectionValues",
+      "fields": [
+        "ObjectChanges.Workstation",
+        "ObjectChanges.WorkstationGroup",
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "POST /api/RevisionedObjectMaint/RequestSelectionValues",
+      "fields": [
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "DELETE /api/ReworkReasons/{key}",
+      "references": 13,
+      "sample": "blocked",
+      "delete": "not_submitted"
+    },
+    {
+      "route": "POST /api/SPCControlMaint/RequestSelectionValues",
+      "fields": [
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "POST /api/SubentityMaintenance/RequestSelectionValues",
+      "fields": [
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "POST /api/UIPersonalizationMaint/RequestSelectionValues",
+      "fields": [
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "POST /api/UIProviderComponentMaint/RequestSelectionValues",
+      "fields": [
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "POST /api/UserCodeMaint/RequestSelectionValues",
+      "fields": [
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    },
+    {
+      "route": "POST /api/UserCodeWithWMMaint/RequestSelectionValues",
+      "fields": [
+        "WhereUsedConfig",
+        "ChangePackageToAssign"
+      ],
+      "query": "not_submitted"
+    }
+  ]
+}

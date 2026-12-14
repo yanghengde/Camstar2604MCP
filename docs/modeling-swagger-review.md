@@ -1,5 +1,26 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-25 剩余 248 条分类与首批封装（2026-12-14）
+
+以 P5-6 留存的 3,836 条归一化操作为分母，按 P5-24 注册表固定 248 条基线。[逐条分类](modeling-p5-25-gaps.csv) 记录起始状态、当前映射、入口、限制及下一步。[现场核对摘要](modeling-p5-25-review.json) 由 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p5_25.py` 生成。沿用 398 个工具，将已映射操作从 3,588 提升到 3,604（93.95%）。每条操作只计一次，支持部分字段即可计为映射，现场业务成功率另计。
+
+### 使用方式
+
+- 先调用 `get_catalog_contract(entity="BillMaint", operation="selection_values", maintenance=true)`，从 `allowed_expressions` 选择一个字段。例如 `request_catalog_selection_values(entity="BillMaint", maintenance=true, selection_values_expression="ObjectChanges.BillType", fields={})`。只返回名称、ID 和分页信息。原有 `alternative` 仍用于通过具体子类查询 ObjectToChange。
+- 13 个服务均可选择 WhereUsedConfig 或 ChangePackageToAssign，后者只查询候选。BillMaint 还支持 ObjectChanges.BillType 和 ObjectChanges.DefaultProductType，ProcessListMaint 还支持 ObjectChanges.Workstation 和 ObjectChanges.WorkstationGroup。共 30 种服务与字段组合。现场检查了 Swagger，响应仅做模拟测试。
+- 对 ContainerDefectReasons、ReworkReasons、KPIMatrixs，先用 `get_catalog_item(entity=..., instance_id=..., view="deletion_impact")` 核查 11、13、8 项引用。两类原因的列表和详情沿用质量专用工具。删除用 `delete_catalog_item`，必须给出 ID 和预期名称。提交前复核锁定、冻结、引用及变更计数，提交后核对 ID 和同名记录。结果不明不重发。检查范围不包括所有自定义脚本、外部或文本引用。
+- 现场两类原因各一个样本均被拦截，矩阵无可见样本。未执行删除、事件、权限或变更包操作。详见[虚拟机只读核实单](modeling-p5-25-vm-handoff.md)。
+
+### 剩余 232 条开发顺序
+
+| 建议顺序 | 操作 | 数量 | 下一步 |
+|---|---|---:|---|
+| 1 | PerformEvent、AdvancedPerformEvent、原生 PUT | 45 + 37 + 38 | 先核实父子记录的目标绑定和回执，再处理基类及权限上下文 |
+| 2 | DELETE | 63 | 按实体补反向引用、历史依赖与删除后核验 |
+| 3 | 新增、修改、升版 | 15 + 15 + 5 | 其中 26 条新增或修改已有子类分派，保留原基类缺口 |
+| 4 | 选择值、列表、详情、计数 | 7 + 3 | 核实安全服务身份、权限和 SPC 持久化对象 |
+| 5 | 文件 | 4 | 核实 serviceName、暂存归属、清理及哈希 |
+
 ## P5-24 员工、角色和安全服务上下文（2026-12-14）
 
 扩展 `get_catalog_contract` 和 `perform_catalog_maintenance_event`，使用服务名作为 entity。7 个服务共增加 14 条归一化事件映射，工具总数保持 398。沿用事件工具的显式确认策略。只开放表内事件，不开放安全服务 PUT、保存、授权、撤权、复制、第二事件或自定义业务字段。已有 EmployeeRoleMaint 关联加载继续使用 P5-22 的父子记录校验。

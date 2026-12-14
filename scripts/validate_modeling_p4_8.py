@@ -99,6 +99,8 @@ def classify(g, op, entry, reads, native, previous, special):
         if action == 'update':
             return '现场写入样例', 'P4-5', '仅 revise_catalog_item 切换 ROR 并恢复', '普通字段更新另验'
         return '现场写入样例', 'P4-4', '隔离对象创建 A 或升版 B，已回读', '仅限已验字段'
+    if status == '原生入口' and action == 'selection_values' and g in catalog.maintenance_choices.FIELDS:
+        return '待核实', 'P5-25', note, '使用空表单核实字段候选，禁止提交变更包操作'
     if ((status == '参数匹配' and action in p33.READS)
             or (status == '原生入口' and action == 'selection_values')):
         result = reads[g][action] if status == '参数匹配' else native[g]

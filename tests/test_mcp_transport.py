@@ -83,7 +83,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         )
         assert listed.status_code == 200
         listed_tools = {tool["name"]: tool["inputSchema"] for tool in listed.json()["result"]["tools"]}
-        from core.catalog_reads import READ_ENTITIES, REFERENCE_READS, PROJECTED, FORM_PROJECTIONS
+        from core.catalog_reads import READ_ENTITIES, REFERENCE_READS, PROJECTED, FORM_PROJECTIONS, REASON_MAINTENANCE
         from tools.catalog_changes import CREATABLE, UPDATABLE
         from tools.catalog_dispatch import BASES
         from tools.catalog_deletion import ENABLED as DELETABLE
@@ -93,7 +93,8 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
             allowed = choices(listed_tools[tool]['properties']['entity'])
             if tool in ('list_catalog_items', 'get_catalog_item', 'count_catalog_items', 'request_catalog_selection_values'):
                 if tool in ('list_catalog_items', 'get_catalog_item'):
-                    assert PROJECTED & allowed == READ_ENTITIES | REFERENCE_READS
+                    impact = REASON_MAINTENANCE if tool == 'get_catalog_item' else set()
+                    assert PROJECTED & allowed == READ_ENTITIES | REFERENCE_READS | impact
                 else:
                     assert FORM_PROJECTIONS <= allowed
             else:
