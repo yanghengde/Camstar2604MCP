@@ -53,7 +53,7 @@ async def register_tools():
 
     mcp_tools = await mcp.list_tools()
     for t in mcp_tools:
-        if t.name not in TOOL_POLICIES or get_tool_func(t.name) is None:
+        if t.name not in TOOL_POLICIES or not callable(get_tool_func(t.name)):
             raise RuntimeError(f"Tool lacks explicit policy or callable: {t.name}")
         openai_tools.append({
             "type": "function",

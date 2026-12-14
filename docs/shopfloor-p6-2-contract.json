@@ -1,0 +1,116 @@
+{
+  "sha256": "6632eaeae26d089bc5ed36954dda3384a2c3f0e35eb9b5c9e0a5d4897223ca78",
+  "operation": "POST /api/ComponentDefect",
+  "schemas": {
+    "ComponentDefect": {
+      "required": [
+        "container",
+        "serviceDetails"
+      ],
+      "properties": {
+        "container": {
+          "$ref": "#/components/schemas/ContainerRef"
+        },
+        "comments": {
+          "type": "string"
+        },
+        "qtyInspected": {
+          "type": "number",
+          "format": "double"
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ComponentDefectDetail"
+          }
+        },
+        "issueActualsHistory": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/SubentityRef"
+          }
+        },
+        "processESignatures": {
+          "type": "boolean"
+        },
+        "eSigRequirement": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "additionalESigReqs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          }
+        }
+      }
+    },
+    "ComponentDefectDetail": {
+      "required": [
+        "defectCount",
+        "reasonCode"
+      ],
+      "properties": {
+        "actualComponentIssue": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "product": {
+          "$ref": "#/components/schemas/RevisionedObjectRef"
+        },
+        "reasonCode": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "defectCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "comment": {
+          "type": "string"
+        }
+      }
+    },
+    "SubentityRef": {
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        }
+      }
+    },
+    "ContainerRef": {
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "NamedObjectRef": {
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "RevisionedObjectRef": {
+      "required": [],
+      "properties": {
+        "instanceId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -83,6 +83,10 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         )
         assert listed.status_code == 200
         listed_tools = {tool["name"]: tool["inputSchema"] for tool in listed.json()["result"]["tools"]}
+        assert 'rework' in listed_tools
+        assert set(listed_tools['component_defect']['required']) == {
+            'container_name', 'container_instance_id', 'issue_actual_history_id', 'product_name',
+            'product_revision', 'reason_code_name', 'defect_count'}
         from core.catalog_reads import READ_ENTITIES, REFERENCE_READS, PROJECTED, FORM_PROJECTIONS, REASON_MAINTENANCE
         from tools.catalog_changes import CREATABLE, UPDATABLE
         from tools.catalog_dispatch import BASES

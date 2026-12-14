@@ -90,6 +90,8 @@ GROUP_TERMS = {
 GROUP_TERMS['quality'] += r'|' + QUALITY_MODELING_TERMS
 GROUP_TERMS['quality'] += r'|自动冻结|containerautoholdreqs?|损失原因|lossreasons?'
 GROUP_TERMS['reference'] += r'|' + PRODUCTION_REASON_TERMS
+for domain in ('quality', 'material', 'reference'):
+    GROUP_TERMS[domain] += r'|组件缺陷|元件缺陷|component_?defect'
 GROUP_TERMS['resource'] += r'|' + MAINTENANCE_ASSIGNMENT_TERMS
 GROUP_TERMS['material'] += r'|(?:员工|角色|分流规范|employees|roles|triagespecs).{0,16}(?:引用|反查|依赖|where_used)'
 GROUP_TERMS['material'] += (r'|评论类型|备注类型|文档查看器|邮件分发|邮件模板|日志类型组|门户菜单|联签原因|职业|优先级代码|优先级码|保养要求|用户代码|用户常量|用户标签|汇总表定义|过滤标签|操作员日志'
@@ -99,6 +101,7 @@ WRITE_TERMS = re.compile(r"保存草稿|补齐|补充资料|正式提交|提交�
 # Empty domains are global discovery/safety rules. Keep the full constant for
 # diagnostics and compatibility; runtime requests use routing_instructions().
 ROUTING_SECTIONS = [
+    (('quality', 'material'), "组件缺陷登记用 component_defect。通过 get_component_issue_history 核对接收容器、IssueActualsHistoryId 和实际组件固定版本，原因用 list_production_reasons(kind=component_defect)。缺陷次数与检查量分别确认。主历史匹配不能证明明细或用量变化，未知结果不得重发。"),
     (('material',), "按基础字段复制先用 get_catalog_item(view=copy_preview) 展示来源和复制字段。has_values=true 且用户确认新名称后，create_catalog_item 传原 copy_from 和仅含 name 的 fields。不得改用 SaveAs 或 NewCopy。升版后检查 revision_verified。"),
     (('material', 'resource'), "变更包关联预查用 get_catalog_item 或 get_factory_modeling_object 的 change_package_impact。关联和锁定计数不能证明审批或写入权限。原生回执不代表持久化结果，未知时不要重发。"),
     (('material',), "职业、优先级、生产原因及原因组等目录删除前用 get_catalog_contract(operation=delete) 查范围，get_catalog_item(view=deletion_impact) 查引用。仅在用户明确要求删除且检查通过时用 delete_catalog_item，按 ID 与原名称单次提交，结果未知不可重发。四类基础版本对象的 revise 契约仅供核对。"),
@@ -254,7 +257,9 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
                    and re.search(r"检验水平|采样状态", context))
     approval_decision_submission = re.search(r"^(?:(?:请|帮我|提交|执行)\s*)*(?:批准|拒绝|签批)", current)
     throughput_submission = re.search(r'上报|报工|带吞吐移站|(?:记录|提交|写入|落账|核实|复核).*(?:工时|人时)|(?:工时|人时).*(?:填报|记录|提交|写入|落账|核实|复核)|整单收尾|整单完工|工单完工', current)
-    wants_write = bool(WRITE_TERMS.search(current) or task_submission or collection_submission or inspection_submission or triage_submission or event_text_clear or event_draft_save or level_reset or approval_decision_submission or throughput_submission)
+    component_registration = (re.search(r'组件缺陷|元件缺陷|component_?defect', context)
+                              and re.search(r'登记|记录|上报|录入|register|record', current))
+    wants_write = bool(WRITE_TERMS.search(current) or component_registration or task_submission or collection_submission or inspection_submission or triage_submission or event_text_clear or event_draft_save or level_reset or approval_decision_submission or throughput_submission)
     modeling_terms = (BUSINESS_MODELING_TERMS, APPROVAL_MODELING_TERMS, QUALITY_MODELING_TERMS,
                       CHANGE_MODELING_TERMS, SPC_MODELING_TERMS, SITE_POLICY_TERMS, PRODUCTION_REASON_TERMS,
                       EQUIPMENT_STATUS_TERMS, TRAINING_STATUS_TERMS, QUERY_REPORT_TERMS, FACILITY_CATALOG_TERMS)

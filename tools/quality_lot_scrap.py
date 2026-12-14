@@ -7,7 +7,7 @@ import json
 import re
 
 from tools import mcp, quality as q, quality_inspection as inspection, quality_plans as plans
-from tools import quality_lot_execution as lots, quality_lot_rework as rework, quality_quantity_loss as loss
+from tools import quality_lot_execution as lots, quality_lot_rework as lot_rework, quality_quantity_loss as loss
 from tools import quality_lot_rework_evidence as evidence
 from tools.quality_definitions import resources
 from core.http_client import request
@@ -116,7 +116,7 @@ async def member_context(member, lot_id, reason, dependencies):
 async def build_scrap(arguments, marker):
     comment = inspection.inspection_comment(arguments.get('comments', ''))
     view = await lots.lot_view(arguments['lot_name'], arguments.get('lot_instance_id'))
-    issues = rework.blockers(view, disposition='报废')
+    issues = lot_rework.blockers(view, disposition='报废')
     if issues:
         raise ValueError('不能准备整批报废：' + '；'.join(issues[:12]))
     tasks = await evidence.sampling_tasks(view['members'])
