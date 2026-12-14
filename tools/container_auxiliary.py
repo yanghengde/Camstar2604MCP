@@ -15,10 +15,10 @@ from tools.modeling_details import raw_json, _has_next_link
 from tools.process_context import ReadContext
 
 
-SERVICES = {**changes.SERVICES, 'ship': 'Ship', 'print_label': 'PrintContainerLabel', 'reprint_label': 'ReprintContainerLabel',
+SERVICES = {**changes.SERVICES, 'attach_xshare':'XShareAttachDocument', 'ship': 'Ship', 'print_label': 'PrintContainerLabel', 'reprint_label': 'ReprintContainerLabel',
             'stop_timer': 'StopTimer', 'pause_task_timer': 'PauseTaskTimer',
             'attach_document': 'AttachDocument', 'detach_document': 'DetachDocument'}
-ATTACHMENT_SERVICES = frozenset({'AttachDocument', 'DetachDocument'})
+ATTACHMENT_SERVICES = frozenset({'XShareAttachDocument','AttachDocument', 'DetachDocument'})
 LABEL_COUNT_FIELD = {'PrintContainerLabel': ('7309', '17185'), 'ReprintContainerLabel': ('7313', '21194')}
 
 
@@ -38,6 +38,33 @@ def label_request_schema(service, schema):
             )):
         return {**schema, 'properties': {**properties, 'labelCount': {**count, 'readOnly': False}}}
     return schema
+
+
+SHARE_KEYS = ('XShareURN','XShareContainerId','XShareCollabspaceId','XShareContainerName','XShareContainerType','XShareParentFolder')
+
+
+def share_fields(body):
+    return {'x'+key[1:]:body['x'+key[1:]] for key in SHARE_KEYS}
+
+
+async def xshare_fields(document,urn):
+    from uuid import UUID
+    from tools.component_defects import identifier
+    did = identifier(document['instanceId'])
+    rows = await p.query_rows("SELECT TOP 2 DocumentId,DocumentRevision,Status,IsFrozen,"+
+                              ','.join(SHARE_KEYS)+f" FROM Document WHERE DocumentId='{did}'")
+    if len(rows)!=1:
+        raise ValueError('未定位唯一 XShare 文档。')
+    row = rows[0]
+    if (row['DocumentId']!=did or row['DocumentRevision']!=document['revision']
+            or p.sql_number(row['Status'],'状态',integer=True)!=1 or p.sql_boolean(row['IsFrozen'],'冻结')
+            or row['XShareURN']!=urn or any(not isinstance(row[k],str) or not row[k].strip()
+                or any(ord(ch)<32 for ch in row[k]) for k in SHARE_KEYS)):
+        raise ValueError('文档版本、URN 或协作空间元数据不匹配。')
+    for key in ('XShareContainerId','XShareCollabspaceId'):
+        if not UUID(row[key]).int:
+            raise ValueError('无效的协作空间或容器 GUID。')
+    return {'x'+k[1:]:row[k] for k in SHARE_KEYS}
 
 
 async def named_reference(ctx, entity, name, revision=None):
@@ -392,10 +419,14 @@ async def snapshot(args):
         matches = [entry for entry in current if entry['name'] == document['name'] or entry['document_id'] == document['instanceId']]
         target = {'document_id': document['instanceId'], 'name': document['name'],
                   'revision': document['revision'], 'use_ror': False}
-        if (service == 'AttachDocument' and matches) or (service == 'DetachDocument' and matches != [target]):
+        if (service != 'DetachDocument' and matches) or (service == 'DetachDocument' and matches != [target]):
             raise ValueError('同文档已挂接，或当前附件未唯一匹配指定固定版本。')
         body.update(attachment_context(container, object_type))
         body.update(attachmentType=3, attachedDocument=document, attachAsROR=False)
+        if service=='XShareAttachDocument':
+            if not args.get('container_instance_id') or object_type!=1040:
+                raise ValueError('XShare 须提供普通容器实例 ID。')
+            body.update(await xshare_fields(document,args['xshare_urn']))
         dependencies.update(attachments=current, target_document=target, document_change_count=definition.get('ChangeCount'))
     else:
         count = args.get('label_count')
@@ -425,6 +456,18 @@ async def snapshot(args):
     body = normalize_modeling_payload(service, body, label_request_schema(service, schema), schemas, strict=True)
     if missing := set(schema.get('required', ())) - body.keys():
         raise ValueError('现场契约增加了未提供的必填字段 ' + ', '.join(sorted(missing)))
+    if service=='XShareAttachDocument':
+        from tools.quality_plans import wire_matches
+        fields = [k[0].upper()+k[1:] for k in body]
+        extras = ['ESigRequirement','AdditionalESigReqs','ESigDetails','DataCollectionDef','EmailGroup']
+        fields += ['ProcessESignatures','IsDetached',*extras]
+        echo = await changes.native(service,body,{'execute':'false','$select':','.join(fields)})
+        if (not wire_matches(body,echo) or not p.sql_boolean(echo['ProcessESignatures'],'签名')
+                or p.sql_boolean(echo['IsDetached'],'解绑')
+                or any(echo[k] not in (None,[]) for k in extras)
+                or await current_attachments(container,object_type)!=current
+                or await xshare_fields(document,args['xshare_urn'])!=share_fields(body)):
+            raise ValueError('XShare 文档、挂接状态或签名预检不符。')
     return {'service': service, 'action': args['action'], 'container_id': cid, 'body': body,
             'counters': row, 'dependencies': dependencies, 'receipt_marker': args['_receipt_marker'],
             'environment': p.CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/'),
@@ -434,6 +477,8 @@ async def snapshot(args):
 async def receipt(snap, header):
     service, body = snap['service'], snap['body']
     if service in changes.SERVICES.values():
+        if service=='ContainerMaint':
+            await changes.verify_comments_history(snap,header)
         return await changes.receipt(snap)
     mid = p.identifier(header['HistoryMainlineId'])
     if service == 'PauseTaskTimer':
@@ -476,6 +521,8 @@ async def receipt(snap, header):
                 or p.sql_boolean(detail.get('UseROR'), '附件版本规则')
                 or p.sql_boolean(detail.get('IsDetached'), '附件移除状态') != detached):
             raise ValueError('原生附件事务和计划的容器、文档版本或动作不匹配。')
+        if service=='XShareAttachDocument' and await xshare_fields(body['attachedDocument'],body['xShareURN'])!=share_fields(body):
+            raise ValueError('XShare 文档元数据已变化。')
         current = await current_attachments(body['containerInstance'], body['objectTypeId'])
         expected_current = sorted([entry for entry in snap['dependencies']['attachments'] if entry != expected]
                                   if detached else [*snap['dependencies']['attachments'], expected],
@@ -557,7 +604,7 @@ async def receipt(snap, header):
 @mcp.tool
 async def prepare_container_auxiliary_action(
     action: Literal['ship', 'print_label', 'reprint_label', 'stop_timer', 'pause_task_timer',
-                    'attach_document', 'detach_document', 'reopen', 'rename', 'update_attribute'], container_name: str,
+                    'update_comments', 'attach_xshare', 'attach_document', 'detach_document', 'reopen', 'rename', 'update_attribute'], container_name: str,
     container_instance_id: str | None = None, shipment_destination: str | None = None,
     label_count: int | None = None, label_definition: str | None = None, label_revision: str | None = None,
     print_queue: str | None = None, label_history_id: str | None = None, reprint_reason: str | None = None,
@@ -566,8 +613,9 @@ async def prepare_container_auxiliary_action(
     task_instance_id: str | None = None, pause_reason: str | None = None,
     change_status_reason: str | None = None, new_name: str | None = None,
     attribute_name: str | None = None, expected_value: str | None = None, new_value: str | None = None,
+    xshare_urn: str | None = None,
 ) -> str:
-    """重开 reopen 可传 change_status_reason，改名 rename 传 new_name，更新已有字符串属性 update_attribute 传 attribute_name、expected_value、new_value。三者均须原名和容器 ID。准备发运、标签、停止过程计时、暂停明确任务计时或固定版本文档附件计划。stop_timer 须指定计时器ID，任务启动的计时器还须指定对应任务ID。使用execute_production_station_transition提交。"""
+    """update_comments 传原备注 expected_value（无备注传空串）和新备注 new_value。attach_xshare 传已有文档名、固定版本和 xshare_urn。两者都需容器 ID。重开 reopen 可传 change_status_reason，改名 rename 传 new_name，更新已有字符串属性 update_attribute 传 attribute_name、expected_value、new_value。三者均须原名和容器 ID。准备发运、标签、停止过程计时、暂停明确任务计时或固定版本文档附件计划。stop_timer 须指定计时器ID，任务启动的计时器还须指定对应任务ID。使用execute_production_station_transition提交。"""
     try:
         inputs = dict(shipment_destination=shipment_destination, label_count=label_count,
                       label_definition=label_definition, label_revision=label_revision, print_queue=print_queue,
@@ -575,8 +623,10 @@ async def prepare_container_auxiliary_action(
                       timer_instance_id=timer_instance_id, document_name=document_name, document_revision=document_revision,
                       task_instance_id=task_instance_id, pause_reason=pause_reason,
                       change_status_reason=change_status_reason, new_name=new_name, attribute_name=attribute_name,
-                      expected_value=expected_value, new_value=new_value)
-        allowed = {'reopen': {'change_status_reason'}, 'rename': {'new_name'},
+                      expected_value=expected_value, new_value=new_value, xshare_urn=xshare_urn)
+        allowed = {'update_comments': {'expected_value','new_value'},
+                   'attach_xshare': {'document_name','document_revision','xshare_urn'},
+                   'reopen': {'change_status_reason'}, 'rename': {'new_name'},
                    'update_attribute': {'attribute_name','expected_value','new_value'},
                    'ship': {'shipment_destination'},
                    'print_label': {'label_count', 'label_definition', 'label_revision', 'print_queue'},

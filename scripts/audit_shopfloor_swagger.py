@@ -107,12 +107,12 @@ PARTS = {'PartRequest':'create', 'PartRequestAcknowledge':'acknowledge', 'PartRe
          'PartRequestUpdate':'update', 'PartRequestCancel':'cancel','PartRequestCancelAcknowledge':'cancel_acknowledge'}
 JOBS = {'JobProgress':'progress', 'JobCancel':'cancel', 'JobCreate':'create', 'JobAssign':'assign', 'JobAcknowledge':'acknowledge',
         'JobClockOn':'clock_on', 'JobClockOff':'clock_off', 'JobComplete':'complete'}
-AUX = {'Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_attribute',
+AUX = {'ContainerMaint':'update_comments','XShareAttachDocument':'attach_xshare','Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_attribute',
        'Ship':'ship', 'PrintContainerLabel':'print_label', 'ReprintContainerLabel':'reprint_label',
        'StopTimer':'stop_timer', 'PauseTaskTimer':'pause_task_timer', 'AttachDocument':'attach_document',
        'DetachDocument':'detach_document'}
 PROCESS_OBJECTS = {a.title()+'ProcessObject':a for a in ('open','designate','route','complete','void')}
-PROCESS_OBJECTS.update(CollectDataPoints='collect_points',EndCollaboration='end_collaboration',Assignment='reassign',ReorderProcessObject='reorder',CompleteActivity='submit_activity',CompleteActivityInvestigation='investigate',
+PROCESS_OBJECTS.update(DocAttachmentsTxn='update_attachment',CollectDataPoints='collect_points',EndCollaboration='end_collaboration',Assignment='reassign',ReorderProcessObject='reorder',CompleteActivity='submit_activity',CompleteActivityInvestigation='investigate',
                        CompleteActivityDisposition='disposition',ReprocessActivity='reprocess')
 PACKAGE_MAINTENANCE = {'StartChangePkg':'create','UpdateChangePkg':'update','AssignChangePkgContent':'add_batch',
                        'AssignSingleCPContent':'add','DetachSingleCPContent':'detach'}

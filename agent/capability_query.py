@@ -58,7 +58,7 @@ BUSINESS_CAPABILITIES = (
         ('get_resource_history', '查询设备事务历史'),
     )),
     ('发运、标签与附件', (
-        ('prepare_container_auxiliary_action', '准备适用场景的发运、标签打印与补打、附件挂接与移除'),
+        ('prepare_container_auxiliary_action', '准备容器备注修改、发运、标签打印与补打、XShare 文档挂接及普通附件挂接与移除'),
         ('get_container_auxiliary_history', '查询相关历史'),
     )),
     ('查询与导入', (
@@ -115,7 +115,7 @@ EXTENDED_CAPABILITIES = (
     ('G12', '现场 SPC', ('get_spc_native_readiness', 'analyze_spc_history')),
     ('G13', '日期委托', ('list_approval_date_delegations', 'prepare_quality_approval_delegation_batch')),
     ('G15', '质量事件生命周期', ('prepare_quality_event_draft_deletion', 'prepare_quality_event_checklist_assignment')),
-    ('G16', '文档集与附件', ('get_spec_documents', 'verify_document_upload', 'prepare_container_auxiliary_action')),
+    ('G16', '文档集与附件', ('get_spec_documents', 'verify_document_upload', 'prepare_container_auxiliary_action', 'prepare_quality_process_object')),
     ('G18', '生产计时器', ('get_container_auxiliary_history', 'prepare_container_auxiliary_action')),
     ('G22', '容器拆合与层级', ('prepare_container_association', 'reconcile_container_transfer_plan')),
     ('G09', '容器数量损失', ('prepare_related_container_quantity_loss', 'reconcile_quality_execution')),

@@ -34,7 +34,7 @@ INVENTORY_SERVICES = frozenset({'EmptyCarrier','EmptyMaterialContainer','HVCompo
 ACTIVITY_SERVICES = frozenset({'ActivityNext','ActivitySetStatus','ActivityStart','ActivityEndProcessing','ActivityComplete'})
 BATCH_SERVICES = frozenset({'RenameContainers','Holds','Releases','Closes','Opens','Ships','MoveNonStds'})
 RECIPE_SERVICES = frozenset({'ExecuteRecipeTask','RecipeDispense'})
-AUXILIARY_SERVICES = RECIPE_SERVICES | ACTIVITY_SERVICES | BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
+AUXILIARY_SERVICES = RECIPE_SERVICES | ACTIVITY_SERVICES | BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'ContainerMaint', 'XShareAttachDocument', 'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
 
 
@@ -439,6 +439,9 @@ def confirmation_summary(plan_id, plan_digest):
             return '确认原生容器事务，结果不明禁止重发。' + raw_json({
                 'service':snap['service'],'request':snap['body'],'creation_count':len(snap['created_names']),
                 'names':snap['created_names'],'impact':snap.get('impact')})
+        if snap['service']=='ContainerMaint':
+            return '确认仅修改当前容器备注。'+raw_json({'request':snap['body'],
+                'original_comments':snap['dependencies']['original_comments']})
         if snap['service'] in AUXILIARY_SERVICES:
             return '确认容器业务事务。\n' + raw_json({'service': snap['service'], 'request': snap['body']})
         if snap['service'] in ('MoveIn', 'MoveStd', 'Close', 'MoveNonStd'):

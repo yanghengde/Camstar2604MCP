@@ -12,7 +12,7 @@ from tools.modeling_details import raw_json, _has_next_link
 from tools.process_context import ReadContext
 from tools.quality_plans import wire_matches
 
-SERVICES = {'reopen':'Open', 'rename':'ContainerRename', 'update_attribute':'ContainerAttrMaint'}
+SERVICES = {'update_comments':'ContainerMaint', 'reopen':'Open', 'rename':'ContainerRename', 'update_attribute':'ContainerAttrMaint'}
 
 
 def text(value, label):
@@ -93,7 +93,15 @@ async def snapshot(args):
     check_row(row,target,2 if service=='Open' else 1)
     body = {'container':target,'comments':p.receipt_comments(args)}
     deps = {'modeling':CAMSTAR_BASE_URL.rstrip('/')}
-    if service=='Open':
+    if service=='ContainerMaint':
+        old,new = args['expected_value'],text(args['new_value'],'新备注')
+        if (not isinstance(old,str) or old==new or len(new)>255 or any(ord(ch)<32 for ch in new)
+                or await comments(cid,row['ChangeCount'])!=old):
+            raise ValueError('须明确原备注和不同的单行新备注，最长 255 字。')
+        deps['original_comments'] = old
+        body.update(childProcessingMode=0,recordDetailPreHistory=True,recordDetailPostHistory=True,
+                    serviceDetail=dict(containerComments=new))
+    elif service=='Open':
         body['includeChildren'] = False
         if args['change_status_reason'] is not None:
             name = text(args['change_status_reason'],'重开原因')
@@ -122,8 +130,13 @@ async def snapshot(args):
     fields = [k[0].upper()+k[1:] for k in body]
     params = {'execute':'false','$select':','.join(fields+['ProcessESignatures','ESigRequirement','AdditionalESigReqs'])}
     if service!='Open':
-        params['$expand'] = 'ServiceDetail' if service=='ContainerRename' else 'ServiceDetails'
+        params['$expand'] = 'ServiceDetail' if service in ('ContainerRename','ContainerMaint') else 'ServiceDetails'
+    if service=='ContainerMaint':
+        params['$select']+=',ESigDetails,EmailGroup,DataCollectionDef'
     echo = await native(service,body,params)
+    if service=='ContainerMaint' and (any(echo[k] not in (None,[]) for k in ('ESigDetails','EmailGroup','DataCollectionDef'))
+            or await comments(cid,row['ChangeCount'])!=old):
+        raise ValueError('预览期间备注变化或存在附加动作。')
     if (not wire_matches(body,echo) or not p.sql_boolean(echo['ProcessESignatures'],'签名处理')
             or echo['ESigRequirement'] is not None or echo['AdditionalESigReqs'] not in (None,[])):
         raise ValueError('目标、明细或签名要求未通过预览。')
@@ -152,8 +165,33 @@ async def receipt(snap):
     if version<=p.sql_number(before['ChangeCount'],'原版本',integer=True) or any(
             row[k]!=before[k] for k in ('Qty','Qty2','UOMId','UOM2Id','WorkflowStepId','SpecId')):
         raise ValueError('变更次数、数量、单位或工艺位置未通过复核。')
+    if snap['service']=='ContainerMaint' and await comments(cid,version)!=body['serviceDetail']['containerComments']:
+        raise ValueError('容器备注未按计划更新。')
     if snap['service']=='ContainerAttrMaint':
         item = body['serviceDetails'][0]
         if await attribute(target,item['name'],item['attributeValue'])!=item['attribute']:
             raise ValueError('属性身份已变化。')
     return {'container':target,'status':1,'change_count':version,'effect':snap['action']}
+
+
+async def comments(cid,version):
+    rows = await p.query_rows("SELECT TOP 2 ContainerComments,ChangeCount FROM Container "
+                              f"WHERE ContainerId='{identifier(cid)}'")
+    if len(rows)!=1 or p.sql_number(rows[0]['ChangeCount'],'备注版本',integer=True)!=p.sql_number(version,'版本',integer=True):
+        raise ValueError('无法定位相同版本容器。')
+    value = rows[0]['ContainerComments']
+    return '' if value is None else value
+
+
+async def verify_comments_history(snap,header):
+    mid = identifier(header['HistoryMainlineId'])
+    txn = identifier(header['TxnId'])
+    rows = await p.query_rows("SELECT TOP 3 h.ContainerMaintHistoryId,h.ChildProcessingMode,h.TxnId,"
+        "d.IsPreHistory,d.ContainerComments FROM ContainerMaintHistory h JOIN ContainerMaintHistDetail d "
+        "ON d.ChgContainerAttrHistoryId=h.ContainerMaintHistoryId AND d.TxnId=h.TxnId "
+        f"WHERE h.HistoryMainlineId='{mid}'")
+    if (len(rows)!=2 or len({identifier(r['ContainerMaintHistoryId']) for r in rows})!=1
+            or any(r['TxnId']!=txn or p.sql_number(r['ChildProcessingMode'],'子容器范围',integer=True)!=0 for r in rows)
+            or {p.sql_boolean(r['IsPreHistory'],'变更前'):r['ContainerComments'] or '' for r in rows}
+            !={True:snap['dependencies']['original_comments'],False:snap['body']['serviceDetail']['containerComments']}):
+        raise ValueError('容器维护历史未唯一匹配原备注、新备注和处理范围。')

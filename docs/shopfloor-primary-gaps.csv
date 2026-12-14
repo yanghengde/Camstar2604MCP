@@ -39,7 +39,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 审批与权限,SignatureApproval,POST /api/SignatureApproval,SignatureApproval,/swagger/SignatureApproval/swagger.json
 容器与生产,AutoHold,POST /api/AutoHold,AutoHold,/swagger/AutoHold/swagger.json
 容器与生产,ChgContainerAttribute,POST /api/ChgContainerAttribute,ChgContainerAttribute,/swagger/ChgContainerAttribute/swagger.json
-容器与生产,ContainerMaint,POST /api/ContainerMaint,ContainerMaint,/swagger/ContainerMaint/swagger.json
 容器与生产,ContainerStatusChange,POST /api/ContainerStatusChange,ContainerStatusChange,/swagger/ContainerStatusChange/swagger.json
 容器与生产,ContainerStatusChanges,POST /api/ContainerStatusChanges,ContainerStatusChanges,/swagger/ContainerStatusChanges/swagger.json
 容器与生产,ContainerTxn,POST /api/ContainerTxn,ContainerTxn,/swagger/ContainerTxn/swagger.json
@@ -58,7 +57,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 容器与生产,MoveTxns,POST /api/MoveTxns,MoveTxns,/swagger/MoveTxns/swagger.json
 容器与生产,RemoteReceive,POST /api/RemoteReceive,RemoteReceive,/swagger/RemoteReceive/swagger.json
 容器与生产,RemoteStart,POST /api/RemoteStart,RemoteStart,/swagger/RemoteStart/swagger.json
-打印与文档,DocAttachmentsTxn,POST /api/DocAttachmentsTxn,DocAttachmentsTxn,/swagger/DocAttachmentsTxn/swagger.json
 打印与文档,PrintLabelTxn,POST /api/PrintLabelTxn,PrintLabelTxn,/swagger/PrintLabelTxn/swagger.json
 打印与文档,PrintLabelsTxn,POST /api/PrintLabelsTxn,PrintLabelsTxn,/swagger/PrintLabelsTxn/swagger.json
 打印与文档,PrintNCRLabel,POST /api/PrintNCRLabel,PrintNCRLabel,/swagger/PrintNCRLabel/swagger.json
@@ -68,7 +66,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 打印与文档,ReprintLabel,POST /api/ReprintLabel,ReprintLabel,/swagger/ReprintLabel/swagger.json
 打印与文档,ReprintNCRLabel,POST /api/ReprintNCRLabel,ReprintNCRLabel,/swagger/ReprintNCRLabel/swagger.json
 打印与文档,ReprintQualityObjectLabel,POST /api/ReprintQualityObjectLabel,ReprintQualityObjectLabel,/swagger/ReprintQualityObjectLabel/swagger.json
-打印与文档,XShareAttachDocument,POST /api/XShareAttachDocument,XShareAttachDocument,/swagger/XShareAttachDocument/swagger.json
 设备与维修,JobTxn,POST /api/JobTxn,JobTxn,/swagger/JobTxn/swagger.json
 设备与维修,MaintenanceReqTxn,POST /api/MaintenanceReqTxn,MaintenanceReqTxn,/swagger/MaintenanceReqTxn/swagger.json
 设备与维修,PartTxn,POST /api/PartTxn,PartTxn,/swagger/PartTxn/swagger.json
