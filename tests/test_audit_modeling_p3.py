@@ -88,9 +88,12 @@ def test_service_shape_without_maint_suffix(mapper):
     data = {'checked_at': 'test', 'groups': {'Maintenance': {'operations': [
         ['POST', '/api/Maintenance/PerformEvent', ''],
         ['PUT', '/api/Maintenance/{key}', '']]}}}
-    summary, _, _, todo = p3.evaluate(data, mapper, set())
+    summary, _, matrix, todo = p3.evaluate(data, mapper, set())
     assert summary['families']['维护服务']['normalized'] == 2
-    assert {row[3] for row in todo} == {'event', 'native_update'}
+    assert not todo
+    assert {(row[5], row[7], row[8]) for row in matrix} == {
+        ('event', '原生入口', 'perform_catalog_maintenance_event'),
+        ('native_update', '原生入口', 'update_catalog_maintenance')}
 
 
 def test_published_matrix_balances():

@@ -216,6 +216,10 @@ class Mapper:
             if allowed and self.accepts('perform_catalog_maintenance_event', g):
                 return '原生入口', 'perform_catalog_maintenance_event', (
                     f'entity={g},advanced={str(a == "advanced").lower()}，仅 {", ".join(allowed)}')
+        if (g in self.catalog.extra.BASE_DRAFT and a in ('event', 'advanced')
+                and op == f"POST /api/{g}/{'AdvancedPerformEvent' if a == 'advanced' else 'PerformEvent'}"
+                and self.accepts('perform_catalog_maintenance_event', g)):
+            return '原生入口', 'perform_catalog_maintenance_event', f'entity={g},advanced={a=="advanced"}，仅基类空表单 New'
         if g in self.catalog.extra.BASES and '{key}' in op and a in ('event', 'advanced', 'native_update'):
             operation = {'event':'perform_event', 'advanced':'advanced_event', 'native_update':'update'}[a]
             tool = 'update_catalog_maintenance' if operation == 'update' else 'perform_catalog_maintenance_event'

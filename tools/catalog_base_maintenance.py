@@ -82,12 +82,31 @@ def check_type(row, child):
             raise ValueError
 
 
-def echo(reply, svc, target):
-    def unique(pairs):
-        obj = {k.casefold(): v for k, v in pairs}
-        if len(obj) != len(pairs):
+def unique(pairs):
+    obj = {k.casefold(): v for k, v in pairs}
+    if len(obj) != len(pairs):
+        raise ValueError
+    return obj
+
+
+def draft_fields(reply, svc, schemas):
+    response = json.loads(reply, object_pairs_hook=unique)
+    changes = response.get('objectchanges')
+    if not isinstance(changes, dict) or _has_next_link(response) or _has_next_link(changes):
+        raise ValueError
+    # The root InstanceID identifies the service context, not a persisted object.
+    ref = response.get('objecttochange')
+    for obj in ({} if ref is None else ref, changes):
+        if not isinstance(obj, dict) or any(obj.get(k) for k in ('instanceid', 'name', 'revision')):
             raise ValueError
-        return obj
+        if 'error' in obj or 'errorcode' in obj:
+            raise ValueError
+    model = svc.name.removesuffix('Maint') + 'Entity'
+    return sorted(k for k in schemas[model]['properties']
+                  if changes.get(k.casefold()) is not None and k.casefold() not in native.SECRET_FIELDS)
+
+
+def echo(reply, svc, target):
     try:
         response = json.loads(reply, object_pairs_hook=unique)
         if not isinstance(response, dict) or _has_next_link(response):

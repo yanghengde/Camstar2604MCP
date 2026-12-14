@@ -22,7 +22,7 @@ NAMES = {
 ROUTES = {e: (n, 'RevisionedObjectRef' if e == 'isImages' else 'NamedObjectRef') for e, n in NAMES.items()}
 BY_SERVICE = {n: e for e, n in NAMES.items()}
 TEXT = frozenset({'Factories', 'isImages'})
-PACKAGE = TEXT | {'Sites', 'SPCQueries', 'SummaryTableDefs'}
+PACKAGE = TEXT | {'Sites', 'SPCQueries', 'SummaryTableDefs', 'ShopFloorSettingses'}
 PROFILE = frozenset({'OperatorLogs', 'ModelingESigReqs', 'ExternalPermissions', 'V4_SystemSecurityGroups'})
 PUT = PACKAGE | PROFILE
 EventEntity = Literal[tuple(NAMES)]
@@ -38,7 +38,8 @@ BASES = {
     'UIProviderComponentMaint': 'UIProviderComponents', 'UserCodeMaint': 'UserCodes',
     'UserCodeWithWMMaint': 'UserCodeWithWMs', 'Maintenance': None,
 }
-BASE_PUT = frozenset(BASES) - {'Maintenance', 'BillMaint', 'DataTransportMaint'}
+BASE_DRAFT = frozenset(BASES)
+BASE_PUT = frozenset(BASES) - {'DataTransportMaint'}
 BaseService = Literal[tuple(BASES)]
 BasePutService = Literal[tuple(sorted(BASE_PUT))]
 

@@ -23,12 +23,14 @@ def check(svc, op, root, schemas):
             or set(root.get('required', ())) - {'comments', 'objectToChange'}):
         raise ValueError
     props = root['properties']
-    if svc.entity not in events.ROUTES and svc.entity not in extra.PUT:
-        raise ValueError
     if svc.name in extra.BASES:
         bases.resolve(svc.name, 'update', svc.entity)
         bases.validate(svc, schemas)
-    kind = events.ALL_ROUTES[svc.entity][1]
+        kind = bases.kind(svc)
+    elif svc.entity in events.ROUTES or svc.entity in extra.PUT:
+        kind = events.ALL_ROUTES[svc.entity][1]
+    else:
+        raise ValueError
     if (any(props[k].get('readOnly') for k in (ASSIGN, REMOVE, 'comments', 'objectToChange', 'dataVersion'))
             or props['comments']['type'] != 'string' or props['dataVersion']['type'] != 'integer'
             or props['dataVersion']['format'] != 'int32' or props[REMOVE]['type'] != 'array'):
@@ -38,7 +40,9 @@ def check(svc, op, root, schemas):
         if prop['$ref'] != '#/components/schemas/' + model:
             raise ValueError
         fields = dict(name='string', instanceId='string')
-        if model == 'RevisionedObjectRef':
+        if model == 'BaseObjectRef':
+            fields = dict(instanceId='string', cdoTypeName='string')
+        elif model == 'RevisionedObjectRef':
             fields.update(revision='string', useROR='boolean')
         ref = schemas[model]
         if set(ref.get('required', ())) - fields.keys() or any(
@@ -165,6 +169,7 @@ async def snapshot(svc, target, changes, package, member, *, after=False):
         raise
     if svc.name in extra.BASES:
         bases.check_type(row, svc.entity)
+    if svc.name in extra.BASES or svc.entity == 'ShopFloorSettingses':
         if not CAMSTAR_QUERY_BASE_URL.lower().startswith('https://'):
             raise ValueError
     if (_has_next_link(row) or any(row[k] != v for k, v in target.items())
@@ -243,7 +248,7 @@ async def _handle(entity, key_format, args, preview, schema_name, svc):
                                  native.event_target_echo(reply, target, svc.revisioned))
         if (result['request_evidence'].get('http_status', 200) != 200
                 or not native._acknowledged(reply, method, strict=True) or result['target_echo'] == 'conflict'
-                or (typed and result['target_echo'] != 'matched')):
+                or ((typed or entity == 'ShopFloorSettingses') and result['target_echo'] != 'matched')):
             raise ValueError
         stage = 'readback'
         after = await snapshot(svc, target, changes, package, int(action == ASSIGN), after=True)

@@ -1,5 +1,23 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-26 原生维护集合事件和单包 PUT（2026-12-14）
+
+在 P5-25 的 120 条原生维护缺口中新增 35 条映射。按 P5-6 的 3,836 条归一化操作重算，已映射 3,639 条（94.86%），剩余 197 条。MCP 工具仍为 398 个。详见[120 条路由对照表](modeling-p5-26-routes.csv)和[具体子类清单](modeling-p5-26-review.json)。
+
+### 基类集合事件
+
+16 个基类服务各增加一个普通和一个高级集合入口。预查示例为 `get_catalog_contract(entity="BillMaint", operation="advanced_event", maintenance=true, keyed=false, preflight={"event_name":"New"})`。通过后可调用 `perform_catalog_maintenance_event(entity="BillMaint", event_name="New", advanced=true)`。普通事件使用 `advanced=false`。工具只构造 New 单事件，不接受具体子类、目标键、字段、参数或第二事件，不调用保存。可能产生审计记录。只返回声明过的非敏感字段名，不返回业务值。实例 Load 仍需指定具体子类和精确身份。
+
+### 单包维护
+
+`update_catalog_maintenance` 扩展至 BillMaint（3 种子类）、Maintenance（161 种子类）和 ShopFloorSettingses（对应 ShopFloorSettingsMaint）。先查 `get_catalog_contract`，传 maintenance=true、operation="update"。基类再指定 concrete_entity。仅接受明确实例、预期名称、必要版本、维护备注和单包关联或移除。提交前复核目标、冻结、锁定及包成员关系。提交后核实回显与成员变化，结果未知禁止自动重发。禁止通过这些路径修改 objectChanges。
+
+### 证据范围
+
+`venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p5_26.py` 只读取现场 Swagger 和 EDM，并在本地构造请求、核对注册表与确认策略。现场未提交任何事件或 PUT。Maintenance 和 BillMaint 的 New 预查在受信任通道返回 certificate_verify_failed。客户端确认自签名证书未受信任（verify_code=18），未设置 CAMSTAR_CONNECTION_CA_FILE，运行时结果仍待核实。参见[虚拟机只读核实单](modeling-p5-26-vm-handoff.md)。
+
+剩余 85 条原生维护缺口包括 29 条普通事件、21 条高级事件和 35 条 PUT。优先核实父子上下文与不可独立持久化的服务。安全管理、连接参数及目标回显不可靠的接口保留限制。
+
 ## P5-25 剩余 248 条分类与首批封装（2026-12-14）
 
 以 P5-6 留存的 3,836 条归一化操作为分母，按 P5-24 注册表固定 248 条基线。[逐条分类](modeling-p5-25-gaps.csv) 记录起始状态、当前映射、入口、限制及下一步。[现场核对摘要](modeling-p5-25-review.json) 由 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p5_25.py` 生成。沿用 398 个工具，将已映射操作从 3,588 提升到 3,604（93.95%）。每条操作只计一次，支持部分字段即可计为映射，现场业务成功率另计。

@@ -19,7 +19,7 @@ LEDGER = 'modeling-p5-25-gaps.csv'
 
 
 def classify(g, action, status):
-    if status in audit.ENTRY:
+    if status in audit.ENTRY and action in ('delete', 'selection_values'):
         if action == 'delete':
             return '已封装单实例删除', '先用 get_catalog_item 的 deletion_impact 检查引用，隔离样本待验'
         return '已封装字段候选', '仅查 allowed_expressions，待现场验证候选，不支持基类 ObjectToChange'
@@ -118,6 +118,9 @@ def run():
         from agent.llm_client import openai_tools
         rows, report = reconcile(audit.Mapper(openai_tools), baseline)
         report.update(tools=len(schemas), contracts=[verify(schemas, invoke, g) for g in sorted(DELETE | SELECT.keys())])
+    if report['added'] != 16:
+        print('后续阶段已扩展路由，保留 P5-25 历史快照。')
+        return
     with (audit.DOCS / LEDGER).open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['分组', '归一化操作', '动作', 'P5-24状态', '当前映射', '工具', '分类', '下一步', '映射依据'])

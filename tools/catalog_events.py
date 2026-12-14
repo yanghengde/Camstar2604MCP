@@ -94,9 +94,7 @@ def returned_fields(reply, svc, schemas):
 def payload(service, operation, target, schema, schemas):
     slot = 'event' if operation == 'perform_event' else 'firstEvent'
     body = {slot: {'eventName': 'Load' if target else 'New'}}
-    if service.name in extra.BASES:
-        if not target:
-            raise ValueError
+    if service.name in extra.BASES and target:
         ctx = 'data' if operation == 'perform_event' else 'beforeEventData'
         body[ctx] = {'objectToChange': bases.reference(service, target)}
         return native.normalize_modeling_payload(service.name, body, schema, schemas, strict=True, allow_object_to_change=True)
@@ -139,9 +137,14 @@ async def verify_target(service, target):
 
 async def handle(entity, operation, keyed, key_format, *, args=None, preview=False, schema_name='', concrete_entity=None):
     if entity in extra.BASES:
-        if not keyed:
-            raise ValueError('基类维护只支持实例 Load。')
-        svc = bases.resolve(entity, operation, concrete_entity)
+        if keyed:
+            svc = bases.resolve(entity, operation, concrete_entity)
+        elif entity in extra.BASE_DRAFT and concrete_entity is None:
+            if args is not None and args != {'event_name': 'New'}:
+                raise ValueError('基类集合只允许无参数 New。')
+            svc = native.MaintenanceService(entity, '', 'item', entity in bases.VERSIONED)
+        else:
+            raise ValueError('基类集合 New 不接受 concrete_entity。')
     else:
         svc = service(entity)
     try:
@@ -155,7 +158,10 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
     stage = 'contract'
     result = dict(entity=entity, submission_state='not_submitted', effect_verified=False)
     try:
-        typed = entity in extra.BASES
+        typed = keyed and entity in extra.BASES
+        draft = not keyed and entity in extra.BASE_DRAFT
+        if draft:
+            result.update(base_service=entity, response_scope='draft_only', verified_tls_required=True)
         if typed:
             result.update(concrete_entity=svc.entity, response_scope='identity_only')
         if operation not in native.EVENT_OPERATIONS:
@@ -163,6 +169,8 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
         fmt = ('odata' if keyed else 'path') if key_format == 'auto' else key_format
         method, template = native._route(svc, operation, '0'*16 if keyed else None, fmt)
         op, root, schemas = await native._contract(svc, method, template)
+        if preview and draft:
+            result.update(method=method, path=template, selection_enabled=False)
         if preview and entity in extra.ROUTES:
             result.update(method=method, path=template, parameters=op.get('parameters', []),
                           schema=schemas[schema_name] if schema_name else root, verified_tls_required=True,
@@ -179,6 +187,9 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
                 result['target_binding'] = dict(context='data' if operation=='perform_event' else 'beforeEventData',
                     reference='objectToChange', default_event_key_format='odata',
                     identity_fields=['name','instanceId'] + (['revision','useROR'] if svc.revisioned else []))
+            if draft:
+                result.update(concrete_entity_required=False,
+                              support_note='只初始化基类空表单，不选择子类、不保存。可能产生维护审计记录。')
             if typed:
                 bases.describe(result, svc)
             if args is None:
@@ -213,7 +224,10 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
             result['identity_readback_verified'] = True
             if result['target_echo'] != 'matched':
                 raise ValueError
-        if typed or entity in extra.ROUTES:
+        if draft:
+            stage = 'draft_response'
+            result['populated_change_fields'] = bases.draft_fields(reply, svc, schemas)
+        elif typed or entity in extra.ROUTES:
             result['response_scope'] = 'identity_only'
         else:
             result['populated_change_fields'] = returned_fields(reply, svc, schemas)

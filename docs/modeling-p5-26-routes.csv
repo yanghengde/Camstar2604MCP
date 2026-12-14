@@ -1,0 +1,121 @@
+﻿分组,归一化操作,动作,当前映射,工具,使用范围或待核实事项
+AIServerMaint,PUT /api/AIServerMaint/{key},native_update,仅契约,,核实敏感字段保留、依赖及脱敏回读
+ApplicationMaint,POST /api/ApplicationMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=ApplicationMaint,advanced=True，仅基类空表单 New"
+ApplicationMaint,POST /api/ApplicationMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=ApplicationMaint,advanced=False，仅基类空表单 New"
+AssignedMaintReqMaint,POST /api/AssignedMaintReqMaint/PerformEvent,event,仅契约,,核对父对象、子记录键及事件必填上下文
+AssignedMaintReqMaint,PUT /api/AssignedMaintReqMaint/{key},native_update,仅契约,,核对父对象、子记录键及事件必填上下文
+BillMaint,POST /api/BillMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=BillMaint,advanced=True，仅基类空表单 New"
+BillMaint,POST /api/BillMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=BillMaint,advanced=False，仅基类空表单 New"
+BillMaint,PUT /api/BillMaint/{key},native_update,原生入口,update_catalog_maintenance,entity=BillMaint，显式 concrete_entity，仅单个变更包操作
+DataCollectionDefMaint,POST /api/DataCollectionDefMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=DataCollectionDefMaint,advanced=True，仅基类空表单 New"
+DataCollectionDefMaint,POST /api/DataCollectionDefMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=DataCollectionDefMaint,advanced=False，仅基类空表单 New"
+DataTransportMaint,POST /api/DataTransportMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=DataTransportMaint,advanced=True，仅基类空表单 New"
+DataTransportMaint,POST /api/DataTransportMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=DataTransportMaint,advanced=False，仅基类空表单 New"
+DataTransportMaint,PUT /api/DataTransportMaint/{key},native_update,仅契约,,核对具体子类、版本及继承，子类操作不计入基类覆盖
+DelegationTaskMaint,POST /api/DelegationTaskMaint/AdvancedPerformEvent,advanced,仅契约,,核对父对象、子记录键及事件必填上下文
+DelegationTaskMaint,POST /api/DelegationTaskMaint/PerformEvent,event,仅契约,,核对父对象、子记录键及事件必填上下文
+DelegationTaskMaint,PUT /api/DelegationTaskMaint/{key},native_update,仅契约,,核对父对象、子记录键及事件必填上下文
+ESigMeaningMaint,PUT /api/ESigMeaningMaint/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+ESigRequirementMaint,PUT /api/ESigRequirementMaint/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+ESigRoleGroupMaint,PUT /api/ESigRoleGroupMaint/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+EmployeeGroupMaint,PUT /api/EmployeeGroupMaint/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+EmployeeMaint,PUT /api/EmployeeMaint/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+EmployeeRoleMaint,POST /api/EmployeeRoleMaint/AdvancedPerformEvent,advanced,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+EmployeeRoleMaint,POST /api/EmployeeRoleMaint/PerformEvent,event,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+EmployeeRoleMaint,PUT /api/EmployeeRoleMaint/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+FTPTransportMaint,PUT /api/FTPTransportMaint/{key},native_update,仅契约,,核实敏感字段保留、依赖及脱敏回读
+JobControlMaint,POST /api/JobControlMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=JobControlMaint,advanced=True，仅基类空表单 New"
+JobControlMaint,POST /api/JobControlMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=JobControlMaint,advanced=False，仅基类空表单 New"
+MSMQTransportMaint,PUT /api/MSMQTransportMaint/{key},native_update,仅契约,,核实敏感字段保留、依赖及脱敏回读
+MaintClassMaintReqMaint,POST /api/MaintClassMaintReqMaint/PerformEvent,event,仅契约,,核对父对象、子记录键及事件必填上下文
+MaintClassMaintReqMaint,PUT /api/MaintClassMaintReqMaint/{key},native_update,仅契约,,核对父对象、子记录键及事件必填上下文
+Maintenance,POST /api/Maintenance/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=Maintenance,advanced=True，仅基类空表单 New"
+Maintenance,POST /api/Maintenance/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=Maintenance,advanced=False，仅基类空表单 New"
+Maintenance,PUT /api/Maintenance/{key},native_update,原生入口,update_catalog_maintenance,entity=Maintenance，显式 concrete_entity，仅单个变更包操作
+MaintenanceReqMaint,POST /api/MaintenanceReqMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=MaintenanceReqMaint,advanced=True，仅基类空表单 New"
+MaintenanceReqMaint,POST /api/MaintenanceReqMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=MaintenanceReqMaint,advanced=False，仅基类空表单 New"
+MfgCalendarUpdateCalShiftMaint,POST /api/MfgCalendarUpdateCalShiftMaint/AdvancedPerformEvent,advanced,仅契约,,核对父对象、子记录键及事件必填上下文
+MfgCalendarUpdateCalShiftMaint,POST /api/MfgCalendarUpdateCalShiftMaint/PerformEvent,event,仅契约,,核对父对象、子记录键及事件必填上下文
+MfgCalendarUpdateCalShiftMaint,PUT /api/MfgCalendarUpdateCalShiftMaint/{key},native_update,仅契约,,核对父对象、子记录键及事件必填上下文
+NamedDataObjectMaint,POST /api/NamedDataObjectMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=NamedDataObjectMaint,advanced=True，仅基类空表单 New"
+NamedDataObjectMaint,POST /api/NamedDataObjectMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=NamedDataObjectMaint,advanced=False，仅基类空表单 New"
+ObjectGroupMaint,POST /api/ObjectGroupMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=ObjectGroupMaint,advanced=True，仅基类空表单 New"
+ObjectGroupMaint,POST /api/ObjectGroupMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=ObjectGroupMaint,advanced=False，仅基类空表单 New"
+ProcessListMaint,POST /api/ProcessListMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=ProcessListMaint,advanced=True，仅基类空表单 New"
+ProcessListMaint,POST /api/ProcessListMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=ProcessListMaint,advanced=False，仅基类空表单 New"
+ProcessObjectTemplateMaint,POST /api/ProcessObjectTemplateMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=ProcessObjectTemplateMaint,advanced=True，仅基类空表单 New"
+ProcessObjectTemplateMaint,POST /api/ProcessObjectTemplateMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=ProcessObjectTemplateMaint,advanced=False，仅基类空表单 New"
+ProcessTimerMaint,POST /api/ProcessTimerMaint/{key}/AdvancedPerformEvent,advanced,仅契约,,补请求与事务关联证据，核实 Load 的实例回执
+ProcessTimerMaint,POST /api/ProcessTimerMaint/{key}/PerformEvent,event,仅契约,,补请求与事务关联证据，核实 Load 的实例回执
+ProcessTimerMaint,POST /api/ProcessTimerMaint/AdvancedPerformEvent,advanced,仅契约,,补请求与事务关联证据，核实 Load 的实例回执
+ProcessTimerMaint,POST /api/ProcessTimerMaint/PerformEvent,event,仅契约,,补请求与事务关联证据，核实 Load 的实例回执
+ProcessTimerMaint,PUT /api/ProcessTimerMaint/{key},native_update,仅契约,,补请求与事务关联证据，核实 Load 的实例回执
+ProductionProcessMaint,POST /api/ProductionProcessMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=ProductionProcessMaint,advanced=True，仅基类空表单 New"
+ProductionProcessMaint,POST /api/ProductionProcessMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=ProductionProcessMaint,advanced=False，仅基类空表单 New"
+ResourceMaint,POST /api/ResourceMaint/{key}/AdvancedPerformEvent,advanced,仅契约,,核对 prepare_resource_change 的适用动作和资源依赖
+ResourceMaint,POST /api/ResourceMaint/{key}/PerformEvent,event,仅契约,,核对 prepare_resource_change 的适用动作和资源依赖
+ResourceMaint,POST /api/ResourceMaint/AdvancedPerformEvent,advanced,仅契约,,核对 prepare_resource_change 的适用动作和资源依赖
+ResourceMaint,POST /api/ResourceMaint/PerformEvent,event,仅契约,,核对 prepare_resource_change 的适用动作和资源依赖
+ResourceMaint,PUT /api/ResourceMaint/{key},native_update,仅契约,,核对 prepare_resource_change 的适用动作和资源依赖
+ResourceMaintReqMaint,POST /api/ResourceMaintReqMaint/PerformEvent,event,仅契约,,核对父对象、子记录键及事件必填上下文
+ResourceMaintReqMaint,PUT /api/ResourceMaintReqMaint/{key},native_update,仅契约,,核对父对象、子记录键及事件必填上下文
+RevisionedObjectMaint,POST /api/RevisionedObjectMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=RevisionedObjectMaint,advanced=True，仅基类空表单 New"
+RevisionedObjectMaint,POST /api/RevisionedObjectMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=RevisionedObjectMaint,advanced=False，仅基类空表单 New"
+RoleMaint,PUT /api/RoleMaint/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+RolePermissionsMaint,POST /api/RolePermissionsMaint/AdvancedPerformEvent,advanced,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+RolePermissionsMaint,POST /api/RolePermissionsMaint/PerformEvent,event,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+RolePermissionsMaint,PUT /api/RolePermissionsMaint/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+SMTPTransportMaint,PUT /api/SMTPTransportMaint/{key},native_update,仅契约,,核实敏感字段保留、依赖及脱敏回读
+SPCConnectionMaint,PUT /api/SPCConnectionMaint/{key},native_update,仅契约,,核实敏感字段保留、依赖及脱敏回读
+SPCControlMaint,POST /api/SPCControlMaint/{key}/AdvancedPerformEvent,advanced,仅契约,,核查 2424886 及持久化替代对象，不推断实例 ID
+SPCControlMaint,POST /api/SPCControlMaint/{key}/PerformEvent,event,仅契约,,核查 2424886 及持久化替代对象，不推断实例 ID
+SPCControlMaint,POST /api/SPCControlMaint/AdvancedPerformEvent,advanced,仅契约,,核查 2424886 及持久化替代对象，不推断实例 ID
+SPCControlMaint,POST /api/SPCControlMaint/PerformEvent,event,仅契约,,核查 2424886 及持久化替代对象，不推断实例 ID
+SPCControlMaint,PUT /api/SPCControlMaint/{key},native_update,仅契约,,核查 2424886 及持久化替代对象，不推断实例 ID
+SetSessionFilterTagMaint,POST /api/SetSessionFilterTagMaint/{key}/AdvancedPerformEvent,advanced,仅契约,,确认会话归属及只读必填名称的来源
+SetSessionFilterTagMaint,POST /api/SetSessionFilterTagMaint/{key}/PerformEvent,event,仅契约,,确认会话归属及只读必填名称的来源
+SetSessionFilterTagMaint,POST /api/SetSessionFilterTagMaint/AdvancedPerformEvent,advanced,仅契约,,确认会话归属及只读必填名称的来源
+SetSessionFilterTagMaint,POST /api/SetSessionFilterTagMaint/PerformEvent,event,仅契约,,确认会话归属及只读必填名称的来源
+SetSessionFilterTagMaint,PUT /api/SetSessionFilterTagMaint/{key},native_update,仅契约,,确认会话归属及只读必填名称的来源
+SetupAccessMaint,PUT /api/SetupAccessMaint/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+ShopFloorSettingsMaint,PUT /api/ShopFloorSettingsMaint/{key},native_update,原生入口,update_catalog_maintenance,entity=ShopFloorSettingses，按 allowed_actions
+SignalRConfigurationMaint,PUT /api/SignalRConfigurationMaint/{key},native_update,仅契约,,核实敏感字段保留、依赖及脱敏回读
+SubentityMaintenance,POST /api/SubentityMaintenance/{key}/AdvancedPerformEvent,advanced,仅契约,,核对父对象、子记录键及事件必填上下文
+SubentityMaintenance,POST /api/SubentityMaintenance/{key}/PerformEvent,event,仅契约,,核对父对象、子记录键及事件必填上下文
+SubentityMaintenance,POST /api/SubentityMaintenance/AdvancedPerformEvent,advanced,仅契约,,核对父对象、子记录键及事件必填上下文
+SubentityMaintenance,POST /api/SubentityMaintenance/PerformEvent,event,仅契约,,核对父对象、子记录键及事件必填上下文
+SubentityMaintenance,PUT /api/SubentityMaintenance/{key},native_update,仅契约,,核对父对象、子记录键及事件必填上下文
+TargetSystemMaint,PUT /api/TargetSystemMaint/{key},native_update,仅契约,,核实敏感字段保留、依赖及脱敏回读
+TrainingRecordMaint,POST /api/TrainingRecordMaint/PerformEvent,event,仅契约,,核对父对象、子记录键及事件必填上下文
+TrainingRecordMaint,PUT /api/TrainingRecordMaint/{key},native_update,仅契约,,核对父对象、子记录键及事件必填上下文
+UIPersonalizationMaint,POST /api/UIPersonalizationMaint/AdvancedPerformEvent,advanced,仅契约,,核对父对象、子记录键及事件必填上下文
+UIPersonalizationMaint,POST /api/UIPersonalizationMaint/PerformEvent,event,仅契约,,核对父对象、子记录键及事件必填上下文
+UIPersonalizationMaint,PUT /api/UIPersonalizationMaint/{key},native_update,仅契约,,核对父对象、子记录键及事件必填上下文
+UIProviderComponentMaint,POST /api/UIProviderComponentMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=UIProviderComponentMaint,advanced=True，仅基类空表单 New"
+UIProviderComponentMaint,POST /api/UIProviderComponentMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=UIProviderComponentMaint,advanced=False，仅基类空表单 New"
+UserCodeMaint,POST /api/UserCodeMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=UserCodeMaint,advanced=True，仅基类空表单 New"
+UserCodeMaint,POST /api/UserCodeMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=UserCodeMaint,advanced=False，仅基类空表单 New"
+UserCodeWithWMMaint,POST /api/UserCodeWithWMMaint/AdvancedPerformEvent,advanced,原生入口,perform_catalog_maintenance_event,"entity=UserCodeWithWMMaint,advanced=True，仅基类空表单 New"
+UserCodeWithWMMaint,POST /api/UserCodeWithWMMaint/PerformEvent,event,原生入口,perform_catalog_maintenance_event,"entity=UserCodeWithWMMaint,advanced=False，仅基类空表单 New"
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/{key}/PerformEvent,event,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_InstanceSecurity,POST /api/V4_InstanceSecurity/PerformEvent,event,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_InstanceSecurity,PUT /api/V4_InstanceSecurity/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/{key}/PerformEvent,event,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_ObjectTypeSecurity,POST /api/V4_ObjectTypeSecurity/PerformEvent,event,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_ObjectTypeSecurity,PUT /api/V4_ObjectTypeSecurity/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_Security,POST /api/V4_Security/{key}/AdvancedPerformEvent,advanced,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_Security,POST /api/V4_Security/{key}/PerformEvent,event,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_Security,POST /api/V4_Security/PerformEvent,event,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_Security,PUT /api/V4_Security/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/{key}/AdvancedPerformEvent,advanced,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/{key}/PerformEvent,event,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_ServiceSecurity,POST /api/V4_ServiceSecurity/PerformEvent,event,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+V4_ServiceSecurity,PUT /api/V4_ServiceSecurity/{key},native_update,仅契约,,核实服务权限标识、主体和组织边界，不扩大授权
+WIPMsgMaint,POST /api/WIPMsgMaint/{key}/AdvancedPerformEvent,advanced,仅契约,,核对父对象、子记录键及事件必填上下文
+WIPMsgMaint,POST /api/WIPMsgMaint/{key}/PerformEvent,event,仅契约,,核对父对象、子记录键及事件必填上下文
+WIPMsgMaint,POST /api/WIPMsgMaint/AdvancedPerformEvent,advanced,仅契约,,核对父对象、子记录键及事件必填上下文
+WIPMsgMaint,POST /api/WIPMsgMaint/PerformEvent,event,仅契约,,核对父对象、子记录键及事件必填上下文
+WIPMsgMaint,PUT /api/WIPMsgMaint/{key},native_update,仅契约,,核对父对象、子记录键及事件必填上下文
+WebServiceTransportMaint,PUT /api/WebServiceTransportMaint/{key},native_update,仅契约,,核实敏感字段保留、依赖及脱敏回读
