@@ -51,7 +51,7 @@ def ready(row):
 
 def pending_keys(snap):
     keys = set(snap['resources'])
-    if snap['kind'] in ('package_approval','package_status','business_move'):
+    if snap['kind'] in ('package_deployment','package_approval','package_status','business_move'):
         keys.add('package-name:'+snap['name'].casefold())
     if snap['kind']=='package_status_batch':
         keys.update('package-name:'+item['name'].casefold() for item in snap['body']['changePackages'])
@@ -92,6 +92,8 @@ def confirmation_summary(plan_id, plan_digest):
     snap=checked(row,plan_digest)['snapshot']; ready(row)
     if snap['kind']=='mfg_operation':
         return '请核对工单、设备、流程步骤和新增生产准备备注。未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
+    if snap['kind']=='package_deployment':
+        return '核对目标、成员和异步影响，未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='package_approval':
         return '请核对变更包、审批周期、全部审批人及默认目标步骤。可能自动移站并发送通知，结果未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='package_maintenance':
@@ -129,7 +131,7 @@ async def execute_resource_change(plan_id: str, plan_digest: str) -> str:
             with db_connect() as db: row=load(db,plan_id)
             payload=checked(row,plan_digest); ready(row); snap=payload['snapshot']
             binding={}
-            protected=snap['kind'] in ('package_approval','mfg_operation')
+            protected=snap['kind'] in ('package_deployment','package_approval','mfg_operation')
             task=build(payload['arguments'],binding=binding) if protected else build(payload['arguments'])
             refreshed=await asyncio.wait_for(task,90)
             refreshed['environments']=environments()
@@ -149,14 +151,19 @@ async def execute_resource_change(plan_id: str, plan_digest: str) -> str:
                 params = {'params': snap['execute_params']} if 'execute_params' in snap else {}
                 if protected:
                     from core.signature_channel import verified_channel
+                    wire=snap['body']
+                    if snap['kind']=='package_deployment' and snap['action']=='activate':
+                        wire=dict(wire,modelingImportFile=binding['activation_file'])
                     with verified_channel():
                         response=await asyncio.wait_for(get_client().request('POST',base+snap['path'],
-                            headers=binding['headers'],json=snap['body'],follow_redirects=False,**params),60)
+                            headers=binding['headers'],json=wire,follow_redirects=False,**params),60)
                 else:
                     response=await asyncio.wait_for(get_client().request(snap['method'],base+snap['path'],headers=get_headers(),json=snap['body'],follow_redirects=False,**params),60)
-                result.update(http_status=response.status_code,raw_response=response.text)
-                try: result['response']=response.json()
-                except ValueError: pass
+                result.update(http_status=response.status_code)
+                if snap['kind']!='package_deployment':
+                    result.update(raw_response=response.text)
+                    try: result['response']=response.json()
+                    except ValueError: pass
             except BaseException as exc:
                 result['error']='受保护事务提交结果未知。' if protected else repr(exc)
                 if isinstance(exc,(asyncio.CancelledError,KeyboardInterrupt,SystemExit)): raise

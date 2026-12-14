@@ -25,12 +25,9 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 其他或需辨明语义,MfgOrderTxn,POST /api/MfgOrderTxn,MfgOrderTxn,/swagger/MfgOrderTxn/swagger.json
 其他或需辨明语义,ShopFloor,POST /api/ShopFloor,ShopFloor,/swagger/ShopFloor/swagger.json
 其他或需辨明语义,V4_ChangeAttribute,POST /api/V4_ChangeAttribute,V4_ChangeAttribute,/swagger/V4_ChangeAttribute/swagger.json
-变更管理,ActivateChangePkg,POST /api/ActivateChangePkg,ActivateChangePkg,/swagger/ActivateChangePkg/swagger.json
 变更管理,ChangeMgtTxn,POST /api/ChangeMgtTxn,ChangeMgtTxn,/swagger/ChangeMgtTxn/swagger.json
 变更管理,ChangeMgtTxns,POST /api/ChangeMgtTxns,ChangeMgtTxns,/swagger/ChangeMgtTxns/swagger.json
-变更管理,DeployChangePkg,POST /api/DeployChangePkg,DeployChangePkg,/swagger/DeployChangePkg/swagger.json
 变更管理,PLMApprovePackage,POST /api/PLMApprovePackage,PLMApprovePackage,/swagger/PLMApprovePackage/swagger.json
-变更管理,TrackTargetDeployment,POST /api/TrackTargetDeployment,TrackTargetDeployment,/swagger/TrackTargetDeployment/swagger.json
 审批与权限,ApprovalTxn,POST /api/ApprovalTxn,ApprovalTxn,/swagger/ApprovalTxn/swagger.json
 审批与权限,AssignPermissions,POST /api/AssignPermissions,AssignPermissions,/swagger/AssignPermissions/swagger.json
 审批与权限,SignatureApproval,POST /api/SignatureApproval,SignatureApproval,/swagger/SignatureApproval/swagger.json

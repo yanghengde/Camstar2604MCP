@@ -340,6 +340,9 @@ async def build(args,*,binding=None):
     if args['kind']=='mfg_operation':
         from tools.mfg_operation import snapshot
         return await snapshot(args,binding)
+    if args['kind']=='package_deployment':
+        from tools.package_deployment import snapshot
+        return await snapshot(args,binding)
     if args['kind']=='package_approval':
         from tools.package_approval import snapshot
         return await snapshot(args,binding)
@@ -523,6 +526,31 @@ async def prepare_change_package_status_batch(action:Literal['reopen','close','v
     except (TypeError,ValueError):
         return encode(dict(submitted=False,error='请仅提供成员原始包名和 ID。'))
     return await prepare(args)
+
+
+@mcp.tool
+async def get_change_package_deployment(package_name:str,package_id:str)->str:
+    """只读核对本地变更包、部署、目标交付明细及激活记录。不会领取工作或调用远端。"""
+    from tools.package_deployment import context
+    try:
+        return encode(await context(package_name,package_id))
+    except (ValueError,KeyError,TypeError) as exc:
+        return encode(dict(error=str(exc),submitted=False))
+
+
+@mcp.tool
+async def prepare_change_package_deployment(action:Literal['deploy','reprocess','activate'],
+        package_name:str,package_id:str,comments:str,allow_async_effects:StrictBool=False,
+        target_system_id:str|None=None,workflow_id:str|None=None,workflow_revision:str|None=None,
+        step_id:str|None=None,path_id:str|None=None,to_step_id:str|None=None,
+        deployment_id:str|None=None,header_id:str|None=None,detail_ids:list[str]|None=None,
+        source_system_name:str|None=None,package_import_name:str|None=None,
+        import_name:str|None=None,import_set_name:str|None=None)->str:
+    """先 get_change_package_deployment。deploy 指定唯一目标和流程版本、步骤、路径及下一步，导出并自动移站。
+    reprocess 指定目标、部署、头和全部错误明细 ID，整头请求重新处理。activate 限本地已导入包，
+    指定来源、原导入名、新导入名和导入集名，冲突中止。明确 allow_async_effects 后准备，
+    确认后 execute_resource_change。受理不代表异步完成，未知只用 reconcile_resource_change。"""
+    return await prepare(dict(kind='package_deployment',**locals()))
 
 
 @mcp.tool
@@ -787,6 +815,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 async def verify(snap,outcome):
     if snap['kind']=='mfg_operation':
         from tools.mfg_operation import receipt
+        return await receipt(snap)
+    if snap['kind']=='package_deployment':
+        from tools.package_deployment import receipt
         return await receipt(snap)
     if snap['kind']=='package_approval':
         from tools.package_approval import receipt

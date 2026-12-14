@@ -309,6 +309,8 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'prepare_activity_checklist': '给当前责任人的流程活动首次分配检查表。',
         'get_change_package_context': '按包名核对变更包、责任人、流程及直接成员。',
         'prepare_change_package': '创建变更包、更新空包 ECO/ECN、追加或解除建模成员关系。',
+        'get_change_package_deployment': '查询变更包目标部署跟踪和激活状态',
+        'prepare_change_package_deployment': '准备变更包首次部署、失败整头重新处理或本地激活',
         'prepare_change_package_approval': '变更包首次审批路由 route、撤销 cancel，核对自动移站和通知。',
         'prepare_change_package_status': '准备单个空变更包重开、关闭、作废，保持原流程步骤。',
         'prepare_change_package_status_batch': '准备批量空变更包重开、关闭、作废，保持原流程步骤。',

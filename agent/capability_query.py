@@ -61,6 +61,8 @@ BUSINESS_CAPABILITIES = (
     ('变更包管理', (
         ('get_change_package_context', '查询流程和成员'),
         ('prepare_change_package', '准备创建或更新变更包'),
+        ('get_change_package_deployment', '查询变更包目标部署跟踪和激活状态'),
+        ('prepare_change_package_deployment', '准备变更包首次部署、失败整头重新处理或本地激活'),
         ('prepare_change_package_approval', '准备变更包首次审批路由或撤销'),
         ('prepare_change_package_status', '准备单个空包的状态变更'),
         ('prepare_change_package_status_batch', '准备批量变更空包状态'),
