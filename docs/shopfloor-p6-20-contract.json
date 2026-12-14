@@ -1,0 +1,699 @@
+{
+  "CompleteActivity": {
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "SubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "CompleteActivity": {
+      "required": [
+        "processObject"
+      ],
+      "type": "object",
+      "properties": {
+        "processObject": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "qualityObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "organization": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 8030; FieldId: 18147; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "submit": {
+          "type": "boolean",
+          "description": "CdoId: 8030; FieldId: 17752; Workspace: csi; Flags: None; Annotations: Submit",
+          "nullable": true
+        },
+        "activity": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "completionComments": {
+          "type": "string",
+          "description": "CdoId: 8030; FieldId: 18146; Workspace: csi; Flags: None; Annotations: Completion Comments",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "CompleteActivityDisposition": {
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "SubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "DispositionDetail": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "CdoId: 1200; FieldId: 7992; Workspace: csi; Flags: ReadOnly; Annotations: DisplayName is the field generally used to represent an object in a user interface, especially when the user interface needs to represent an object with just one data element.  For example, to represent a revisioned object one would ordinarily need to show both the name and the revision of the object.   The display name will include enough necessary elements to represent the object--in the example of a revisioned object it will include both the name and the revision, with a separator character.   This is especially useful when viewing objects in combo boxes and other one-column lists, the display name should be used.  DisplayName is usually a non-persistent field.",
+          "nullable": true,
+          "readOnly": true
+        },
+        "instanceID": {
+          "type": "string",
+          "description": "CdoId: 1200; FieldId: 20185; Workspace: csi; Flags: ReadOnly; Annotations: Unique ID for an instance of this object, generated by the system.; OriginalType: Subentity",
+          "nullable": true,
+          "readOnly": true
+        },
+        "smartBarcode": {
+          "type": "string",
+          "description": "CdoId: 2350; FieldId: 28249; Workspace: csi; Flags: None; Annotations: Barcode with data to set to fields in this service detail",
+          "nullable": true
+        },
+        "dispositionData": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "eventLot": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "historyDetail": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "historySummary": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "lot": {
+          "type": "string",
+          "description": "CdoId: 7807; FieldId: 15475; Workspace: csi; Flags: ReadOnly; Annotations: Lot",
+          "nullable": true,
+          "readOnly": true
+        },
+        "lotQuantity": {
+          "type": "number",
+          "description": "CdoId: 7807; FieldId: 15476; Workspace: csi; Flags: ReadOnly; Annotations: Lot Quantity",
+          "format": "double",
+          "nullable": true,
+          "readOnly": true
+        },
+        "product": {
+          "type": "string",
+          "description": "CdoId: 7807; FieldId: 15478; Workspace: csi; Flags: ReadOnly; Annotations: Product",
+          "nullable": true,
+          "readOnly": true
+        },
+        "quantityAssigned": {
+          "type": "number",
+          "description": "CdoId: 7807; FieldId: 15479; Workspace: csi; Flags: ReadOnly; Annotations: Disposition Quantity",
+          "format": "double",
+          "nullable": true,
+          "readOnly": true
+        },
+        "quantityConforming": {
+          "type": "number",
+          "description": "CdoId: 7807; FieldId: 17804; Workspace: csi; Flags: None; Annotations: Quantity Conforming",
+          "format": "double",
+          "nullable": true
+        },
+        "quantityDispositioned": {
+          "type": "number",
+          "description": "CdoId: 7807; FieldId: 15474; Workspace: csi; Flags: None; Annotations: Actual Disposition Quantity",
+          "format": "double",
+          "nullable": true
+        },
+        "uomName": {
+          "type": "string",
+          "description": "CdoId: 7807; FieldId: 17802; Workspace: csi; Flags: ReadOnly; Annotations: UOM Name",
+          "nullable": true,
+          "readOnly": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "CompleteActivityDisposition": {
+      "required": [
+        "processObject"
+      ],
+      "type": "object",
+      "properties": {
+        "processObject": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "qualityObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "organization": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 8030; FieldId: 18147; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "submit": {
+          "type": "boolean",
+          "description": "CdoId: 8030; FieldId: 17752; Workspace: csi; Flags: None; Annotations: Submit",
+          "nullable": true
+        },
+        "activity": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "completionComments": {
+          "type": "string",
+          "description": "CdoId: 8030; FieldId: 18146; Workspace: csi; Flags: None; Annotations: Completion Comments",
+          "nullable": true
+        },
+        "disposition": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/DispositionDetail"
+          },
+          "description": "CdoId: 8039; FieldId: 17798; Workspace: csi; Flags: None; Annotations: Disposition Detail",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "CompleteActivityInvestigation": {
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "SubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "FailureDetails": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "CdoId: 1200; FieldId: 7992; Workspace: csi; Flags: ReadOnly; Annotations: DisplayName is the field generally used to represent an object in a user interface, especially when the user interface needs to represent an object with just one data element.  For example, to represent a revisioned object one would ordinarily need to show both the name and the revision of the object.   The display name will include enough necessary elements to represent the object--in the example of a revisioned object it will include both the name and the revision, with a separator character.   This is especially useful when viewing objects in combo boxes and other one-column lists, the display name should be used.  DisplayName is usually a non-persistent field.",
+          "nullable": true,
+          "readOnly": true
+        },
+        "instanceID": {
+          "type": "string",
+          "description": "CdoId: 1200; FieldId: 20185; Workspace: csi; Flags: ReadOnly; Annotations: Unique ID for an instance of this object, generated by the system.; OriginalType: Subentity",
+          "nullable": true,
+          "readOnly": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "smartBarcode": {
+          "type": "string",
+          "description": "CdoId: 2350; FieldId: 28249; Workspace: csi; Flags: None; Annotations: Barcode with data to set to fields in this service detail",
+          "nullable": true
+        },
+        "causes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/FailureCauseDetails"
+          },
+          "description": "CdoId: 8032; FieldId: 17776; Workspace: csi; Flags: None; Annotations: Failure Cause Details",
+          "nullable": true
+        },
+        "description": {
+          "type": "string",
+          "description": "CdoId: 8032; FieldId: 17760; Workspace: csi; Flags: None; Annotations: Description of this entity. Defaults to the name of this entity if not specified",
+          "nullable": true
+        },
+        "failureData": {
+          "$ref": "#/components/schemas/SubentityRef"
+        },
+        "failureMode": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "failureSeverity": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "failureType": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "historyDetail": {
+          "$ref": "#/components/schemas/SubentityRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CompleteActivityInvestigation": {
+      "required": [
+        "processObject"
+      ],
+      "type": "object",
+      "properties": {
+        "processObject": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "qualityObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "organization": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 8030; FieldId: 18147; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "submit": {
+          "type": "boolean",
+          "description": "CdoId: 8030; FieldId: 17752; Workspace: csi; Flags: None; Annotations: Submit",
+          "nullable": true
+        },
+        "activity": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "completionComments": {
+          "type": "string",
+          "description": "CdoId: 8030; FieldId: 18146; Workspace: csi; Flags: None; Annotations: Completion Comments",
+          "nullable": true
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/FailureDetails"
+          },
+          "description": "CdoId: 8031; FieldId: 17795; Workspace: csi; Flags: ReadOnly; Annotations: Failure Details",
+          "nullable": true,
+          "readOnly": true
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/FailureDetails"
+          },
+          "description": "CdoId: 8031; FieldId: 17777; Workspace: csi; Flags: None; Annotations: Failure Details",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "CompleteRiskAssessment": {
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "SubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "CompleteRiskAssessment": {
+      "required": [
+        "rpn"
+      ],
+      "type": "object",
+      "properties": {
+        "qualityObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "organization": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 7490; FieldId: 15705; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        },
+        "severity": {
+          "type": "integer",
+          "description": "CdoId: 8155; FieldId: 19021; Workspace: csi; Flags: None; Annotations: When it occurs, how severe is the impact on the system.",
+          "format": "int32",
+          "nullable": true
+        },
+        "detection": {
+          "type": "integer",
+          "description": "CdoId: 8155; FieldId: 19017; Workspace: csi; Flags: None; Annotations: When the event occured, how easy was it or will it be to detect.",
+          "format": "int32",
+          "nullable": true
+        },
+        "occurrence": {
+          "type": "integer",
+          "description": "CdoId: 8155; FieldId: 19018; Workspace: csi; Flags: None; Annotations: How frequently is it occurring or can it occur.",
+          "format": "int32",
+          "nullable": true
+        },
+        "riskAssessmentNotRequired": {
+          "type": "boolean",
+          "description": "CdoId: 8155; FieldId: 19019; Workspace: csi; Flags: None; Annotations: Should risk assessement be required before closing the event.",
+          "nullable": true
+        },
+        "rpn": {
+          "type": "integer",
+          "description": "CdoId: 8155; FieldId: 19020; Workspace: csi; Flags: Required; Annotations: The Risk Priority Number for this event.",
+          "format": "int32"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "ReprocessActivity": {
+    "NamedObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "NamedSubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "SubentityRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        },
+        "parent": {
+          "$ref": "#/components/schemas/BaseObjectRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BaseObjectRef": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "nullable": true
+        },
+        "cdoTypeName": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "ReprocessActivity": {
+      "type": "object",
+      "properties": {
+        "processObject": {
+          "$ref": "#/components/schemas/NamedSubentityRef"
+        },
+        "qualityObject": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "organization": {
+          "$ref": "#/components/schemas/NamedObjectRef"
+        },
+        "comments": {
+          "type": "string",
+          "description": "CdoId: 7688; FieldId: 17682; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+          "nullable": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -17,6 +17,7 @@ from tools.modeling_details import raw_json
 from tools.process_context import ReadContext
 
 SERVICES = {
+    'risk':('CompleteRiskAssessment',8155,2),
     'category':('ChangeCategory',7847,8),
     'process':('ChangeProcess',7690,128),
     'resolve_car':('ResolveCAR',7712,64),
@@ -25,6 +26,7 @@ SERVICES = {
 }
 NAMES = frozenset(v[0] for v in SERVICES.values())
 ARGS = {
+    'risk':{'severity','occurrence','detection','rpn'},
     'category':{'new_category'}, 'process':{'template_name','template_revision'},
     'resolve_car':{'resolution_code_name','close_description'},
     'decision':{'tree_name','answers','result'},
@@ -32,7 +34,7 @@ ARGS = {
 }
 CONFIG = {'agency_name':'RegulatoryAgencies','report_type_name':'RegulatoryReportTypes',
           'tree_name':'UIPageFlows','template_name':'ProcessModelTemplates'}
-Action = Literal['category','process','resolve_car','decision','report']
+Action = Literal['risk','category','process','resolve_car','decision','report']
 
 
 class Answer(BaseModel):
@@ -48,6 +50,11 @@ def validate(a):
     iid(a['object_id'])
     for k in ('object_name','organization_name','comments'):
         update.text_value(a[k],k,200,True)
+    if action=='risk':
+        if (any(type(a[k]) is not int or not 1<=a[k]<=2147483647 for k in ARGS[action])
+                or a['rpn']!=a['severity']*a['occurrence']*a['detection']):
+            raise ValueError('须提供正整数评分及相符的风险优先数。')
+        return
     for key in ARGS[action]:
         value = a[key]
         if key=='new_category':
@@ -124,6 +131,17 @@ async def source(a):
         if await q.sql_rows("SELECT TOP 1 RegulatoryReportId FROM RegulatoryReport WHERE ParentId='"
                             +iid(row['EventId'])+"'",1):
             raise ValueError('已有法规报告，不能由此入口覆盖。')
+        if a['action']=='risk':
+            # Standard service 8155 also declares BaseTxnType 8157.
+            if 8157 in before['organization']['QualityESigTxns']:
+                raise ValueError('风险评估要求签名。')
+            await data.disallowed(row['EventId'],8157)
+            existing = await q.sql_rows("SELECT TOP 1 RiskAssessmentId FROM Event WHERE EventId='"
+                                        +iid(row['EventId'])+"'",1)
+            if (len(existing)!=1 or existing[0]['RiskAssessmentId'] not in (None,'')
+                    or await q.sql_rows("SELECT TOP 1 RiskAssessmentId FROM RiskAssessment WHERE ParentId='"
+                                        +iid(row['EventId'])+"'",1)):
+                raise ValueError('已有评估或关联不明确，不覆盖。')
         if a['action']=='category':
             if a['new_category'] in (row['Category'],2,5):
                 raise ValueError('不能保持原类别或以类别变更创建 CAR/CAPA。')
@@ -174,7 +192,10 @@ def body_for(a,before,marker,refs,close):
     validate(a)
     body = data.root_body(before,marker,a['comments'])
     action = a['action']
-    if action=='category':
+    if action=='risk':
+        body.update(severity=a['severity'],occurrence=a['occurrence'],detection=a['detection'],
+                    rpn=a['rpn'],riskAssessmentNotRequired=False)
+    elif action=='category':
         body.update(newCategory=a['new_category'],triageComplete=True)
     elif action=='process':
         body.update(processModelTemplate=dict(triage.ref(refs['template_name']),revision=a['template_revision']),
@@ -200,6 +221,8 @@ async def load(a,before,marker,headers):
               'ProcessESignatures,ESigRequirement,AdditionalESigReqs,ESigDetails,QualityESigDetail,'
               'DataCollectionDef,ParametricData,QualityObjectDetail')
     expand = life.close.EXPAND
+    if service=='CompleteRiskAssessment':
+        select += ',Severity,Occurrence,Detection,RPN,RiskAssessmentNotRequired'
     if service=='ResolveCAR':
         select += ',ApprovalRequired,ApprovalSheetMap,ApprovalSheetTemplate,ApprovalSheetStatus'
     elif service=='CreateRegulatoryReport':
@@ -214,6 +237,10 @@ async def load(a,before,marker,headers):
             or not update.i.wire_bool(d['ProcessESignatures'],'签名校验') or d['ESigDetails'] not in ([],None)
             or any(d[k] is not None for k in ('QualityESigDetail','DataCollectionDef','ParametricData'))):
         raise ValueError('原生权限、签名或数据采集上下文不符。')
+    if service=='CompleteRiskAssessment':
+        if (any(d[k] not in (None,0,'0') for k in ('Severity','Occurrence','Detection','RPN'))
+                or update.i.wire_bool(d['RiskAssessmentNotRequired'],'风险豁免')):
+            raise ValueError('原生已有评分或豁免。')
     if service=='ResolveCAR':
         life.close.verify(d,root,before)
     if service=='CreateRegulatoryReport' and d['RegulatoryReportDetails']!=[]:
@@ -232,7 +259,7 @@ async def build(a,marker,execution_binding=None):
         refs,close = await selections(a,before)
         body = body_for(a,before,marker,refs,close)
         schema,schemas = await native_contract(service)
-        field = {'category':'newCategory','process':'triageComplete','resolve_car':'resolutionAction',
+        field = {'risk':'rpn','category':'newCategory','process':'triageComplete','resolve_car':'resolutionAction',
                  'decision':'serviceDetails','report':'regulatoryReportDetails'}[a['action']]
         if (not schema['properties'][field].get('description','').startswith(f"CdoId: {SERVICES[a['action']][1]};")
                 or set(schema.get('required',[]))-body.keys()
@@ -297,6 +324,11 @@ async def inspect(s):
                 if iid(r['ParentId'])==key and r['ReportNumber']==expected['reportNumber']
                 and iid(r['RegulatoryAgencyId'])==expected['regulatoryAgency']['instanceId']
                 and iid(r['RegulatoryReportTypeId'])==expected['regulatoryReportType']['instanceId']]
+        elif s['action']=='risk':
+            extra['risk_history'] = await q.sql_rows(
+                "SELECT TOP 2 HistoryMainlineId,HistoryId,Severity,Occurrence,Detection,RPN,RiskAssessmentNotRequired "
+                f"FROM CompleteRiskAssessmentHistory WHERE HistoryId='{key}' AND HistoryMainlineId="
+                +q.literal(iid(history[0]['HistoryMainlineId'])),2) if history else []
         elif s['action'] in ('process','category'):
             event = await update.event_record(instance_id=key)
             if not event or event['EventId']!=key:
@@ -316,8 +348,11 @@ async def prepare_quality_lifecycle_action(action:Action,object_name:str,object_
         comments:str,new_category:StrictInt|None=None,template_name:str|None=None,template_revision:str|None=None,
         resolution_code_name:str|None=None,close_description:str|None=None,tree_name:str|None=None,
         answers:list[Answer]|None=None,result:str|None=None,agency_name:str|None=None,report_type_name:str|None=None,
-        report_number:str|None=None,submission_required:StrictBool|None=None)->str:
+        report_number:str|None=None,submission_required:StrictBool|None=None,
+        severity:StrictInt|None=None,occurrence:StrictInt|None=None,detection:StrictInt|None=None,
+        rpn:StrictInt|None=None)->str:
     """准备已分流事件的类别变更 category、首次流程分配 process、决策问答记录 decision、内部法规报告 report，
+    首次风险评估 risk 需明确严重度 severity、发生度 occurrence、探测度 detection 及三者乘积 rpn，禁止豁免。
     或类别 2 纠正措施请求解决 resolve_car。传原名称、ID、组织和说明。报告不向外部机构报送。
     确认后 execute_quality_transaction，结果未知用 inspect_quality_transaction 核对，不自动重试。"""
     args = dict(locals())

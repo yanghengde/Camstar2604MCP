@@ -20,6 +20,10 @@ from tools.modeling_details import raw_json
 
 # Base_InSite ProcessObjectActionsEnum (8067), StageEnum (7663)
 SERVICES = {
+    'submit_activity': ('CompleteActivity', 8030, 32, (45,)),
+    'investigate': ('CompleteActivityInvestigation', 8031, 32, (45,)),
+    'disposition': ('CompleteActivityDisposition', 8039, 32, (45,)),
+    'reprocess': ('ReprocessActivity', 8047, 2048, (50,)),
     'open': ('OpenProcessObject', 8045, 64, (50, 5)),
     'designate': ('DesignateProcessObject', 8043, 4, (20,)),
     'route': ('RouteProcessObject', 7742, 8, (20,)),
@@ -36,12 +40,17 @@ ATTACHMENTS = ('ChecklistId','AttachmentsId','CompletionAttachmentsId','DataPoin
 EXTRA = 'AssigneeId,AssigneeRoleId,Designated,IsRequired,AutoExecute,'+','.join(ATTACHMENTS)
 
 
-async def chain(activity_id):
+COMPLETIONS = {'submit_activity':7744,'investigate':8035,'disposition':8040}
+SUBTYPES = {'investigate':7870,'disposition':7800}
+
+
+async def chain(activity_id,action=None):
     result = {}
     key = iid(activity_id)
     for table, kind, typ in CHAIN:
         fields = kind+'Id,'+kind+'Name,ParentId,CDOTypeId,Stage,ChangeCount,IsFrozen,AutoStart,AutoComplete'
         if kind=='Activity':
+            typ = SUBTYPES.get(action,typ)
             fields += ','+EXTRA
         rows = await q.sql_rows(f"SELECT TOP 2 {fields} FROM {table} WHERE {kind}Id='{key}'",2)
         if len(rows)!=1 or not set(fields.split(','))<=rows[0].keys():
@@ -66,12 +75,19 @@ async def source(a):
             or event['Category']!=1 or event['CloseDateGMT'] or event['IsCARRequiredToClose']
             or b['approvals'] or b['linked_ncrs'] or b['cross_references']):
         raise ValueError('仅支持无审批、关联或关闭要求的活动类别1事件。')
-    b['chain'] = await chain(a['activity_id'])
+    b['chain'] = await chain(a['activity_id'],a['action'])
     model = b['chain']['ProcessModel']
     if (iid(model['ProcessModelId'])!=event['ProcessModelId'] or iid(model['ParentId'])!=event['EventId']
             or model['Stage']!=b['process']['Stage'] or model['ChangeCount']!=b['process']['ChangeCount']):
         raise ValueError('任务不属于该事件的当前流程或版本变化。')
+    if a['action'] in COMPLETIONS or a['action']=='reprocess':
+        from tools.quality_activity_details import details
+        b.update(await details(a,b))
     b['disallowed'] = await data.disallowed(event['EventId'],typ)
+    if a['action'] in SUBTYPES:
+        if 8030 in b['organization']['QualityESigTxns']:
+            raise ValueError('基础活动提交要求签名。')
+        await data.disallowed(event['EventId'],8030)
     b['notification_policy'] = await life.creation.notification_policy(b['organization'])
     return b
 
@@ -85,6 +101,8 @@ def root(b,marker,comments=''):
 
 def body_for(a,b,marker):
     action = a['action']
+    from tools.quality_activity_details import validate
+    validate(a)
     task = b['chain']['Activity']
     event = b['event']
     policy = b['notification_policy']
@@ -112,6 +130,9 @@ def body_for(a,b,marker):
         body['childOpenOption'] = 2
     elif action=='route':
         body.update(assignee=triage.ref(b['owner']),childRoutingOption=1)
+    elif action in COMPLETIONS:
+        from tools.quality_activity_details import submit
+        submit(body,a,b)
     elif action=='complete':
         body['completionComments'] = a['comments']
     return body
@@ -123,12 +144,21 @@ async def load(a,before,marker,headers):
     select = ('ProcessObject,ProcessObjectDetails,ApprovalSheetDetails,QualityObject,Organization,Comments,AvailableActions,IgnoreProcessModel,Employee,User,'
               'ProcessESignatures,ESigRequirement,AdditionalESigReqs,ESigDetails,QualityESigDetail,'
               'DataCollectionDef,ParametricData,QualityObjectDetail')
+    if a['action'] in COMPLETIONS:
+        select += ',Activity,Submit,CompletionComments'
+        if a['action']=='investigate':
+            select += ',Failures,ServiceDetails'
+        elif a['action']=='disposition':
+            select += ',Disposition,ServiceDetails'
     expand = life.close.EXPAND
     raw = await request('POST','/api/'+service+'/PerformEvent',base_url=CAMSTAR_SHOPFLOOR_BASE_URL,
         body={'event':{'eventName':'Load'},'inputData':payload},params={'$select':select,'$expand':expand},
         bound_headers=headers,require_stable_session=True,response_formatter=raw_json)
     d = update.parse_reply(raw)
     proof = life.verify(d,payload,before,mask,complex_context=True)
+    if a['action'] in COMPLETIONS:
+        from tools.quality_activity_details import verify
+        verify(a,before,d)
     actor = iid(q.identifier(d['Employee']))
     if (proof['available_actions_raw']<0 or actor!=before['event']['OwnerId'] or iid(q.identifier(d['User']))!=actor
             or not update.i.wire_bool(d['ProcessESignatures'],'签名校验') or d['ESigDetails'] not in ([],None)
@@ -149,6 +179,11 @@ async def build(a,marker,execution_binding=None):
         actor,mask = await load(a,before,marker,headers)
         proof = await auth.membership(actor,before['organization'],before['role'])
         schema,schemas = await native_contract(service)
+        if a['action'] in COMPLETIONS:
+            field = {'submit_activity':'submit','investigate':'failures','disposition':'serviceDetails'}[a['action']]
+            prop = schema['properties'][field]
+            if prop.get('readOnly') or not prop.get('description','').startswith(f"CdoId: {SERVICES[a['action']][1]};"):
+                raise ValueError('活动提交明细契约不匹配。')
         if (schema['properties']['processObject']['$ref']!='#/components/schemas/NamedSubentityRef'
                 or set(schema.get('required',[]))-body.keys()
                 or normalize_modeling_payload(service,body,schema,schemas,strict=True)!=body):
@@ -162,6 +197,8 @@ async def build(a,marker,execution_binding=None):
         reads = set()
         for k in ('organization','owner','role','priority'):
             reads.update(resources(before[k]['entity'],before[k]))
+        if 'code' in before:
+            reads.update(resources(before['code']['entity'],before['code']))
         return dict(kind='process_object',action=a['action'],service=service,name=row['EventName'],
             target_id=row['EventId'],scope_key='quality-event:id:'+row['EventId'],arguments=a,body=body,
             marker=marker,environment=plans.environment(),before=before,resource_reads=sorted(reads),
@@ -186,14 +223,18 @@ async def inspect(s):
     key = iid(s['arguments']['activity_id'])
     event = iid(s['target_id'])
     table = 'RoutingHistory' if s['action']=='route' else s['service']+'History'
+    subtype = ''
+    if s['action'] in COMPLETIONS:
+        table = 'CompleteActivityHistory'
+        subtype = f" AND CDOTypeId={COMPLETIONS[s['action']]}"
     history = await q.sql_rows(f"SELECT TOP 10 HistoryMainlineId,EmployeeId,TxnId,HistoryId FROM {table} "
-        f"WHERE ProcessObjectId='{key}' AND QualityObjectId='{event}' ORDER BY TxnId DESC",10)
-    return dict(activity_id=key,event_id=event,current=await chain(key),history_candidates=history,
+        f"WHERE ProcessObjectId='{key}' AND QualityObjectId='{event}'{subtype} ORDER BY TxnId DESC",10)
+    return dict(activity_id=key,event_id=event,current=await chain(key,s['action']),history_candidates=history,
                 verified_success=False,retry_allowed=False,note='同对象历史无法单独证明本次成功，请人工对账。')
 
 
 @mcp.tool
-async def get_quality_process_object_context(action:Literal['open','designate','modify','route','complete','void'],
+async def get_quality_process_object_context(action:Literal['submit_activity','investigate','disposition','reprocess','open','designate','modify','route','complete','void'],
         event_name:str,event_id:str,organization_name:str,activity_id:str)->str:
     """核对质量事件流程活动层级、阶段和指定动作权限。modify 仅查询。"""
     a = dict(locals())
@@ -204,15 +245,19 @@ async def get_quality_process_object_context(action:Literal['open','designate','
             actor,mask = await load(a,b,'MCP-QUAL:'+uuid.uuid4().hex,headers)
             await auth.membership(actor,b['organization'],b['role'])
             return raw_json(dict(action=action,employee_id=actor,available_actions_raw=mask,
-                hierarchy=b['chain'],submitted=False,write_supported=action!='modify'))
+                hierarchy=b['chain'],assignment=b.get('assignment'),disposition=b.get('code'),submitted=False,write_supported=action!='modify'))
     except Exception:
         return raw_json(dict(submitted=False,error='无法核实事件、流程层级或当前动作权限。'))
 
 
 @mcp.tool
-async def prepare_quality_process_object(action:Literal['open','designate','route','complete','void'],
+async def prepare_quality_process_object(action:Literal['submit_activity','investigate','disposition','reprocess','open','designate','route','complete','void'],
         event_name:str,event_id:str,organization_name:str,activity_id:str,activity_name:str,
-        expected_stage:StrictInt,comments:str)->str:
+        expected_stage:StrictInt,comments:str,failure_mode:str|None=None,finding:str|None=None,
+        disposition_name:str|None=None,assignment_id:str|None=None,event_lot_id:str|None=None,
+        quantity:StrictInt|None=None,conforming:StrictInt|None=None)->str:
     """准备质量事件叶活动重开、指定、路由至现受派人、完成或作废。传原始阶段与说明。
+    submit_activity 正式提交活动，investigate 需 failure_mode、finding，disposition 需 disposition_name、
+    assignment_id、event_lot_id、全额 quantity 及合格数 conforming。reprocess 仅限已完成普通活动。
     确认后 execute_quality_transaction 单次提交，未知结果用 inspect_quality_transaction 核实。"""
     return await plans.prepare('process_object',dict(locals()))
