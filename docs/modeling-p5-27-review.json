@@ -1,0 +1,120 @@
+{
+  "total": 3836,
+  "covered": 3662,
+  "remaining": 174,
+  "added": 23,
+  "delete_remaining": 40,
+  "tools": 398,
+  "contracts": 63,
+  "submission_state": "not_submitted",
+  "checks": {
+    "AQLLevels": {
+      "references": 14,
+      "sample": "blocked",
+      "blockers": 1
+    },
+    "ActionsMenus": {
+      "references": 9,
+      "sample": "no_sample"
+    },
+    "CompDefectReasonGroups": {
+      "references": 19,
+      "sample": "no_sample"
+    },
+    "ComponentDefectReasons": {
+      "references": 8,
+      "sample": "no_sample"
+    },
+    "ContDefectReasonGroups": {
+      "references": 19,
+      "sample": "blocked",
+      "blockers": 4
+    },
+    "Dictionaries": {
+      "references": 10,
+      "sample": "no_sample"
+    },
+    "ESigCosignReasons": {
+      "references": 9,
+      "sample": "no_sample"
+    },
+    "InspectionLevels": {
+      "references": 17,
+      "sample": "blocked",
+      "blockers": 7
+    },
+    "LocalReworkReasonGroups": {
+      "references": 19,
+      "sample": "no_sample"
+    },
+    "LocalReworkReasons": {
+      "references": 10,
+      "sample": "no_sample"
+    },
+    "MenuDefinitions": {
+      "references": 13,
+      "sample": "no_sample"
+    },
+    "NamedObjectGroups": {
+      "references": 18,
+      "sample": "type_or_references_unverified"
+    },
+    "PortalMessageCategories": {
+      "references": 8,
+      "sample": "blocked",
+      "blockers": 1
+    },
+    "PortalTabs": {
+      "references": 12,
+      "sample": "no_sample"
+    },
+    "RemoveDifferenceReasons": {
+      "references": 9,
+      "sample": "no_sample"
+    },
+    "ReworkReasonGroups": {
+      "references": 19,
+      "sample": "blocked",
+      "blockers": 4
+    },
+    "SPCChartDefGroups": {
+      "references": 19,
+      "sample": "blocked",
+      "blockers": 4
+    },
+    "SPCViolations": {
+      "references": 10,
+      "sample": "blocked",
+      "blockers": 1
+    },
+    "UIPageFlows": {
+      "references": 12,
+      "sample": "blocked",
+      "blockers": 1
+    },
+    "UIPreferences": {
+      "references": 12,
+      "sample": "no_sample"
+    },
+    "UIVirtualPages": {
+      "references": 23,
+      "sample": "blocked",
+      "blockers": 3
+    },
+    "UserCodeGroups": {
+      "references": 18,
+      "sample": "no_sample"
+    },
+    "WebParts": {
+      "references": 9,
+      "sample": "no_findings_in_scope",
+      "blockers": 0
+    }
+  },
+  "samples": {
+    "blocked": 9,
+    "no_sample": 12,
+    "type_or_references_unverified": 1,
+    "no_findings_in_scope": 1
+  }
+}

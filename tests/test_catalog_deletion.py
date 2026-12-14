@@ -47,7 +47,7 @@ def io(monkeypatch):
 @pytest.mark.parametrize('g', sorted(d.ENABLED))
 def test_clean_delete(io, g):
     get, query, submit = io
-    get.side_effect = [target(g)] * (3 if g in d.EXTRA_GROUPS else 2) + [{'value': []}]
+    get.side_effect = [target(g)] * (3 if g in d.CHECK_GROUPS else 2) + [{'value': []}]
     query.return_value = [sql_row(g)]
     submit.side_effect = ['✅ DELETE succeeded (HTTP 200, empty body).', ABSENT]
     out = run(c.delete_catalog_item(g, ID, NAME))

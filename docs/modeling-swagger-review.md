@@ -1,5 +1,23 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-27 删除依赖与单实例删除（2026-12-14）
+
+P5-26 留下的 63 条 DELETE 路径均可通过 `get_catalog_contract(entity=..., operation="delete")` 查看现场契约和开放状态。23 条已接入 `delete_catalog_item`，另 40 条只提供契约、限制原因，不计入可执行覆盖。398 个工具合计映射 3,662 / 3,836 条归一化操作（95.46%），剩余 174 条。详见[路径及检查项](modeling-p5-27-delete.csv)、[只读核查结果](modeling-p5-27-review.json)。
+
+| 新增范围 | 数量 | 实体 |
+|---|---:|---|
+| 原因与联签历史 | 4 | ComponentDefectReasons、LocalReworkReasons、RemoveDifferenceReasons、ESigCosignReasons |
+| 空分组 | 7 | CompDefectReasonGroups、ContDefectReasonGroups、ReworkReasonGroups、LocalReworkReasonGroups、NamedObjectGroups、UserCodeGroups、SPCChartDefGroups |
+| 抽检和 SPC | 3 | AQLLevels、InspectionLevels、SPCViolations |
+| 门户与界面 | 9 | ActionsMenus、Dictionaries、MenuDefinitions、PortalTabs、PortalMessageCategories、UIPageFlows、UIPreferences、UIVirtualPages、WebParts |
+
+1. 查契约的 write_enabled、checked_references 和 empty_group_required。通过专用查询获得实际 ID 与预期名称，再用 `get_catalog_item(entity=..., instance_id=..., name=..., view="deletion_impact")` 预查。抽检等级的普通详情仍使用 get_quality_reference_details。
+2. 预查核对真实 CDO 类型和物理表映射。发现额外的直接引用列、派生类型不符、读数不一致或状态未知时停止。分组核对直接成员、子组、解析成员和默认对象类型。SPC 违例另按名称核对历史。仅核查列明的引用与可见记录，不能排除脚本、文本、自定义系统或检查后出现的并发变化。
+3. 经明确授权后，执行入口接受 entity、instance_id 和 expected_name。执行前重跑检查，单次删除后按原 ID 和同名列表回查。回执不明时禁止重发。无引用发现不代表具备权限。
+4. 可用 `venv/Scripts/python.exe -X utf8 scripts/validate_modeling_p5_27.py` 复查。脚本仅请求现场 Swagger、列表、详情及只读 SELECT。抽查 9 条被拦截，12 条无可见样本，1 条通用组因无法按目标类型核实而停止，1 条 WebParts 在检查范围内未发现引用。未提交 DELETE，真实删除权限与效果未验收。
+
+下一步参见[虚拟机只读核查单](modeling-p5-27-vm-handoff.md)。优先查明版本对象基表、当前版本和历史关联，再评估活动模板及共享标签的删除边界。
+
 ## P5-26 原生维护集合事件和单包 PUT（2026-12-14）
 
 在 P5-25 的 120 条原生维护缺口中新增 35 条映射。按 P5-6 的 3,836 条归一化操作重算，已映射 3,639 条（94.86%），剩余 197 条。MCP 工具仍为 398 个。详见[120 条路由对照表](modeling-p5-26-routes.csv)和[具体子类清单](modeling-p5-26-review.json)。

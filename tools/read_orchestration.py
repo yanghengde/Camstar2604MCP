@@ -92,7 +92,7 @@ async def get_camstar_read_metadata(kind: Literal['overview', 'dataset', 'entity
 @mcp.tool
 async def execute_camstar_read_plan(plan: read_plan.ReadPlan) -> str:
     """一次执行受控只读JSON计划，零内部模型回合，复用现有工具。先get_camstar_read_metadata查看schema。
-    version=1，steps为带id/op的DAG：dataset结构化选列/eq/in/is_null/分页；
+    version=1，steps为带id/op的DAG：dataset结构化选列/eq/in/is_null/gt/gte/lt/lte/分页；
     call调用审核只读工具，foreach最多20项；select投影、group精确汇总、join等值关联。
     引用格式{"$ref":"orders#/data","column":"MfgOrderId"}；foreach参数{"$item":"/ContainerId"}。
     output指定返回引用。最多12步、4并发、500行、30工具调用、120秒。

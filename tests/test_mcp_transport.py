@@ -102,7 +102,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
                     assert BASES <= allowed and 'concrete_entity' in listed_tools[tool]['properties']
                 expected = {'create_catalog_item': CREATABLE | (BASES & PROJECTED),
                             'update_catalog_item': UPDATABLE | (BASES & PROJECTED),
-                            'delete_catalog_item': DELETABLE, 'revise_catalog_item': {'isImages'}}
+                            'delete_catalog_item': DELETABLE & PROJECTED, 'revise_catalog_item': {'isImages'}}
                 assert PROJECTED.intersection(allowed) == expected.get(tool, set())
         assert 'deletion_impact' in listed_tools['get_catalog_item']['properties']['view']['enum']
         assert PROJECTED <= choices(listed_tools['get_catalog_contract']['properties']['entity'])
@@ -159,7 +159,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
             for name in ('get_catalog_item', 'count_catalog_items', 'get_catalog_contract',
                          'request_catalog_selection_values', 'create_catalog_item', 'update_catalog_item'):
                 assert repr(entity) in str(listed_tools[name]['properties']['entity'])
-            assert repr(entity) not in str(listed_tools['delete_catalog_item']['properties']['entity'])
+            assert entity in choices(listed_tools['delete_catalog_item']['properties']['entity'])
             listed = str(listed_tools['list_catalog_items']['properties']['entity'])
             assert (repr(entity) in listed) == entity.endswith('Groups')
         for name in ("list_catalog_items", "count_catalog_items", "get_catalog_item", "get_catalog_contract",

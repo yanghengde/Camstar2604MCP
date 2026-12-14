@@ -101,6 +101,9 @@ EXTRA = {
 
 def fields(entity, detail=False):
     if entity not in PROJECTED:
+        from tools.catalog_delete_dependencies import ENTITIES
+        if entity in ENTITIES:
+            return ('InstanceID', 'Name', 'IsFrozen', 'InstanceLocked') if detail else ('InstanceID', 'Name')
         raise ValueError('不支持的只读目录。')
     selected = ('InstanceID', 'Name')
     if entity in VERSIONED:

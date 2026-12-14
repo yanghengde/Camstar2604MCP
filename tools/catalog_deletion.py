@@ -7,13 +7,14 @@ from tools import catalog_changes, catalog_reads, modeling_usage
 from tools.modeling_details import _has_next_link, raw_json
 from tools.process_context import ReadContext
 from tools.production_reporting import query_rows, sql_boolean, sql_number
-from tools.site_policy_catalog import EXTRA_GROUPS
+from tools.site_policy_catalog import EXTRA_GROUPS, DEFECT_GROUPS, GROUP_MEMBERS
+from tools import catalog_delete_dependencies as dependencies
 
 RelatedCatalog = Literal['DocumentViewers', 'PortalMenuDefinitions', 'EMailMessages', 'EMailDistributions', 'EmailGroups']
 RELATED = frozenset(get_args(RelatedCatalog))
 AdditionalCatalog = Literal['ReworkReasons', 'ContainerDefectReasons', 'KPIMatrixs']
 Deletable = Literal[
-    AdditionalCatalog,
+    AdditionalCatalog, dependencies.Additional,
     RelatedCatalog,
     'CommentTypes', 'LogEntryTypeGroups',
     'Occupations', 'PriorityCodes', 'CARSeverities', 'KPITypes', 'KPITimeframes', 'LogEntryTypes',
@@ -33,26 +34,18 @@ LIMITS = {
                     '传输和目标系统配置需要独立的凭据与连接验证。'),
     **dict.fromkeys(('AIServers', 'FTPTransports', 'MSMQTransports', 'SignalRConfigurations'),
                     '连接配置需要专用地址、凭据及脱敏回读校验。'),
-    'SPCChartDefGroups': '尚未核实图分组变动对现有采集计划和隔离测试图的影响。',
-    'SPCViolations': '未核实违例参数继承及规则关联，生产越限登记使用专用事务。',
     'ModelingESigReqs': '电子签名要求涉及继承及审批控制，未核实专用维护语义。',
     'ExternalPermissions': '外部授权配置缺少权限变更及回读验证。',
     'V4_SystemSecurityGroups': '安全组涉及域身份和权限映射，未核实变更效果。',
     'OperatorLogs': '操作日志关联业务实例，未核实审计记录维护语义。',
     'isImages': '涉及文件与版本关联，未核实文件持久化及回读。',
-    'ESigCosignReasons': '未核实联签历史和签名要求的反向引用。',
-    **dict.fromkeys(('UIPageFlows', 'UIPreferences', 'UIVirtualPages'), '界面布局、规则与门户依赖未完全核实。'),
-    **dict.fromkeys(('ActionsMenus', 'MenuDefinitions', 'PortalTabs', 'WebParts'),
-                    '未核实门户导航、菜单和个性化配置引用。'),
-    **dict.fromkeys(('Dictionaries', 'MessageCategoryLabels', 'UserLabels'),
+    **dict.fromkeys(('MessageCategoryLabels', 'UserLabels'),
                     '未核实语言、标签编号及界面引用。'),
     **dict.fromkeys(('Computations', 'TextVariables', 'UserConstants', 'SummaryTableDefs'),
                     '表达式、调度和 SQL 依赖不能由对象 ID 完整定位。'),
-    **dict.fromkeys(('NamedObjectGroups', 'RevisionedObjectGroups', 'UserCodeGroups'),
-                    '通用分组的成员类型、继承和反向引用尚未核实。'),
+    'RevisionedObjectGroups': '通用分组的成员类型、继承和反向引用尚未核实。',
     'ActivityTmpltDisps': '未核实活动模板及执行历史引用。',
     'FilterTags': '标签可能按文本保存在多个实体中，未核实全部关联。',
-    'PortalMessageCategories': '未核实通知映射与消息历史。',
 }
 
 # Static SQL identifiers only. Bind the subqueries to the row selected by verified ID.
@@ -61,6 +54,7 @@ COMMON = ('CPModelingInstance.ObjectInstanceId', 'ModelingInstanceLock.ParentId'
           'AttachDocumentHistory.ObjectInstanceId', 'NamedObjectGroupEntries.EntriesId',
           'UserCodeGroupEntries.EntriesId')
 LINKS = {
+    **dependencies.LINKS,
     'KPIMatrixs': ('KPIEntry.KPIMatrixId',),
     'ReworkReasons': ('ES_Settings.ES_DefaultReworkReasonId', 'TxnDetails.ReworkReasonId'),
     'ContainerDefectReasons': ('ComponentDefectHistoryDetail.ReasonCodeId', 'isDefectHistoryDetail.ReasonCodeId',
@@ -98,6 +92,14 @@ GROUP_LINKS = ('NamedObjectGroupGroups.GroupsId', 'UserCodeGroupGroups.GroupsId'
                'NamedObjectGroupGroups.NamedObjectGroupId', 'UserCodeGroupGroups.InstanceId',
                'NamedObjectGroupEntries.NamedObjectGroupId', 'UserCodeGroupEntries.InstanceId',
                'NamedObjGrpDftForObjTypes.NamedObjectGroupId', 'DataPoint.ObjectGroupId')
+CHECK_GROUPS = EXTRA_GROUPS.keys() | dependencies.GROUPS
+for group in dependencies.GROUPS:
+    LINKS[group] = GROUP_LINKS + ('Operation.AutoAdjustReasonId', 'ContainerGroupGroups.GroupsId',
+                                  'RevisionedObjectGroupGroups.GroupsId')
+for group in DEFECT_GROUPS:
+    LINKS[group] += ('Operation.' + GROUP_MEMBERS[group] + 'Id',)
+LINKS['SPCChartDefGroups'] += ('DataCollectionDef.SPCChartDefGroupId',)
+
 for reason, (_, _, references) in modeling_usage.REASONS.items():
     if reason in LINKS:
         LINKS[reason] += tuple(ref for ref in references if ref not in COMMON)
@@ -115,14 +117,28 @@ for group, member in EXTRA_GROUPS.items():
         ('Operation.DefaultRollupReasonId', 'QtyHistory.RollupReasonId') if member == 'RollupReasons' else ())
 
 
+OTHER_LIMITS = {
+    'Resources': '设备关联在制品、状态及保养记录，尚未核实可退役条件。',
+    'SPCControls': '实体未核实持久化实例，禁止按名称推断键。',
+    'ProcessObjectTemplates': '模板基类缺少具体类型及派生任务依赖核实。',
+    'DataCollectionDefs': '须按具体采集定义核对版本、数据点与采集历史。',
+    **dict.fromkeys(('SamplingPlans', 'SampleDataPoints', 'SampleTests'),
+                    '抽检版本对象需核实当前版、执行历史、关联计划与检验批。'),
+}
+
+
 def contract(entity, op):
     params = op.get('parameters', [])
     if ('requestBody' in op or '200' not in op.get('responses', {}) or len(params) != 1
             or params[0].get('name') != 'key' or params[0].get('in') != 'path'
             or params[0].get('required') is not True or params[0].get('schema', {}).get('type') != 'string'):
         raise ValueError('现场删除契约与单实例路径键不一致。')
+    note = LIMITS.get(entity) or OTHER_LIMITS.get(entity)
+    if entity == 'RevisionedObjectGroups':
+        note = '模型声明为抽象分组，不能将派生实例作为基类删除。'
     return {'write_enabled': entity in ENABLED, 'writable_fields': [],
-            'support_note': LIMITS.get(entity, '单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。'),
+            'empty_group_required': entity in CHECK_GROUPS,
+            'support_note': note or '单实例删除。先检查引用、冻结、锁定及并发变化，提交后核实原 ID 与名称。',
             'checked_references': list(COMMON + LINKS[entity]) if entity in ENABLED else []}
 
 
@@ -133,12 +149,17 @@ def sql(entity, instance_id=None):
     physical = 'A_EmailGroup' if entity == 'EmailGroups' else table
     if entity in modeling_usage.REASONS:
         physical, table, _ = modeling_usage.REASONS[entity]
+    if entity in dependencies.ENTITIES:
+        _, physical, table = dependencies.STORAGE[entity]
     key = f'd.[{table}Id]'
     parts = []
     for i, column in enumerate(COMMON + LINKS[entity]):
         source, field = column.split('.')
-        parts.append(f'(SELECT COUNT(*) FROM [{source}] r WHERE r.[{field}]={key}) AS N{i}')
+        match = f'd.[{table}Name]' if column == 'SPCViolationHistoryDetail.ViolationName' else key
+        parts.append(f'(SELECT COUNT_BIG(*) FROM [{source}] r WHERE r.[{field}]={match}) AS N{i}')
     condition = '1=0' if instance_id is None else f"{key}='{catalog_reads.instance(instance_id)}'"
+    if entity in dependencies.ENTITIES:
+        condition += dependencies.guard(entity, COMMON + LINKS[entity])
     return (f'SELECT {key} AS TargetId,d.[{table}Name] AS TargetName,d.ChangeCount,d.IsFrozen,'
             + ','.join(parts) + f' FROM [{physical}] d WHERE {condition}')
 
@@ -176,11 +197,11 @@ async def inspect(entity, name, instance_id):
                 raise ValueError('保护状态不明。')
             if target[flag]:
                 out['blockers'].append(flag)
-        stage = 'references'
+        stage = 'type_and_references' if entity in dependencies.ENTITIES else 'references'
         token, counts = await evidence(entity, target)
         out['references'] = counts
         out['blockers'].extend(k for k, n in counts.items() if n)
-        if entity in EXTRA_GROUPS:
+        if entity in CHECK_GROUPS:
             stage = 'members'
             fields = ('Entries', 'Groups', 'ResolvedEntries', 'DefaultForObjectTypes')
             group = await catalog_reads.read(ReadContext(1), entity,

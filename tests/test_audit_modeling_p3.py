@@ -61,7 +61,7 @@ def test_index_only_get_and_explicit_error(mapper):
     ('Download', 'GET', '/{documentName}', '业务入口', 'download_document_file'),
     ('Upload', 'POST', '', '仅契约', ''),
     ('NumberingRules', 'GET', '/$count', '业务入口', 'get_numbering_rules_count'),
-    ('ReworkReasonGroups', 'DELETE', '/{key}', '受限', ''),
+    ('ReworkReasonGroups', 'DELETE', '/{key}', '参数匹配', 'delete_catalog_item'),
     ('NoSuchEntity', 'GET', '', '未见映射', ''),
 ])
 def test_action_mapping(mapper, group, method, suffix, status, tool):

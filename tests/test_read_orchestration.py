@@ -356,3 +356,54 @@ def test_typed_template_arguments_execute_the_same_existing_recipe(monkeypatch):
     template_mock(monkeypatch)
     answer=result(t.run_camstar_read_template('order_dates',t.OrderDatesParameters(order_names=['TMO'])))
     assert answer['complete'] and answer['rows'][0]['container_count']==1
+
+
+def test_dataset_comparison_filters_generate_safe_sql_and_reject_bad_values(monkeypatch):
+    monkeypatch.setattr(c, 'dataset_metadata', AsyncMock(return_value=metadata('orders')))
+    row = {'MfgOrderName': 'MO-MOD-001', 'Qty': '500', 'MfgOrderId': OID}
+    query = AsyncMock(return_value=[row])
+    monkeypatch.setattr(c, 'sql_rows', query)
+    step = {
+        'id': 'orders',
+        'op': 'dataset',
+        'dataset': 'orders',
+        'fields': ['MfgOrderName', 'Qty'],
+        'filters': [
+            {'field': 'Qty', 'operator': 'gt', 'value': 100},
+            {'field': 'Qty', 'operator': 'lte', 'value': 500},
+            {'field': 'PlannedStartDateGMT', 'operator': 'gte', 'value': '2026-01-01'},
+            {'field': 'PlannedCompletionDateGMT', 'operator': 'lt', 'value': '2027-01-01'},
+        ],
+    }
+    answer = run(p.run(plan([step])))
+    assert answer['complete'] is True
+    sql = query.await_args.args[0]
+    assert '[Qty]>100' in sql
+    assert '[Qty]<=500' in sql
+    assert "[PlannedStartDateGMT]>=N'2026-01-01'" in sql
+    assert "[PlannedCompletionDateGMT]<N'2027-01-01'" in sql
+
+    for bad_value in (None, True, [100], '', float('nan')):
+        bad_query = AsyncMock(return_value=[])
+        monkeypatch.setattr(c, 'sql_rows', bad_query)
+        bad_step = {
+            'id': 'orders',
+            'op': 'dataset',
+            'dataset': 'orders',
+            'fields': ['MfgOrderName', 'Qty'],
+            'filters': [{'field': 'Qty', 'operator': 'gt', 'value': bad_value}],
+        }
+        bad_answer = result(t.execute_camstar_read_plan(plan([bad_step])))
+        assert bad_answer['complete'] is False
+        bad_query.assert_not_awaited()
+
+
+def test_mfgorder_quantity_query_routes_to_read_plan_with_shallow_list_guidance():
+    from core.tool_catalog import TOOL_POLICIES
+    from agent.tool_routing import select_tools, routing_instructions
+    catalog_tools = [{'function': {'name': n}} for n in TOOL_POLICIES]
+    selected = select_tools(catalog_tools, [{'role': 'user', 'content': '查询大于100数量的工单'}])
+    names = {x['function']['name'] for x in selected}
+    assert {'execute_camstar_read_plan', 'get_camstar_read_metadata', 'list_mfgorders'} <= names
+    instructions = routing_instructions(selected)
+    assert 'list_mfgorders' in instructions and 'orders' in instructions and 'gt/gte/lt/lte' in instructions

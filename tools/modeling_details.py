@@ -113,5 +113,5 @@ async def get_operation_details(key: str, view: Literal["summary", "disallowed_t
 
 @mcp.tool
 async def get_mfgorder_details(key: str, view: Literal["summary", "materials", "attributes", "executed_tasks"] = "summary", offset: int = 0, limit: int = 50) -> str:
-    """Read MfgOrder actual product/quantity/status refs, materials, attributes or executed tasks. key=InstanceID. This is modeling configuration, not proof of completed production quantity."""
+    """Read MfgOrder actual Product/Qty/OrderStatus refs, materials, attributes or executed tasks. key=InstanceID. This is modeling configuration, not proof of completed production quantity."""
     return await _details("MfgOrders", key, view, offset, limit)

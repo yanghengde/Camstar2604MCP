@@ -245,8 +245,14 @@ class Mapper:
         if g == 'NumberingRules' and a in ('get', 'list', 'count'):
             return '业务入口', {'get': 'get_numbering_rule', 'list': 'list_numbering_rules',
                               'count': 'get_numbering_rules_count'}[a], '编号规则专用查询'
-        if g in self.catalog.site_policy.DEFECT_CATALOG and a in ('delete', 'revise'):
-            return '受限', '', '原因及组不开放删除和升版'
+        if a == 'delete' and g in self.catalog.catalog_deletion.dependencies.ENTITIES:
+            tool = 'delete_catalog_item'
+            if (g in self.catalog.catalog_deletion.ENABLED and self.accepts(tool, g)
+                    and self.catalog._route(g, a) == tuple(op.split(' ', 1))):
+                return '参数匹配', tool, f'entity={g}，先核实 deletion_impact'
+            return self.unresolved(g)
+        if g in self.catalog.site_policy.DEFECT_CATALOG and a == 'revise':
+            return '受限', '', '原因及组不开放升版'
         if g in ('SPCControls', 'ProcessObjectTemplates') and a in ('create', 'update', 'delete', 'revise'):
             return '受限', '', '目录契约标记 write_enabled=false'
         if g == 'SPCControls' and a in ('get', 'list'):

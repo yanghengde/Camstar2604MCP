@@ -65,7 +65,7 @@ def reconcile(mapper):
     for row, old in zip(current, ledger, strict=True):
         g, path, action, _, status, tool, _, _, note = row
         if action not in ACTIONS:
-            if status != old['当前映射']:
+            if action != 'delete' and status != old['当前映射']:
                 raise ValueError(path)
             continue
         expected = (g in PUT if action == 'native_update' else g in scope.BASE_DRAFT and '{key}' not in path)
@@ -78,7 +78,9 @@ def reconcile(mapper):
     if len(rows) != 120:
         raise ValueError('原生缺口基线变化')
     added = Counter(r[2] for r in rows if r[3] in prior.audit.ENTRY)
-    return rows, dict(total=report['total'], covered=report['covered'], remaining=report['remaining'],
+    # Keep this historical review scoped to native actions, independent of later DELETE work.
+    remaining = sum(r['当前映射'] not in prior.audit.ENTRY for r in ledger) - sum(added.values())
+    return rows, dict(total=report['total'], covered=report['total']-remaining, remaining=remaining,
                       added=added, native_remaining=len(rows)-sum(added.values()))
 
 

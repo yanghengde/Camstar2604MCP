@@ -6,11 +6,13 @@ Swagger: /api/MfgOrders
 """
 
 import json
+import re
+from functools import lru_cache
 from typing import Optional
 
 from tools import mcp
 from core.http_client import request
-from core.modeling_payload import build_update_payload
+from core.modeling_payload import _schema as _modeling_schema, build_update_payload
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS
 
 
@@ -63,6 +65,197 @@ def _merge_body_json(payload: dict, body_json: Optional[str]) -> Optional[str]:
     return None
 
 
+_ODATA_KEYWORDS = frozenset({
+    "true", "false", "null", "and", "or", "not", "eq", "ne", "gt", "ge", "lt", "le", "in",
+})
+_COLLECTION_SHALLOW_NULL_FIELDS = frozenset({
+    "qty", "qty2", "qtystarted", "qty2started",
+    "orderstatus", "ordertype", "product", "beginproduct", "priority",
+    "uom", "uom2", "mfgline", "reportingfactory",
+    "plannedstartdate", "plannedstartdategmt",
+    "plannedcompletiondate", "plannedcompletiondategmt",
+    "releasedate", "releasedategmt",
+    "productionstartdate", "productionstartdategmt",
+    "productioncompletedategmt", "postproductioncompletedategmt",
+    "billofprocess", "erpbom", "erproute", "containers",
+})
+_FILTER_COMP_RE = re.compile(
+    r"\b([A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\s+(?:eq|ne|gt|ge|lt|le|in)\b",
+    re.IGNORECASE,
+)
+_FILTER_FUNC_RE = re.compile(
+    r"\b(?:contains|startswith|endswith|tolower|toupper|trim|length|indexof|substringof)\s*\(\s*"
+    r"([A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)",
+    re.IGNORECASE,
+)
+_QUOTED_STRING_RE = re.compile(r"'(?:''|[^'])*'")
+
+
+@lru_cache(maxsize=1)
+def _mfgorder_odata_schema() -> tuple[dict[str, str], frozenset[str]]:
+    """Return (casefolded_name -> schema_name, expandable_casefolded_names) for MfgOrderEntity."""
+    schema, _ = _modeling_schema("MfgOrders")
+    props = schema.get("properties", {})
+    valid: dict[str, str] = {}
+    expandable: set[str] = set()
+    for name, prop_schema in props.items():
+        if name.casefold().endswith("-expanded"):
+            continue
+        key = name.casefold()
+        valid[key] = name
+        if isinstance(prop_schema, dict):
+            items = prop_schema.get("items")
+            if "$ref" in prop_schema or (
+                prop_schema.get("type") == "array" and isinstance(items, dict) and "$ref" in items
+            ):
+                expandable.add(key)
+    return valid, frozenset(expandable)
+
+
+def _split_top_level_csv(expr: str) -> list[str]:
+    parts: list[str] = []
+    depth = 0
+    start = 0
+    for idx, ch in enumerate(expr):
+        if ch == "(":
+            depth += 1
+        elif ch == ")" and depth > 0:
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append(expr[start:idx].strip())
+            start = idx + 1
+    tail = expr[start:].strip()
+    if tail:
+        parts.append(tail)
+    return [part for part in parts if part]
+
+
+def _extract_odata_fields(
+    filter_expr: Optional[str],
+    select: Optional[str],
+    expand: Optional[str],
+    orderby: Optional[str],
+) -> dict[str, list[str]]:
+    extracted: dict[str, list[str]] = {
+        "select": [],
+        "orderby": [],
+        "expand": [],
+        "filter_expr": [],
+    }
+    if select:
+        for item in _split_top_level_csv(select):
+            if item == "*":
+                continue
+            root = item.split("/", 1)[0].strip()
+            if root:
+                extracted["select"].append(root)
+    if orderby:
+        for item in _split_top_level_csv(orderby):
+            token = item.split(None, 1)[0].strip()
+            root = token.split("/", 1)[0].strip()
+            if root:
+                extracted["orderby"].append(root)
+    if expand:
+        for item in _split_top_level_csv(expand):
+            head = item.split("(", 1)[0].strip()
+            root = head.split("/", 1)[0].strip()
+            if root:
+                extracted["expand"].append(root)
+    if filter_expr:
+        cleaned = _QUOTED_STRING_RE.sub("''", filter_expr)
+        seen: set[str] = set()
+        for pattern in (_FILTER_COMP_RE, _FILTER_FUNC_RE):
+            for match in pattern.finditer(cleaned):
+                root = match.group(1).split("/", 1)[0].strip()
+                low = root.casefold()
+                if root and low not in _ODATA_KEYWORDS and low not in seen:
+                    seen.add(low)
+                    extracted["filter_expr"].append(root)
+    return extracted
+
+
+def _validate_mfgorder_odata_params(
+    filter_expr: Optional[str],
+    select: Optional[str],
+    expand: Optional[str],
+    orderby: Optional[str],
+) -> tuple[Optional[str], dict[str, list[str]]]:
+    """Reject unknown MfgOrderEntity OData properties locally before calling MES."""
+    valid_props, expandable_props = _mfgorder_odata_schema()
+    extracted = _extract_odata_fields(filter_expr, select, expand, orderby)
+
+    invalid_by_param: list[str] = []
+    for param_name in ("select", "orderby", "filter_expr", "expand"):
+        unknown = [f for f in extracted[param_name] if f.casefold() not in valid_props]
+        if unknown:
+            invalid_by_param.append(f"{param_name}: {', '.join(unknown)}")
+
+    if invalid_by_param:
+        return (
+            "❌ Invalid MfgOrderEntity OData property ("
+            + "; ".join(invalid_by_param)
+            + "). MfgOrderEntity uses Qty/QtyStarted (not Quantity/PlannedQty), OrderStatus (not Status), "
+            "and has no Workflow/ProductRevision properties. "
+            "Note: GET /api/MfgOrders only reliably populates summary fields (InstanceID, Name, Description, IsFrozen) "
+            "and returns null for Qty/OrderStatus/Product/dates in collection queries. "
+            "For filtering or sorting orders by Qty/dates, use execute_camstar_read_plan(dataset='orders'); "
+            "for a single order's full fields, use get_mfgorder_details(key=InstanceID).",
+            extracted,
+        )
+
+    non_expandable = [f for f in extracted["expand"] if f.casefold() not in expandable_props]
+    if non_expandable:
+        return (
+            f"❌ Invalid MfgOrderEntity $expand property: {', '.join(non_expandable)}. "
+            "Only navigation subentity lists (e.g. MaterialList, Attributes, MfgOrderExecutedTask, "
+            "MfgOrderExecutedTaskList) can be expanded; Containers is a string list, not expandable. "
+            "Use get_mfgorder_details(key=InstanceID, view=...) for order details or "
+            "execute_camstar_read_plan(dataset='containers') for linked containers.",
+            extracted,
+        )
+
+    return None, extracted
+
+
+def _annotate_shallow_collection_result(raw: str, extracted: dict[str, list[str]]) -> str:
+    """Append a factual warning if collection GET returned empty/all-null for detail-only fields."""
+    filter_detail = [f for f in extracted["filter_expr"] if f.casefold() in _COLLECTION_SHALLOW_NULL_FIELDS]
+    select_or_order_detail = [
+        f for f in (*extracted["select"], *extracted["orderby"])
+        if f.casefold() in _COLLECTION_SHALLOW_NULL_FIELDS
+    ]
+    if not filter_detail and not select_or_order_detail:
+        return raw
+    try:
+        parsed = json.loads(raw)
+    except (TypeError, ValueError):
+        return raw
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("value"), list):
+        return raw
+    rows = parsed["value"]
+    note_needed = False
+    if filter_detail and len(rows) == 0:
+        note_needed = True
+    elif select_or_order_detail and rows:
+        target_lows = {f.casefold() for f in select_or_order_detail}
+        for target in target_lows:
+            if all(
+                isinstance(r, dict) and next((v for k, v in r.items() if k.casefold() == target), None) is None
+                for r in rows
+            ):
+                note_needed = True
+                break
+    if not note_needed:
+        return raw
+    return (
+        raw
+        + "\n\n⚠️ 注意：GET /api/MfgOrders 集合接口通常不填充 Qty、OrderStatus、Product、日期等明细字段"
+        "（返回空列表或 null 不代表业务上无匹配工单）。"
+        "按数量/日期批量筛选或排序请改用 execute_camstar_read_plan（dataset='orders'），"
+        "查询单个工单明细请用 get_mfgorder_details(key=InstanceID)。"
+    )
+
+
 @mcp.tool
 async def list_mfgorders(
     filter_expr: Optional[str] = None,
@@ -76,16 +269,35 @@ async def list_mfgorders(
     List MfgOrders with optional OData querying.
     GET /api/MfgOrders
 
+    IMPORTANT — Collection endpoint limitations & real MfgOrderEntity fields:
+      - Reliable summary fields on collection GET: InstanceID, Name, Description, IsFrozen.
+      - Detail fields (Qty, QtyStarted, OrderStatus, Product, PlannedStartDate, PlannedCompletionDate, etc.)
+        typically return null on GET /api/MfgOrders collection queries, so filtering/sorting by Qty/OrderStatus/dates
+        here returns empty or null results.
+      - MfgOrderEntity has NO Quantity, PlannedQty, Status, Workflow, or ProductRevision properties,
+        and Containers cannot be $expanded.
+      - To filter/sort orders in bulk by Qty or dates, use execute_camstar_read_plan (dataset='orders').
+      - To inspect a single MfgOrder's Qty/Product/OrderStatus/materials/tasks, use get_mfgorder_details(key=InstanceID).
+
     Optional OData Parameters:
-      - filter_expr: example "Name eq 'MO-00123'"
+      - filter_expr: example "Name eq 'MO-00123'" or "contains(Name,'MO-')"
       - top: limit number of results
       - skip: skip number of results
-      - select: fields to return
-      - expand: navigation properties to expand
+      - select: comma-separated MfgOrderEntity fields, e.g. "InstanceID,Name,Description,IsFrozen"
+      - expand: expandable navigation lists only (e.g. MaterialList, Attributes)
       - orderby: order sequence, e.g., "Name desc"
 
     Returns an array of MfgOrderEntity objects. Large responses are automatically trimmed.
     """
+    validation_error, extracted = _validate_mfgorder_odata_params(
+        filter_expr=filter_expr,
+        select=select,
+        expand=expand,
+        orderby=orderby,
+    )
+    if validation_error:
+        return validation_error
+
     params = {}
     if filter_expr: params["$filter"] = filter_expr
     if top is not None: params["$top"] = top
@@ -94,7 +306,8 @@ async def list_mfgorders(
     if expand: params["$expand"] = expand
     if orderby: params["$orderby"] = orderby
 
-    return await request("GET", "/api/MfgOrders", params=params or None)
+    raw = await request("GET", "/api/MfgOrders", params=params or None)
+    return _annotate_shallow_collection_result(raw, extracted)
 
 
 @mcp.tool

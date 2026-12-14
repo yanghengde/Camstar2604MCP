@@ -17,9 +17,12 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
 
 
+_COMPARISON_SQL = {'gt': '>', 'gte': '>=', 'lt': '<', 'lte': '<='}
+
+
 class Filter(Strict):
     field: str
-    operator: Literal['eq', 'in', 'is_null'] = 'eq'
+    operator: Literal['eq', 'in', 'is_null', 'gt', 'gte', 'lt', 'lte'] = 'eq'
     value: Any
 
 
@@ -225,6 +228,10 @@ async def read_dataset(step, results):
             if any(v is None for v in value):
                 raise ValueError('in不接受null，请明确用is_null。')
             where.append(column + ' IN (' + ','.join(literal(v) for v in value) + ')' if value else '1=0')
+        elif f.operator in _COMPARISON_SQL:
+            if value is None or type(value) is bool or isinstance(value, (list, dict)):
+                raise ValueError(f'{f.operator}筛选须为非空数值或文本标量。')
+            where.append(column + _COMPARISON_SQL[f.operator] + literal(value))
         elif value is None:
             where.append(column + ' IS NULL')
         else:

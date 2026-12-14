@@ -72,7 +72,7 @@ def smart_response(data) -> str:
     return (
         "⚠️ Response was too large and has been trimmed to key fields "
         "(instanceID, name, revision, status, description, timestamps, etc.).\n"
-        "Use get_spec(key) for the full object.\n\n"
+        "Use the corresponding get_*_details(key) or get_*(key) tool for the full object.\n\n"
         + trimmed_text
     )
 

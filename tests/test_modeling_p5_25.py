@@ -92,7 +92,9 @@ def test_ledger_matches_registered_routes():
     assert len(rows) == len(historical)
     for current, original in zip(rows, historical):
         assert current[:4] == original[:4]
-        if current[2] not in ('event', 'advanced', 'native_update'):
+        if current[2] == 'delete' and current[0] in review.deletion.dependencies.ENTITIES:
+            assert current[4:6] == ['参数匹配', 'delete_catalog_item']
+        elif current[2] not in ('event', 'advanced', 'native_update'):
             assert current == original
     assert report['covered'] >= 3604 and report['remaining'] <= 232
     assert {(r[0], r[2]) for r in historical if r[4] in review.audit.ENTRY} == (
