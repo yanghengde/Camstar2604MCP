@@ -11,7 +11,7 @@ from core import maintenance_catalog as review
 from core.modeling_payload import normalize_modeling_payload
 from tools import catalog_connections as connections
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
-from tools import business_modeling as business
+from tools import business_modeling as business, catalog_dispatch as dispatch
 from tools import catalog_context_choices as context_choices, catalog_definitions as definitions
 from tools import catalog_members as members
 from tools import catalog_image_revision as image_revision
@@ -67,7 +67,7 @@ CatalogEntity = (MaintenanceEntity | WritableCatalogEntity | quality_modeling.Ba
                  | equipment_status.AssignmentService | training_status.RecordService)
 DetailEntity = ExtendedEntity | IdentityCatalog | quality_modeling.BaseTemplate | site_policy.Reasons | site_policy.DefectCatalog
 BrowsableEntity = ListedCatalogEntity | IdentityCatalog | Literal['BOMs'] | quality_modeling.BaseTemplate | site_policy.DefectGroups
-# These entities have dedicated business tools. Only the two form queries are shared.
+# Dedicated business tools own maintenance. DataCollectionDefs also dispatches to plan preparation.
 FormQueryEntity = Literal['UOMs', 'Resources', 'DataCollectionDefs', 'UserDataCollectionDefs', 'DataPointCollectionDefs']
 FORM_QUERY_ENTITIES = frozenset(get_args(FormQueryEntity))
 CountableEntity = (
@@ -425,6 +425,12 @@ def _error(exc):
     if isinstance(exc, write_checks.Blocked):
         return raw_json({'submission_state': 'not_submitted', 'error_code': exc.code, 'error': str(exc), **exc.evidence})
     return raw_json({'submission_state': 'not_submitted', 'error': str(exc)})
+
+
+def _write_entities(operation):
+    if operation == 'create':
+        return WRITABLE_CATALOG_ENTITIES - (catalog_changes.UPDATABLE - catalog_changes.CREATABLE)
+    return WRITABLE_CATALOG_ENTITIES
 
 
 def _require_writable_catalog(entity):
@@ -2636,12 +2642,27 @@ async def _write_preflight(entity, operation, options):
 
 @mcp.tool
 async def get_catalog_contract(
-    entity: CatalogEntity | ReadEntity | ReasonMaintenance | review.ReviewService, operation: CatalogOperation | native.MaintenanceOperation,
+    entity: CatalogEntity | ReadEntity | ReasonMaintenance | review.ReviewService | dispatch.Base, operation: CatalogOperation | native.MaintenanceOperation,
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
-    schema_name: str = '', preflight: dict | None = None,
+    schema_name: str = '', preflight: dict | None = None, concrete_entity: str | None = None,
 ) -> str:
-    """读取现场 Swagger。连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
+    """读取现场 Swagger。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        base_write = entity in dispatch.BASES and operation in ('create', 'update') and not maintenance
+        if concrete_entity is not None:
+            if not base_write or key_format != 'path':
+                raise ValueError('写入分派仅支持基类普通路径的创建与修改。')
+            child = dispatch.resolve(entity, concrete_entity, operation, _write_entities(operation))
+            if child in dispatch.PLANS:
+                if preflight is not None or schema_name:
+                    raise ValueError('专用计划请按 changes_schema 准备，不支持普通预查。')
+                return raw_json(dispatch.plan_contract(entity, child, operation))
+            raw = await get_catalog_contract(child, operation, schema_name=schema_name, preflight=preflight)
+            return raw_json({**json.loads(raw), 'base_entity': entity, 'concrete_entity': child})
+        if base_write and entity == 'DataCollectionDefs':
+            if preflight is not None or schema_name:
+                raise ValueError('采集定义请先指定具体类型。')
+            return raw_json(dispatch.summary(entity, operation, _write_entities(operation)))
         connection_write = entity in connections.ENTITIES and operation in ('create', 'update')
         basic_create = entity in catalog_changes.PREFLIGHT_CREATE and operation == 'create'
         image_update = entity == image_revision.ENTITY and operation == 'update'
@@ -2690,6 +2711,8 @@ async def get_catalog_contract(
                    'schema': schemas[schema_name] if schema_name else schema,
                    'copy_preview_supported': operation == 'create' and entity in write_checks.COPYABLE,
                    **catalog_changes.scope(entity, method, schema, schemas)}
+            if base_write:
+                out.update(dispatch.summary(entity, operation, _write_entities(operation)))
             if connection_write and supported and key_format == 'path':
                 inputs = 'connection_profile,fields' + (',instance_id,expected_name' if method == 'PUT' else '')
                 out.update(preflight_supported=True, preflight_input=inputs)
@@ -2787,6 +2810,8 @@ async def get_catalog_contract(
                     out['concrete_selection_expression'] = 'ObjectToChange'
         if entity == 'ProcessObjectTemplates':
             out.update(write_enabled=False, support_note=quality_modeling.BASE_READ_ERROR)
+            if base_write:
+                out.update(dispatch.summary(entity, operation, _write_entities(operation)))
         if entity == 'SPCControls':
             out.update(write_enabled=False, support_note=spc.CONTROL_NOTE)
             if operation in ('list', 'get', 'count'):
@@ -3075,11 +3100,17 @@ async def _connection_write(entity, operation, args):
 
 
 @mcp.tool
-async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Create, fields: dict,
+async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Create | dispatch.Base, fields: dict,
                               password_secret: str | None = None, copy_from: dict | None = None,
-                              connection_profile: str | None = None) -> str:
-    """按现场契约创建目录实体。连接及传输配置必须传服务端 connection_profile 别名，fields 仅 name 和可选 description、notes，不传地址、账号或口令。SPCChartDefGroups 和 SPCViolations 仅创建基础定义，传 name，可选 description、notes。用户常量、计算及门户分类请先查看 required_fields 和 selection_values；表达式不在本地执行，通知映射用消息分类标签名称。EMailMessages 传 name、sender、subject，可选 message，不发信。通用分组需按 entry_types 指定 entryType 和 entries，版本成员须明确 revision。EmailGroups 用 entries 指定员工，EMailDistributions 支持 employeeRecipients、roleRecipients 和 externalRecipients。不发信。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
+                              connection_profile: str | None = None, concrete_entity: str | None = None) -> str:
+    """按现场契约创建目录实体。基类须传 concrete_entity，使用该子类字段。标准 BOM 和采集定义仅生成计划，fields 传 name、revision、changes。连接及传输配置必须传服务端 connection_profile 别名，fields 仅 name 和可选 description、notes，不传地址、账号或口令。SPCChartDefGroups 和 SPCViolations 仅创建基础定义，传 name，可选 description、notes。用户常量、计算及门户分类请先查看 required_fields 和 selection_values；表达式不在本地执行，通知映射用消息分类标签名称。EMailMessages 传 name、sender、subject，可选 message，不发信。通用分组需按 entry_types 指定 entryType 和 entries，版本成员须明确 revision。EmailGroups 用 entries 指定员工，EMailDistributions 支持 employeeRecipients、roleRecipients 和 externalRecipients。不发信。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
     try:
+        child = dispatch.resolve(entity, concrete_entity, 'create', _write_entities('create'))
+        if child in dispatch.PLANS and concrete_entity is not None:
+            if any(v is not None for v in (password_secret, copy_from, connection_profile)):
+                raise ValueError('专用计划不接受复制或连接参数。')
+            return await dispatch.prepare(entity, child, 'create', fields)
+        entity = child
         if entity in connections.ENTITIES:
             if password_secret is not None or copy_from is not None:
                 raise ValueError('连接配置不支持独立口令或复制。')
@@ -3130,11 +3161,18 @@ async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Cr
 
 @mcp.tool
 async def update_catalog_item(
-    entity: WritableCatalogEntity | catalog_changes.Update, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
-    password_secret: str | None = None, connection_profile: str | None = None,
+    entity: WritableCatalogEntity | catalog_changes.Update | dispatch.Base, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
+    password_secret: str | None = None, connection_profile: str | None = None, concrete_entity: str | None = None,
 ) -> str:
-    """按 ID 和预期名称修改目录并回读。传输和连接配置须传绑定原目标的 connection_profile，fields 可为 {} 或仅 description、notes，仍会提交绑定配置和已启用的口令。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
+    """按 ID 和预期名称修改目录并回读。基类须传 concrete_entity。标准 BOM 和采集定义仅生成计划，fields 传 changes，另传 expected_revision。传输和连接配置须传绑定原目标的 connection_profile，fields 可为 {} 或仅 description、notes，仍会提交绑定配置和已启用的口令。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
     try:
+        child = dispatch.resolve(entity, concrete_entity, 'update', _write_entities('update'))
+        if child in dispatch.PLANS and concrete_entity is not None:
+            if password_secret is not None or connection_profile is not None:
+                raise ValueError('专用计划不接受连接参数。')
+            return await dispatch.prepare(entity, child, 'update', fields, key=instance_id,
+                                          name=expected_name, revision=expected_revision)
+        entity = child
         if entity in connections.ENTITIES:
             if password_secret is not None or expected_revision is not None:
                 raise ValueError('连接配置不支持独立口令或版本。')

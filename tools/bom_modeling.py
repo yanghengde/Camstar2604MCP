@@ -397,11 +397,14 @@ def save_plan(snapshot, arguments):
 
 @mcp.tool
 async def prepare_bom_change(action: Literal['create','update','revise','delete'], name: str, revision: str,
-    changes: Annotated[dict, Field(description='BOM 基本信息及 lines 增量；整份删除传空对象。', json_schema_extra=CHANGE_SCHEMA)], source_revision: str = '') -> str:
-    """准备标准 BOM 创建、明细维护、升版或整份删除计划。明细按唯一名称维护，可设置固定版本 phantom_bill。升版须提供当前 ROR 的 source_revision。整份删除绑定明确名称和版本。执行后回读核实。"""
+    changes: Annotated[dict, Field(description='BOM 基本信息及 lines 增量；整份删除传空对象。', json_schema_extra=CHANGE_SCHEMA)], source_revision: str = '',
+    expected_instance_id: str | None = None) -> str:
+    """准备标准 BOM 创建、明细维护、升版或整份删除计划。明细按唯一名称维护，可设置固定版本 phantom_bill。升版须提供当前 ROR 的 source_revision。整份删除绑定明确名称和版本。修改时可用 expected_instance_id 额外核对目标。执行后回读核实。"""
     try:
         args = dict(action=action, object_name=name, revision=revision, changes=changes, source_revision=source_revision)
         snapshot = await asyncio.wait_for(build_bom(**args), 60)
+        if expected_instance_id is not None and (action != 'update' or snapshot['target_id'] != expected_instance_id):
+            raise ValueError('BOM 修改目标与预期实例不符。')
         return encode(save_plan(snapshot, {'builder': 'bom', 'values': args}))
     except (ValueError, TypeError, KeyError, AttributeError, asyncio.TimeoutError) as exc:
         return encode({'submitted': False, 'error': str(exc) or 'BOM预览超时。'})

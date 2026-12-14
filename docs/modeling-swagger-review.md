@@ -1,5 +1,47 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-17 基类与具体子类写入分派（2026-12-14）
+
+在 `get_catalog_contract`、`create_catalog_item`、`update_catalog_item` 接入可选参数 `concrete_entity`。原清单 11 组之外，Applications 和 UIProviderComponents 也有可核实的具体类型。本轮共 13 组，26 个基类与操作组合。按实际子类去重，创建可选 182 类，修改可选 184 类。工具总数仍为 398。
+
+| 基类 | 创建可选 | 修改可选 | 示例或限制 |
+|---|---:|---:|---|
+| Applications | 1 | 1 | ChangeMgtApplications |
+| Bills | 3 | 3 | ERPBOMs、ResourceBOMs，标准 BOMs 走计划 |
+| DataCollectionDefs | 2 | 2 | UserDataCollectionDefs、DataPointCollectionDefs 均走计划 |
+| DataTransports | 4 | 4 | FTP、SMTP、MSMQ、WebService，仍需 P5-16 配置别名 |
+| MaintenanceReqs | 3 | 3 | DateReqs、RecurringDateReqs、ThruputReqs |
+| NamedDataObjectEntitySubEntities | 148 | 149 | SummaryTableDefs 仅修改，受限权限、日志等未开放 |
+| ObjectGroups | 27 | 27 | EmailGroups、UserCodeGroups 等 |
+| ProcessLists | 3 | 3 | TaskLists、MfgOrderTaskLists、RecipeLists |
+| ProcessObjectTemplates | 6 | 6 | ActivityTemplates 等 |
+| RevisionedObjectEntitySubEntities | 32 | 33 | isImages 仅修改，标准 BOMs 走计划 |
+| UIProviderComponents | 3 | 3 | UIPageFlows、UIVirtualPages、WebParts |
+| UserCodes | 31 | 31 | CommentTypes 等 |
+| UserCodeWithWMs | 3 | 3 | Owners、PriorityCodes、StartReasons |
+
+### 使用方式
+
+1. 调用 `get_catalog_contract(entity="UserCodes", operation="create")`，从 concrete_entities 选择目标。基类返回 write_enabled=false，表示禁止对基类路径直接提交。
+2. 加入 `concrete_entity="CommentTypes"` 再查同一契约，读取子类路径及字段。是否支持 preflight 以该子类契约为准。若已知子类，可继续直接传原 entity。
+3. 普通创建、修改使用相同的基类和具体类型组合，fields 沿用子类字段。修改须提供 instance_id、expected_name，版本化对象还须提供 expected_revision。下例仅展示参数，调用创建或修改工具会产生实际写入。
+
+```json
+{"entity":"UserCodes","concrete_entity":"CommentTypes","fields":{"name":"示例类型","description":"分类说明"}}
+```
+
+4. 若子类在 plan_entities 内，工具只准备计划。创建时 fields 传 name、revision、changes，修改时 fields 仅传 changes，并用外层身份参数核对原实例。标准 BOM 和采集定义在保存修改计划前比对实例 ID。下例准备用户采集定义创建计划。
+
+```json
+{"entity":"DataCollectionDefs","concrete_entity":"UserDataCollectionDefs","fields":{"name":"示例采集","revision":"A","changes":{"description":"采集定义"}}}
+```
+
+准备成功仍为 not_submitted。审阅并确认后才能把 plan_id、plan_digest 交给 execute_bom_change 或 execute_data_collection_change。未指定子类、不匹配、受限或执行失败时不会切换到其他子类或基类重发。
+
+**覆盖口径**　现场只读验证了继承关系、子类 Swagger 请求体契约、MCP 注册和基类可选列表。模拟测试覆盖子类提交、回读、失配阻断及计划流程，未在 MES 真实写入。26 个分派组合复用已有子类路径，基类直连覆盖保持 2,273 / 3,836（59.25%）。剩余 21 条创建、19 条修改中各有 13 条提供子类分派。扣除这些组合后，仍有 8 条创建、6 条修改需要独立处理。
+
+[全部类型对应表](modeling-p5-17-review.json) · [分派实现](../tools/catalog_dispatch.py) · [只读复查脚本](../scripts/validate_modeling_p5_17.py) · [模拟测试](../tests/test_modeling_p5_17.py)
+
 ## P5-16 连接配置与数据传输维护（2026-12-14）
 
 复用 `create_catalog_item` 和 `update_catalog_item`，以下 7 个实体各新增 POST /api/{entity} 和 PUT /api/{entity}/{key}。按 P5-6 快照，已映射 2,273 / 3,836（59.25%），余 1,563 项。实体创建剩余 21 条，修改剩余 19 条。注册工具仍为 398 个。DataTransports 基类及这批对象的删除操作仍受限。

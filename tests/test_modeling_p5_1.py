@@ -34,7 +34,8 @@ def test_scoped_routes_are_existing_read_tools():
                 assert row['验收分层'] not in ('查询待修复', '契约变化')
         for action in review.prior.WRITES:
             assert not scope.children(base, action)
-            assert 'concrete_entity' not in mapper.tools[audit.CATALOG[action]]
+            has_dispatch = 'concrete_entity' in mapper.tools[audit.CATALOG[action]]
+            assert has_dispatch == (action in ('create', 'update'))
     for base in scope.MAINTENANCE_BASES:
         for child in scope.children(base, 'selection_values', True):
             assert matrix[catalog.EntityService[child], 'selection_values']['验收分层'] in ('查询通过', '空响应通过')
