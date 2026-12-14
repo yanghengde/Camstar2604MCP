@@ -1,0 +1,78 @@
+﻿分组,领域,CDO ID,父 CDO ID,IsAbstract,Swagger 根必填字段,P6-21 分级,分级,核验重点
+PrintQualityObjectLabel,打印与文档,8174,7308,False,未声明,P3,已接入,活动基础事件单张首印，绑定责任人、队列和模板版本
+ReprintQualityObjectLabel,打印与文档,8175,7311,False,labelHistorySummary,P3,已接入,仅唯一原始单张记录，原事件、原模板及原队列，拒绝重复补印
+PrintNCRLabel,打印与文档,7310,7308,False,未声明,P3,P1,复用单张打印预检，另核对 NCR 身份、状态、授权和历史归属
+PrintPELabel,打印与文档,8345,7308,False,未声明,P3,P1,生产事件独立对象，核实关联容器与打印历史，避免误走质量事件
+ReprintNCRLabel,打印与文档,7314,7311,False,labelHistorySummary,P3,P1,先确认 NCR 原始单张历史、模板版本、队列及补印原因
+CancelApproval,审批与权限,8566,8565,False,trackableObject,P3,P2,核对审批表发起人、在办步骤、撤回范围及通知副作用
+HoldManagementTxn,容器与生产,8972,1110,False,未声明,待辨明,P2,确认适用对象及原因明细，排除与已有容器挂起、解除重复
+PrintPELabels,打印与文档,8348,8347,False,未声明,P3,P2,先完成生产事件单印，再按事件和容器锁定整批并核对逐项回执
+RouteApproval,审批与权限,8567,8565,False,trackableObject,P3,P2,核对原审批表状态、下一受派人、角色授权与转交历史
+ActivateChangePkg,变更管理,8528,8478,False,changePackage,P3,P3,部署或外部审批，需目标系统身份、审批及异步结果
+AssignPermissions,审批与权限,8144,1110,False,objectInstanceId,P3,P3,权限、审批及电子签名需独立核实授权与原始审批表
+BroadcastMessageTxn,其他或需辨明语义,8955,1110,False,groupName | message,P3,P3,外发消息，核实名单、权限和去重回执
+ContainerTxnRev,容器与生产,5440,2180,False,container,P3,P3,冲销需明确原事务、后继依赖和不可逆影响
+DBRPTControlLimitsUpdate,SPC,8963,8961,False,未声明,P3,P3,涉及过程控制，核实控制限版本、批量影响和告警联动
+DeployChangePkg,变更管理,8526,8478,False,changePackage,P3,P3,部署或外部审批，需目标系统身份、审批及异步结果
+Export,其他或需辨明语义,7390,7389,False,exportImportName | exportLocationURL,P3,P3,涉及文件路径、导入覆盖及异步队列，须限定来源与目标
+ExportImportController,其他或需辨明语义,7392,7389,False,exportImportType,P3,P3,涉及文件路径、导入覆盖及异步队列，须限定来源与目标
+Import,其他或需辨明语义,7391,7389,False,exportImportName | importSetName,P3,P3,涉及文件路径、导入覆盖及异步队列，须限定来源与目标
+InlineSPCTxn,SPC,8968,8392,False,未声明,P3,P3,涉及过程控制，核实控制限版本、批量影响和告警联动
+PLMApprovePackage,变更管理,8582,8568,False,approvalDecision | trackableObject,P3,P3,部署或外部审批，需目标系统身份、审批及异步结果
+RPTControlLimitsUpdate,SPC,8961,6000,False,未声明,P3,P3,涉及过程控制，核实控制限版本、批量影响和告警联动
+RemoteReceive,容器与生产,6975,6000,False,containerStatus,P3,P3,跨站对象归属和两端事务一致性
+RemoteStart,容器与生产,6963,2180,False,container,P3,P3,跨站对象归属和两端事务一致性
+ResourceTxnRev,设备与维修,5450,2190,False,resource,P3,P3,冲销需明确原事务、后继依赖和不可逆影响
+SignatureApproval,审批与权限,8568,8565,False,approvalDecision | trackableObject,P3,P3,权限、审批及电子签名需独立核实授权与原始审批表
+TrackTargetDeployment,变更管理,8507,1110,False,status,P3,P3,部署或外部审批，需目标系统身份、审批及异步结果
+ModifyProcessObject,作业与流程,8046,7688,False,未声明,待辨明,契约受限,ProcessObjectDetails 为引用，缺少明确修改明细，保留 Load
+UpdateEventChecklist,质量与事件,8762,8758,False,未声明,P1,契约受限,当前根契约未暴露 executeChecklist，保留 Load 和草稿校验，不替代正式保存
+ActivityTxn,作业与流程,9023,2180,False,container,待辨明,待辨明,非抽象标志不足以证明独立效果，核对具体子类及历史
+AutoHold,容器与生产,6921,6898,False,container,待辨明,待辨明,标准动态调用，与显式 Hold 区分，核实触发条件
+ContainerStatusChanges,容器与生产,8387,8226,False,未声明,待辨明,待辨明,批量框架，先比较已接入成员子服务和部分成功语义
+ContainersTxn,容器与生产,8226,1110,False,未声明,待辨明,待辨明,批量框架，先比较已接入成员子服务和部分成功语义
+DBAssociate,容器与生产,8816,2210,False,container,待辨明,待辨明,核对 HPE 或 DB 变体与现有容器动作的独立效果
+DBClose,容器与生产,8860,6996,False,container,待辨明,待辨明,核对 HPE 或 DB 变体与现有容器动作的独立效果
+DBDisassociate,容器与生产,8815,2220,False,container,待辨明,待辨明,核对 HPE 或 DB 变体与现有容器动作的独立效果
+DBRenameContainers,容器与生产,8866,8831,False,未声明,待辨明,待辨明,核对 HPE 或 DB 变体与现有容器动作的独立效果
+DBStart,容器与生产,8814,2400,False,details,待辨明,待辨明,核对 HPE 或 DB 变体与现有容器动作的独立效果
+DBStartSimple,容器与生产,8825,8814,False,details,待辨明,待辨明,核对 HPE 或 DB 变体与现有容器动作的独立效果
+GenericTxn,其他或需辨明语义,8133,1110,False,trackableObject,待辨明,待辨明,非抽象标志不足以证明独立效果，核对具体子类及历史
+HistoryViewTxn,其他或需辨明语义,8791,1110,False,historyView,待辨明,待辨明,核实是否仅配置或展示，优先复用只读能力
+HoldStatusTxns,容器与生产,8230,8226,False,未声明,待辨明,待辨明,批量框架，先比较已接入成员子服务和部分成功语义
+JobTxn,设备与维修,4752113,2190,False,jobOrder | resource,待辨明,待辨明,非抽象标志不足以证明独立效果，核对具体子类及历史
+LogTxn,其他或需辨明语义,9001,1110,False,operatorLog,待辨明,待辨明,非抽象标志不足以证明独立效果，核对具体子类及历史
+MfgOperation,其他或需辨明语义,8841,8133,False,trackableObject,待辨明,待辨明,生产准备信息展示，需明确持久化业务效果
+MfgOrderTxn,其他或需辨明语义,8915,1110,False,未声明,待辨明,待辨明,非抽象标志不足以证明独立效果，核对具体子类及历史
+MoveTxns,容器与生产,8390,8226,False,未声明,待辨明,待辨明,批量框架，先比较已接入成员子服务和部分成功语义
+PrintLabelTxn,打印与文档,7308,1110,False,未声明,待辨明,待辨明,非抽象标志不足以证明独立效果，核对具体子类及历史
+QualityTxn,质量与事件,7490,1110,False,未声明,待辨明,待辨明,非抽象标志不足以证明独立效果，核对具体子类及历史
+ReprintLabel,打印与文档,7311,7308,False,labelHistorySummary,P3,待辨明,通用补印与容器、质量、NCR 专用入口重叠，先确认独立对象范围
+V4_ChangeAttribute,其他或需辨明语义,2630,2180,False,container,待辨明,待辨明,标准库标记已弃用，优先评估 ContainerMaint
+ApprovalTxn,审批与权限,8565,1110,True,trackableObject,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+BPMoveTxn,作业与流程,8499,8497,True,trackableObject,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+BPStartTxn,作业与流程,8498,8497,True,trackableObject,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+BusinessProcessTxn,作业与流程,8497,8133,True,trackableObject,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ChangeMgtTxn,变更管理,8478,1110,True,未声明,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ChangeMgtTxns,变更管理,8722,1110,True,changePackages,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ChangeStatusTxn,其他或需辨明语义,8707,8478,True,changePackage,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ChangeStatusTxns,其他或需辨明语义,8723,8722,True,changePackages,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ChgContainerAttribute,容器与生产,7104,2180,True,container,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+CompoundTxn,其他或需辨明语义,6000,1110,True,未声明,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ContainerStatusChange,容器与生产,6994,2180,True,container,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ContainerTxn,容器与生产,2180,1110,True,container,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ExecuteProductionProcess,作业与流程,7219,2180,True,container | task | taskList,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ExportImportTxns,其他或需辨明语义,7389,1100,True,未声明,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+GenericTxns,其他或需辨明语义,8685,1110,True,未声明,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+HoldStatusTxn,容器与生产,6897,2180,True,container,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+MaintenanceReqTxn,设备与维修,8243,1110,True,maintenanceReq,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+MoveTxn,容器与生产,2880,2180,True,container,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+NCRTxn,质量与事件,7185,1110,True,nonconformanceReport,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+PartTxn,设备与维修,4752114,2190,True,requestOrder | resource,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+PrintLabelsTxn,打印与文档,8347,1110,True,未声明,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ProcessObjectTxn,作业与流程,7688,7490,True,未声明,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ResourceTxn,设备与维修,2190,1110,True,resource,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+SPCTxn,SPC,8392,1110,True,未声明,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+SamplingLotTxn,质量与事件,8588,1110,True,未声明,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+ShopFloor,其他或需辨明语义,1110,1100,True,未声明,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入
+UpdateEventDetails,质量与事件,8758,7490,True,未声明,抽象,抽象,标准库 IsAbstract 为真，保留审计缺口，按具体子类接入

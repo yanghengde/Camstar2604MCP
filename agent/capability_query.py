@@ -58,6 +58,7 @@ BUSINESS_CAPABILITIES = (
         ('get_resource_history', '查询设备事务历史'),
     )),
     ('发运、标签与附件', (
+        ('prepare_quality_lifecycle_action', '准备质量事件单张标签首印或按原历史补印'),
         ('prepare_container_auxiliary_action', '准备容器备注修改、发运、标签打印与补打、XShare 文档挂接及普通附件挂接与移除'),
         ('get_container_auxiliary_history', '查询相关历史'),
     )),

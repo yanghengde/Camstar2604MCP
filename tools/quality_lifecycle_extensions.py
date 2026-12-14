@@ -16,7 +16,10 @@ from tools.component_corrections import native_contract
 from tools.modeling_details import raw_json
 from tools.process_context import ReadContext
 
+LABELS = {'print_label','reprint_label'}
 SERVICES = {
+    'print_label':('PrintQualityObjectLabel',8174,None),
+    'reprint_label':('ReprintQualityObjectLabel',8175,None),
     'risk':('CompleteRiskAssessment',8155,2),
     'category':('ChangeCategory',7847,8),
     'process':('ChangeProcess',7690,128),
@@ -26,6 +29,8 @@ SERVICES = {
 }
 NAMES = frozenset(v[0] for v in SERVICES.values())
 ARGS = {
+    'print_label':{'label_definition','label_revision','print_queue'},
+    'reprint_label':{'label_definition','label_revision','print_queue','label_history_id'},
     'risk':{'severity','occurrence','detection','rpn'},
     'category':{'new_category'}, 'process':{'template_name','template_revision'},
     'resolve_car':{'resolution_code_name','close_description'},
@@ -34,7 +39,7 @@ ARGS = {
 }
 CONFIG = {'agency_name':'RegulatoryAgencies','report_type_name':'RegulatoryReportTypes',
           'tree_name':'UIPageFlows','template_name':'ProcessModelTemplates'}
-Action = Literal['risk','category','process','resolve_car','decision','report']
+Action = Literal['print_label','reprint_label','risk','category','process','resolve_car','decision','report']
 
 
 class Answer(BaseModel):
@@ -190,6 +195,9 @@ async def selections(a,before):
 
 def body_for(a,before,marker,refs,close):
     validate(a)
+    if a['action'] in LABELS:
+        from tools.quality_event_labels import body_for as label_body
+        return label_body(a,before,marker,refs,close)
     body = data.root_body(before,marker,a['comments'])
     action = a['action']
     if action=='risk':
@@ -252,6 +260,9 @@ async def build(a,marker,execution_binding=None):
     validate(a)
     service = SERVICES[a['action']][0]
     with verified_channel():
+        if a['action'] in LABELS:
+            from tools.quality_event_labels import build as build_label
+            return await build_label(a,marker,execution_binding)
         before = await source(a)
         headers = auth.capture_headers(service)
         actor,mask = await load(a,before,marker,headers)
@@ -316,6 +327,11 @@ async def inspect(s):
                     or life.iint(h['TxnType'])!=SERVICES[s['action']][1] or life.iint(h['ReversalStatus'])!=1):
                 raise ValueError('历史归属、事务类型或冲销状态不匹配。')
         extra = {}
+        if s['action'] in LABELS:
+            from tools.quality_event_labels import history as label_history
+            extra['label_history'] = [r for r in await label_history(key) if history
+                and r['HistoryMainlineId']==history[0]['HistoryMainlineId'] and r['TxnId']==history[0]['TxnId']]
+            extra['physical_print_verified'] = False
         if s['action']=='report':
             extra['reports'] = await q.sql_rows('SELECT TOP 2 RegulatoryReportId,ParentId,ReportNumber,RegulatoryAgencyId,'
                 f"RegulatoryReportTypeId FROM RegulatoryReport WHERE ParentId='{key}'",2)
@@ -350,8 +366,10 @@ async def prepare_quality_lifecycle_action(action:Action,object_name:str,object_
         answers:list[Answer]|None=None,result:str|None=None,agency_name:str|None=None,report_type_name:str|None=None,
         report_number:str|None=None,submission_required:StrictBool|None=None,
         severity:StrictInt|None=None,occurrence:StrictInt|None=None,detection:StrictInt|None=None,
-        rpn:StrictInt|None=None)->str:
+        rpn:StrictInt|None=None,label_definition:str|None=None,label_revision:str|None=None,
+        print_queue:str|None=None,label_history_id:str|None=None)->str:
     """准备已分流事件的类别变更 category、首次流程分配 process、决策问答记录 decision、内部法规报告 report，
+    质量事件单张首印 print_label 传 label_definition、label_revision、print_queue。补印 reprint_label 另传原 label_history_id 和补印原因 comments。
     首次风险评估 risk 需明确严重度 severity、发生度 occurrence、探测度 detection 及三者乘积 rpn，禁止豁免。
     或类别 2 纠正措施请求解决 resolve_car。传原名称、ID、组织和说明。报告不向外部机构报送。
     确认后 execute_quality_transaction，结果未知用 inspect_quality_transaction 核对，不自动重试。"""

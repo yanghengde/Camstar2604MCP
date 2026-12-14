@@ -1,0 +1,126 @@
+"""One label for a triaged event, or one reprint tied to its only original."""
+from config import CAMSTAR_SHOPFLOOR_BASE_URL
+from core.http_client import request
+from core.modeling_payload import normalize_modeling_payload
+from tools import quality_lifecycle_extensions as x
+from tools.quality_spc_annotations import iid
+from tools.modeling_details import raw_json, _has_next_link
+
+COUNT_FIELDS = {'PrintQualityObjectLabel':(8174,19403),'ReprintQualityObjectLabel':(7311,10960)}
+
+
+async def reference(ctx,entity,name,revision=None):
+    ref = dict(Name=name)
+    if revision is not None:
+        ref['Revision'] = revision
+    row = await ctx.resolve(entity,ref,revisioned=revision is not None)
+    if (any(row[k]!=v for k,v in ref.items()) or row['IsFrozen'] is not False
+            or revision is not None and x.life.iint(row['Status'])!=1
+            or revision is None and row['OutputToFile'] is not False):
+        raise ValueError('须为活动固定模板及未冻结的非文件打印队列。')
+    return dict(ref,entity=entity,InstanceID=iid(row['InstanceID']),ChangeCount=x.life.iint(row['ChangeCount']))
+
+
+async def history(key):
+    return await x.q.sql_rows("SELECT TOP 2 h.HistoryId,h.HistoryMainlineId,h.TxnId,h.TxnType,h.TxnTypeName,"
+        "h.ReversalStatus,h.ContainerId,h.Comments,l.LabelHistorySummaryId,l.LabelCount,l.PrinterLabelDefinitionId,"
+        "l.PrintQueueId FROM HistoryMainline h LEFT JOIN LabelHistorySummary l ON l.HistoryMainlineId=h.HistoryMainlineId "
+        "AND l.TxnId=h.TxnId AND l.HistoryId=h.HistoryId "
+        f"WHERE h.HistoryId='{iid(key)}' AND (h.TxnType IN (8174,8175) OR l.LabelHistorySummaryId IS NOT NULL) "
+        "ORDER BY h.TxnDateGMT DESC,h.HistoryMainlineId",2)
+
+
+async def selections(a):
+    ctx = x.ReadContext(6)
+    label = await reference(ctx,'PrinterLabelDefinitions',a['label_definition'],a['label_revision'])
+    queue = await reference(ctx,'PrintQueues',a['print_queue'])
+    rows = await history(a['object_id'])
+    if a['action']=='print_label':
+        if rows:
+            raise ValueError('已有标签历史，禁止再次首印。')
+    else:
+        if len(rows)!=1:
+            raise ValueError('补印必须唯一定位首次打印且无后续补印。')
+        h = rows[0]
+        iid(h['TxnId'])
+        iid(h['HistoryMainlineId'])
+        if (iid(h['HistoryId'])!=iid(a['object_id']) or h['ContainerId']
+                or x.life.iint(h['TxnType'])!=8174 or h['TxnTypeName']!='PrintQualityObjectLabel'
+                or x.life.iint(h['ReversalStatus'])!=1 or x.life.iint(h['LabelCount'])!=1
+                or iid(h['LabelHistorySummaryId'])!=iid(a['label_history_id'])
+                or iid(h['PrinterLabelDefinitionId'])!=label['InstanceID'] or iid(h['PrintQueueId'])!=queue['InstanceID']):
+            raise ValueError('原标签历史、模板、份数或打印队列不匹配。')
+    return dict(label=label,queue=queue),rows
+
+
+def template(refs):
+    r = refs['label']
+    return dict(instanceId=r['InstanceID'],name=r['Name'],revision=r['Revision'],useROR=False)
+
+
+def body_for(a,before,marker,refs,rows):
+    body = x.data.root_body(before,marker,a['comments'])
+    del body['organization']
+    body.update(labelCount=1,printQueue=dict(name=refs['queue']['Name'],instanceId=refs['queue']['InstanceID']))
+    if a['action']=='print_label':
+        body['printerLabelDefinition'] = template(refs)
+    else:
+        body.update(labelHistorySummary=dict(instanceId=iid(a['label_history_id'])),
+                    selectedHistoryMainline=dict(instanceId=iid(rows[0]['HistoryMainlineId'])))
+    return body
+
+
+async def preview(service,body,refs,before,headers):
+    schema,schemas = await x.native_contract(service)
+    props = schema['properties']
+    count = props['labelCount']
+    cdo,field = COUNT_FIELDS[service]
+    # Swagger marks both counts readOnly. EDM flags None and Designer allows client updates.
+    if (count.get('type')!='integer' or count.get('format')!='int32'
+            or not count.get('description','').startswith(f'CdoId: {cdo}; FieldId: {field}; Workspace: csi; Flags: None;')
+            or props['qualityObject'].get('$ref')!='#/components/schemas/NamedObjectRef'):
+        raise ValueError('质量标签字段契约变化。')
+    request_schema = dict(schema,properties=dict(props,labelCount=dict(count,readOnly=False)))
+    if (set(schema.get('required',()))-body.keys()
+            or normalize_modeling_payload(service,body,request_schema,schemas,strict=True)!=body):
+        raise ValueError('标签请求与原生契约不匹配。')
+    expected = dict(body,printerLabelDefinition=template(refs))
+    empty = ['Container','ESigRequirement','AdditionalESigReqs','ESigDetails','DataCollectionDef','EmailGroup']
+    fields = [k[0].upper()+k[1:] for k in expected]+empty+['Employee','User','ProcessESignatures']
+    raw = await request('POST','/api/'+service,body=body,base_url=CAMSTAR_SHOPFLOOR_BASE_URL,
+        bound_headers=headers,require_stable_session=True,response_formatter=raw_json,
+        params={'execute':'false','$select':','.join(fields)})
+    d = x.update.parse_reply(raw)
+    actor = iid(x.q.identifier(d['Employee']))
+    if (actor!=iid(before['event']['OwnerId']) or actor!=iid(x.q.identifier(d['User']))
+            or not x.plans.wire_matches(expected,d) or _has_next_link(d)
+            or not x.update.i.wire_bool(d['ProcessESignatures'],'签名') or any(d[k] not in (None,[]) for k in empty)):
+        raise ValueError('标签预检未确认责任人、单张、固定模板和队列，或存在附加动作。')
+    return actor
+
+
+async def build(a,marker,binding):
+    service = x.SERVICES[a['action']][0]
+    before = await x.source(a)
+    if iid(before['event']['EventId'])!=iid(a['object_id']) or before['event']['EventName']!=a['object_name']:
+        raise ValueError('质量事件名称和 ID 不一致。')
+    refs,rows = await selections(a)
+    body = body_for(a,before,marker,refs,rows)
+    headers = x.auth.capture_headers(service)
+    actor = await preview(service,body,refs,before,headers)
+    proof = await x.auth.membership(actor,before['organization'],before['role'])
+    if (await x.source(a)!=before or await selections(a)!=(refs,rows)
+            or await x.auth.membership(actor,before['organization'],before['role'])!=proof):
+        raise ValueError('事件、配置或打印历史变化。')
+    if binding is not None:
+        binding.update(headers=headers,actor_id=actor)
+    reads = set()
+    for obj in [before[k] for k in ('organization','owner','role','priority')]+list(refs.values()):
+        reads.update(x.resources(obj['entity'],obj))
+    row = before['event']
+    return dict(kind='event_lifecycle_extension',action=a['action'],service=service,name=row['EventName'],
+        target_id=row['EventId'],scope_key='quality-event:id:'+row['EventId'],arguments=a,body=body,
+        marker=marker,environment=x.plans.environment(),before=before,references=refs,close_option=rows,
+        resource_reads=sorted(reads),resource_writes=['runtime:quality-event:id:'+row['EventId']],
+        actor_authorization=proof,preview=dict(employee_id=actor,template=template(refs),physical_print=True,
+            verified_success=False,note='确认将向指定队列发送一张标签。MES 历史不能证明实际出纸，结果未知禁止重发。'))

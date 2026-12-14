@@ -124,6 +124,7 @@ PRIMARY = {
     **{g:'prepare_change_package execute_resource_change' for g in PACKAGE_MAINTENANCE},
     **{g:'prepare_change_package_status_batch execute_resource_change' for g in PACKAGE_BATCH},
     **{g:'prepare_change_package_status execute_resource_change' for g in PACKAGE_STATUS},
+    **{g:'prepare_quality_lifecycle_action execute_quality_transaction' for g in ('PrintQualityObjectLabel','ReprintQualityObjectLabel')},
     'CompleteRiskAssessment':'prepare_quality_lifecycle_action execute_quality_transaction',
     **{g:'prepare_quality_process_object execute_quality_transaction' for g in PROCESS_OBJECTS},
     **{g:'prepare_container_relocation execute_production_station_transition' for g in ('Transfer','TransferRework','InventoryTransfer')},
@@ -156,6 +157,7 @@ PRIMARY = {
 }
 NOTES = {
     **{g:'action='+a for g,a in (PACKAGE_STATUS | PACKAGE_BATCH | PACKAGE_MAINTENANCE).items()},
+    'PrintQualityObjectLabel':'action=print_label','ReprintQualityObjectLabel':'action=reprint_label',
     'CompleteRiskAssessment':'action=risk',
     **{g:'action='+a for g,a in PROCESS_OBJECTS.items()},
     'Transfer':'action=transfer','TransferRework':'action=transfer_rework','InventoryTransfer':'action=inventory_transfer',
