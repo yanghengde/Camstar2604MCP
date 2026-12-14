@@ -13,7 +13,7 @@ from tools import catalog_maintenance_scope as scope, catalog_special as special
 from tools import catalog_events as events, catalog_maintenance_put as put, modeling_maintenance as native
 from core.http_client import get_client, build_url, get_headers, close_client
 
-SERVICES = sorted(scope.BY_SERVICE.keys() | scope.BLOCKED.keys() | scope.CONTEXT | scope.BASES.keys())
+SERVICES = sorted(scope.BY_SERVICE.keys() | scope.BLOCKED.keys() | scope.CONTEXT | scope.BASES.keys() | scope.SECURITY)
 EVENT = 'perform_catalog_maintenance_event'
 UPDATE = 'update_catalog_maintenance'
 
@@ -22,7 +22,7 @@ def verify(name, doc, edm):
     entity = scope.BY_SERVICE.get(name)
     schemas = doc['components']['schemas']
     result = dict(service=name, entity=entity, events=[], put_actions=[], wire_checks=0,
-                  blocker=('base_or_abstract' if name in scope.BASES else scope.BLOCKED.get(name,
+                  blocker=('security_context' if name in scope.SECURITY else 'base_or_abstract' if name in scope.BASES else scope.BLOCKED.get(name,
                       'parent_or_business_context' if name in scope.CONTEXT else None)))
     svc = events.service(entity) if entity else native.MaintenanceService(name, '', 'item')
     key = '1'*16

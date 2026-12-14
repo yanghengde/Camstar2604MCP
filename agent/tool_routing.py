@@ -344,7 +344,7 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
                 pass
     # Explicit native context requests should not expose unrelated material writes.
     native_context = re.search(
-        r"原生维护事件|原生事件|perform_catalog_maintenance_event|(?:advanced)?performevent|[a-z0-9_]+maint\b.{0,32}\b(?:new|load)\b",
+        r"原生维护事件|原生事件|V4_(?:Instance|ObjectType|Service)?Security|perform_catalog_maintenance_event|(?:advanced)?performevent|[a-z0-9_]+maint\b.{0,32}\b(?:new|load)\b",
         context, re.I)
     # Small discovery set when intent is ambiguous; the model can expand it.
     base = {"get_capabilities", "load_tool_group", "get_mcp_server_status", "search_camstar_read_tools"}

@@ -207,6 +207,12 @@ class Mapper:
         return '未见映射', '', '未匹配当前规则'
 
     def match(self, g, op, a):
+        if g in self.catalog.extra.SECURITY and a in ('event', 'advanced'):
+            operation = 'advanced_event' if a == 'advanced' else 'perform_event'
+            allowed = self.catalog.security_events.allowed(g, operation, '{key}' in op)
+            if allowed and self.accepts('perform_catalog_maintenance_event', g):
+                return '原生入口', 'perform_catalog_maintenance_event', (
+                    f'entity={g},advanced={str(a == "advanced").lower()}，仅 {", ".join(allowed)}')
         if g in self.catalog.extra.BASES and '{key}' in op and a in ('event', 'advanced', 'native_update'):
             operation = {'event':'perform_event', 'advanced':'advanced_event', 'native_update':'update'}[a]
             tool = 'update_catalog_maintenance' if operation == 'update' else 'perform_catalog_maintenance_event'

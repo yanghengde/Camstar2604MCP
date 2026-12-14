@@ -128,10 +128,9 @@ def prepare(group, keyed, args):
     return data
 
 
-def check(group, operation, keyed, op, root, schemas):
-    event = 'Load' if keyed else 'New'
+def check_envelope(group, operation, keyed, op, root, schemas, event, *, with_data=True):
     keys = [p for p in op.get('parameters', []) if p.get('in') == 'path' or p.get('required')]
-    if (not supported(group, operation, keyed) or event not in op['declared_context_events']
+    if (operation not in native.EVENT_OPERATIONS or event not in op['declared_context_events']
             or '200' not in op['responses'] or len(keys) != int(keyed)
             or (keys and (keys[0]['in'] != 'path' or keys[0].get('required', True) is not True
                           or keys[0]['name'] != 'key' or keys[0]['schema']['type'] != 'string'))):
@@ -150,8 +149,16 @@ def check(group, operation, keyed, op, root, schemas):
                     raise ValueError
             elif prop.get('$ref') != '#/components/schemas/' + kind:
                 raise ValueError
-    validate(root, {slot:'EventToPerform', ctx:group})
+    validate(root, {slot:'EventToPerform', **({ctx:group} if with_data else {})})
     validate(schemas['EventToPerform'], {'eventName':'string'})
+    return slot, ctx, validate
+
+
+def check(group, operation, keyed, op, root, schemas):
+    if not supported(group, operation, keyed):
+        raise ValueError
+    event = 'Load' if keyed else 'New'
+    slot, ctx, validate = check_envelope(group, operation, keyed, op, root, schemas, event)
     fields = {}
     if group == CALENDAR:
         fields.update(objectToChange='NamedObjectRef', shiftStart='string', shiftEnd='string')

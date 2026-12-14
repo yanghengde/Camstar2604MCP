@@ -1,0 +1,103 @@
+{
+  "checked_at": "2026-12-14T01:23:49+00:00",
+  "tools": 398,
+  "services": 7,
+  "wire_checks": 24,
+  "normalized_paths": 14,
+  "submission_state": "not_submitted",
+  "permission_changes_enabled": false,
+  "rows": [
+    {
+      "service": "EmployeeMaint",
+      "paths": {
+        "/api/EmployeeMaint/{key}/PerformEvent": [
+          "Load"
+        ],
+        "/api/EmployeeMaint/PerformEvent": [
+          "New"
+        ],
+        "/api/EmployeeMaint/{key}/AdvancedPerformEvent": [
+          "Load"
+        ],
+        "/api/EmployeeMaint/AdvancedPerformEvent": [
+          "New"
+        ]
+      },
+      "wire_checks": 6,
+      "permission_changes_enabled": false
+    },
+    {
+      "service": "RoleMaint",
+      "paths": {
+        "/api/RoleMaint/{key}/PerformEvent": [
+          "Load"
+        ],
+        "/api/RoleMaint/PerformEvent": [
+          "New"
+        ],
+        "/api/RoleMaint/{key}/AdvancedPerformEvent": [
+          "Load"
+        ],
+        "/api/RoleMaint/AdvancedPerformEvent": [
+          "New"
+        ]
+      },
+      "wire_checks": 6,
+      "permission_changes_enabled": false
+    },
+    {
+      "service": "RolePermissionsMaint",
+      "paths": {
+        "/api/RolePermissionsMaint/{key}/PerformEvent": [
+          "Load"
+        ],
+        "/api/RolePermissionsMaint/{key}/AdvancedPerformEvent": [
+          "Load"
+        ]
+      },
+      "wire_checks": 4,
+      "permission_changes_enabled": false
+    },
+    {
+      "service": "V4_InstanceSecurity",
+      "paths": {
+        "/api/V4_InstanceSecurity/AdvancedPerformEvent": [
+          "Load"
+        ]
+      },
+      "wire_checks": 2,
+      "permission_changes_enabled": false
+    },
+    {
+      "service": "V4_ObjectTypeSecurity",
+      "paths": {
+        "/api/V4_ObjectTypeSecurity/AdvancedPerformEvent": [
+          "Load"
+        ]
+      },
+      "wire_checks": 2,
+      "permission_changes_enabled": false
+    },
+    {
+      "service": "V4_Security",
+      "paths": {
+        "/api/V4_Security/AdvancedPerformEvent": [
+          "Load"
+        ]
+      },
+      "wire_checks": 2,
+      "permission_changes_enabled": false
+    },
+    {
+      "service": "V4_ServiceSecurity",
+      "paths": {
+        "/api/V4_ServiceSecurity/AdvancedPerformEvent": [
+          "LoadPermissionsUser",
+          "LoadPermissionsGroup"
+        ]
+      },
+      "wire_checks": 2,
+      "permission_changes_enabled": false
+    }
+  ]
+}

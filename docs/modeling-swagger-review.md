@@ -1,5 +1,46 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-24 员工、角色和安全服务上下文（2026-12-14）
+
+扩展 `get_catalog_contract` 和 `perform_catalog_maintenance_event`，使用服务名作为 entity。7 个服务共增加 14 条归一化事件映射，工具总数保持 398。沿用事件工具的显式确认策略。只开放表内事件，不开放安全服务 PUT、保存、授权、撤权、复制、第二事件或自定义业务字段。已有 EmployeeRoleMaint 关联加载继续使用 P5-22 的父子记录校验。
+
+| 服务 | 可用路径与事件 | 明确输入 |
+|---|---|---|
+| EmployeeMaint、RoleMaint | 普通及高级集合 New、实例 Load | New 无参数。Load 传 instance_id 与 expected_name |
+| RolePermissionsMaint | 普通及高级实例 Load | 按 RolePermissionses 的 ID 和名称核验，另传 context.permission_type。只校验非负 int32，实际分类须由部署确认 |
+| V4_InstanceSecurity、V4_ObjectTypeSecurity、V4_Security | 高级集合 Load | context 指定 subject_entity、subject_id、subject_name |
+| V4_ServiceSecurity | 高级集合 LoadPermissionsUser 或 LoadPermissionsGroup | 同上，另传 service_name。仅接受现有映射内且有维护事件契约的服务名 |
+
+V4 的 subject_entity 只接受 Employees 或 V4_SystemSecurityGroups。按 ID 回读名称并按名称查验唯一性，自动构造 maintenanceLevel=1 与 userName，或 maintenanceLevel=2 与 groupName。不使用复制级别 3。未证实 V4 路径键含义，因此仅支持携带 beforeEventData 的集合高级事件。返回摘要不包含原始员工、组、权限条目或服务器报文。returned_permission_count 仅为实际返回数组长度，不证明有效授权、组织适用性或完整性。
+
+### 预查示例
+
+以下为 `get_catalog_contract` 参数，使用前替换模拟主体身份。省略 preflight 可只查契约。实际调用需显式确认，将 preflight 内参数平铺到事件工具，并保留 entity、传 advanced=true。V4 不传外层 instance_id。预查不会提交事件。New 仅请求草稿初始化，事件可能产生审计，回执冲突、主体漂移或超时按 unknown 处理，禁止自动重发。
+
+```json
+{
+  "entity": "V4_ServiceSecurity",
+  "operation": "advanced_event",
+  "maintenance": true,
+  "keyed": false,
+  "preflight": {
+    "event_name": "LoadPermissionsUser",
+    "context": {
+      "subject_entity": "Employees",
+      "subject_id": "1111111111111111",
+      "subject_name": "P524_SAMPLE",
+      "service_name": "EmployeeMaint"
+    }
+  }
+}
+```
+
+### 覆盖与现场限制
+
+按 P5-6 快照合并键格式，累计事件 1,114 / 1,196，PUT 261 / 299，总映射 3,588 / 3,836（93.53%），余 248 项。现场 Swagger、EDM 与 24 次本地请求构造已核对。实际 EmployeeMaint、RolePermissionsMaint、V4_ServiceSecurity 预查均在读取契约阶段返回 certificate_verify_failed。未提交 MES 安全事件，未修改员工或权限。历史 RolePermissionses 详情拒绝 13369354、权限类别枚举与 V4 回显语义仍需独立证据。
+
+运行 `venv\Scripts\python.exe -X utf8 scripts\validate_modeling_p5_24.py` 可复查契约和工具注册。详见[路径和事件明细](modeling-p5-24-review.json)与[虚拟机只读任务](modeling-p5-24-vm-handoff.md)。
+
 ## P5-23 基类与抽象 Maintenance 实例操作（2026-12-14）
 
 扩展 `get_catalog_contract`、`perform_catalog_maintenance_event`、`update_catalog_maintenance`，工具总数保持 398。16 个基类服务均支持按实例调用普通或高级 Load，13 个支持有维护备注的单包关联或移除。仅开放现有具体服务已支持的操作。BillMaint、DataTransportMaint 和 Maintenance 不开放基类 PUT。所有基类均禁止透传业务字段、第二事件或集合 New。

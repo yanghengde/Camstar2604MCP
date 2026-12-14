@@ -45,13 +45,16 @@ def _route(service, operation, instance_id, key_format):
     return method, f'/api/{service.name}' + key + suffix
 
 
-def context_events(doc):
+def context_events(doc, *, security=False):
     description = doc.get('info', {}).get('description', '')
     if not isinstance(description, str):
         return []
     text = re.sub(r'<[^>]*>', '', description)
     _, marker, events = text.partition('List of events:')
-    return sorted({'Load', 'New'} & {v.strip() for v in events.split(';')}) if marker else []
+    allowed = {'Load', 'New'}
+    if security:
+        allowed.update(('LoadPermissionsGroup', 'LoadPermissionsUser'))
+    return sorted(allowed & {v.strip() for v in events.split(';')}) if marker else []
 
 
 class CertificateRejected(ValueError):
@@ -68,7 +71,7 @@ async def read_operation_contract(group, method, path):
         if not isinstance(op, dict):
             raise TypeError
         if path.endswith(('/PerformEvent', '/AdvancedPerformEvent')):
-            op = {**op, 'declared_context_events': context_events(doc)}
+            op = {**op, 'declared_context_events': context_events(doc, security=group == 'V4_ServiceSecurity')}
         if group == 'ProcessTimerMaint' and path.endswith('/PerformEvent'):
             names = re.findall(r'\b(?:Freeze|UnFreeze|AssignChangePackage|RemoveChangePackages)\b',
                                doc.get('info', {}).get('description', ''))
@@ -317,7 +320,9 @@ async def get_contract(service, operation, keyed, key_format, schema_name):
                                         'reference': 'objectToChange', 'default_event_key_format': 'odata',
                                         'identity_fields': ['name', 'instanceId'] + (
                                             ['revision', 'useROR'] if ref_type == 'RevisionedObjectRef' else [])}
-        from tools.catalog_maintenance_scope import BLOCKED, CONTEXT, BASES
+        from tools.catalog_maintenance_scope import BLOCKED, CONTEXT, BASES, SECURITY
+        if service.name in SECURITY and operation != 'selection_values':
+            result.update(write_enabled=False, blocker='security_context', preflight_supported=False)
         if service.name in BASES and operation != 'selection_values':
             result.update(write_enabled=False, blocker='base_or_abstract', preflight_supported=False)
         if service.name in CONTEXT and operation != 'selection_values':
