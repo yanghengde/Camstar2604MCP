@@ -33,7 +33,8 @@ CONTAINER_SERVICES = RELOCATION_SERVICES | EXTENDED_SERVICES
 INVENTORY_SERVICES = frozenset({'EmptyCarrier','EmptyMaterialContainer','HVComponentIssue','HVComponentRemove'})
 ACTIVITY_SERVICES = frozenset({'ActivityNext','ActivitySetStatus','ActivityStart','ActivityEndProcessing','ActivityComplete'})
 BATCH_SERVICES = frozenset({'RenameContainers','Holds','Releases','Closes','Opens','Ships','MoveNonStds'})
-AUXILIARY_SERVICES = ACTIVITY_SERVICES | BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
+RECIPE_SERVICES = frozenset({'ExecuteRecipeTask','RecipeDispense'})
+AUXILIARY_SERVICES = RECIPE_SERVICES | ACTIVITY_SERVICES | BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
 
 
@@ -144,6 +145,8 @@ def ensure_no_unresolved_throughput(cid, services=None):
 
 
 def station_participants(snap):
+    if snap.get('service') in RECIPE_SERVICES:
+        return {identifier(snap['container_id']),identifier(snap['before']['batch']['ContainerId'])}
     if snap.get('service') in BATCH_SERVICES:
         return {identifier(cid) for cid in snap['records']} | {
             digest(['name', n.casefold()])[:16] for n in snap.get('created_names',[])}
@@ -265,6 +268,9 @@ async def get_container_throughput_history(container_name: str, container_instan
 
 async def checked_snapshot(arguments):
     service = arguments['service']
+    if service in RECIPE_SERVICES:
+        from tools.recipe_execution import snapshot
+        return await snapshot(arguments)
     if service in ACTIVITY_SERVICES:
         from tools.production_activity import snapshot
         return await snapshot(arguments)
@@ -417,6 +423,9 @@ def confirmation_summary(plan_id, plan_digest):
         row = db.execute('SELECT digest,payload,state,created FROM plans WHERE id=?', (plan_id,)).fetchone()
     try:
         snap = checked_plan(row, plan_digest)['snapshot']
+        if snap['service'] in RECIPE_SERVICES:
+            return '请核对配方版本、批次、指令结果或称配物料与数量。未知禁止重发。'+raw_json({
+                'service':snap['service'],'request':snap['body'],'impact':snap['impact']})
         if snap['service'] in ACTIVITY_SERVICES:
             return '确认生产活动、原节点及目标状态。'+raw_json({
                 'service':snap['service'],'request':snap['body'],'impact':snap['impact']})

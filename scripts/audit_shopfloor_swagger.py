@@ -112,13 +112,15 @@ AUX = {'Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_a
        'StopTimer':'stop_timer', 'PauseTaskTimer':'pause_task_timer', 'AttachDocument':'attach_document',
        'DetachDocument':'detach_document'}
 PROCESS_OBJECTS = {a.title()+'ProcessObject':a for a in ('open','designate','route','complete','void')}
-PROCESS_OBJECTS.update(EndCollaboration='end_collaboration',Assignment='reassign',ReorderProcessObject='reorder',CompleteActivity='submit_activity',CompleteActivityInvestigation='investigate',
+PROCESS_OBJECTS.update(CollectDataPoints='collect_points',EndCollaboration='end_collaboration',Assignment='reassign',ReorderProcessObject='reorder',CompleteActivity='submit_activity',CompleteActivityInvestigation='investigate',
                        CompleteActivityDisposition='disposition',ReprocessActivity='reprocess')
 PACKAGE_MAINTENANCE = {'StartChangePkg':'create','UpdateChangePkg':'update','AssignChangePkgContent':'add_batch',
                        'AssignSingleCPContent':'add','DetachSingleCPContent':'detach'}
 PACKAGE_BATCH = {'OpenCPStatuses':'reopen','CloseCPStatuses':'close','VoidCPStatuses':'void'}
 PACKAGE_STATUS = {'OpenCPStatus':'reopen','CloseCPStatus':'close','VoidCPStatus':'void'}
+RECIPES = {'ExecuteRecipeTask':'instruction','RecipeDispense':'dispense'}
 PRIMARY = {
+    **{g:'prepare_recipe_execution execute_production_station_transition' for g in RECIPES},
     **{g:'prepare_change_package execute_resource_change' for g in PACKAGE_MAINTENANCE},
     **{g:'prepare_change_package_status_batch execute_resource_change' for g in PACKAGE_BATCH},
     **{g:'prepare_change_package_status execute_resource_change' for g in PACKAGE_STATUS},
@@ -161,7 +163,7 @@ NOTES = {
     'MoveStdChangePkg':'action=package_standard','MoveNonStdChangePkg':'action=package_nonstandard',
     'BPMoveStd':'action=standard','BPMoveNonStd':'action=nonstandard',
     'RenameContainers':'action=rename',
-    **{g:'action='+a for g,a in ACTIVITIES.items()},
+    **{g:'action='+a for g,a in (ACTIVITIES | RECIPES).items()},
     **{g:'action='+a for g,a in (PARTS | FULFILMENT | PART_LIFECYCLE).items()},
     **{g:'action='+a for g,a in AUX.items()},
     'ComponentDistribute':'prepare_plan=true', 'ComponentRemove':'action=remove', 'ComponentReplace':'action=replace',

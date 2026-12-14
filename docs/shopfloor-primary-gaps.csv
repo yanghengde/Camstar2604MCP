@@ -8,14 +8,11 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 作业与流程,BPStartTxn,POST /api/BPStartTxn,BPStartTxn,/swagger/BPStartTxn/swagger.json
 作业与流程,BusinessProcessTxn,POST /api/BusinessProcessTxn,BusinessProcessTxn,/swagger/BusinessProcessTxn/swagger.json
 作业与流程,ExecuteProductionProcess,POST /api/ExecuteProductionProcess,ExecuteProductionProcess,/swagger/ExecuteProductionProcess/swagger.json
-作业与流程,ExecuteRecipeTask,POST /api/ExecuteRecipeTask,ExecuteRecipeTask,/swagger/ExecuteRecipeTask/swagger.json
 作业与流程,ModifyProcessObject,POST /api/ModifyProcessObject,ModifyProcessObject,/swagger/ModifyProcessObject/swagger.json
 作业与流程,ProcessObjectTxn,POST /api/ProcessObjectTxn,ProcessObjectTxn,/swagger/ProcessObjectTxn/swagger.json
-作业与流程,RecipeDispense,POST /api/RecipeDispense,RecipeDispense,/swagger/RecipeDispense/swagger.json
 其他或需辨明语义,BroadcastMessageTxn,POST /api/BroadcastMessageTxn,BroadcastMessageTxn,/swagger/BroadcastMessageTxn/swagger.json
 其他或需辨明语义,ChangeStatusTxn,POST /api/ChangeStatusTxn,ChangeStatusTxn,/swagger/ChangeStatusTxn/swagger.json
 其他或需辨明语义,ChangeStatusTxns,POST /api/ChangeStatusTxns,ChangeStatusTxns,/swagger/ChangeStatusTxns/swagger.json
-其他或需辨明语义,CollectDataPoints,POST /api/CollectDataPoints,CollectDataPoints,/swagger/CollectDataPoints/swagger.json
 其他或需辨明语义,CompoundTxn,POST /api/CompoundTxn,CompoundTxn,/swagger/CompoundTxn/swagger.json
 其他或需辨明语义,Export,POST /api/Export,Export,/swagger/Export/swagger.json
 其他或需辨明语义,ExportImportController,POST /api/ExportImportController,ExportImportController,/swagger/ExportImportController/swagger.json

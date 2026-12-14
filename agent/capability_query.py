@@ -34,6 +34,7 @@ BUSINESS_CAPABILITIES = (
     )),
     ('生产活动与业务流程', (
         ('get_production_activity', '查询生产活动节点'),
+        ('prepare_recipe_execution', '准备配方批次指令及首次全量发料'),
         ('prepare_production_activity', '准备生产活动执行和下一步流转'),
         ('prepare_activity_checklist', '为流程活动分配检查表'),
         ('get_change_package_context', '查询变更包身份、流程和成员'),

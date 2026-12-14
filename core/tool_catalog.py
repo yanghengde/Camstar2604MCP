@@ -29,6 +29,7 @@ TOOL_POLICIES = {
     'prepare_business_process_move': ToolPolicy('resource'),
     'prepare_resource_log_entry': ToolPolicy('resource'),
     'get_production_activity': ToolPolicy('container'),
+    'prepare_recipe_execution': ToolPolicy('container'),
     'prepare_production_activity': ToolPolicy('container'),
     'prepare_container_batch': ToolPolicy('container'),
     'prepare_container_relocation': ToolPolicy('container'),

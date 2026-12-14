@@ -21,6 +21,7 @@ from tools import quality_process_changes as changes
 
 # Base_InSite ProcessObjectActionsEnum (8067), StageEnum (7663)
 SERVICES = {
+    'collect_points': ('CollectDataPoints',8147,None,(45,)),
     'end_collaboration': ('EndCollaboration',8044,512,(25,)),
     'reassign': ('Assignment',7689,16,(20,45)),
     'reorder': ('ReorderProcessObject',8075,2,(20,)),
@@ -90,6 +91,13 @@ async def source(a):
     if (iid(model['ProcessModelId'])!=event['ProcessModelId'] or iid(model['ParentId'])!=event['EventId']
             or model['Stage']!=b['process']['Stage'] or model['ChangeCount']!=b['process']['ChangeCount']):
         raise ValueError('任务不属于该事件的当前流程或版本变化。')
+    if a['action']=='collect_points':
+        from tools.activity_points import source as point_source
+        task = b['chain']['Activity']
+        if (task['Stage']!=45 or iid(task['AssigneeId'])!=event['OwnerId']
+                or iid(task['AssigneeRoleId'])!=event['RoleId']):
+            raise ValueError('须为当前责任人正在处理的活动。')
+        b['points'] = await point_source(task)
     if a['action']=='end_collaboration':
         task,plan = b['chain']['Activity'],b['chain']['Plan']
         if (task['Stage']!=25 or life.iint(task['AssigneeOption'])!=3
@@ -145,11 +153,16 @@ def body_for(a,b,marker):
             if update.i.wire_bool(row[field],field):
                 raise ValueError('冻结或自动流转暂不支持。')
     if (update.i.wire_bool(task['AutoExecute'],'AutoExecute')
-            or any(task[k] for k in ATTACHMENTS)
+            or any(task[k] for k in ATTACHMENTS if action!='collect_points' or k!='DataPointCollectionId')
             or action=='void' and update.i.wire_bool(task['IsRequired'],'IsRequired')
             or action=='designate' and update.i.wire_bool(task['Designated'],'Designated')):
         raise ValueError('禁止自动执行、附加资料、作废必做任务或重复指定。')
     update.text_value(a['comments'],'处置说明',150,required=True)
+    if action=='collect_points':
+        from tools.activity_points import body as point_body
+        return point_body(a,b,marker)
+    if a.get('point_values') is not None or a.get('collection_id') is not None:
+        raise ValueError('仅采集动作允许样本。')
     body = root(b,marker,a['comments'])
     if action in changes.PARAMS:
         changes.apply(body,a,b)
@@ -167,6 +180,9 @@ def body_for(a,b,marker):
 
 async def load(a,before,marker,headers):
     service,_,mask,_ = SERVICES[a['action']]
+    if a['action']=='collect_points':
+        from tools.activity_points import load as point_load
+        return await point_load(before,marker,headers)
     payload = root(before,marker)
     select = ('ProcessObject,ProcessObjectDetails,ApprovalSheetDetails,QualityObject,Organization,Comments,AvailableActions,IgnoreProcessModel,Employee,User,'
               'ProcessESignatures,ESigRequirement,AdditionalESigReqs,ESigDetails,QualityESigDetail,'
@@ -227,7 +243,8 @@ async def build(a,marker,execution_binding=None):
             prop = schema['properties'][field]
             if prop.get('readOnly') or not prop.get('description','').startswith(f"CdoId: {SERVICES[a['action']][1]};"):
                 raise ValueError('活动提交明细契约不匹配。')
-        if (schema['properties']['processObject']['$ref']!='#/components/schemas/NamedSubentityRef'
+        target = ('trackableObject','BaseObjectRef') if a['action']=='collect_points' else ('processObject','NamedSubentityRef')
+        if (schema['properties'][target[0]]['$ref']!='#/components/schemas/'+target[1]
                 or set(schema.get('required',[]))-body.keys()
                 or normalize_modeling_payload(service,body,schema,schemas,strict=True)!=body):
             raise ValueError('流程服务契约不匹配。')
@@ -272,6 +289,9 @@ def validate_transport(s):
 
 async def inspect(s):
     validate_transport(s)
+    if s['action']=='collect_points':
+        from tools.activity_points import inspect as point_inspect
+        return await point_inspect(s)
     key = iid(s['arguments']['activity_id'])
     event = iid(s['target_id'])
     table = 'RoutingHistory' if s['action']=='route' else s['service']+'History'
@@ -293,7 +313,7 @@ async def inspect(s):
 
 
 @mcp.tool
-async def get_quality_process_object_context(action:Literal['end_collaboration','reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','modify','route','complete','void'],
+async def get_quality_process_object_context(action:Literal['collect_points','end_collaboration','reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','modify','route','complete','void'],
         event_name:str,event_id:str,organization_name:str,activity_id:str)->str:
     """核对质量事件流程活动层级、阶段和指定动作权限。modify 仅查询。"""
     a = dict(locals())
@@ -304,20 +324,22 @@ async def get_quality_process_object_context(action:Literal['end_collaboration',
             actor,mask = await load(a,b,'MCP-QUAL:'+uuid.uuid4().hex,headers)
             await auth.membership(actor,b['organization'],b['role'])
             return raw_json(dict(action=action,employee_id=actor,available_actions_raw=mask,
-                hierarchy=b['chain'],siblings=b.get('siblings'),assignment=b.get('assignment'),disposition=b.get('code'),submitted=False,write_supported=action!='modify'))
+                hierarchy=b['chain'],points=b.get('points'),siblings=b.get('siblings'),assignment=b.get('assignment'),disposition=b.get('code'),submitted=False,write_supported=action!='modify'))
     except Exception:
         return raw_json(dict(submitted=False,error='无法核实事件、流程层级或当前动作权限。'))
 
 
 @mcp.tool
-async def prepare_quality_process_object(action:Literal['end_collaboration','reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','route','complete','void'],
+async def prepare_quality_process_object(action:Literal['collect_points','end_collaboration','reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','route','complete','void'],
         event_name:str,event_id:str,organization_name:str,activity_id:str,activity_name:str,
         expected_stage:StrictInt,comments:str,failure_mode:str|None=None,finding:str|None=None,
         disposition_name:str|None=None,assignment_id:str|None=None,event_lot_id:str|None=None,
         quantity:StrictInt|None=None,conforming:StrictInt|None=None,
         new_assignee_name:str|None=None,new_assignee_id:str|None=None,
-        activity_plan_id:str|None=None,ordered_activity_ids:list[str]|None=None)->str:
+        activity_plan_id:str|None=None,ordered_activity_ids:list[str]|None=None,
+        collection_id:str|None=None,point_values:dict[str,list]|None=None)->str:
     """准备质量事件叶活动重开、指定、路由至现受派人、完成或作废。传原始阶段与说明。
+    collect_points 仅首次采集，传 collection_id 和以原采集点 ID 为键的完整样本列表字典 point_values。
     end_collaboration 仅结束质量活动协作，阶段 25，回到待处理，不操作变更包协作。
     reassign 需 new_assignee_name 和 new_assignee_id，保持角色。reorder 以一个原活动定位父计划，
     需 activity_plan_id 和完整目标顺序 ordered_activity_ids，仅同计划 2 至 20 个待处理普通活动。
