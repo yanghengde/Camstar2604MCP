@@ -44,7 +44,7 @@ async def history_receipt(snap):
     if snap['service'] in p.BATCH_SERVICES:
         from tools.container_batch import receipt
         return await receipt(snap)
-    if snap['service']=='BatchStart':
+    if snap['service'] in p.START_SERVICES:
         from tools.shopfloor_relocation import created_id
         cid = await created_id(snap['body']['details']['containerName'])
     else:
@@ -62,7 +62,7 @@ async def history_receipt(snap):
         p.identifier(h.get(field))
     if snap['service'] in p.AUXILIARY_SERVICES:
         from tools.container_auxiliary import receipt
-        if snap['service']=='BatchStart':
+        if snap['service'] in p.START_SERVICES:
             container = {'name':snap['body']['details']['containerName']}
         else:
             container = snap['body'].get('container') or snap['body']['containerInstance']
@@ -77,9 +77,9 @@ async def history_receipt(snap):
         if snap['service'] in p.INVENTORY_SERVICES:
             from tools.shopfloor_inventory import receipt as inventory_receipt
             details = await inventory_receipt(snap,cid)
-        elif snap['service'] in p.RELOCATION_SERVICES:
+        elif snap['service'] in p.CONTAINER_SERVICES:
             from tools.shopfloor_relocation import receipt as relocation_receipt
-            details = await relocation_receipt(snap,cid)
+            details = await relocation_receipt(snap,cid,h)
         else:
             details = await receipt(snap,h)
         return {'verified': True, 'source': 'MES committed native history', 'header': h,

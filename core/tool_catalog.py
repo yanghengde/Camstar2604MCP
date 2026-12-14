@@ -19,6 +19,8 @@ DISABLED_MODELING_PATCH_TOOLS = {
 }
 
 TOOL_POLICIES = {
+    'prepare_container_start_extension': ToolPolicy('container'),
+    'prepare_container_slitting': ToolPolicy('container'),
     'prepare_container_batch': ToolPolicy('container'),
     'prepare_container_relocation': ToolPolicy('container'),
     'prepare_container_serialization': ToolPolicy('container'),

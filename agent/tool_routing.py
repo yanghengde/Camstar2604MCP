@@ -89,7 +89,7 @@ GROUP_TERMS = {
 }
 GROUP_TERMS['quality'] += r'|' + QUALITY_MODELING_TERMS
 GROUP_TERMS['quality'] += r'|自动冻结|containerautoholdreqs?|损失原因|lossreasons?'
-GROUP_TERMS['container'] += r'|批量(?:冻结|解冻|关闭|非标准移站)|movenonstds|holds|releases|closes|库存转移|转移返工|返工转移|生产批次|批量开工|batchstart|serialize|inventorytransfer|transferrework|容器重开|重开容器|容器改名|容器重命名|容器属性|containerattrmaint|containerrename|容器任务|生产任务|execute_?task|execute_container_task'
+GROUP_TERMS['container'] += r'|主数量序列化|次数量序列化|单元开工|组开工|物料容器开工|分切|groupstart|unitstart|materialcontainerstart|slitting|批量(?:冻结|解冻|关闭|非标准移站)|movenonstds|holds|releases|closes|库存转移|转移返工|返工转移|生产批次|批量开工|batchstart|serialize|inventorytransfer|transferrework|容器重开|重开容器|容器改名|容器重命名|容器属性|containerattrmaint|containerrename|容器任务|生产任务|execute_?task|execute_container_task'
 GROUP_TERMS['quality'] += r'|检查表|checklist'
 GROUP_TERMS['reference'] += r'|' + PRODUCTION_REASON_TERMS
 for domain in ('quality', 'material', 'reference'):
@@ -104,6 +104,7 @@ WRITE_TERMS = re.compile(r"保存草稿|补齐|补充资料|正式提交|提交�
 # Empty domains are global discovery/safety rules. Keep the full constant for
 # diagnostics and compatibility; runtime requests use routing_instructions().
 ROUTING_SECTIONS = [
+    (('container',), '单元、组、物料容器开工用 prepare_container_start_extension，物料仅指定计划量。主次数量序列化用 prepare_container_serialization 指定 variant，分切用 prepare_container_slitting。展示全部名称、层级、工单、产品及数量，经确认 execute_production_station_transition，verify_production_transaction 逐项核实，禁止重发。'),
     (('container',), '批量冻结、解冻、关闭、非标准移站用 prepare_container_batch，展示完整成员名称、ID及原因或目的步骤。确认后 execute_production_station_transition 单次提交，verify_production_transaction 逐项核实，部分未知禁止重发。'),
     (('container',), '跨工厂或位置转移用 prepare_container_relocation，返工和库存转移明确独立动作。已有容器序列化用 prepare_container_serialization。单个带主配方的生产批次用 prepare_batch_start，多个普通容器仍走原 Start 流程。展示完整名称、数量、目标和计划，确认后 execute_production_station_transition，按原计划 verify_production_transaction，未知禁止重放。'),
     (('container',), '容器重开、改名、已有字符串属性修改用 prepare_container_auxiliary_action 的 reopen、rename、update_attribute。原名和真实ID必填，修改属性前按 attribute_name 用 get_container_auxiliary_history(kind=current_attribute) 核对旧值。核对计划后确认 execute_production_station_transition，再 verify_production_transaction。未知结果勿重发。'),

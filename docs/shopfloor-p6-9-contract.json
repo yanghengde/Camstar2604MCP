@@ -1,0 +1,1347 @@
+{
+ "GroupStart": {
+  "GroupStart": {
+   "type": "object",
+   "required": [
+    "details"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "details": {
+     "$ref": "#/components/schemas/GroupStartDetails"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "GroupStartDetails": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "autoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childAutoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childContainers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/UnitStartDetails"
+     },
+     "nullable": true
+    },
+    "childCount": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    },
+    "containerName": {
+     "type": "string",
+     "nullable": true
+    },
+    "defaultChildLevel": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "defaultChildQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "defaultChildUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "owner": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "plannedProduct": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "plannedQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "plannedQtyUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "qty2": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "startReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "uom": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    }
+   }
+  },
+  "UnitStartDetails": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "autoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childAutoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childContainers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/StartDetails"
+     },
+     "nullable": true
+    },
+    "containerName": {
+     "type": "string",
+     "nullable": true
+    },
+    "defaultChildLevel": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "defaultChildQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "defaultChildUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "plannedProduct": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "plannedQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "plannedQtyUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "qty2": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "childCount": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "owner": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "startReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "uom": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "StartDetails": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "autoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childAutoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childContainers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/StartDetails"
+     },
+     "nullable": true
+    },
+    "childCount": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "containerName": {
+     "type": "string",
+     "nullable": true
+    },
+    "defaultChildLevel": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "defaultChildQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "defaultChildUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "owner": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "plannedProduct": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "plannedQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "plannedQtyUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "qty2": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "startReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "uom": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "UnitStart": {
+  "UnitStart": {
+   "type": "object",
+   "required": [
+    "details"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "details": {
+     "$ref": "#/components/schemas/UnitStartDetails"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "UnitStartDetails": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "autoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childAutoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childContainers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/StartDetails"
+     },
+     "nullable": true
+    },
+    "containerName": {
+     "type": "string",
+     "nullable": true
+    },
+    "defaultChildLevel": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "defaultChildQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "defaultChildUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "plannedProduct": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "plannedQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "plannedQtyUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "qty2": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "childCount": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "owner": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "startReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "uom": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "StartDetails": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "autoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childAutoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childContainers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/StartDetails"
+     },
+     "nullable": true
+    },
+    "childCount": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "containerName": {
+     "type": "string",
+     "nullable": true
+    },
+    "defaultChildLevel": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "defaultChildQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "defaultChildUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "owner": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "plannedProduct": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "plannedQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "plannedQtyUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "qty2": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "startReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "uom": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "MaterialContainerStart": {
+  "MaterialContainerStart": {
+   "type": "object",
+   "required": [
+    "details"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "details": {
+     "$ref": "#/components/schemas/MaterialContainerStartDetails"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    }
+   }
+  },
+  "MaterialContainerStartDetails": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "autoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childAutoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childContainers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/StartDetails"
+     },
+     "nullable": true
+    },
+    "childCount": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    },
+    "defaultChildLevel": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "defaultChildQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "defaultChildUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "containerName": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "owner": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "plannedProduct": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "plannedQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "plannedQtyUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true,
+     "readOnly": true
+    },
+    "qty2": {
+     "type": "number",
+     "format": "double",
+     "nullable": true,
+     "readOnly": true
+    },
+    "startReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "uom": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "StartDetails": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "autoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childAutoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childContainers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/StartDetails"
+     },
+     "nullable": true
+    },
+    "childCount": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "containerName": {
+     "type": "string",
+     "nullable": true
+    },
+    "defaultChildLevel": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "defaultChildQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "defaultChildUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "owner": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "plannedProduct": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "plannedQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "plannedQtyUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "qty2": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "startReason": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "uom": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "SerializePrimaryQty": {
+  "SerializePrimaryQty": {
+   "type": "object",
+   "required": [
+    "container"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "childQty2": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "childUOM2": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "serviceDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/SerializeDetails"
+     },
+     "nullable": true
+    },
+    "validateContainerNames": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true,
+     "readOnly": true
+    },
+    "childUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "SerializeDetails": {
+   "type": "object",
+   "required": [
+    "childContainerLevel"
+   ],
+   "properties": {
+    "childContainerLevel": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "containerNames": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "SerializeSecondaryQty": {
+  "SerializeSecondaryQty": {
+   "type": "object",
+   "required": [
+    "container"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "childQty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "childUOM": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "serviceDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/SerializeDetails"
+     },
+     "nullable": true
+    },
+    "validateContainerNames": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childQty2": {
+     "type": "number",
+     "format": "double",
+     "nullable": true,
+     "readOnly": true
+    },
+    "childUOM2": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "SerializeDetails": {
+   "type": "object",
+   "required": [
+    "childContainerLevel"
+   ],
+   "properties": {
+    "childContainerLevel": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "containerNames": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true
+    },
+    "product": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "Slitting": {
+  "Slitting": {
+   "type": "object",
+   "required": [
+    "container"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "mfgOrder": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "autoNumber": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "childContainers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/ContainerRef"
+     },
+     "nullable": true
+    },
+    "closeWhenEmpty": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "toContainerDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/SplitDetails"
+     },
+     "nullable": true
+    },
+    "toContainerName": {
+     "type": "string",
+     "nullable": true
+    },
+    "reduceQty": {
+     "type": "boolean",
+     "nullable": true
+    },
+    "slitCount": {
+     "type": "integer",
+     "format": "int32",
+     "nullable": true
+    },
+    "slitProduct": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "level": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "SplitDetails": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "parent": {
+     "$ref": "#/components/schemas/BaseObjectRef"
+    },
+    "childContainers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/ContainerRef"
+     },
+     "nullable": true
+    },
+    "qty": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "qty2": {
+     "type": "number",
+     "format": "double",
+     "nullable": true
+    },
+    "toContainerName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "BaseObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "cdoTypeName": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ }
+}
