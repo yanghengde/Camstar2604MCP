@@ -106,7 +106,8 @@ def test_repair_plan_lifecycle_binds_each_action_to_the_same_job_and_technician(
         return SimpleNamespace(status_code=200, text='{}', json=lambda: {})
 
     monkeypatch.setattr(plans, 'get_client', lambda: SimpleNamespace(request=submit))
-    for action in jobs.SERVICES:
+    lifecycle = ('create', 'assign', 'acknowledge', 'clock_on', 'clock_off', 'complete')
+    for action in lifecycle:
         if action == 'create':
             options = {'job_model_name': 'Basic repair', 'numbering_rule_name': 'Repair IDs'}
         else:
@@ -126,7 +127,7 @@ def test_repair_plan_lifecycle_binds_each_action_to_the_same_job_and_technician(
         verified = run(plans.reconcile_resource_change(*ids))
         assert verified['verified_success'], verified
         assert verified['job_order']['instance_id'] == ORDER
-    assert writes == list(jobs.SERVICES.values())
+    assert writes == [jobs.SERVICES[action] for action in lifecycle]
 
 
 def test_maintenance_completion_requires_single_assignment_and_native_history(monkeypatch, tmp_path):

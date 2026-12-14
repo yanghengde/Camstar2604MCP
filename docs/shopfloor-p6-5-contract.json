@@ -1,0 +1,241 @@
+{
+  "JobProgress": {
+    "sha256": "9b8fd53b9e71540768cd2899a54317572a508cd1cba7ad8a60eef3d7f725c62f",
+    "schemas": {
+      "JobProgress": {
+        "type": "object",
+        "required": [
+          "jobOrder",
+          "resource"
+        ],
+        "properties": {
+          "comments": {
+            "type": "string",
+            "nullable": true
+          },
+          "autoClockOff": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "autoClockOn": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "autoCompleteMaintenance": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "job": {
+            "$ref": "#/components/schemas/SubentityRef"
+          },
+          "jobOrder": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "resource": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "stageSequence": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "toStage": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "toStageSequence": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "causeCode": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "checklistOnly": {
+            "type": "boolean",
+            "nullable": true,
+            "readOnly": true
+          },
+          "jobStatusExpected": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "repairCode": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "symptomCode": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          }
+        }
+      },
+      "NamedObjectRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "SubentityRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "JobCancel": {
+    "sha256": "040eee7a76db07f3e514c8336a3b7edf7253ff34f678bbca5f62d6699b52b696",
+    "schemas": {
+      "JobCancel": {
+        "type": "object",
+        "required": [
+          "jobOrder",
+          "resource"
+        ],
+        "properties": {
+          "comments": {
+            "type": "string",
+            "nullable": true
+          },
+          "autoClockOff": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "autoClockOn": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "autoCompleteMaintenance": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "causeCode": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "job": {
+            "$ref": "#/components/schemas/SubentityRef"
+          },
+          "jobOrder": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "repairCode": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "resource": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "stageSequence": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "symptomCode": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "toStage": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "toStageSequence": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "jobStatusExpected": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          }
+        }
+      },
+      "NamedObjectRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "SubentityRef": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "JobModels": {
+    "sha256": "a1a725dcf6538d041d3d1fffdce34be37a8e21923249dfe3af489ef54367f2aa",
+    "schemas": {
+      "JobModelDetailChanges": {
+        "type": "object",
+        "required": [
+          "stage"
+        ],
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "stageSequence": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "toStages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobModelDetailToStageChanges"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "JobModelDetailToStageChanges": {
+        "type": "object",
+        "required": [
+          "toStage"
+        ],
+        "properties": {
+          "toStage": {
+            "$ref": "#/components/schemas/NamedObjectRef"
+          },
+          "toStageSelector": {
+            "type": "string",
+            "nullable": true
+          },
+          "toStageSequence": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        }
+      }
+    }
+  }
+}

@@ -49,7 +49,8 @@
 
 - 已完成的简单保养使用 `prepare_resource_maintenance_completion`。须指定设备、已激活的保养要求及固定版本。限空检查表、无采集、签名、文档及关联维修任务。原生预检确认只完成指定要求，核实检查原生历史及该维护状态的事务号和完成时间。
 - 现场维修使用 `prepare_resource_repair`，按实际动作分别选择 `create`、`assign`、`acknowledge`、`clock_on`、`clock_off` 或 `complete`。开单指定维修模型和编号规则，后续按明确的维修单操作。派工、接单及计时指定技术员。完工须结束计时并提供阶段要求的代码。
-- 所有动作共用 `execute_resource_change` 和 `reconcile_resource_change`。以同一计划提交一次，核对原生主历史、任务状态及适用的技术员明细。维修限单一独立设备、单阶段和单技术员。维修完工和设备复机需要分别确认。
+- [阶段推进与取消](shopfloor-p6-5.md)使用同一个 prepare_resource_repair。progress 指定模型允许的 to_stage_name 和 to_stage_sequence，cancel 在 comments 中写明取消原因。两项支持已有多阶段工单，须先停止计时，限单台独立设备和至多一名技术员。
+- 所有动作共用 `execute_resource_change` 和 `reconcile_resource_change`。以同一计划提交一次，核对原生主历史、任务状态及适用的技术员明细。原六项动作限单一独立设备、单阶段和单技术员。维修完工和设备复机需要分别确认。
 
 请求体已按现场 Swagger 校验。当前环境未找到维修任务或已激活保养要求样本，现场写入仍待验收。JobControls 列表及计数仍返回 MES 错误 2424886，按 ID 查询的权限错误 13369354 见既有探测记录。
 

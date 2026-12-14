@@ -1,12 +1,14 @@
 # Shopfloor Swagger 与 MCP 封装评审
 
-2026-12-14，P6-4 后共注册 402 个 MCP 工具。249 个 Shopfloor 主事务中，80 个找到调用链，169 个未发现封装，接入率 32.13%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
+2026-12-14，P6-5 后共注册 402 个 MCP 工具。249 个 Shopfloor 主事务中，82 个找到调用链，167 个未发现封装，接入率 32.93%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
 
-[169 个主事务缺口](shopfloor-primary-gaps.csv) · [全部路径与代表工具](shopfloor-operations-review.csv) · [P6-2 组件缺陷与返工](shopfloor-p6-2.md)
+[167 个主事务缺口](shopfloor-primary-gaps.csv) · [全部路径与代表工具](shopfloor-operations-review.csv) · [P6-2 组件缺陷与返工](shopfloor-p6-2.md)
 
 [P6-3 生产任务与检查表](shopfloor-p6-3.md)
 
 [P6-4 容器重开、改名与属性维护](shopfloor-p6-4.md)
+
+[P6-5 维修阶段推进与取消](shopfloor-p6-5.md)
 
 ## 建议的 P6 开发顺序
 
@@ -14,23 +16,22 @@
 | --- | --- | --- |
 | 2 | UpdateEventChecklist | 已接入固定 Load，根模型缺少 executeChecklist，事件保存仍待接入。 |
 | 3 | ChgContainerAttribute | 根模型没有公开属性修改明细，用户属性维护使用 ContainerAttrMaint。 |
-| 4 | JobProgress、JobCancel | 复用设备维修计划和执行入口评估。JobCreate、JobAssign、JobAcknowledge、JobClockOn、JobClockOff、JobComplete 已通过 action 分派。 |
 | 5 | Transfer、TransferRework、InventoryTransfer、Serialize、BatchStart | 前四项要求 container，TransferRework 还要求 reworkReason，BatchStart 要求 details。先核实转移对象、单位和序列号关系，分别检查源、目标和谱系。 |
 
-剩余 9 条主事务候选。排序按现有能力可复用程度与业务闭环判断。另核对了 JobClockOn、JobClockOff 的 jobOrder、resource 必填项。未发现封装的分组也包含基类、批量变体和可能等效的服务，需逐项判断业务效果，不能据此直接安排 169 个新工具。
+剩余 7 条主事务候选。排序按现有能力可复用程度与业务闭环判断。另核对了 JobClockOn、JobClockOff 的 jobOrder、resource 必填项。未发现封装的分组也包含基类、批量变体和可能等效的服务，需逐项判断业务效果，不能据此直接安排 167 个新工具。
 
 ## 操作口径
 
 | 归一化操作 | 总数 | 已有入口或限定调用 | 未发现封装 |
 | --- | ---: | ---: | ---: |
-| POST 主事务 | 249 | 80 | 169 |
+| POST 主事务 | 249 | 82 | 167 |
 | RequestSelectionValues | 249 | 3 | 246 |
 | PerformEvent | 249 | 9 | 240 |
 | AdvancedPerformEvent 无键 | 249 | 0 | 249 |
 | AdvancedPerformEvent 带键 | 249 | 0 | 249 |
 | PUT 带键 | 249 | 0 | 249 |
 | DocAttachmentsTxn/Download | 1 | 0 | 1 |
-| 合计 | 1,495 | 92 | 1,403 |
+| 合计 | 1,495 | 94 | 1,401 |
 
 原始操作 1,993 条。按方法及路径合并 249 对 PUT 和 249 对带键高级事件的括号键与斜杠键，检查请求模型一致性。无键和带键操作分别统计。候选值仅 Start、ComponentIssue、CloseQualityObject 有入口。普通事件仅计实际调用的 Load、LoadESigDetails 或 GetAttributes，不能任意指定事件。Modeling 文档下载不计入 Shopfloor 附件下载。
 
@@ -42,7 +43,7 @@
 | --- | ---: | --- |
 | 容器与生产 | 38 | Transfer、Serialize、BatchStart |
 | 作业与流程 | 28 | ExecuteRecipeTask、ExecuteProductionProcess |
-| 设备与维修 | 20 | JobProgress、JobCancel、PartRequest、PartScrap |
+| 设备与维修 | 18 | PartRequest、PartScrap |
 | 变更管理 | 19 | StartChangePkg、DeployChangePkg |
 | 质量与事件 | 17 | UpdateEventFailures、UpdateEventLots、ResolveCAR |
 | 打印与文档 | 11 | PrintNCRLabel、ReprintQualityObjectLabel |

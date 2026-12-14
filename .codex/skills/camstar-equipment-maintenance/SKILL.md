@@ -23,6 +23,8 @@ description: 在 Camstar / Opcenter 中查询设备维护状态，启停预防�
 ## 故障停机与维修交接
 
 - **开单、派工、接单、计时及完工**：使用 `prepare_resource_repair` 准备明确的单步骤原生事务。开单须指定维修模型与编号规则。后续提供已核实的维修单，派工、接单和计时须指定技术员。限单设备、单阶段及单技术员，完工前须停止计时。现场写入待验收。
+- **推进维修阶段**：用 `prepare_resource_repair(action="progress")`，对明确的维修单核对 JobModels 当前阶段的 ToStages，传 `to_stage_name` 和 `to_stage_sequence`。百分比不能推断目标阶段。限无条件转换，当前和目标阶段不能有检查表、采集或文档要求。
+- **取消维修单**：仅在明确要求取消维修工单时用 `prepare_resource_repair(action="cancel")`，在 comments 写明实际原因。取消准备中的计划不能据此取消现场工单。推进和取消均须先停止计时，不自动完工、完成保养或复机。两项支持已有多阶段工单，限单一独立设备和至多一名技术员。
 - **登记停机**：用户明确要求将设备登记为不可用时，用 `prepare_resource_setup(availability=2, …)`。按设备状态模型转换时，提供 `transition=true` 及模型允许的目标 `status_code`，有明确原因码时传 `status_reason`。状态码的可用性必须与目标一致，保留无关的 Setup、产品及 Run。
 - **登记复机**：用户明确要求恢复可用时，先重读维修后的实际状态，再按当前模型准备 `availability=1` 的新计划。回复中分别说明设备可用性、复测证据和工单状态。仅收到“已修好”或查询请求时，按提供的事实回答，勿自行提交复机。
 

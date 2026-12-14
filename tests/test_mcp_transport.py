@@ -84,6 +84,9 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         assert listed.status_code == 200
         listed_tools = {tool["name"]: tool["inputSchema"] for tool in listed.json()["result"]["tools"]}
         assert 'rework' in listed_tools
+        repair = listed_tools['prepare_resource_repair']['properties']
+        assert {'progress', 'cancel'} <= set(repair['action']['enum'])
+        assert {'to_stage_name', 'to_stage_sequence'} <= repair.keys()
         assert set(listed_tools['component_defect']['required']) == {
             'container_name', 'container_instance_id', 'issue_actual_history_id', 'product_name',
             'product_revision', 'reason_code_name', 'defect_count'}

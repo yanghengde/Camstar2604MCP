@@ -9,7 +9,8 @@ from tools.process_context import ReadContext
 
 
 SERVICES = {'create': 'JobCreate', 'assign': 'JobAssign', 'acknowledge': 'JobAcknowledge',
-            'clock_on': 'JobClockOn', 'clock_off': 'JobClockOff', 'complete': 'JobComplete'}
+            'clock_on': 'JobClockOn', 'clock_off': 'JobClockOff', 'complete': 'JobComplete',
+            'progress': 'JobProgress', 'cancel': 'JobCancel'}
 CODE_ENTITIES = {'symptom_code': ('JobSymptomCodes', 'symptomCode'),
                  'cause_code': ('JobCauseCodes', 'causeCode'),
                  'repair_code': ('JobRepairCodes', 'repairCode')}
@@ -52,23 +53,63 @@ async def technicians(job_id):
         + resource.identifier(job_id) + "' ORDER BY JobTechnicianId")
 
 
-async def job_model(ref, deps):
+async def job_model(ref, deps, current=None):
     model = await ReadContext(3).resolve('JobModels', ref, revisioned=False)
     if model.get('IsFrozen') is not False or model.get('InstanceLocked') is True or model.get('DocumentSet'):
         raise ValueError('维修模型须明确未冻结、未锁定及无文档要求。')
     model_id = resource.identifier(model['InstanceID'])
+    where = f"d.JobModelId='{model_id}'"
+    if current is not None:
+        where += (f" AND d.StageId='{resource.identifier(current['StageId'])}'"
+                  f" AND d.StageSequence={count(current, 'StageSequence')}")
     stages = await resource.query_rows(
         'SELECT TOP 2 d.JobModelDetailId,d.StageId,d.StageSequence,d.AllowComplete,d.RequireCauseCode,'
         'd.RequireRepairCode,d.RequireSymptomCode,d.IsFrozen,d.DataCollectionDefId,d.DataCollectionDefBaseId,d.DocumentSetId,'
         '(SELECT COUNT(*) FROM A_JobModelDetailChecklist c WHERE c.JobModelDetailId=d.JobModelDetailId) AS ChecklistCount '
-        f"FROM A_JobModelDetail d WHERE d.JobModelId='{model_id}' ORDER BY d.StageSequence")
+        f"FROM A_JobModelDetail d WHERE {where} ORDER BY d.StageSequence")
     if (len(stages) != 1 or count(stages[0], 'ChecklistCount') != 0
             or resource.sql_boolean(stages[0].get('IsFrozen'), '维修阶段冻结')
             or any(stages[0].get(k) for k in ('DataCollectionDefId', 'DataCollectionDefBaseId', 'DocumentSetId'))):
-        raise ValueError('当前限单阶段且无检查表、采集或文档的维修模型。')
+        raise ValueError('须唯一定位未冻结、无检查表、采集或文档的维修阶段。')
     resource.identifier(stages[0].get('StageId'))
     deps.append({'entity': 'JobModels', 'id': model_id, 'configuration': resource.stable(model)})
     return {'name': model['Name'], 'instanceId': model_id}, stages[0]
+
+
+async def transition(args, before, model_id, deps):
+    """Bind both ends of an explicit, unconditional JobModel transition."""
+    target, config = await resource.resolve_ref('JobStages', args['to_stage_name'], deps)
+    if config.get('IsFrozen') is not False or config.get('InstanceLocked') is True:
+        raise ValueError('目标阶段冻结、锁定或状态未知。')
+    sequence = args['to_stage_sequence']
+    model = await ReadContext(1).get('JobModels', model_id, {'$expand':'Details($expand=Checklist,ToStages)'})
+    if (model.get('InstanceID') != model_id or resource._has_next_link(model)
+            or not isinstance(model.get('Details'), list)):
+        raise ValueError('维修模型转换明细未完整读取。')
+    rows = model['Details']
+
+    def stage(stage_id, number):
+        matches = [r for r in rows if count(r, 'StageSequence') == number]
+        if len(matches) != 1 or resource.ref_id(matches[0]['Stage']) != stage_id:
+            raise ValueError('维修阶段与序号未唯一匹配。')
+        row = matches[0]
+        if (resource.sql_boolean(row['IsFrozen'], '阶段冻结') or row['Checklist'] not in (None, [])
+                or row['DataCollectionDef'] or row['DocumentSet']):
+            raise ValueError('阶段冻结或存在检查表、采集或文档要求。')
+        return row
+
+    origin = stage(before['StageId'], count(before, 'StageSequence'))
+    destination = stage(target['instanceId'], sequence)
+    links = origin['ToStages']
+    if destination is origin or not isinstance(links, list):
+        raise ValueError('须明确不同且已配置的目标阶段。')
+    allowed = [r for r in links if count(r, 'ToStageSequence') == sequence
+               and resource.ref_id(r['ToStage']) == target['instanceId']]
+    if (len(allowed) != 1 or allowed[0]['ToStageSelector'] not in (None, '')
+            or resource.sql_boolean(allowed[0]['IsFrozen'], '转换冻结')):
+        raise ValueError('仅支持模型中明确、唯一、未冻结且无条件的阶段转换。')
+    deps.append({'entity':'JobModels', 'id':model_id, 'configuration':resource.stable(model)})
+    return target
 
 
 async def native_job_preview(service, body, before, technician):
@@ -78,6 +119,10 @@ async def native_job_preview(service, body, before, technician):
                  'AutoClockOn', 'AutoClockOff', 'AutoCompleteMaintenance', 'SymptomCode', 'CauseCode', 'RepairCode')
     if 'jobOrderNumberingRule' in body:
         selection += ('JobOrderNumberingRule',)
+    if service in ('JobProgress', 'JobCancel'):
+        selection += ('Stage', 'StageSequence', 'ToStage', 'ToStageSequence', 'RequestOrders', 'DataCollectionDef')
+    if service == 'JobProgress':
+        selection += ('ChecklistOnly',)
     detail_key = 'Technicians' if 'technicians' in body else 'ServiceDetails' if 'serviceDetails' in body else None
     echo = await resource.guarded_preview(service, body, selection, expand=detail_key)
     for key in ('resource', 'jobModel', 'jobOrder', 'jobOrderNumberingRule', 'job', 'symptomCode', 'causeCode', 'repairCode'):
@@ -99,7 +144,21 @@ async def native_job_preview(service, body, before, technician):
         if (not isinstance(rows, list) or len(rows) != 1
                 or resource.ref_id(rows[0].get('Technician')) != technician['instanceId']):
             raise ValueError('原生维修预检未完整确认唯一技术员。')
-    if service == 'JobComplete':
+    if service in ('JobProgress', 'JobCancel'):
+        # Swagger permits an explicit null when the service has no status filter.
+        if ('JobStatusExpected' not in echo or expected is not None and not expected
+                or echo.get('RequestOrders') or echo.get('DataCollectionDef')
+                or resource.ref_id(echo['Stage']) != before['StageId']
+                or count(echo, 'StageSequence') != count(before, 'StageSequence')):
+            raise ValueError('原生状态许可、当前阶段或关联要求未确认。')
+        if service == 'JobProgress' and (
+                resource.ref_id(echo['ToStage']) != body['toStage']['instanceId']
+                or count(echo, 'ToStageSequence') != body['toStageSequence']
+                or resource.sql_boolean(echo['ChecklistOnly'], '仅检查表')):
+            raise ValueError('预检目标阶段、序号或检查表模式不符。')
+        if service == 'JobCancel' and (echo.get('ToStage') or echo.get('ToStageSequence') not in (None, 0, '0')):
+            raise ValueError('取消预检不应包含目标阶段。')
+    if service in ('JobComplete', 'JobProgress', 'JobCancel'):
         for key in ('symptomCode', 'causeCode', 'repairCode'):
             required = echo.get('Require' + key[0].upper() + key[1:])
             if required is not None and resource.sql_boolean(required, key) and key not in body:
@@ -112,6 +171,13 @@ async def native_job_preview(service, body, before, technician):
 async def snapshot(args):
     action = args['action']
     service = SERVICES[action]
+    sequence = args.get('to_stage_sequence')
+    if action == 'progress':
+        if (not isinstance(args.get('to_stage_name'), str) or not args['to_stage_name'].strip()
+                or type(sequence) is not int or not 0 <= sequence <= 2147483647):
+            raise ValueError('阶段推进须明确目标阶段名称和整数序号。')
+    elif sequence is not None or args.get('to_stage_name') is not None:
+        raise ValueError('只有阶段推进可指定目标阶段。')
     device = await resource.read_resource(args['resource_name'], args.get('resource_instance_id'))
     state = await resource.operational(device)
     resource.runtime_allowed(device, state)
@@ -120,6 +186,8 @@ async def snapshot(args):
     if not re.fullmatch(r'MCP-RES:[0-9a-f]{32}', marker):
         raise ValueError('维修事务标记无效。')
     comments = resource.text(args.get('comments', ''), '维修备注', 180)
+    if action == 'cancel' and not comments.strip():
+        raise ValueError('请在 comments 中明确取消原因。')
     body = {'resource': {'name': device['Name'], 'instanceId': rid},
             'comments': marker + (' ' + comments if comments else '')}
     before = None
@@ -161,9 +229,23 @@ async def snapshot(args):
         mid = resource.identifier(before.get('JobModelId'))
         if resource.ref_id(order.get('JobModel')) != mid:
             raise ValueError('持久维修任务与工单模型不一致。')
-        model, stage = await job_model({'InstanceID': mid}, deps)
+        stage_action = action in ('progress', 'cancel')
+        model, stage = await job_model({'InstanceID': mid}, deps, before if stage_action else None)
         if before.get('StageId') != stage['StageId'] or count(before, 'StageSequence') != count(stage, 'StageSequence'):
-            raise ValueError('当前任务阶段与单阶段维修模型不一致。')
+            raise ValueError('当前任务阶段与维修模型不一致。')
+        if stage_action:
+            if ('CancelDate' not in before or 'CompleteDate' not in before
+                    or before['JobOrderName'] != order['Name'] or model['instanceId'] != mid
+                    or count(before, 'ActiveClockOnCount') != 0):
+                raise ValueError('维修单或模型不符，或仍有运行中的维修计时。')
+            workers = await technicians(jid)
+            if len(workers) > 1 or any(w['JobId'] != jid or 'ClockOnDate' not in w
+                                       or 'LastClockOffDate' not in w or active_timer(w) for w in workers):
+                raise ValueError('须先核对唯一技术员并结束维修计时。')
+            tech_before = workers[0] if workers else None
+            body.update(autoClockOn=False, autoClockOff=False, autoCompleteMaintenance=False)
+            if action == 'progress':
+                body.update(toStage=await transition(args, before, mid, deps), toStageSequence=sequence)
         deps.append({'entity': 'JobOrders', 'id': oid, 'configuration': resource.stable(order)})
         body.update(jobOrder={'name': order['Name'], 'instanceId': oid}, job={'instanceId': jid})
 
@@ -195,7 +277,7 @@ async def snapshot(args):
             if action == 'acknowledge':
                 body['autoClockOn'] = False
     elif args.get('technician_name'):
-        raise ValueError('开单与完工不在同一步操作技术员。')
+        raise ValueError('当前动作不能同时操作技术员。')
     if action == 'complete':
         if count(before, 'ActiveClockOnCount') != 0 or not resource.sql_boolean(stage.get('AllowComplete'), '阶段允许完工'):
             raise ValueError('完工须结束运行中的维修计时，且当前阶段明确允许完工。')
@@ -203,14 +285,14 @@ async def snapshot(args):
     for key, (entity, wire) in CODE_ENTITIES.items():
         value = args.get(key)
         if value:
-            if action not in ('create', 'complete') or action == 'create' and key != 'symptom_code':
-                raise ValueError('开单可登记现象码，完工可登记现象、原因及维修码。')
+            if action not in ('create', 'complete', 'progress') or action == 'create' and key != 'symptom_code':
+                raise ValueError('开单可登记现象码，推进及完工可登记现象、原因及维修码。')
             body[wire], code = await resource.resolve_ref(entity, value, deps)
             if code.get('IsFrozen') is not False:
                 raise ValueError('维修代码须未冻结。')
-        if (action == 'complete' and resource.sql_boolean(stage.get('Require' + wire[0].upper() + wire[1:]), wire)
+        if (action in ('complete', 'progress') and resource.sql_boolean(stage.get('Require' + wire[0].upper() + wire[1:]), wire)
                 and wire not in body):
-            raise ValueError('完工缺少阶段配置要求的代码：' + key)
+            raise ValueError('缺少阶段配置要求的代码：' + key)
     schema, schemas = await native_contract(service)
     body = normalize_modeling_payload(service, body, schema, schemas, strict=True)
     if set(schema.get('required', ())) - body.keys():
@@ -221,7 +303,8 @@ async def snapshot(args):
             'service': service, 'method': 'POST', 'path': '/api/' + service,
             'execute_params': {'execute': 'true'}, 'body': body, 'before': before, 'state_before': state,
             'technician_before': tech_before, 'dependencies': deps, 'native_preview': preview,
-            'expected': {'job_model_id': model['instanceId'], 'stage_id': stage['StageId'],
+            'expected': {'job_model_id': model['instanceId'], 'stage_id': body.get('toStage', {}).get('instanceId', stage['StageId']),
+                         **({'stage_sequence':sequence} if action == 'progress' else {}),
                          'technician_id': technician['instanceId'] if technician else None}}
 
 
@@ -266,6 +349,17 @@ async def receipt(snap):
             raise ValueError('维修原因代码未同时匹配事务及当前任务。')
     evidence = {'header': header, 'history': history, 'current_job': after}
     action = snap['action']
+    if action in ('progress', 'cancel'):
+        if (history['JobOrderName'] != before['JobOrderName'] or after['CompleteDate']
+                or count(after, 'ActiveClockOnCount') != 0
+                or history['StageId'] not in (before['StageId'], after['StageId'])):
+            raise ValueError('维修单、阶段历史或计时回读与计划不符。')
+        if action == 'progress':
+            if after['CancelDate'] or count(after, 'StageSequence') != snap['expected']['stage_sequence']:
+                raise ValueError('未核实目标阶段序号或任务已取消。')
+        elif (not after['CancelDate'] or after['JobStatus'] == before['JobStatus']
+              or count(after,'StageSequence') != count(before,'StageSequence')):
+            raise ValueError('未确认原任务的取消时间、状态变化和原阶段。')
     worker_id = snap['expected']['technician_id']
     if worker_id:
         workers = await technicians(job_id)
@@ -293,6 +387,8 @@ async def receipt(snap):
         evidence.update(technician=worker, technician_history=proof)
     if action == 'complete' and (not after.get('CompleteDate') or after.get('CancelDate') or count(after, 'ActiveClockOnCount') != 0):
         raise ValueError('原任务尚未确认完工。')
-    return {'verified_success': True, 'verification_basis': 'native_job_history_and_persisted_state',
+    return {'verified_success': True, 'action': action, 'stage_id': after['StageId'],
+            'stage_sequence': after.get('StageSequence'), 'cancel_date': after.get('CancelDate'),
+            'verification_basis': 'native_job_history_and_persisted_state',
             'transaction_id': txn, 'job_id': job_id, 'job_order': {'name': history['JobOrderName'], 'instance_id': order_id},
             'job_status': after['JobStatus'], 'evidence': evidence}

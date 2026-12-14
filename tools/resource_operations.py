@@ -424,13 +424,15 @@ async def prepare_resource_maintenance_completion(
 
 @mcp.tool
 async def prepare_resource_repair(
-    action: Literal['create', 'assign', 'acknowledge', 'clock_on', 'clock_off', 'complete'],
+    action: Literal['create', 'assign', 'acknowledge', 'clock_on', 'clock_off', 'complete', 'progress', 'cancel'],
     resource_name: str, resource_instance_id: str | None = None,
     job_model_name: str | None = None, numbering_rule_name: str | None = None,
     job_order_name: str | None = None, job_order_instance_id: str | None = None, technician_name: str | None = None,
     symptom_code: str | None = None, cause_code: str | None = None, repair_code: str | None = None, comments: str = '',
+    to_stage_name: str | None = None,
+    to_stage_sequence: Annotated[int, Field(strict=True, ge=0, le=2147483647)] | None = None,
 ) -> str:
-    """准备独立设备的原生维修开单、派工、接单、开始计时、停止计时或完工。开单指定维修模型和编号规则，其他动作指定维修单，派工/接单/计时指定技术员。确认后共用 execute_resource_change。"""
+    """准备独立设备维修开单、派工、接单、计时、完工、阶段推进或取消。开单指定模型和编号规则，其他动作指定维修单。progress 按模型允许的 to_stage_name 和 to_stage_sequence 推进。cancel 在 comments 写明取消原因。两者须先停止计时，确认后用 execute_resource_change，再用 reconcile_resource_change 核实。"""
     return await prepare(dict(kind='repair_job', **locals()))
 
 async def prepare(args):

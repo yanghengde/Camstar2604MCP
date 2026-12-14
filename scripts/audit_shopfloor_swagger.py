@@ -95,7 +95,7 @@ QUALITY = {
 RESOURCE = {'ResourceSetup':'setup', 'ResourceSetupTransition':'setup', 'ResourceActivation':'activation',
             'CompleteMaintenance':'maintenance_completion', 'ResourceThruput':'throughput',
             'CollectResourceData':'collection'}
-JOBS = {'JobCreate':'create', 'JobAssign':'assign', 'JobAcknowledge':'acknowledge',
+JOBS = {'JobProgress':'progress', 'JobCancel':'cancel', 'JobCreate':'create', 'JobAssign':'assign', 'JobAcknowledge':'acknowledge',
         'JobClockOn':'clock_on', 'JobClockOff':'clock_off', 'JobComplete':'complete'}
 AUX = {'Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_attribute',
        'Ship':'ship', 'PrintContainerLabel':'print_label', 'ReprintContainerLabel':'reprint_label',

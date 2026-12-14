@@ -132,8 +132,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 物料与库存,HVComponentRemove,POST /api/HVComponentRemove,HVComponentRemove,/swagger/HVComponentRemove/swagger.json
 物料与库存,InventoryTransfer,POST /api/InventoryTransfer,InventoryTransfer,/swagger/InventoryTransfer/swagger.json
 设备与维修,HVResourceSetup,POST /api/HVResourceSetup,HVResourceSetup,/swagger/HVResourceSetup/swagger.json
-设备与维修,JobCancel,POST /api/JobCancel,JobCancel,/swagger/JobCancel/swagger.json
-设备与维修,JobProgress,POST /api/JobProgress,JobProgress,/swagger/JobProgress/swagger.json
 设备与维修,JobTxn,POST /api/JobTxn,JobTxn,/swagger/JobTxn/swagger.json
 设备与维修,MaintClassActivation,POST /api/MaintClassActivation,MaintClassActivation,/swagger/MaintClassActivation/swagger.json
 设备与维修,MaintenanceReqTxn,POST /api/MaintenanceReqTxn,MaintenanceReqTxn,/swagger/MaintenanceReqTxn/swagger.json

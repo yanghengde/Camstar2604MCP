@@ -738,7 +738,7 @@ JobAssign,普通事件,POST /api/JobAssign/PerformEvent,未发现封装,,,JobAss
 JobAssign,候选值,POST /api/JobAssign/RequestSelectionValues,未发现封装,,,JobAssign,/api/JobAssign/RequestSelectionValues,11cdd687730f62d81da122b29a9d4c674985d2ba5e4212ced48a0f706819799e
 JobAssign,带键高级事件,POST /api/JobAssign/{key}/AdvancedPerformEvent,未发现封装,,,JobAssignAdvancedPerformEventModel,/api/JobAssign({key})/AdvancedPerformEvent /api/JobAssign/{key}/AdvancedPerformEvent,11cdd687730f62d81da122b29a9d4c674985d2ba5e4212ced48a0f706819799e
 JobAssign,带键更新,PUT /api/JobAssign/{key},未发现封装,,,JobAssign,/api/JobAssign({key}) /api/JobAssign/{key},11cdd687730f62d81da122b29a9d4c674985d2ba5e4212ced48a0f706819799e
-JobCancel,主事务,POST /api/JobCancel,未发现封装,,,JobCancel,/api/JobCancel,040eee7a76db07f3e514c8336a3b7edf7253ff34f678bbca5f62d6699b52b696
+JobCancel,主事务,POST /api/JobCancel,主事务已接入,prepare_resource_repair execute_resource_change,action=cancel,JobCancel,/api/JobCancel,040eee7a76db07f3e514c8336a3b7edf7253ff34f678bbca5f62d6699b52b696
 JobCancel,高级事件,POST /api/JobCancel/AdvancedPerformEvent,未发现封装,,,JobCancelAdvancedPerformEventModel,/api/JobCancel/AdvancedPerformEvent,040eee7a76db07f3e514c8336a3b7edf7253ff34f678bbca5f62d6699b52b696
 JobCancel,普通事件,POST /api/JobCancel/PerformEvent,未发现封装,,,JobCancelShopfloorPerformEventModel,/api/JobCancel/PerformEvent,040eee7a76db07f3e514c8336a3b7edf7253ff34f678bbca5f62d6699b52b696
 JobCancel,候选值,POST /api/JobCancel/RequestSelectionValues,未发现封装,,,JobCancel,/api/JobCancel/RequestSelectionValues,040eee7a76db07f3e514c8336a3b7edf7253ff34f678bbca5f62d6699b52b696
@@ -768,7 +768,7 @@ JobCreate,普通事件,POST /api/JobCreate/PerformEvent,未发现封装,,,JobCre
 JobCreate,候选值,POST /api/JobCreate/RequestSelectionValues,未发现封装,,,JobCreate,/api/JobCreate/RequestSelectionValues,ba8f6c94c3379d5f7c49822287cd3cb27078f77c31e46973f21aa7d304d22d1d
 JobCreate,带键高级事件,POST /api/JobCreate/{key}/AdvancedPerformEvent,未发现封装,,,JobCreateAdvancedPerformEventModel,/api/JobCreate({key})/AdvancedPerformEvent /api/JobCreate/{key}/AdvancedPerformEvent,ba8f6c94c3379d5f7c49822287cd3cb27078f77c31e46973f21aa7d304d22d1d
 JobCreate,带键更新,PUT /api/JobCreate/{key},未发现封装,,,JobCreate,/api/JobCreate({key}) /api/JobCreate/{key},ba8f6c94c3379d5f7c49822287cd3cb27078f77c31e46973f21aa7d304d22d1d
-JobProgress,主事务,POST /api/JobProgress,未发现封装,,,JobProgress,/api/JobProgress,9b8fd53b9e71540768cd2899a54317572a508cd1cba7ad8a60eef3d7f725c62f
+JobProgress,主事务,POST /api/JobProgress,主事务已接入,prepare_resource_repair execute_resource_change,action=progress,JobProgress,/api/JobProgress,9b8fd53b9e71540768cd2899a54317572a508cd1cba7ad8a60eef3d7f725c62f
 JobProgress,高级事件,POST /api/JobProgress/AdvancedPerformEvent,未发现封装,,,JobProgressAdvancedPerformEventModel,/api/JobProgress/AdvancedPerformEvent,9b8fd53b9e71540768cd2899a54317572a508cd1cba7ad8a60eef3d7f725c62f
 JobProgress,普通事件,POST /api/JobProgress/PerformEvent,未发现封装,,,JobProgressShopfloorPerformEventModel,/api/JobProgress/PerformEvent,9b8fd53b9e71540768cd2899a54317572a508cd1cba7ad8a60eef3d7f725c62f
 JobProgress,候选值,POST /api/JobProgress/RequestSelectionValues,未发现封装,,,JobProgress,/api/JobProgress/RequestSelectionValues,9b8fd53b9e71540768cd2899a54317572a508cd1cba7ad8a60eef3d7f725c62f
