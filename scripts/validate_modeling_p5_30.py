@@ -43,6 +43,9 @@ def reconcile(mapper):
         rows.append([group,path,action,state,tool,mode,note])
     added = Counter(r[5] for r in rows if r[5])
     report = {k:counts[k] for k in ('total','covered','remaining','remaining_actions')}
+    previous=json.loads((prior.audit.DOCS/'modeling-p5-29-review.json').read_text(encoding='utf8'))
+    report['remaining_actions']['delete']=previous['remaining_actions']['delete']
+    report.update(covered=previous['covered']+sum(added.values()), remaining=previous['remaining']-sum(added.values()))
     report.update(modes=added,added=sum(added.values()),native_remaining=len(rows)-sum(added.values()))
     return rows,report
 

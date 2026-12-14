@@ -225,6 +225,11 @@ class Mapper:
                 if g in ('SubentityMaintenance','DataTransportMaint') and selected!='draft':
                     args += '，须 concrete_entity'
                 return '原生入口', tool, args
+        if a=='delete' and g in self.catalog.catalog_deletion.guarded.ENTITIES:
+            if (self.accepts('delete_catalog_item',g) and self.accepts('get_catalog_item',g)
+                    and op==f'DELETE /api/{g}/{{key}}'):
+                return '参数匹配','delete_catalog_item',f'entity={g}，须部署目标绑定及 deletion_impact'
+            return self.unresolved(g)
         reads = self.catalog.restricted_reads
         if a == 'selection_values' and g in reads.GROUPS:
             tool = 'request_catalog_selection_values'

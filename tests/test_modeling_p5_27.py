@@ -61,7 +61,7 @@ def test_impact_only_for_sampling_levels(io):
         mock.assert_not_awaited()
 
 
-@pytest.mark.parametrize('entity', sorted(d.OTHER_LIMITS))
+@pytest.mark.parametrize('entity', sorted(d.OTHER_LIMITS.keys()-d.guarded.ENTITIES))
 def test_contract_only(io, entity):
     info = run(c.get_catalog_contract(entity, 'delete'))
     assert info['write_enabled'] is False and info['support_note'] == d.OTHER_LIMITS[entity]

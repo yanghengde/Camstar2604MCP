@@ -1,5 +1,26 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-31 剩余 DELETE 深度适配（2026-12-14）
+
+以 P5-27 的 40 条未映射删除路径为基线。新增 15 条受限执行映射，25 条保留限制。399 个工具覆盖 3,753 / 3,836 条归一化操作（97.84%），剩余 83 条，包括删除 25 条、原生维护 26 条、新增和修改各 14 条、升版 4 条。
+
+[40 条逐项清单及检查字段](modeling-p5-31-delete.csv) · [统计](modeling-p5-31-review.json) · [虚拟机只读任务](modeling-p5-31-vm-handoff.md)
+
+| 范围 | 实体 | 主要限制 |
+| --- | --- | --- |
+| 连接与传输 | AIServers、TargetSystems、FTPTransports、MSMQTransports、SMTPTransports、WebServiceTransports、SignalRConfigurations | 仅取身份与保护状态，检查共享表的实际 CDO、来源系统标记、站点、队列和部署引用 |
+| 表达式与汇总 | Computations、TextVariables、UserConstants、SummaryTableDefs | 检查已知引用，汇总定义要求停用、无上次及下次运行日期且不是视图。外部脚本与文本引用需单独核实 |
+| 抽检与采集 | SampleDataPoints、SampleTests、SamplingPlans、DataCollectionDefs | 只允许明确非当前版，核实版本基表、当前版、明细及历史。采集定义只接受实际类型 DataCollectionDef |
+
+### 使用与边界
+
+1. 用 `get_catalog_contract(entity=..., operation="delete")` 查看 deletion_profile_required、expected_revision_required 和 checked_references。write_enabled 表示有执行入口，不能证明目标可删。
+2. 用 `get_catalog_item(view="deletion_impact", entity=..., name=..., instance_id=...)` 做只读检查，版本对象另传 revision。需要可信 HTTPS 及同一 MES 环境的 Modeling 和 Query。若 deployment_target 阻塞，预查仍会返回已核实的引用及 change_count。
+3. 部署端默认关闭这 15 条删除。管理员先核实外部引用、备份、目标和影响，再根据审批决定是否为单一目标设置 `CAMSTAR_DELETE_TARGET`。它是 JSON 对象，必须精确包含 base_url、query_url（均不含末尾斜杠）、entity、instance_id、name、revision（非版本对象为 null）、change_count（整数）。该配置不接受 MCP 参数覆盖，使用后应撤销。不要在聊天中粘贴真实配置。
+4. `delete_catalog_item` 仍要求确认，传 entity、instance_id、expected_name，版本对象还需 expected_revision。执行前重复核对 ID、名称、类型、冻结与锁、变更次数、依赖和当前版。没有跨接口事务锁，检查与删除之间仍可能发生并发变更。只发一次 DELETE，不清除关联。仅在回执明确、原 ID 返回 404、精确名称及版本查询无记录、物理表原 ID 消失且原当前版仍在时确认结果。unknown 时禁止重发。
+
+`scripts/validate_modeling_p5_31.py` 通过 Swagger GET、Query/AdHoc 的零行 SELECT 和本地 MCP 检查 40 条契约及 15 套查询。没有实际删除或改变部署配置。SQL 编译通过不证明现场可删除，也不证明文本引用、外部使用和级联行为已经核实。
+
 ## P5-30 原生 Maintenance 事件与 PUT 深度适配（2026-12-14）
 
 以 P5-26 保留的 85 条路径为基线，覆盖 35 个服务。本轮 32 条事件和 27 条 PUT 新增受限调用入口。另 26 条仅可查询阻塞原因，不计入覆盖。当前 399 个工具覆盖 3,738 / 3,836 条归一化操作（97.45%）。剩余 98 条包含 26 条原生操作、40 条 DELETE、14 条新增、14 条修改和 4 条升版。

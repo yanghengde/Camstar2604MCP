@@ -250,7 +250,7 @@ def verify_scope(mapper, groups):
         if (r['分组'] in mapper.catalog.catalog_changes.connections.ENTITIES and r['动作'] in ('create', 'update')
                 and decision[:2] == ('参数匹配', r['动作'] + '_catalog_item')):
             continue
-        if (r['动作'] == 'delete' and r['分组'] in mapper.catalog.catalog_deletion.ENABLED
+        if (r['动作'] == 'delete' and r['分组'] in mapper.catalog.catalog_deletion.ENABLED | mapper.catalog.catalog_deletion.guarded.ENTITIES
                 and decision[:2] == ('参数匹配', 'delete_catalog_item')):
             continue
         if (r['动作'] == 'revise' and r['分组'] == 'isImages'

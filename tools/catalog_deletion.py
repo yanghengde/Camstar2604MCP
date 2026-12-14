@@ -8,7 +8,7 @@ from tools.modeling_details import _has_next_link, raw_json
 from tools.process_context import ReadContext
 from tools.production_reporting import query_rows, sql_boolean, sql_number
 from tools.site_policy_catalog import EXTRA_GROUPS, DEFECT_GROUPS, GROUP_MEMBERS
-from tools import catalog_delete_dependencies as dependencies
+from tools import catalog_delete_dependencies as dependencies, catalog_guarded_delete as guarded
 
 RelatedCatalog = Literal['DocumentViewers', 'PortalMenuDefinitions', 'EMailMessages', 'EMailDistributions', 'EmailGroups']
 RELATED = frozenset(get_args(RelatedCatalog))
@@ -133,6 +133,8 @@ def contract(entity, op):
             or params[0].get('name') != 'key' or params[0].get('in') != 'path'
             or params[0].get('required') is not True or params[0].get('schema', {}).get('type') != 'string'):
         raise ValueError('现场删除契约与单实例路径键不一致。')
+    if entity in guarded.ENTITIES:
+        return dict(writable_fields=[], empty_group_required=False, **guarded.contract(entity))
     note = LIMITS.get(entity) or OTHER_LIMITS.get(entity)
     if entity == 'RevisionedObjectGroups':
         note = '模型声明为抽象分组，不能将派生实例作为基类删除。'

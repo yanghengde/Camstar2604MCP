@@ -29,6 +29,8 @@ def reconcile(mapper):
         if g in deps.ENTITIES:
             if (status, tool) != ('参数匹配', TOOL):
                 raise ValueError(g)
+        elif g in deletion.guarded.ENTITIES and (status,tool)==('参数匹配',TOOL):
+            status,tool,note=old['当前映射'],'',old['下一步']
         elif status != old['当前映射'] or tool:
             raise ValueError(g)
         routes[g] = [path, status, tool, note]
@@ -88,7 +90,7 @@ def run():
             if not prior.prev.get_tool_func(name) or not deps.ENTITIES <= prior.audit.choices(schemas[name]['entity']):
                 raise ValueError(name)
         checks = {g: inspect(invoke, g, row, routes[g][0]) for g, row in sample.items()}
-        for g in sorted(routes.keys() - checks.keys()):
+        for g in sorted(routes.keys() - checks.keys() - deletion.guarded.ENTITIES):
             info = json.loads(invoke('get_catalog_contract', dict(entity=g, operation='delete')))
             if (info.get('write_enabled') is not False or info.get('method') != 'DELETE'
                     or 'DELETE ' + info['path'] != routes[g][0] or not info.get('support_note')

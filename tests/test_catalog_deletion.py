@@ -116,8 +116,8 @@ def test_contracts_and_no_bypass(io):
     assert set(d.LIMITS) == PROJECTED - d.ENABLED
     assert set(d.REVISION_LIMITS) == VERSIONED - {'isImages'}
     for g in PROJECTED:
-        assert run(c.get_catalog_contract(g, 'delete'))['write_enabled'] == (g in d.ENABLED)
-        if g not in d.ENABLED:
+        assert run(c.get_catalog_contract(g, 'delete'))['write_enabled'] == (g in d.ENABLED | d.guarded.ENTITIES)
+        if g not in d.ENABLED | d.guarded.ENTITIES:
             assert 'error' in run(c.delete_catalog_item(g, ID, NAME))
     for g in d.REVISION_LIMITS:
         contract = run(c.get_catalog_contract(g, 'revise'))
