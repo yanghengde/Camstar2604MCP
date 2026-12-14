@@ -98,6 +98,8 @@ async def package(a):
     checks = [('ApprovalSheet','ParentId'),('CPModelingInstance','ParentId'),('ChangePackageTarget','ParentId'),
               ('ModelingInstanceLock','ChangePackageId'),('CPDeployment','ParentId'),('CPActivation','ParentId'),
               ('ChangePackagePreReqChangePkgs','ChangePackageId')]
+    if a.get('kind')=='package_status':
+        checks.append(('ChangePackagePreReqChangePkgs','PreReqChangePkgs'))
     blocked = [f"EXISTS (SELECT 1 FROM {t} WHERE {k}='{oid}')" for t,k in checks]
     blocked.append(f"EXISTS (SELECT 1 FROM TrackObjCurrentStatusWFStack WHERE TrackableObjectCurrentStatusId='{row['CurrentStatusId']}')")
     if await r.query_rows('SELECT 1 AS Blocked WHERE '+' OR '.join(blocked)):
@@ -114,7 +116,7 @@ async def step(wid,sid,status):
         f"JOIN BusinessProcessSpec s ON w.SpecId=s.BusinessProcessSpecId WHERE w.WorkflowStepId='{sid}' AND w.WorkflowId='{wid}'")
     if (row['WorkflowId']!=wid or row['WorkflowStepId']!=sid or row['SpecId']!=r.identifier(row['BusinessProcessSpecId'])
             or row['SubWorkflowId'] or row['SubWorkflowBaseId'] or number(row['Status'])!=1
-            or row['PackageStatus']!=status or row['MoveStdValidationId']):
+            or number(row['PackageStatus'])!=number(status) or row['MoveStdValidationId']):
         raise ValueError('仅支持固定有效规范、同包状态、无子流程和附加校验的步骤。')
     reject_flags(row,'IsFrozen','SpecFrozen','RequiresApproval','AssignApprovers','ResetApprovals','LockInstances')
     if await r.query_rows(f"SELECT TOP 1 BusinessRuleId FROM BPSpecBizRuleTxnMap WHERE BusinessProcessSpecId='{row['SpecId']}'"):
@@ -122,16 +124,22 @@ async def step(wid,sid,status):
     return row
 
 
+async def workflow(wid,revision):
+    wid = r.identifier(wid)
+    wf = await one('SELECT TOP 2 BusinessProcessWorkflowId,Status,Revision,ChangeCount,IsFrozen '
+                   f"FROM BusinessProcessWorkflow WHERE BusinessProcessWorkflowId='{wid}'")
+    reject_flags(wf,'IsFrozen')
+    if wf['BusinessProcessWorkflowId']!=wid or number(wf['Status'])!=1 or wf['Revision']!=r.name(revision):
+        raise ValueError('流程版本不匹配或未启用。')
+    return wf
+
+
 async def move(a):
     row = await package(a)
     wid = row['WorkflowId']
     if row['WorkflowStepId']!=r.identifier(a['from_step_id']):
         raise ValueError('业务流程源步骤变化。')
-    wf = await one('SELECT TOP 2 BusinessProcessWorkflowId,Status,Revision,ChangeCount,IsFrozen '
-                   f"FROM BusinessProcessWorkflow WHERE BusinessProcessWorkflowId='{wid}'")
-    reject_flags(wf,'IsFrozen')
-    if wf['BusinessProcessWorkflowId']!=wid or number(wf['Status'])!=1 or wf['Revision']!=r.name(a['workflow_revision']):
-        raise ValueError('流程版本不匹配或未启用。')
+    wf = await workflow(wid,a['workflow_revision'])
     source = await step(wid,row['WorkflowStepId'],row['Status'])
     dest = await step(wid,a['to_step_id'],row['Status'])
     if (row['SpecId']!=source['SpecId'] or number(dest['Sequence'])<=number(source['Sequence'])

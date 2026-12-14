@@ -337,6 +337,9 @@ def verify_collection_echo(body, data, extra):
 
 
 async def build(args):
+    if args['kind']=='package_status':
+        from tools.package_status import snapshot
+        return await snapshot(args)
     if args['kind'] in ('activity_checklist','business_move'):
         from tools.business_execution import snapshot
         return await snapshot(args)
@@ -443,6 +446,14 @@ async def prepare_activity_checklist(activity_name:str,activity_id:str,parent_id
     """为已路由给当前员工的流程 Activity 首次分配固定版本检查表，最多20条。不填答、不覆盖，不用于容器活动或 Event。
     确认后 execute_resource_change，随后 reconcile_resource_change。"""
     return await prepare(dict(kind='activity_checklist',action='assign',**locals()))
+
+
+@mcp.tool
+async def prepare_change_package_status(action:Literal['reopen','close','void'],package_name:str,package_id:str,
+        workflow_id:str,workflow_revision:str,step_id:str,comments:str)->str:
+    """准备当前责任人名下空变更包的状态变更。仅支持关闭后重开、打开时关闭或作废，须明确原因。
+    不流转步骤、不部署。核对计划后 execute_resource_change 单次执行，再 reconcile_resource_change。"""
+    return await prepare(dict(kind='package_status',**locals()))
 
 
 @mcp.tool
@@ -667,6 +678,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 
 
 async def verify(snap,outcome):
+    if snap['kind']=='package_status':
+        from tools.package_status import receipt
+        return await receipt(snap)
     if snap['kind'] in ('activity_checklist','business_move'):
         from tools.business_execution import receipt
         return await receipt(snap)

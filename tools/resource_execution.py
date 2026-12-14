@@ -81,6 +81,8 @@ def save(snap, args):
 def confirmation_summary(plan_id, plan_digest):
     with db_connect() as db: row = load(db,plan_id)
     snap=checked(row,plan_digest)['snapshot']; ready(row)
+    if snap['kind']=='package_status':
+        return '确认单个空变更包状态及原因。作废后本工具不能重开，未知结果禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind'] in ('business_move','activity_checklist'):
         return '确认流程对象、步骤或检查表明细，单次提交，未知不重放。'+json.dumps(snap,ensure_ascii=False)
     return '确认设备资源维护/事务：'+json.dumps(snap,ensure_ascii=False)+'\n只提交一次；激活指维护要求启停，不等于设备可用。未知先核实，原计划不可重放。'

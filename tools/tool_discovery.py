@@ -284,6 +284,7 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'prepare_resource_maintenance_completion': '仅限已激活且无检查表、采集、文档或特定签名要求的保养。共用资源事务执行和原生核实。现场写入待验收。',
         'get_resource_part_request': '回读单行备件申请状态及数量。',
         'prepare_activity_checklist': '给当前责任人的流程活动首次分配检查表。',
+        'prepare_change_package_status': '准备单个空变更包重开、关闭、作废，保持原流程步骤。',
         'prepare_business_process_move': '无审批及内容的空变更包业务流程标准、非标准相邻移站。',
         'prepare_resource_log_entry': '向设备操作日志追加纯文本记录。',
         'prepare_part_lifecycle': 'Shopfloor 零件创建、设置同产品总量和部分报废。',

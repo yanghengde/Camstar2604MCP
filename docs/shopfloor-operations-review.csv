@@ -233,7 +233,7 @@ Close,普通事件,POST /api/Close/PerformEvent,未发现封装,,,CloseShopfloor
 Close,候选值,POST /api/Close/RequestSelectionValues,未发现封装,,,Close,/api/Close/RequestSelectionValues,495d1562823ed02059cc265d7249656242a624873900b1fba85f4690fe28e9d6
 Close,带键高级事件,POST /api/Close/{key}/AdvancedPerformEvent,未发现封装,,,CloseAdvancedPerformEventModel,/api/Close({key})/AdvancedPerformEvent /api/Close/{key}/AdvancedPerformEvent,495d1562823ed02059cc265d7249656242a624873900b1fba85f4690fe28e9d6
 Close,带键更新,PUT /api/Close/{key},未发现封装,,,Close,/api/Close({key}) /api/Close/{key},495d1562823ed02059cc265d7249656242a624873900b1fba85f4690fe28e9d6
-CloseCPStatus,主事务,POST /api/CloseCPStatus,未发现封装,,,CloseCPStatus,/api/CloseCPStatus,71fc9beddbd2c6b31a676baa53ce522d807b026bd0470d1ab1906be96b0fda4a
+CloseCPStatus,主事务,POST /api/CloseCPStatus,主事务已接入,prepare_change_package_status execute_resource_change,action=close,CloseCPStatus,/api/CloseCPStatus,71fc9beddbd2c6b31a676baa53ce522d807b026bd0470d1ab1906be96b0fda4a
 CloseCPStatus,高级事件,POST /api/CloseCPStatus/AdvancedPerformEvent,未发现封装,,,CloseCPStatusAdvancedPerformEventModel,/api/CloseCPStatus/AdvancedPerformEvent,71fc9beddbd2c6b31a676baa53ce522d807b026bd0470d1ab1906be96b0fda4a
 CloseCPStatus,普通事件,POST /api/CloseCPStatus/PerformEvent,未发现封装,,,CloseCPStatusShopfloorPerformEventModel,/api/CloseCPStatus/PerformEvent,71fc9beddbd2c6b31a676baa53ce522d807b026bd0470d1ab1906be96b0fda4a
 CloseCPStatus,候选值,POST /api/CloseCPStatus/RequestSelectionValues,未发现封装,,,CloseCPStatus,/api/CloseCPStatus/RequestSelectionValues,71fc9beddbd2c6b31a676baa53ce522d807b026bd0470d1ab1906be96b0fda4a
@@ -924,7 +924,7 @@ Open,普通事件,POST /api/Open/PerformEvent,未发现封装,,,OpenShopfloorPer
 Open,候选值,POST /api/Open/RequestSelectionValues,未发现封装,,,Open,/api/Open/RequestSelectionValues,1540ad009c7fcde62cf9aaade4be437e36e7589b0a2ee7dd9557269229006e64
 Open,带键高级事件,POST /api/Open/{key}/AdvancedPerformEvent,未发现封装,,,OpenAdvancedPerformEventModel,/api/Open({key})/AdvancedPerformEvent /api/Open/{key}/AdvancedPerformEvent,1540ad009c7fcde62cf9aaade4be437e36e7589b0a2ee7dd9557269229006e64
 Open,带键更新,PUT /api/Open/{key},未发现封装,,,Open,/api/Open({key}) /api/Open/{key},1540ad009c7fcde62cf9aaade4be437e36e7589b0a2ee7dd9557269229006e64
-OpenCPStatus,主事务,POST /api/OpenCPStatus,未发现封装,,,OpenCPStatus,/api/OpenCPStatus,0a56992f522773203f3786e4a5d92360feffdbaf6bc0a2ef17bdd668582fe094
+OpenCPStatus,主事务,POST /api/OpenCPStatus,主事务已接入,prepare_change_package_status execute_resource_change,action=reopen,OpenCPStatus,/api/OpenCPStatus,0a56992f522773203f3786e4a5d92360feffdbaf6bc0a2ef17bdd668582fe094
 OpenCPStatus,高级事件,POST /api/OpenCPStatus/AdvancedPerformEvent,未发现封装,,,OpenCPStatusAdvancedPerformEventModel,/api/OpenCPStatus/AdvancedPerformEvent,0a56992f522773203f3786e4a5d92360feffdbaf6bc0a2ef17bdd668582fe094
 OpenCPStatus,普通事件,POST /api/OpenCPStatus/PerformEvent,未发现封装,,,OpenCPStatusShopfloorPerformEventModel,/api/OpenCPStatus/PerformEvent,0a56992f522773203f3786e4a5d92360feffdbaf6bc0a2ef17bdd668582fe094
 OpenCPStatus,候选值,POST /api/OpenCPStatus/RequestSelectionValues,未发现封装,,,OpenCPStatus,/api/OpenCPStatus/RequestSelectionValues,0a56992f522773203f3786e4a5d92360feffdbaf6bc0a2ef17bdd668582fe094
@@ -1470,7 +1470,7 @@ V4_ChangeAttribute,普通事件,POST /api/V4_ChangeAttribute/PerformEvent,未发
 V4_ChangeAttribute,候选值,POST /api/V4_ChangeAttribute/RequestSelectionValues,未发现封装,,,V4_ChangeAttribute,/api/V4_ChangeAttribute/RequestSelectionValues,db260e270d73083fb7be6240e38e0fbc453cab64741838b4afbe57bcfb37062c
 V4_ChangeAttribute,带键高级事件,POST /api/V4_ChangeAttribute/{key}/AdvancedPerformEvent,未发现封装,,,V4_ChangeAttributeAdvancedPerformEventModel,/api/V4_ChangeAttribute({key})/AdvancedPerformEvent /api/V4_ChangeAttribute/{key}/AdvancedPerformEvent,db260e270d73083fb7be6240e38e0fbc453cab64741838b4afbe57bcfb37062c
 V4_ChangeAttribute,带键更新,PUT /api/V4_ChangeAttribute/{key},未发现封装,,,V4_ChangeAttribute,/api/V4_ChangeAttribute({key}) /api/V4_ChangeAttribute/{key},db260e270d73083fb7be6240e38e0fbc453cab64741838b4afbe57bcfb37062c
-VoidCPStatus,主事务,POST /api/VoidCPStatus,未发现封装,,,VoidCPStatus,/api/VoidCPStatus,50c76bd555a8e40fe75239a6d3b81ae650eedceda42cd7fd90a1c91dfe624a42
+VoidCPStatus,主事务,POST /api/VoidCPStatus,主事务已接入,prepare_change_package_status execute_resource_change,action=void,VoidCPStatus,/api/VoidCPStatus,50c76bd555a8e40fe75239a6d3b81ae650eedceda42cd7fd90a1c91dfe624a42
 VoidCPStatus,高级事件,POST /api/VoidCPStatus/AdvancedPerformEvent,未发现封装,,,VoidCPStatusAdvancedPerformEventModel,/api/VoidCPStatus/AdvancedPerformEvent,50c76bd555a8e40fe75239a6d3b81ae650eedceda42cd7fd90a1c91dfe624a42
 VoidCPStatus,普通事件,POST /api/VoidCPStatus/PerformEvent,未发现封装,,,VoidCPStatusShopfloorPerformEventModel,/api/VoidCPStatus/PerformEvent,50c76bd555a8e40fe75239a6d3b81ae650eedceda42cd7fd90a1c91dfe624a42
 VoidCPStatus,候选值,POST /api/VoidCPStatus/RequestSelectionValues,未发现封装,,,VoidCPStatus,/api/VoidCPStatus/RequestSelectionValues,50c76bd555a8e40fe75239a6d3b81ae650eedceda42cd7fd90a1c91dfe624a42

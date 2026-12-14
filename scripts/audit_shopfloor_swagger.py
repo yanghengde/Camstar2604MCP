@@ -114,7 +114,9 @@ AUX = {'Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_a
 PROCESS_OBJECTS = {a.title()+'ProcessObject':a for a in ('open','designate','route','complete','void')}
 PROCESS_OBJECTS.update(CompleteActivity='submit_activity',CompleteActivityInvestigation='investigate',
                        CompleteActivityDisposition='disposition',ReprocessActivity='reprocess')
+PACKAGE_STATUS = {'OpenCPStatus':'reopen','CloseCPStatus':'close','VoidCPStatus':'void'}
 PRIMARY = {
+    **{g:'prepare_change_package_status execute_resource_change' for g in PACKAGE_STATUS},
     'CompleteRiskAssessment':'prepare_quality_lifecycle_action execute_quality_transaction',
     **{g:'prepare_quality_process_object execute_quality_transaction' for g in PROCESS_OBJECTS},
     **{g:'prepare_container_relocation execute_production_station_transition' for g in ('Transfer','TransferRework','InventoryTransfer')},
@@ -146,6 +148,7 @@ PRIMARY = {
        [('Combine','combination'), ('Split','split'), ('Associate','association'), ('Disassociate','disassociation')]},
 }
 NOTES = {
+    **{g:'action='+a for g,a in PACKAGE_STATUS.items()},
     'CompleteRiskAssessment':'action=risk',
     **{g:'action='+a for g,a in PROCESS_OBJECTS.items()},
     'Transfer':'action=transfer','TransferRework':'action=transfer_rework','InventoryTransfer':'action=inventory_transfer',
