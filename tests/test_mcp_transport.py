@@ -85,6 +85,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         listed_tools = {tool["name"]: tool["inputSchema"] for tool in listed.json()["result"]["tools"]}
         assert {'prepare_container_relocation', 'prepare_container_serialization', 'prepare_batch_start'} <= set(listed_tools)
         assert {'prepare_inventory_empty','prepare_hv_component'} <= set(listed_tools)
+        assert {'get_production_activity','prepare_production_activity','prepare_resource_log_entry'} <= listed_tools.keys()
         assert 'prepare_container_batch' in listed_tools
         assert {'prepare_container_start_extension','prepare_container_slitting'} <= set(listed_tools)
         assert {'get_quality_event_extension_context','prepare_quality_event_extension'} <= set(listed_tools)

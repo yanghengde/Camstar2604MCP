@@ -12,12 +12,18 @@ from agent.tool_routing import select_tools
 
 DOC=json.loads((Path(__file__).parents[1]/'docs/shopfloor-p6-8-contract.json').read_text())
 DOC.update(json.loads((Path(__file__).parents[1]/'docs/shopfloor-p6-13-contract.json').read_text()))
+DOC.update(json.loads((Path(__file__).parents[1]/'docs/shopfloor-p6-15-contract.json').read_text()))
 MEMBERS=[dict(name='C',instance_id=CID),dict(name='D',instance_id=PID)]
 
 
 @pytest.fixture
 def group(env,monkeypatch):
     env['rows']={CID:env['row'],PID:dict(env['row'],ContainerName='D',ContainerId=PID)}
+    for row in env['rows'].values():
+        row['SpecId']=STEP
+    async def names(name):
+        return [dict(ContainerId=cid,ContainerName=name) for cid,row in env['rows'].items() if row['ContainerName']==name]
+    monkeypatch.setattr(batch,'name_rows',names)
     env['history']={}
     env['omit']=None
     monkeypatch.setattr(batch,'ensure_no_unresolved_material',lambda cid:None)
@@ -52,11 +58,14 @@ def group(env,monkeypatch):
         assert method=='POST' and params=={'execute':'true'}
         service=path.split('/')[-1]
         env['writes'].append(service)
-        for i,ref in enumerate(body['containers']):
+        members = body.get('containers') or [item['container'] for item in body['renameContainersInfo']]
+        for i,ref in enumerate(members):
             cid=ref['instanceId']
             if cid==env['omit']:
                 continue
             row=env['rows'][cid]
+            if service=='RenameContainers':
+                row['ContainerName']=body['renameContainersInfo'][i]['serviceDetail']['newName']
             row.update(ChangeCount=row['ChangeCount']+1,Status={'Closes':2,'Ships':3}.get(service,1),
                        CurrentHoldCount=int(service=='Holds'),WorkflowStepId=DEST if service=='MoveNonStds' else STEP)
             env['history'][cid]=dict(HistoryId=cid,HistoryMainlineId=f'{100+i:016x}',TxnId=FID,ContainerId=cid,
@@ -74,6 +83,7 @@ def group(env,monkeypatch):
 
 def prepare(action='hold',members=MEMBERS,**kwargs):
     args=dict(workflow_name='W',workflow_revision='A',step_name='Next') if action=='nonstandard_move' else dict(reason_name='R')
+    if action=='rename':args=dict(new_names={'C':'C2','D':'D2'})
     if action=='ship':args=dict(shipment_destination='Dock')
     return run(batch.prepare_container_batch(action,members,**(args|kwargs)))
 

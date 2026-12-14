@@ -66,6 +66,8 @@ def test_priority_baseline():
         pending = {r['分组'] for r in csv.DictReader(f)}
     assert len(rows) == len({r['分组'] for r in rows}) == 134
     assert {r['分组'] for r in rows if r['分级']=='已接入'} == {'Opens','Ships'}
-    from scripts.audit_shopfloor_swagger import PARTS
-    assert {r['分组'] for r in rows if r['分级']!='已接入'} == pending | PARTS.keys()
+    from scripts.audit_shopfloor_swagger import PRIMARY
+    baseline = {r['分组'] for r in rows}
+    assert baseline - PRIMARY.keys() == pending
+    assert {r['分组'] for r in rows if r['分级']=='P1'} <= PRIMARY.keys()
     assert all(r['核验重点'] and r['Swagger 根必填字段'] for r in rows)

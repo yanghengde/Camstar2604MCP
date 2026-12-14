@@ -337,6 +337,9 @@ def verify_collection_echo(body, data, extra):
 
 
 async def build(args):
+    if args['kind']=='operator_entry':
+        from tools.operator_log_entries import snapshot
+        return await snapshot(args)
     if args['kind'] == 'part_request':
         from tools.part_requests import snapshot
         return await snapshot(args)
@@ -423,6 +426,14 @@ async def prepare_resource_maintenance_completion(
 ) -> str:
     """为已经实际完成的简单保养准备 CompleteMaintenance 计划。核对设备、激活的明确版本及空检查表。共用 execute_resource_change。"""
     return await prepare(dict(kind='maintenance_completion', _native_preflight=True, **locals()))
+
+
+@mcp.tool
+async def prepare_resource_log_entry(resource_name:str, resource_instance_id:str, operator_log_name:str,
+        operator_log_id:str, entry_type_name:str, entry:str)->str:
+    """向已绑定独立设备的操作日志追加一条纯文本记录。提供原日志名和 ID、类型组直接成员名称及原文。
+    不建日志定义、不附加文件。确认后 execute_resource_change，再 reconcile_resource_change 核实。"""
+    return await prepare(dict(kind='operator_entry', **locals()))
 
 
 @mcp.tool
@@ -580,6 +591,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 
 
 async def verify(snap,outcome):
+    if snap['kind']=='operator_entry':
+        from tools.operator_log_entries import receipt
+        return await receipt(snap)
     if snap['kind'] == 'part_request':
         from tools.part_requests import receipt
         return await receipt(snap)

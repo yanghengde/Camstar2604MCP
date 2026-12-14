@@ -3,11 +3,8 @@ SPC,DBRPTControlLimitsUpdate,POST /api/DBRPTControlLimitsUpdate,DBRPTControlLimi
 SPC,InlineSPCTxn,POST /api/InlineSPCTxn,InlineSPCTxn,/swagger/InlineSPCTxn/swagger.json
 SPC,RPTControlLimitsUpdate,POST /api/RPTControlLimitsUpdate,RPTControlLimitsUpdate,/swagger/RPTControlLimitsUpdate/swagger.json
 SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
-作业与流程,ActivityComplete,POST /api/ActivityComplete,ActivityComplete,/swagger/ActivityComplete/swagger.json
-作业与流程,ActivityEndProcessing,POST /api/ActivityEndProcessing,ActivityEndProcessing,/swagger/ActivityEndProcessing/swagger.json
 作业与流程,ActivityNext,POST /api/ActivityNext,ActivityNext,/swagger/ActivityNext/swagger.json
 作业与流程,ActivitySetStatus,POST /api/ActivitySetStatus,ActivitySetStatus,/swagger/ActivitySetStatus/swagger.json
-作业与流程,ActivityStart,POST /api/ActivityStart,ActivityStart,/swagger/ActivityStart/swagger.json
 作业与流程,ActivityTxn,POST /api/ActivityTxn,ActivityTxn,/swagger/ActivityTxn/swagger.json
 作业与流程,AssignChecklist,POST /api/AssignChecklist,AssignChecklist,/swagger/AssignChecklist/swagger.json
 作业与流程,BPMoveNonStd,POST /api/BPMoveNonStd,BPMoveNonStd,/swagger/BPMoveNonStd/swagger.json
@@ -48,7 +45,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 其他或需辨明语义,LogTxn,POST /api/LogTxn,LogTxn,/swagger/LogTxn/swagger.json
 其他或需辨明语义,MfgOperation,POST /api/MfgOperation,MfgOperation,/swagger/MfgOperation/swagger.json
 其他或需辨明语义,MfgOrderTxn,POST /api/MfgOrderTxn,MfgOrderTxn,/swagger/MfgOrderTxn/swagger.json
-其他或需辨明语义,RecordLogEntry,POST /api/RecordLogEntry,RecordLogEntry,/swagger/RecordLogEntry/swagger.json
 其他或需辨明语义,ShopFloor,POST /api/ShopFloor,ShopFloor,/swagger/ShopFloor/swagger.json
 其他或需辨明语义,V4_ChangeAttribute,POST /api/V4_ChangeAttribute,V4_ChangeAttribute,/swagger/V4_ChangeAttribute/swagger.json
 变更管理,ActivateChangePkg,POST /api/ActivateChangePkg,ActivateChangePkg,/swagger/ActivateChangePkg/swagger.json
@@ -96,7 +92,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 容器与生产,MoveTxns,POST /api/MoveTxns,MoveTxns,/swagger/MoveTxns/swagger.json
 容器与生产,RemoteReceive,POST /api/RemoteReceive,RemoteReceive,/swagger/RemoteReceive/swagger.json
 容器与生产,RemoteStart,POST /api/RemoteStart,RemoteStart,/swagger/RemoteStart/swagger.json
-容器与生产,RenameContainers,POST /api/RenameContainers,RenameContainers,/swagger/RenameContainers/swagger.json
 打印与文档,DocAttachmentsTxn,POST /api/DocAttachmentsTxn,DocAttachmentsTxn,/swagger/DocAttachmentsTxn/swagger.json
 打印与文档,PrintLabelTxn,POST /api/PrintLabelTxn,PrintLabelTxn,/swagger/PrintLabelTxn/swagger.json
 打印与文档,PrintLabelsTxn,POST /api/PrintLabelsTxn,PrintLabelsTxn,/swagger/PrintLabelsTxn/swagger.json

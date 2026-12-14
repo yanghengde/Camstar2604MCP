@@ -31,8 +31,9 @@ EXTENDED_SERVICES = (START_SERVICES | SERIAL_SERVICES | {'Slitting'}) - {'BatchS
 RELOCATION_SERVICES = frozenset({'Transfer','TransferRework','InventoryTransfer','Serialize','BatchStart'})
 CONTAINER_SERVICES = RELOCATION_SERVICES | EXTENDED_SERVICES
 INVENTORY_SERVICES = frozenset({'EmptyCarrier','EmptyMaterialContainer','HVComponentIssue','HVComponentRemove'})
-BATCH_SERVICES = frozenset({'Holds','Releases','Closes','Opens','Ships','MoveNonStds'})
-AUXILIARY_SERVICES = BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
+ACTIVITY_SERVICES = frozenset({'ActivityStart','ActivityEndProcessing','ActivityComplete'})
+BATCH_SERVICES = frozenset({'RenameContainers','Holds','Releases','Closes','Opens','Ships','MoveNonStds'})
+AUXILIARY_SERVICES = ACTIVITY_SERVICES | BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
 
 
@@ -144,7 +145,10 @@ def ensure_no_unresolved_throughput(cid, services=None):
 
 def station_participants(snap):
     if snap.get('service') in BATCH_SERVICES:
-        return {identifier(cid) for cid in snap['records']}
+        return {identifier(cid) for cid in snap['records']} | {
+            digest(['name', n.casefold()])[:16] for n in snap.get('created_names',[])}
+    if snap.get('service')=='ContainerRename':
+        return {identifier(snap['container_id']),digest(['name',snap['body']['serviceDetail']['newName'].casefold()])[:16]}
     if snap.get('service') in CONTAINER_SERVICES:
         # Use distinct, stable lock keys for names and order capacity before new IDs exist.
         keys = {digest(['name', n.casefold()])[:16] for n in snap['created_names']}
@@ -261,6 +265,9 @@ async def get_container_throughput_history(container_name: str, container_instan
 
 async def checked_snapshot(arguments):
     service = arguments['service']
+    if service in ACTIVITY_SERVICES:
+        from tools.production_activity import snapshot
+        return await snapshot(arguments)
     if service in BATCH_SERVICES:
         from tools.container_batch import snapshot
         return await snapshot(arguments)
@@ -502,7 +509,7 @@ async def execute_container_throughput(plan_id: str, plan_digest: str) -> str:
                     base_url=CAMSTAR_SHOPFLOOR_BASE_URL, body=snap['body'],
                     params={'execute': 'true'}, response_formatter=raw_json)
                 if snap['service'] in BATCH_SERVICES:
-                    outcome['pending_members'] = snap['body']['containers']
+                    outcome['pending_members'] = snap['impact'] if snap['service']=='RenameContainers' else snap['body']['containers']
                 elif snap['service'] in START_SERVICES:
                     from tools.container_changes import name_rows
                     outcome['name_after'] = await name_rows(snap['body']['details']['containerName'])

@@ -100,6 +100,7 @@ QUALITY = {
 RESOURCE = {'ResourceSetup':'setup', 'ResourceSetupTransition':'setup', 'ResourceActivation':'activation',
             'CompleteMaintenance':'maintenance_completion', 'ResourceThruput':'throughput',
             'CollectResourceData':'collection'}
+ACTIVITIES = {'ActivityStart':'start','ActivityEndProcessing':'end_processing','ActivityComplete':'complete'}
 PARTS = {'PartRequest':'create', 'PartRequestAcknowledge':'acknowledge', 'PartRequestAssign':'assign',
          'PartRequestUpdate':'update', 'PartRequestCancel':'cancel','PartRequestCancelAcknowledge':'cancel_acknowledge'}
 JOBS = {'JobProgress':'progress', 'JobCancel':'cancel', 'JobCreate':'create', 'JobAssign':'assign', 'JobAcknowledge':'acknowledge',
@@ -114,6 +115,9 @@ PRIMARY = {
     **{g:'prepare_component_issue issue_components' for g in ('BatchDispense','ComponentIssueR2')},
     **{g:'prepare_inventory_empty execute_production_station_transition' for g in ('EmptyCarrier','EmptyMaterialContainer')},
     **{g:'prepare_hv_component execute_production_station_transition' for g in ('HVComponentIssue','HVComponentRemove')},
+    'RecordLogEntry':'prepare_resource_log_entry execute_resource_change',
+    'RenameContainers':'prepare_container_batch execute_production_station_transition',
+    **{g:'prepare_production_activity execute_production_station_transition' for g in ACTIVITIES},
     **{g:'prepare_container_batch execute_production_station_transition' for g in ('Holds','Releases','Closes','Opens','Ships','MoveNonStds')},
     **{g:'prepare_container_start_extension execute_production_station_transition' for g in ('GroupStart','UnitStart','MaterialContainerStart')},
     **{g:'prepare_container_serialization execute_production_station_transition' for g in ('SerializePrimaryQty','SerializeSecondaryQty')},
@@ -134,6 +138,8 @@ PRIMARY = {
 NOTES = {
     'Transfer':'action=transfer','TransferRework':'action=transfer_rework','InventoryTransfer':'action=inventory_transfer',
     **{g:'action='+a for g,a in JOBS.items()},
+    'RenameContainers':'action=rename',
+    **{g:'action='+a for g,a in ACTIVITIES.items()},
     **{g:'action='+a for g,a in PARTS.items()},
     **{g:'action='+a for g,a in AUX.items()},
     'ComponentDistribute':'prepare_plan=true', 'ComponentRemove':'action=remove', 'ComponentReplace':'action=replace',

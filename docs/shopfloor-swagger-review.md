@@ -1,8 +1,8 @@
 # Shopfloor Swagger 与 MCP 封装评审
 
-2026-12-14，P6-14 后共注册 416 个 MCP 工具。249 个 Shopfloor 主事务中，123 个找到调用链，126 个未发现封装，接入率 49.40%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
+2026-12-14，P6-15 后共注册 419 个 MCP 工具。249 个 Shopfloor 主事务中，128 个找到调用链，121 个未发现封装，接入率 51.41%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
 
-[126 个主事务缺口](shopfloor-primary-gaps.csv) · [全部路径与代表工具](shopfloor-operations-review.csv) · [P6-2 组件缺陷与返工](shopfloor-p6-2.md)
+[121 个主事务缺口](shopfloor-primary-gaps.csv) · [全部路径与代表工具](shopfloor-operations-review.csv) · [P6-2 组件缺陷与返工](shopfloor-p6-2.md)
 
 [P6-3 生产任务与检查表](shopfloor-p6-3.md)
 
@@ -28,6 +28,8 @@
 
 [P6-14 设备零件申请与维修备件](shopfloor-p6-14.md)
 
+[P6-15 生产活动、操作日志和容器批量改名](shopfloor-p6-15.md)
+
 ## 建议的 P6 开发顺序
 
 | 顺序 | 主事务候选 | 契约和已有能力边界 |
@@ -35,20 +37,20 @@
 | 2 | UpdateEventChecklist | 已接入固定 Load，根模型缺少 executeChecklist，事件保存仍待接入。 |
 | 3 | ChgContainerAttribute | 根模型没有公开属性修改明细，用户属性维护使用 ContainerAttrMaint。 |
 
-上表为早期候选中的两项。当前优先级见 P6-13 分级表。排序按现有能力可复用程度与业务闭环判断。另核对了 JobClockOn、JobClockOff 的 jobOrder、resource 必填项。未发现封装的分组也包含基类、批量变体和可能等效的服务，需逐项判断业务效果，不能据此直接安排 126 个新工具。
+上表为早期候选中的两项。P6-13 分级表中 11 个 P1 均已有受限调用链，后续建议优先评估 P2 中的 PartRequestIssue 和 PartRequestComplete。排序按现有能力可复用程度与业务闭环判断。另核对了 JobClockOn、JobClockOff 的 jobOrder、resource 必填项。未发现封装的分组也包含基类、批量变体和可能等效的服务，需逐项判断业务效果，不能据此直接安排 121 个新工具。
 
 ## 操作口径
 
 | 归一化操作 | 总数 | 已有入口或限定调用 | 未发现封装 |
 | --- | ---: | ---: | ---: |
-| POST 主事务 | 249 | 123 | 126 |
+| POST 主事务 | 249 | 128 | 121 |
 | RequestSelectionValues | 249 | 10 | 239 |
 | PerformEvent | 249 | 21 | 228 |
 | AdvancedPerformEvent 无键 | 249 | 0 | 249 |
 | AdvancedPerformEvent 带键 | 249 | 0 | 249 |
 | PUT 带键 | 249 | 0 | 249 |
 | DocAttachmentsTxn/Download | 1 | 0 | 1 |
-| 合计 | 1,495 | 154 | 1,341 |
+| 合计 | 1,495 | 159 | 1,336 |
 
 原始操作 1,993 条。按方法及路径合并 249 对 PUT 和 249 对带键高级事件的括号键与斜杠键，检查请求模型一致性。无键和带键操作分别统计。候选值覆盖 Start、ComponentIssue、CloseQualityObject、ResolveCAR、Defect 以及 P6-12 的 5 个质量服务。普通事件仅计实际调用的 Load、LoadESigDetails 或 GetAttributes，不能任意指定事件。Modeling 文档下载不计入 Shopfloor 附件下载。
 
@@ -58,8 +60,8 @@
 
 | 领域 | 数量 | 示例 |
 | --- | ---: | --- |
-| 容器与生产 | 22 | AutoHold、ChgContainerAttribute |
-| 作业与流程 | 28 | ExecuteRecipeTask、ExecuteProductionProcess |
+| 容器与生产 | 21 | AutoHold、ChgContainerAttribute |
+| 作业与流程 | 25 | ExecuteRecipeTask、ExecuteProductionProcess |
 | 设备与维修 | 12 | PartRequestIssue、PartRequestComplete、PartScrap |
 | 变更管理 | 19 | StartChangePkg、DeployChangePkg |
 | 质量与事件 | 5 | UpdateEventDetails、UpdateEventChecklist、QualityTxn |
@@ -67,7 +69,7 @@
 | 物料与库存 | 0 | 已接入受限调用路径，待现场验收 |
 | 审批与权限 | 5 | RouteApproval、CancelApproval、SignatureApproval |
 | SPC | 4 | InlineSPCTxn、RPTControlLimitsUpdate |
-| 其他或需辨明语义 | 20 | GenericTxn、ShopFloor、CompoundTxn |
+| 其他或需辨明语义 | 19 | GenericTxn、ShopFloor、CompoundTxn |
 
 ## 证据与复核方法
 
