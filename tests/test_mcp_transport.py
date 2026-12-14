@@ -85,7 +85,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         listed_tools = {tool["name"]: tool["inputSchema"] for tool in listed.json()["result"]["tools"]}
         assert {'prepare_container_relocation', 'prepare_container_serialization', 'prepare_batch_start'} <= set(listed_tools)
         assert {'prepare_inventory_empty','prepare_hv_component'} <= set(listed_tools)
-        assert {'get_change_package_deployment','prepare_change_package_deployment','prepare_change_package_approval','prepare_activity_checklist','prepare_business_process_move','prepare_change_package_status','prepare_change_package_status_batch','prepare_change_package','get_change_package_context'} <= listed_tools.keys()
+        assert {'get_rpt_control_limits','prepare_rpt_control_limits_update','get_change_package_deployment','prepare_change_package_deployment','prepare_change_package_approval','prepare_activity_checklist','prepare_business_process_move','prepare_change_package_status','prepare_change_package_status_batch','prepare_change_package','get_change_package_context'} <= listed_tools.keys()
         assert {'next','set_pending'} <= set(listed_tools['prepare_production_activity']['properties']['action']['enum'])
         assert {'get_production_activity','prepare_production_activity','prepare_recipe_execution','get_mfg_operation_comments','prepare_mfg_operation_comment','prepare_resource_log_entry','prepare_object_hold','prepare_production_event_labels'} <= listed_tools.keys()
         assert 'prepare_container_batch' in listed_tools

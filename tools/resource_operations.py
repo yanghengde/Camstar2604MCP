@@ -340,6 +340,9 @@ async def build(args,*,binding=None):
     if args['kind']=='mfg_operation':
         from tools.mfg_operation import snapshot
         return await snapshot(args,binding)
+    if args['kind']=='rpt_update':
+        from tools.rpt_limits import snapshot
+        return await snapshot(args,binding)
     if args['kind']=='package_deployment':
         from tools.package_deployment import snapshot
         return await snapshot(args,binding)
@@ -526,6 +529,26 @@ async def prepare_change_package_status_batch(action:Literal['reopen','close','v
     except (TypeError,ValueError):
         return encode(dict(submitted=False,error='请仅提供成员原始包名和 ID。'))
     return await prepare(args)
+
+
+@mcp.tool
+async def get_rpt_control_limits(factory_name:str,factory_id:str,product_id:str|None=None,
+        workflow_id:str|None=None,step_id:str|None=None)->str:
+    """查询工厂剩余加工时间 RPT 控制限及全厂周、月、季待处理队列。可同时指定产品、流程和步骤 ID 筛选控制限。"""
+    from tools.rpt_limits import context
+    try:
+        return encode(await context(factory_name,factory_id,product_id,workflow_id,step_id))
+    except (ValueError,TypeError,KeyError) as exc:
+        return encode(dict(error=str(exc),submitted=False))
+
+
+@mcp.tool
+async def prepare_rpt_control_limits_update(factory_name:str,factory_id:str,product_id:str,workflow_id:str,
+        step_id:str,queue_id:str,limit_id:str,month:str,comments:str,allow_queue_consumption:StrictBool=False)->str:
+    """先 get_rpt_control_limits。仅月度 YYYYMM 已初始化、当月 2 至 27 日、全厂唯一队列且已有控制限。
+    明确 allow_queue_consumption 后核对样本和预计上下限。原生按工厂队列重算，不能指定新限值或原子锁定组合。
+    确认后 execute_resource_change。未知用 reconcile_resource_change 核实，不重发。"""
+    return await prepare(dict(kind='rpt_update',**locals()))
 
 
 @mcp.tool
@@ -815,6 +838,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 async def verify(snap,outcome):
     if snap['kind']=='mfg_operation':
         from tools.mfg_operation import receipt
+        return await receipt(snap)
+    if snap['kind']=='rpt_update':
+        from tools.rpt_limits import receipt
         return await receipt(snap)
     if snap['kind']=='package_deployment':
         from tools.package_deployment import receipt

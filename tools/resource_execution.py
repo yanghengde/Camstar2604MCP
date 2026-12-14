@@ -92,6 +92,8 @@ def confirmation_summary(plan_id, plan_digest):
     snap=checked(row,plan_digest)['snapshot']; ready(row)
     if snap['kind']=='mfg_operation':
         return '请核对工单、设备、流程步骤和新增生产准备备注。未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
+    if snap['kind']=='rpt_update':
+        return '核对工厂、唯一月度队列、样本与预计控制限，原生重新选样并消耗队列。未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='package_deployment':
         return '核对目标、成员和异步影响，未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='package_approval':
@@ -131,7 +133,7 @@ async def execute_resource_change(plan_id: str, plan_digest: str) -> str:
             with db_connect() as db: row=load(db,plan_id)
             payload=checked(row,plan_digest); ready(row); snap=payload['snapshot']
             binding={}
-            protected=snap['kind'] in ('package_deployment','package_approval','mfg_operation')
+            protected=snap['kind'] in ('rpt_update','package_deployment','package_approval','mfg_operation')
             task=build(payload['arguments'],binding=binding) if protected else build(payload['arguments'])
             refreshed=await asyncio.wait_for(task,90)
             refreshed['environments']=environments()

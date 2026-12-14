@@ -354,7 +354,16 @@ async def get_spc_native_readiness(spc_chart_name: str | None = None, spc_chart_
         except (ValueError, TypeError, KeyError, AttributeError):
             result['chart_configuration'] = {'state': 'unavailable', 'complete': False,
                                               'blockers': ['chart_identity_or_configuration_unverified']}
-        result['complete'] &= result['chart_configuration']['complete']
+        graph=result['chart_configuration']
+        flags=graph.get('chart',{}).get('flags',{})
+        actions={'hold_container':'HoldConfigured','set_resource_status':'ResourceStatusConfigured',
+                 'notify':'NotificationConfigured','trigger_ocap':'TriggerOCAPs','require_annotation':'RequireAnnotation'}
+        result['inline_spc']={
+            'execution_enabled':False,
+            'configured':[name for name,key in actions.items() if flags.get(key) is True],
+            'unknown':[name for name,key in actions.items() if flags.get(key) is None],
+            'scope':'仅当前图。采集定义可能关联其他图，未执行 InlineSPCTxn 或任何处置。'}
+        result['complete'] &= graph['complete']
     if include_configuration_details or resolve_runtime_parameters:
         graph = result['chart_configuration']
         if graph['state'] != 'observed':

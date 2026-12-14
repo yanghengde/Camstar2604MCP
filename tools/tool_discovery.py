@@ -315,6 +315,8 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'prepare_change_package_status': '准备单个空变更包重开、关闭、作废，保持原流程步骤。',
         'prepare_change_package_status_batch': '准备批量空变更包重开、关闭、作废，保持原流程步骤。',
         'prepare_business_process_move': '空包通用移站或含直接成员的变更包专用标准、非标准相邻流转。',
+        'get_rpt_control_limits': '查询工厂剩余加工时间 RPT 控制限和队列',
+        'prepare_rpt_control_limits_update': '准备 RPT 月度单项控制限更新',
         'get_mfg_operation_comments': '按工单、设备及流程步骤查询生产准备备注。',
         'prepare_mfg_operation_comment': '追加生产准备备注并绑定原历史。',
         'prepare_resource_log_entry': '向设备操作日志追加纯文本记录。',

@@ -1,7 +1,6 @@
 ﻿初筛领域,分组,主事务,请求模型,Swagger 相对路径
 SPC,DBRPTControlLimitsUpdate,POST /api/DBRPTControlLimitsUpdate,DBRPTControlLimitsUpdate,/swagger/DBRPTControlLimitsUpdate/swagger.json
 SPC,InlineSPCTxn,POST /api/InlineSPCTxn,InlineSPCTxn,/swagger/InlineSPCTxn/swagger.json
-SPC,RPTControlLimitsUpdate,POST /api/RPTControlLimitsUpdate,RPTControlLimitsUpdate,/swagger/RPTControlLimitsUpdate/swagger.json
 SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 作业与流程,ActivityTxn,POST /api/ActivityTxn,ActivityTxn,/swagger/ActivityTxn/swagger.json
 作业与流程,BPMoveTxn,POST /api/BPMoveTxn,BPMoveTxn,/swagger/BPMoveTxn/swagger.json
