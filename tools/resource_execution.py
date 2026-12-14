@@ -92,6 +92,8 @@ def confirmation_summary(plan_id, plan_digest):
     snap=checked(row,plan_digest)['snapshot']; ready(row)
     if snap['kind']=='mfg_operation':
         return '请核对工单、设备、流程步骤和新增生产准备备注。未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
+    if snap['kind'] in ('model_transfer','broadcast'):
+        return '请核对单个对象或通知组、内容及外部影响。提交后未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='export_control':
         return '核对原任务、进度、队列及控制事件。停止不回滚，异步结果未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='rpt_update':
@@ -135,7 +137,7 @@ async def execute_resource_change(plan_id: str, plan_digest: str) -> str:
             with db_connect() as db: row=load(db,plan_id)
             payload=checked(row,plan_digest); ready(row); snap=payload['snapshot']
             binding={}
-            protected=snap['kind'] in ('export_control','rpt_update','package_deployment','package_approval','mfg_operation')
+            protected=snap['kind'] in ('model_transfer','broadcast','export_control','rpt_update','package_deployment','package_approval','mfg_operation')
             task=build(payload['arguments'],binding=binding) if protected else build(payload['arguments'])
             refreshed=await asyncio.wait_for(task,90)
             refreshed['environments']=environments()
@@ -164,7 +166,10 @@ async def execute_resource_change(plan_id: str, plan_digest: str) -> str:
                 else:
                     response=await asyncio.wait_for(get_client().request(snap['method'],base+snap['path'],headers=get_headers(),json=snap['body'],follow_redirects=False,**params),60)
                 result.update(http_status=response.status_code)
-                if snap['kind']=='export_control':
+                if snap['kind'] in ('model_transfer','broadcast'):
+                    from tools.shopfloor_exchange import acknowledged
+                    result['native_ack']=acknowledged(snap,response)
+                elif snap['kind']=='export_control':
                     from tools.export_import_control import acknowledged
                     result['controller_ack']=acknowledged(snap,response)
                 elif snap['kind']!='package_deployment':

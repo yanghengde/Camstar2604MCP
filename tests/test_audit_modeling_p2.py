@@ -95,5 +95,5 @@ def test_registered_boundaries():
         assert TOOL_POLICIES[name].always_confirm
     for name in ('delete_catalog_item', 'delete_factory_modeling_object', 'perform_catalog_maintenance_event'):
         schema = json.dumps(tools[name]['entity'])
-        assert '"Resources"' not in schema
+        assert ('"Resources"' in schema) == (name=='delete_catalog_item')
         assert ('"DataCollectionDefs"' in schema) == (name=='delete_catalog_item')

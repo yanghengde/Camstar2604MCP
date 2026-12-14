@@ -140,6 +140,8 @@ PRIMARY = {
     **{g:'prepare_hv_component execute_production_station_transition' for g in ('HVComponentIssue','HVComponentRemove')},
     'AssignChecklist':'prepare_activity_checklist execute_resource_change',
     **{g:'prepare_business_process_move execute_resource_change' for g in ('BPMoveStd','BPMoveNonStd','MoveStdChangePkg','MoveNonStdChangePkg')},
+    'Export':'prepare_model_transfer execute_resource_change','Import':'prepare_model_transfer execute_resource_change',
+    'BroadcastMessageTxn':'prepare_signalr_broadcast execute_resource_change',
     'RPTControlLimitsUpdate':'prepare_rpt_control_limits_update execute_resource_change',
     'MfgOperation':'prepare_mfg_operation_comment execute_resource_change',
     'RecordLogEntry':'prepare_resource_log_entry execute_resource_change',
@@ -168,6 +170,7 @@ NOTES = {
     'PrintPELabels':'2-8 events','HoldManagementTxn':'mfg_order/product hold,release',
     'ReprintLabel':'action=reprint_production_label','PrintPELabel':'action=print_production_label','PrintNCRLabel':'action=print_label','ReprintNCRLabel':'action=reprint_label',
     'PrintQualityObjectLabel':'action=print_label','ReprintQualityObjectLabel':'action=reprint_label',
+    'Export':'action=export','Import':'action=import','BroadcastMessageTxn':'configured group only',
     'RPTControlLimitsUpdate':'monthly single existing limit',
     'MfgOperation':'append only',
     'CompleteRiskAssessment':'action=risk',
@@ -192,6 +195,10 @@ ADVANCED_KEYED = {
                               'Execute / StopProcess, ResumeProcess, RestartProcess'),
 }
 EVENTS = {
+    'Export':('prepare_model_transfer','Load'),'Import':('prepare_model_transfer','GetImportContents, Load'),
+    'BroadcastMessageTxn':('prepare_signalr_broadcast','Load'),
+    'RemoteStart':('get_remote_start_context','Load'),'InlineSPCTxn':('get_inline_spc_context','Load'),
+    **{g:('get_transaction_reversal_context','GetLastTxnHistory') for g in ('ContainerTxnRev','ResourceTxnRev')},
     'ExportImportController':('prepare_export_import_control','Load'),
     'ActivateChangePkg':('prepare_change_package_deployment','Load'),
     **{g:('prepare_change_package_approval','Load') for g in PACKAGE_APPROVAL},
@@ -210,7 +217,9 @@ EVENTS = {
     'SignApproval':('prepare_quality_approval_decision','LoadESigDetails'),
     'ExecuteSamplingLot':('prepare_sampling_lot_scrap','Load'),
 }
-SELECTION = {**dict.fromkeys(('QualityTxn','SamplingLotTxn','NCRTxn','UpdateEventDetails','UpdateEventChecklist'),'get_quality_transaction_candidates'),
+SELECTION = {'AssignPermissions':'get_page_role_permissions',
+             'SignatureApproval':'get_change_package_context','PLMApprovePackage':'get_change_package_context',
+             **dict.fromkeys(('QualityTxn','SamplingLotTxn','NCRTxn','UpdateEventDetails','UpdateEventChecklist'),'get_quality_transaction_candidates'),
              'ResolveCAR':'prepare_quality_lifecycle_action','Defect':'prepare_production_reject','Start':'request_container_start_selection_values',
              'ComponentIssue':'get_component_issue_difference_reasons',
              'CloseQualityObject':'get_quality_closure_options'}

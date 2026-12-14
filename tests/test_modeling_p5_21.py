@@ -99,10 +99,11 @@ def test_mcp(io):
             choices = review.prior.audit.choices(schemas[tool]['entity'])
             assert set(entities) <= choices
             allowed = scope.PACKAGE_SERVICES | scope.ContextPackage if tool == review.UPDATE else scope.BLOCKED.keys()
-            assert choices.intersection(scope.BLOCKED) <= set(allowed)
+            from tools import catalog_approved as approved
+            assert choices.intersection(scope.BLOCKED) <= set(allowed) | (approved.PUT if tool==review.UPDATE else approved.EVENT)
             assert 'native_scope' in schemas[tool]
             if tool==review.UPDATE:
-                assert not choices.intersection(scope.NAMES.keys()-scope.PUT)
+                assert not choices.intersection(scope.NAMES.keys()-scope.PUT-approved.PUT)
         info = json.loads(invoke('get_catalog_contract', dict(entity='FactoryMaint', operation='update',
                             maintenance=True, preflight=dict(TARGET, fields=FIELDS))))
         assert info['preflight']['status']=='checks_passed' and info['maintenance_entity']=='Factories'

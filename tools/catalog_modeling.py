@@ -11,6 +11,7 @@ from core import maintenance_catalog as review
 from core.modeling_payload import normalize_modeling_payload
 from tools import catalog_connections as connections, catalog_special as special, catalog_events as events
 from tools import catalog_maintenance_put as maintenance_put, catalog_maintenance_scope as extra
+from tools import catalog_approved as approved
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business, catalog_dispatch as dispatch
 from tools import catalog_restricted_reads as restricted_reads, catalog_service_routes as service_routes
@@ -2664,13 +2665,21 @@ async def _write_preflight(entity, operation, options):
 
 @mcp.tool
 async def get_catalog_contract(
-    entity: CatalogEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | Literal['Resources'] | review.ReviewService | dispatch.Base | events.Entity | extra.EventEntity | extra.Service, operation: CatalogOperation | native.MaintenanceOperation,
+    entity: approved.Create | approved.Update | approved.Delete | approved.Service | CatalogEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | Literal['Resources'] | review.ReviewService | dispatch.Base | events.Entity | extra.EventEntity | extra.Service, operation: CatalogOperation | native.MaintenanceOperation,
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None, concrete_entity: str | None = None,
     direct_definition: bool = False, native_scope: service_routes.Scope | None = None, typed_base: bool = False,
+    approved_request: str | None = None,
 ) -> str:
-    """typed_base=true 查看基类原路径限制，删除时须选择 concrete_entity，选择 concrete_entity 后可预查允许的修改或升版。按服务名查询受限原生路径传 maintenance=true 和 native_scope，draft 为空表单 New，identity 为实例 Load，collection_load 为集合高级 Load，package 为单包 PUT，review 仅查未开放路径的限制。独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
+    """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。typed_base=true 查看基类原路径限制，删除时须选择 concrete_entity，选择 concrete_entity 后可预查允许的修改或升版。按服务名查询受限原生路径传 maintenance=true 和 native_scope，draft 为空表单 New，identity 为实例 Load，collection_load 为集合高级 Load，package 为单包 PUT，review 仅查未开放路径的限制。独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        if approved_request is not None:
+            if preflight is not None or typed_base or concrete_entity is not None or direct_definition or native_scope is not None or schema_name or key_format!='path':
+                raise ValueError('审批请求不能混用普通写入参数。')
+            selected={'update':'native_update','perform_event':'event','advanced_event':'advanced'}.get(operation) if maintenance else operation
+            if not maintenance and selected not in ('create','update','delete'):
+                raise ValueError('未支持该审批操作。')
+            return await approved.handle(entity,selected,keyed if selected!='create' else False,approved_request)
         if typed_base:
             if maintenance or direct_definition or native_scope is not None or schema_name or key_format!='path':
                 raise ValueError('基类直连仅使用普通根契约。')
@@ -3261,17 +3270,26 @@ async def _profile_write(entity, operation, args):
 
 
 @mcp.tool
-async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Create | dispatch.Base, fields: dict,
+async def create_catalog_item(entity: approved.Create | WritableCatalogEntity | catalog_changes.Create | dispatch.Base, fields: dict,
                               password_secret: str | None = None, copy_from: dict | None = None,
                               connection_profile: str | None = None, concrete_entity: str | None = None,
-                              special_profile: str | None = None, direct_definition: bool = False) -> str:
-    """独立 DataCollectionDefs 传 direct_definition=true，fields 传 name、revision 和 description 或 notes。按现场契约创建目录实体。特殊定义需服务端 special_profile，fields 仅 name、可选 description 和 notes，外部图像还须 revision。基类须传 concrete_entity，使用该子类字段。标准 BOM 和采集定义子类仅生成计划，fields 传 name、revision、changes。连接及传输配置必须传服务端 connection_profile 别名，fields 仅 name 和可选 description、notes，不传地址、账号或口令。SPCChartDefGroups 和 SPCViolations 仅创建基础定义，传 name，可选 description、notes。用户常量、计算及门户分类请先查看 required_fields 和 selection_values；表达式不在本地执行，通知映射用消息分类标签名称。EMailMessages 传 name、sender、subject，可选 message，不发信。通用分组需按 entry_types 指定 entryType 和 entries，版本成员须明确 revision。EmailGroups 用 entries 指定员工，EMailDistributions 支持 employeeRecipients、roleRecipients 和 externalRecipients。不发信。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
+                              special_profile: str | None = None, direct_definition: bool = False,
+    approved_request: str | None = None,
+) -> str:
+    """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。独立 DataCollectionDefs 传 direct_definition=true，fields 传 name、revision 和 description 或 notes。按现场契约创建目录实体。特殊定义需服务端 special_profile，fields 仅 name、可选 description 和 notes，外部图像还须 revision。基类须传 concrete_entity，使用该子类字段。标准 BOM 和采集定义子类仅生成计划，fields 传 name、revision、changes。连接及传输配置必须传服务端 connection_profile 别名，fields 仅 name 和可选 description、notes，不传地址、账号或口令。SPCChartDefGroups 和 SPCViolations 仅创建基础定义，传 name，可选 description、notes。用户常量、计算及门户分类请先查看 required_fields 和 selection_values；表达式不在本地执行，通知映射用消息分类标签名称。EMailMessages 传 name、sender、subject，可选 message，不发信。通用分组需按 entry_types 指定 entryType 和 entries，版本成员须明确 revision。EmailGroups 用 entries 指定员工，EMailDistributions 支持 employeeRecipients、roleRecipients 和 externalRecipients。不发信。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
     try:
+        if approved_request is not None:
+            if not isinstance(fields,dict) or set(fields) not in ({'name'},{'name','revision'}) or any(v is not None for v in (password_secret,copy_from,connection_profile,concrete_entity,special_profile)) or direct_definition:
+                raise ValueError('审批请求不能混用普通写入参数。')
+            return await approved.handle(entity,'create',False,approved_request,execute=True,
+                                         name=fields['name'],revision=fields.get('revision'))
         if direct_definition:
             if entity != base_definition.ENTITY or any(v is not None for v in (
                     concrete_entity, password_secret, copy_from, connection_profile, special_profile)):
                 raise ValueError('独立定义创建不接受子类、复制或凭据。')
             return await base_definition.handle('create', dict(fields=fields))
+        if entity in approved.CREATE-dispatch.BASES:
+            raise ValueError('该新增路径仅接受已审批的单次请求。')
         if entity in special.CREATE:
             if any(v is not None for v in (concrete_entity, password_secret, copy_from, connection_profile)):
                 raise ValueError('特殊定义仅支持直接实体和 special_profile。')
@@ -3334,11 +3352,20 @@ async def create_catalog_item(entity: WritableCatalogEntity | catalog_changes.Cr
 
 @mcp.tool
 async def update_catalog_item(
-    entity: WritableCatalogEntity | catalog_changes.Update | dispatch.Base, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
+    entity: approved.Update | WritableCatalogEntity | catalog_changes.Update | dispatch.Base, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
     password_secret: str | None = None, connection_profile: str | None = None, concrete_entity: str | None = None,
-    special_profile: str | None = None, direct_definition: bool = False, typed_base: bool = False) -> str:
-    """typed_base=true 时按契约指定 concrete_entity，原基类 PUT 仅修改 description、notes。独立 DataCollectionDefs 传 direct_definition=true、expected_revision 和 description 或 notes。按 ID 和预期名称修改目录并回读。特殊定义需目标绑定 special_profile，仅支持 description、notes。基类须传 concrete_entity。标准 BOM 和采集定义子类仅生成计划，fields 传 changes，另传 expected_revision。传输和连接配置须传绑定原目标的 connection_profile，fields 可为 {} 或仅 description、notes，仍会提交绑定配置和已启用的口令。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
+    special_profile: str | None = None, direct_definition: bool = False, typed_base: bool = False,
+    approved_request: str | None = None,
+) -> str:
+    """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。typed_base=true 时按契约指定 concrete_entity，原基类 PUT 仅修改 description、notes。独立 DataCollectionDefs 传 direct_definition=true、expected_revision 和 description 或 notes。按 ID 和预期名称修改目录并回读。特殊定义需目标绑定 special_profile，仅支持 description、notes。基类须传 concrete_entity。标准 BOM 和采集定义子类仅生成计划，fields 传 changes，另传 expected_revision。传输和连接配置须传绑定原目标的 connection_profile，fields 可为 {} 或仅 description、notes，仍会提交绑定配置和已启用的口令。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
     try:
+        if approved_request is not None:
+            if fields!={} or any(v is not None for v in (password_secret,connection_profile,concrete_entity,special_profile)) or typed_base or direct_definition:
+                raise ValueError('审批请求不能混用普通写入参数。')
+            return await approved.handle(entity,'update',True,approved_request,
+                                         execute=True,key=instance_id,name=expected_name,revision=expected_revision)
+        if entity in approved.UPDATE-dispatch.BASES:
+            raise ValueError('该修改路径仅接受已审批的单次请求。')
         if typed_base:
             if direct_definition or any(v is not None for v in (password_secret,connection_profile,special_profile)):
                 raise ValueError('基类直连不接受其他写入模式。')
@@ -3435,12 +3462,20 @@ async def update_catalog_item(
 
 @mcp.tool
 async def delete_catalog_item(
-    entity: DeletableCatalogEntity | catalog_deletion.Deletable | catalog_deletion.guarded.Entity | typed_delete.Entity,
+    entity: approved.Delete | DeletableCatalogEntity | catalog_deletion.Deletable | catalog_deletion.guarded.Entity | typed_delete.Entity,
     instance_id: str, expected_name: str, expected_revision: str | None = None,
     typed_base: bool = False, concrete_entity: str | None = None,
+    approved_request: str | None = None,
 ) -> str:
-    """删除明确实例。基类路径须显式 typed_base=true 及 concrete_entity，双路径核对，禁止改道。deletion_profile_required=true 时须由部署端绑定目标并核实外部引用。抽检、采集定义仅支持显式 expected_revision 的非当前版。基础目录、抽检等级、质量原因及空组、SPC 违例与空图组、界面配置、KPI 矩阵、文档查看器、门户菜单、邮件模板、分发及邮件组先核实引用、锁定和冻结状态。可用 get_catalog_item(view=deletion_impact) 预查。仅限单实例。标准 BOM 整份删除使用 prepare_bom_change(action=delete)。"""
+    """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。删除明确实例。基类路径须显式 typed_base=true 及 concrete_entity，双路径核对，禁止改道。deletion_profile_required=true 时须由部署端绑定目标并核实外部引用。抽检、采集定义仅支持显式 expected_revision 的非当前版。基础目录、抽检等级、质量原因及空组、SPC 违例与空图组、界面配置、KPI 矩阵、文档查看器、门户菜单、邮件模板、分发及邮件组先核实引用、锁定和冻结状态。可用 get_catalog_item(view=deletion_impact) 预查。仅限单实例。标准 BOM 整份删除使用 prepare_bom_change(action=delete)。"""
     try:
+        if approved_request is not None:
+            if typed_base or concrete_entity is not None:
+                raise ValueError('审批请求不能混用普通写入参数。')
+            return await approved.handle(entity,'delete',True,approved_request,
+                                         execute=True,key=instance_id,name=expected_name,revision=expected_revision)
+        if entity in approved.DELETE:
+            raise ValueError('该路径仅接受已审批的单次请求。')
         if typed_base:
             typed_delete.validate(entity,concrete_entity)
             return raw_json(await catalog_deletion.guarded.handle(concrete_entity,instance_id,expected_name,
@@ -3541,12 +3576,20 @@ async def revise_catalog_item(
 
 @mcp.tool
 async def update_catalog_maintenance(
-    entity: MaintenanceEntity | events.Entity | extra.PutEntity | extra.BasePutService | extra.PackageService, instance_id: str, expected_name: str, fields: dict,
+    entity: approved.Service | MaintenanceEntity | events.Entity | extra.PutEntity | extra.BasePutService | extra.PackageService, instance_id: str, expected_name: str, fields: dict,
     expected_revision: str | None = None, key_format: native.KeyFormat = 'path', special_profile: str | None = None,
     concrete_entity: str | None = None, native_scope: Literal["package"] | None = None, context: dict | None = None,
+    approved_request: str | None = None,
 ) -> str:
-    """受限服务名传 native_scope=package，仅单包关联或移除。子记录须传 context，expected_name 为父对象或受派员工名。按实体选择原生维护服务的 PUT，先查 get_catalog_contract(maintenance=true,operation='update')。按基类服务名提交时须指定 concrete_entity，仅支持单包操作。若有 allowed_actions，fields 需 comments，可带原始 dataVersion，并选一项 objectChanges（仅 metadata_fields）、changePackageToAssign（name 与 instanceId）或 changePackagesToRemove（单元素数组）。版本对象必传 expected_revision。special_profile_required 时传服务端绑定的 special_profile。普通 CRUD 沿用实体工具。"""
+    """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。受限服务名传 native_scope=package，仅单包关联或移除。子记录须传 context，expected_name 为父对象或受派员工名。按实体选择原生维护服务的 PUT，先查 get_catalog_contract(maintenance=true,operation='update')。按基类服务名提交时须指定 concrete_entity，仅支持单包操作。若有 allowed_actions，fields 需 comments，可带原始 dataVersion，并选一项 objectChanges（仅 metadata_fields）、changePackageToAssign（name 与 instanceId）或 changePackagesToRemove（单元素数组）。版本对象必传 expected_revision。special_profile_required 时传服务端绑定的 special_profile。普通 CRUD 沿用实体工具。"""
     try:
+        if approved_request is not None:
+            if fields!={} or key_format!='path' or any(v is not None for v in (special_profile,concrete_entity,native_scope,context)):
+                raise ValueError('审批请求不能混用普通写入参数。')
+            return await approved.handle(entity,'native_update',True,approved_request,
+                                         execute=True,key=instance_id,name=expected_name,revision=expected_revision)
+        if entity in approved.PUT:
+            raise ValueError('该服务 PUT 仅接受已审批的单次请求。')
         if context is not None and (native_scope != 'package' or entity not in extra.ContextPackage):
             raise ValueError('此维护 PUT 不接受 context。')
         if native_scope is not None:
@@ -3578,15 +3621,23 @@ async def update_catalog_maintenance(
 
 @mcp.tool
 async def perform_catalog_maintenance_event(
-    entity: MaintenanceEntity | events.Entity | extra.EventEntity | extra.ContextService | extra.BaseService | extra.SecurityService | extra.DraftService, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
+    entity: approved.Event | MaintenanceEntity | events.Entity | extra.EventEntity | extra.ContextService | extra.BaseService | extra.SecurityService | extra.DraftService, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
     instance_id: str | None = None, expected_name: str | None = None, expected_revision: str | None = None,
     key_format: native.EventKeyFormat = 'auto', advanced: bool = False, second_event_name: str | None = None,
     second_parameters: list[dict] | None = None, before_event_data: dict | None = None,
     after_event_data: dict | None = None, context: dict | None = None, concrete_entity: str | None = None,
     native_scope: service_routes.EventScope | None = None,
+    approved_request: str | None = None,
 ) -> str:
-    """SetSessionFilterTagMaint 和 WIPMsgMaint 实例 Load 用 native_scope=bound_load，前者仅当前员工，后者需 context.parent_entity 和 parent_id，expected_name 为父对象名。受限服务名传 native_scope=draft 初始化空表单 New、identity 加载指定实例、collection_load 用高级集合路由加载明确实例。基类集合 New 初始化空表单，不传子类。基类实例 Load 须按契约传 concrete_entity。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。按 allowed_events 选择事件。安全服务用服务名，V4 仅 advanced=true 的集合主体加载，RolePermissionsMaint 需 context.permission_type。受限服务禁止第二事件、变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
+    """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。SetSessionFilterTagMaint 和 WIPMsgMaint 实例 Load 用 native_scope=bound_load，前者仅当前员工，后者需 context.parent_entity 和 parent_id，expected_name 为父对象名。受限服务名传 native_scope=draft 初始化空表单 New、identity 加载指定实例、collection_load 用高级集合路由加载明确实例。基类集合 New 初始化空表单，不传子类。基类实例 Load 须按契约传 concrete_entity。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。按 allowed_events 选择事件。安全服务用服务名，V4 仅 advanced=true 的集合主体加载，RolePermissionsMaint 需 context.permission_type。受限服务禁止第二事件、变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
     try:
+        if approved_request is not None:
+            if event_name!='Load' or key_format!='auto' or any(v is not None for v in (
+                    parameters,fields,second_event_name,second_parameters,before_event_data,after_event_data,
+                    context,concrete_entity,native_scope)):
+                raise ValueError('审批请求不能混用普通写入参数。')
+            return await approved.handle(entity,('advanced' if advanced else 'event'),instance_id is not None,approved_request,
+                                         execute=True,key=instance_id,name=expected_name,revision=expected_revision)
         if native_scope is not None:
             if any(v is not None for v in (parameters, fields, expected_revision, second_event_name,
                                            second_parameters, before_event_data, after_event_data)):

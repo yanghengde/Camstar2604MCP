@@ -110,6 +110,23 @@ async def source(a):
     return dict(task=state,owner_id=actor,origin=row)
 
 
+async def control_context(name,kind,hid,progress):
+    # Only expose the local eligibility check. No Load, no control, no lock material.
+    action={state:key for key,(_,state) in EVENTS.items()}.get(bp.number(progress['header']['Status']))
+    if action is None or kind not in ('import','export'):
+        return dict(candidate=None,reason='当前任务类型或状态无控制动作。')
+    args=dict(action=action,task_name=name,task_type=kind,header_id=hid,
+              expected_update_gmt=progress['header']['LastUpdateDateGMT'])
+    try:
+        checked=await source(args)
+        if any(checked['task'][k]!=progress[k] for k in ('header','queue','detail_counts','log_counts')):
+            raise ValueError('任务已变化。')
+    except (ValueError,KeyError,TypeError,AttributeError):
+        return dict(candidate=None,reason='本地范围、进度、锁或明细未通过控制条件。')
+    return dict(candidate=action,expected_update_gmt=args['expected_update_gmt'],authorized=False,
+                note='仅本地条件匹配，须另行核对原发起人和会话并确认。')
+
+
 def match(data,inputs,actor):
     return (wire_matches(inputs,data) and r.ref_id(data['Employee'])==actor
             and r.ref_id(data['User'])==actor)

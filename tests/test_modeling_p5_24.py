@@ -119,7 +119,7 @@ def test_mcp_preflight(io):
     with review.prior.prev.session() as (schemas,invoke):
         choices = review.prior.audit.choices(schemas[review.TOOL]['entity'])
         assert sec.scope.SECURITY<=choices
-        assert sec.scope.SECURITY.intersection(review.prior.audit.choices(schemas['update_catalog_maintenance']['entity'])) == {'EmployeeMaint','RoleMaint'}
+        assert sec.scope.SECURITY.intersection(review.prior.audit.choices(schemas['update_catalog_maintenance']['entity'])) == {'EmployeeMaint','RoleMaint','RolePermissionsMaint',*sec.V4}
         result = json.loads(invoke('get_catalog_contract',dict(entity=sec.SERVICE,maintenance=True,
                            operation='advanced_event',keyed=False,preflight=args)))
         assert result['preflight']['status']=='checks_passed' and not result['permission_changes_enabled']

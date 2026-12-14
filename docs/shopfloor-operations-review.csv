@@ -80,7 +80,7 @@ AssignChecklistToEvent,带键更新,PUT /api/AssignChecklistToEvent/{key},未发
 AssignPermissions,主事务,POST /api/AssignPermissions,未发现封装,,,AssignPermissions,/api/AssignPermissions,ec8e05f3c87780f829d7972317d26f5250958dd4a683b74c9118480d3e811f9d
 AssignPermissions,高级事件,POST /api/AssignPermissions/AdvancedPerformEvent,未发现封装,,,AssignPermissionsAdvancedPerformEventModel,/api/AssignPermissions/AdvancedPerformEvent,ec8e05f3c87780f829d7972317d26f5250958dd4a683b74c9118480d3e811f9d
 AssignPermissions,普通事件,POST /api/AssignPermissions/PerformEvent,未发现封装,,,AssignPermissionsShopfloorPerformEventModel,/api/AssignPermissions/PerformEvent,ec8e05f3c87780f829d7972317d26f5250958dd4a683b74c9118480d3e811f9d
-AssignPermissions,候选值,POST /api/AssignPermissions/RequestSelectionValues,未发现封装,,,AssignPermissions,/api/AssignPermissions/RequestSelectionValues,ec8e05f3c87780f829d7972317d26f5250958dd4a683b74c9118480d3e811f9d
+AssignPermissions,候选值,POST /api/AssignPermissions/RequestSelectionValues,限定调用,get_page_role_permissions,,AssignPermissions,/api/AssignPermissions/RequestSelectionValues,ec8e05f3c87780f829d7972317d26f5250958dd4a683b74c9118480d3e811f9d
 AssignPermissions,带键高级事件,POST /api/AssignPermissions/{key}/AdvancedPerformEvent,未发现封装,,,AssignPermissionsAdvancedPerformEventModel,/api/AssignPermissions({key})/AdvancedPerformEvent /api/AssignPermissions/{key}/AdvancedPerformEvent,ec8e05f3c87780f829d7972317d26f5250958dd4a683b74c9118480d3e811f9d
 AssignPermissions,带键更新,PUT /api/AssignPermissions/{key},未发现封装,,,AssignPermissions,/api/AssignPermissions({key}) /api/AssignPermissions/{key},ec8e05f3c87780f829d7972317d26f5250958dd4a683b74c9118480d3e811f9d
 AssignSingleCPContent,主事务,POST /api/AssignSingleCPContent,主事务已接入,prepare_change_package execute_resource_change,action=add,AssignSingleCPContent,/api/AssignSingleCPContent,563ec913b10844d612815ffad8e7c75808a8d538f4edf7b58a5a93d3577011d9
@@ -149,9 +149,9 @@ BatchStart,普通事件,POST /api/BatchStart/PerformEvent,未发现封装,,,Batc
 BatchStart,候选值,POST /api/BatchStart/RequestSelectionValues,未发现封装,,,BatchStart,/api/BatchStart/RequestSelectionValues,29893a65cb3245c006cbe24fe3935e46a79141acc70a1c3551357768a3934353
 BatchStart,带键高级事件,POST /api/BatchStart/{key}/AdvancedPerformEvent,未发现封装,,,BatchStartAdvancedPerformEventModel,/api/BatchStart({key})/AdvancedPerformEvent /api/BatchStart/{key}/AdvancedPerformEvent,29893a65cb3245c006cbe24fe3935e46a79141acc70a1c3551357768a3934353
 BatchStart,带键更新,PUT /api/BatchStart/{key},未发现封装,,,BatchStart,/api/BatchStart({key}) /api/BatchStart/{key},29893a65cb3245c006cbe24fe3935e46a79141acc70a1c3551357768a3934353
-BroadcastMessageTxn,主事务,POST /api/BroadcastMessageTxn,未发现封装,,,BroadcastMessageTxn,/api/BroadcastMessageTxn,6b66fe44f3b7b8895329374e17f4ef319c907ae80e0ea395fac0ff4da54a0fc7
+BroadcastMessageTxn,主事务,POST /api/BroadcastMessageTxn,主事务已接入,prepare_signalr_broadcast execute_resource_change,configured group only,BroadcastMessageTxn,/api/BroadcastMessageTxn,6b66fe44f3b7b8895329374e17f4ef319c907ae80e0ea395fac0ff4da54a0fc7
 BroadcastMessageTxn,高级事件,POST /api/BroadcastMessageTxn/AdvancedPerformEvent,未发现封装,,,BroadcastMessageTxnAdvancedPerformEventModel,/api/BroadcastMessageTxn/AdvancedPerformEvent,6b66fe44f3b7b8895329374e17f4ef319c907ae80e0ea395fac0ff4da54a0fc7
-BroadcastMessageTxn,普通事件,POST /api/BroadcastMessageTxn/PerformEvent,未发现封装,,,BroadcastMessageTxnShopfloorPerformEventModel,/api/BroadcastMessageTxn/PerformEvent,6b66fe44f3b7b8895329374e17f4ef319c907ae80e0ea395fac0ff4da54a0fc7
+BroadcastMessageTxn,普通事件,POST /api/BroadcastMessageTxn/PerformEvent,限定调用,prepare_signalr_broadcast,Load,BroadcastMessageTxnShopfloorPerformEventModel,/api/BroadcastMessageTxn/PerformEvent,6b66fe44f3b7b8895329374e17f4ef319c907ae80e0ea395fac0ff4da54a0fc7
 BroadcastMessageTxn,候选值,POST /api/BroadcastMessageTxn/RequestSelectionValues,未发现封装,,,BroadcastMessageTxn,/api/BroadcastMessageTxn/RequestSelectionValues,6b66fe44f3b7b8895329374e17f4ef319c907ae80e0ea395fac0ff4da54a0fc7
 BroadcastMessageTxn,带键高级事件,POST /api/BroadcastMessageTxn/{key}/AdvancedPerformEvent,未发现封装,,,BroadcastMessageTxnAdvancedPerformEventModel,/api/BroadcastMessageTxn({key})/AdvancedPerformEvent /api/BroadcastMessageTxn/{key}/AdvancedPerformEvent,6b66fe44f3b7b8895329374e17f4ef319c907ae80e0ea395fac0ff4da54a0fc7
 BroadcastMessageTxn,带键更新,PUT /api/BroadcastMessageTxn/{key},未发现封装,,,BroadcastMessageTxn,/api/BroadcastMessageTxn({key}) /api/BroadcastMessageTxn/{key},6b66fe44f3b7b8895329374e17f4ef319c907ae80e0ea395fac0ff4da54a0fc7
@@ -415,7 +415,7 @@ ContainerTxn,带键高级事件,POST /api/ContainerTxn/{key}/AdvancedPerformEven
 ContainerTxn,带键更新,PUT /api/ContainerTxn/{key},未发现封装,,,ContainerTxn,/api/ContainerTxn({key}) /api/ContainerTxn/{key},d05b3e611ab2de00f2ae0b6f68a3360b697297fe34b44717dc73922c57ddf521
 ContainerTxnRev,主事务,POST /api/ContainerTxnRev,未发现封装,,,ContainerTxnRev,/api/ContainerTxnRev,9e834d766615a79d91aa2797cdf08997a470238aabb96363e21e00b9e0935b2a
 ContainerTxnRev,高级事件,POST /api/ContainerTxnRev/AdvancedPerformEvent,未发现封装,,,ContainerTxnRevAdvancedPerformEventModel,/api/ContainerTxnRev/AdvancedPerformEvent,9e834d766615a79d91aa2797cdf08997a470238aabb96363e21e00b9e0935b2a
-ContainerTxnRev,普通事件,POST /api/ContainerTxnRev/PerformEvent,未发现封装,,,ContainerTxnRevShopfloorPerformEventModel,/api/ContainerTxnRev/PerformEvent,9e834d766615a79d91aa2797cdf08997a470238aabb96363e21e00b9e0935b2a
+ContainerTxnRev,普通事件,POST /api/ContainerTxnRev/PerformEvent,限定调用,get_transaction_reversal_context,GetLastTxnHistory,ContainerTxnRevShopfloorPerformEventModel,/api/ContainerTxnRev/PerformEvent,9e834d766615a79d91aa2797cdf08997a470238aabb96363e21e00b9e0935b2a
 ContainerTxnRev,候选值,POST /api/ContainerTxnRev/RequestSelectionValues,未发现封装,,,ContainerTxnRev,/api/ContainerTxnRev/RequestSelectionValues,9e834d766615a79d91aa2797cdf08997a470238aabb96363e21e00b9e0935b2a
 ContainerTxnRev,带键高级事件,POST /api/ContainerTxnRev/{key}/AdvancedPerformEvent,未发现封装,,,ContainerTxnRevAdvancedPerformEventModel,/api/ContainerTxnRev({key})/AdvancedPerformEvent /api/ContainerTxnRev/{key}/AdvancedPerformEvent,9e834d766615a79d91aa2797cdf08997a470238aabb96363e21e00b9e0935b2a
 ContainerTxnRev,带键更新,PUT /api/ContainerTxnRev/{key},未发现封装,,,ContainerTxnRev,/api/ContainerTxnRev({key}) /api/ContainerTxnRev/{key},9e834d766615a79d91aa2797cdf08997a470238aabb96363e21e00b9e0935b2a
@@ -618,9 +618,9 @@ ExecuteTask,普通事件,POST /api/ExecuteTask/PerformEvent,未发现封装,,,Ex
 ExecuteTask,候选值,POST /api/ExecuteTask/RequestSelectionValues,未发现封装,,,ExecuteTask,/api/ExecuteTask/RequestSelectionValues,a8c7b648f6e9cf1a8187d2c2b262cc925aad4a0cfbf16adb199a8abdaf4d531a
 ExecuteTask,带键高级事件,POST /api/ExecuteTask/{key}/AdvancedPerformEvent,未发现封装,,,ExecuteTaskAdvancedPerformEventModel,/api/ExecuteTask({key})/AdvancedPerformEvent /api/ExecuteTask/{key}/AdvancedPerformEvent,a8c7b648f6e9cf1a8187d2c2b262cc925aad4a0cfbf16adb199a8abdaf4d531a
 ExecuteTask,带键更新,PUT /api/ExecuteTask/{key},未发现封装,,,ExecuteTask,/api/ExecuteTask({key}) /api/ExecuteTask/{key},a8c7b648f6e9cf1a8187d2c2b262cc925aad4a0cfbf16adb199a8abdaf4d531a
-Export,主事务,POST /api/Export,未发现封装,,,Export,/api/Export,0564d848aae337b3eec4a14221ea8c15289c463b1558b6316553386f3143768f
+Export,主事务,POST /api/Export,主事务已接入,prepare_model_transfer execute_resource_change,action=export,Export,/api/Export,0564d848aae337b3eec4a14221ea8c15289c463b1558b6316553386f3143768f
 Export,高级事件,POST /api/Export/AdvancedPerformEvent,未发现封装,,,ExportAdvancedPerformEventModel,/api/Export/AdvancedPerformEvent,0564d848aae337b3eec4a14221ea8c15289c463b1558b6316553386f3143768f
-Export,普通事件,POST /api/Export/PerformEvent,未发现封装,,,ExportShopfloorPerformEventModel,/api/Export/PerformEvent,0564d848aae337b3eec4a14221ea8c15289c463b1558b6316553386f3143768f
+Export,普通事件,POST /api/Export/PerformEvent,限定调用,prepare_model_transfer,Load,ExportShopfloorPerformEventModel,/api/Export/PerformEvent,0564d848aae337b3eec4a14221ea8c15289c463b1558b6316553386f3143768f
 Export,候选值,POST /api/Export/RequestSelectionValues,未发现封装,,,Export,/api/Export/RequestSelectionValues,0564d848aae337b3eec4a14221ea8c15289c463b1558b6316553386f3143768f
 Export,带键高级事件,POST /api/Export/{key}/AdvancedPerformEvent,未发现封装,,,ExportAdvancedPerformEventModel,/api/Export({key})/AdvancedPerformEvent /api/Export/{key}/AdvancedPerformEvent,0564d848aae337b3eec4a14221ea8c15289c463b1558b6316553386f3143768f
 Export,带键更新,PUT /api/Export/{key},未发现封装,,,Export,/api/Export({key}) /api/Export/{key},0564d848aae337b3eec4a14221ea8c15289c463b1558b6316553386f3143768f
@@ -708,15 +708,15 @@ Holds,普通事件,POST /api/Holds/PerformEvent,未发现封装,,,HoldsShopfloor
 Holds,候选值,POST /api/Holds/RequestSelectionValues,未发现封装,,,Holds,/api/Holds/RequestSelectionValues,875a0bf9a1011ee1ea0306a9c8282ffaf06c049ab8b59f3d4458cbf1e5d1adb5
 Holds,带键高级事件,POST /api/Holds/{key}/AdvancedPerformEvent,未发现封装,,,HoldsAdvancedPerformEventModel,/api/Holds({key})/AdvancedPerformEvent /api/Holds/{key}/AdvancedPerformEvent,875a0bf9a1011ee1ea0306a9c8282ffaf06c049ab8b59f3d4458cbf1e5d1adb5
 Holds,带键更新,PUT /api/Holds/{key},未发现封装,,,Holds,/api/Holds({key}) /api/Holds/{key},875a0bf9a1011ee1ea0306a9c8282ffaf06c049ab8b59f3d4458cbf1e5d1adb5
-Import,主事务,POST /api/Import,未发现封装,,,Import,/api/Import,3a847fd1ccb639ecafa5f5a8ffe84ea4a5602102a8fa63c0ebd922f91d4037c6
+Import,主事务,POST /api/Import,主事务已接入,prepare_model_transfer execute_resource_change,action=import,Import,/api/Import,3a847fd1ccb639ecafa5f5a8ffe84ea4a5602102a8fa63c0ebd922f91d4037c6
 Import,高级事件,POST /api/Import/AdvancedPerformEvent,未发现封装,,,ImportAdvancedPerformEventModel,/api/Import/AdvancedPerformEvent,3a847fd1ccb639ecafa5f5a8ffe84ea4a5602102a8fa63c0ebd922f91d4037c6
-Import,普通事件,POST /api/Import/PerformEvent,未发现封装,,,ImportShopfloorPerformEventModel,/api/Import/PerformEvent,3a847fd1ccb639ecafa5f5a8ffe84ea4a5602102a8fa63c0ebd922f91d4037c6
+Import,普通事件,POST /api/Import/PerformEvent,限定调用,prepare_model_transfer,"GetImportContents, Load",ImportShopfloorPerformEventModel,/api/Import/PerformEvent,3a847fd1ccb639ecafa5f5a8ffe84ea4a5602102a8fa63c0ebd922f91d4037c6
 Import,候选值,POST /api/Import/RequestSelectionValues,未发现封装,,,Import,/api/Import/RequestSelectionValues,3a847fd1ccb639ecafa5f5a8ffe84ea4a5602102a8fa63c0ebd922f91d4037c6
 Import,带键高级事件,POST /api/Import/{key}/AdvancedPerformEvent,未发现封装,,,ImportAdvancedPerformEventModel,/api/Import({key})/AdvancedPerformEvent /api/Import/{key}/AdvancedPerformEvent,3a847fd1ccb639ecafa5f5a8ffe84ea4a5602102a8fa63c0ebd922f91d4037c6
 Import,带键更新,PUT /api/Import/{key},未发现封装,,,Import,/api/Import({key}) /api/Import/{key},3a847fd1ccb639ecafa5f5a8ffe84ea4a5602102a8fa63c0ebd922f91d4037c6
 InlineSPCTxn,主事务,POST /api/InlineSPCTxn,未发现封装,,,InlineSPCTxn,/api/InlineSPCTxn,e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
 InlineSPCTxn,高级事件,POST /api/InlineSPCTxn/AdvancedPerformEvent,未发现封装,,,InlineSPCTxnAdvancedPerformEventModel,/api/InlineSPCTxn/AdvancedPerformEvent,e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
-InlineSPCTxn,普通事件,POST /api/InlineSPCTxn/PerformEvent,未发现封装,,,InlineSPCTxnShopfloorPerformEventModel,/api/InlineSPCTxn/PerformEvent,e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
+InlineSPCTxn,普通事件,POST /api/InlineSPCTxn/PerformEvent,限定调用,get_inline_spc_context,Load,InlineSPCTxnShopfloorPerformEventModel,/api/InlineSPCTxn/PerformEvent,e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
 InlineSPCTxn,候选值,POST /api/InlineSPCTxn/RequestSelectionValues,未发现封装,,,InlineSPCTxn,/api/InlineSPCTxn/RequestSelectionValues,e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
 InlineSPCTxn,带键高级事件,POST /api/InlineSPCTxn/{key}/AdvancedPerformEvent,未发现封装,,,InlineSPCTxnAdvancedPerformEventModel,/api/InlineSPCTxn({key})/AdvancedPerformEvent /api/InlineSPCTxn/{key}/AdvancedPerformEvent,e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
 InlineSPCTxn,带键更新,PUT /api/InlineSPCTxn/{key},未发现封装,,,InlineSPCTxn,/api/InlineSPCTxn({key}) /api/InlineSPCTxn/{key},e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
@@ -957,7 +957,7 @@ Opens,带键更新,PUT /api/Opens/{key},未发现封装,,,Opens,/api/Opens({key}
 PLMApprovePackage,主事务,POST /api/PLMApprovePackage,未发现封装,,,PLMApprovePackage,/api/PLMApprovePackage,bbffb99b5b5403a4ac0f98f3a3b18c40286bd6f1adffa0077b24df8b10003f94
 PLMApprovePackage,高级事件,POST /api/PLMApprovePackage/AdvancedPerformEvent,未发现封装,,,PLMApprovePackageAdvancedPerformEventModel,/api/PLMApprovePackage/AdvancedPerformEvent,bbffb99b5b5403a4ac0f98f3a3b18c40286bd6f1adffa0077b24df8b10003f94
 PLMApprovePackage,普通事件,POST /api/PLMApprovePackage/PerformEvent,未发现封装,,,PLMApprovePackageShopfloorPerformEventModel,/api/PLMApprovePackage/PerformEvent,bbffb99b5b5403a4ac0f98f3a3b18c40286bd6f1adffa0077b24df8b10003f94
-PLMApprovePackage,候选值,POST /api/PLMApprovePackage/RequestSelectionValues,未发现封装,,,PLMApprovePackage,/api/PLMApprovePackage/RequestSelectionValues,bbffb99b5b5403a4ac0f98f3a3b18c40286bd6f1adffa0077b24df8b10003f94
+PLMApprovePackage,候选值,POST /api/PLMApprovePackage/RequestSelectionValues,限定调用,get_change_package_context,,PLMApprovePackage,/api/PLMApprovePackage/RequestSelectionValues,bbffb99b5b5403a4ac0f98f3a3b18c40286bd6f1adffa0077b24df8b10003f94
 PLMApprovePackage,带键高级事件,POST /api/PLMApprovePackage/{key}/AdvancedPerformEvent,未发现封装,,,PLMApprovePackageAdvancedPerformEventModel,/api/PLMApprovePackage({key})/AdvancedPerformEvent /api/PLMApprovePackage/{key}/AdvancedPerformEvent,bbffb99b5b5403a4ac0f98f3a3b18c40286bd6f1adffa0077b24df8b10003f94
 PLMApprovePackage,带键更新,PUT /api/PLMApprovePackage/{key},未发现封装,,,PLMApprovePackage,/api/PLMApprovePackage({key}) /api/PLMApprovePackage/{key},bbffb99b5b5403a4ac0f98f3a3b18c40286bd6f1adffa0077b24df8b10003f94
 PartCreate,主事务,POST /api/PartCreate,主事务已接入,prepare_part_lifecycle execute_resource_change,action=create,PartCreate,/api/PartCreate,5f79ae1cdc9927b4d62ac5779f1bc65f26fddd6af1c509668d604d675a27e747
@@ -1142,7 +1142,7 @@ RemoteReceive,带键高级事件,POST /api/RemoteReceive/{key}/AdvancedPerformEv
 RemoteReceive,带键更新,PUT /api/RemoteReceive/{key},未发现封装,,,RemoteReceive,/api/RemoteReceive({key}) /api/RemoteReceive/{key},bb1b69ceaacadf14c08488dec5e5d34a802b5bfa1f02b5270caa437296b1f123
 RemoteStart,主事务,POST /api/RemoteStart,未发现封装,,,RemoteStart,/api/RemoteStart,a6ead4aeb9c253db47e93e68511b00dbf628075866793abb94aeddd44dd3b182
 RemoteStart,高级事件,POST /api/RemoteStart/AdvancedPerformEvent,未发现封装,,,RemoteStartAdvancedPerformEventModel,/api/RemoteStart/AdvancedPerformEvent,a6ead4aeb9c253db47e93e68511b00dbf628075866793abb94aeddd44dd3b182
-RemoteStart,普通事件,POST /api/RemoteStart/PerformEvent,未发现封装,,,RemoteStartShopfloorPerformEventModel,/api/RemoteStart/PerformEvent,a6ead4aeb9c253db47e93e68511b00dbf628075866793abb94aeddd44dd3b182
+RemoteStart,普通事件,POST /api/RemoteStart/PerformEvent,限定调用,get_remote_start_context,Load,RemoteStartShopfloorPerformEventModel,/api/RemoteStart/PerformEvent,a6ead4aeb9c253db47e93e68511b00dbf628075866793abb94aeddd44dd3b182
 RemoteStart,候选值,POST /api/RemoteStart/RequestSelectionValues,未发现封装,,,RemoteStart,/api/RemoteStart/RequestSelectionValues,a6ead4aeb9c253db47e93e68511b00dbf628075866793abb94aeddd44dd3b182
 RemoteStart,带键高级事件,POST /api/RemoteStart/{key}/AdvancedPerformEvent,未发现封装,,,RemoteStartAdvancedPerformEventModel,/api/RemoteStart({key})/AdvancedPerformEvent /api/RemoteStart/{key}/AdvancedPerformEvent,a6ead4aeb9c253db47e93e68511b00dbf628075866793abb94aeddd44dd3b182
 RemoteStart,带键更新,PUT /api/RemoteStart/{key},未发现封装,,,RemoteStart,/api/RemoteStart({key}) /api/RemoteStart/{key},a6ead4aeb9c253db47e93e68511b00dbf628075866793abb94aeddd44dd3b182
@@ -1226,7 +1226,7 @@ ResourceTxn,带键高级事件,POST /api/ResourceTxn/{key}/AdvancedPerformEvent,
 ResourceTxn,带键更新,PUT /api/ResourceTxn/{key},未发现封装,,,ResourceTxn,/api/ResourceTxn({key}) /api/ResourceTxn/{key},593db4c1da2b6ddd93f9a3b19f7c28fae36e1d16dc3024f530f144cd579fa4a0
 ResourceTxnRev,主事务,POST /api/ResourceTxnRev,未发现封装,,,ResourceTxnRev,/api/ResourceTxnRev,3bf082db0d7ea394fb2069037ead1764b613a86cc518a11e9cd12ac53574b84a
 ResourceTxnRev,高级事件,POST /api/ResourceTxnRev/AdvancedPerformEvent,未发现封装,,,ResourceTxnRevAdvancedPerformEventModel,/api/ResourceTxnRev/AdvancedPerformEvent,3bf082db0d7ea394fb2069037ead1764b613a86cc518a11e9cd12ac53574b84a
-ResourceTxnRev,普通事件,POST /api/ResourceTxnRev/PerformEvent,未发现封装,,,ResourceTxnRevShopfloorPerformEventModel,/api/ResourceTxnRev/PerformEvent,3bf082db0d7ea394fb2069037ead1764b613a86cc518a11e9cd12ac53574b84a
+ResourceTxnRev,普通事件,POST /api/ResourceTxnRev/PerformEvent,限定调用,get_transaction_reversal_context,GetLastTxnHistory,ResourceTxnRevShopfloorPerformEventModel,/api/ResourceTxnRev/PerformEvent,3bf082db0d7ea394fb2069037ead1764b613a86cc518a11e9cd12ac53574b84a
 ResourceTxnRev,候选值,POST /api/ResourceTxnRev/RequestSelectionValues,未发现封装,,,ResourceTxnRev,/api/ResourceTxnRev/RequestSelectionValues,3bf082db0d7ea394fb2069037ead1764b613a86cc518a11e9cd12ac53574b84a
 ResourceTxnRev,带键高级事件,POST /api/ResourceTxnRev/{key}/AdvancedPerformEvent,未发现封装,,,ResourceTxnRevAdvancedPerformEventModel,/api/ResourceTxnRev({key})/AdvancedPerformEvent /api/ResourceTxnRev/{key}/AdvancedPerformEvent,3bf082db0d7ea394fb2069037ead1764b613a86cc518a11e9cd12ac53574b84a
 ResourceTxnRev,带键更新,PUT /api/ResourceTxnRev/{key},未发现封装,,,ResourceTxnRev,/api/ResourceTxnRev({key}) /api/ResourceTxnRev/{key},3bf082db0d7ea394fb2069037ead1764b613a86cc518a11e9cd12ac53574b84a
@@ -1311,7 +1311,7 @@ SignApproval,带键更新,PUT /api/SignApproval/{key},未发现封装,,,SignAppr
 SignatureApproval,主事务,POST /api/SignatureApproval,未发现封装,,,SignatureApproval,/api/SignatureApproval,0e57e6810fb353309d7838babcdcd257f98a2938c5f6d0e5d71149a8ec439d21
 SignatureApproval,高级事件,POST /api/SignatureApproval/AdvancedPerformEvent,未发现封装,,,SignatureApprovalAdvancedPerformEventModel,/api/SignatureApproval/AdvancedPerformEvent,0e57e6810fb353309d7838babcdcd257f98a2938c5f6d0e5d71149a8ec439d21
 SignatureApproval,普通事件,POST /api/SignatureApproval/PerformEvent,未发现封装,,,SignatureApprovalShopfloorPerformEventModel,/api/SignatureApproval/PerformEvent,0e57e6810fb353309d7838babcdcd257f98a2938c5f6d0e5d71149a8ec439d21
-SignatureApproval,候选值,POST /api/SignatureApproval/RequestSelectionValues,未发现封装,,,SignatureApproval,/api/SignatureApproval/RequestSelectionValues,0e57e6810fb353309d7838babcdcd257f98a2938c5f6d0e5d71149a8ec439d21
+SignatureApproval,候选值,POST /api/SignatureApproval/RequestSelectionValues,限定调用,get_change_package_context,,SignatureApproval,/api/SignatureApproval/RequestSelectionValues,0e57e6810fb353309d7838babcdcd257f98a2938c5f6d0e5d71149a8ec439d21
 SignatureApproval,带键高级事件,POST /api/SignatureApproval/{key}/AdvancedPerformEvent,未发现封装,,,SignatureApprovalAdvancedPerformEventModel,/api/SignatureApproval({key})/AdvancedPerformEvent /api/SignatureApproval/{key}/AdvancedPerformEvent,0e57e6810fb353309d7838babcdcd257f98a2938c5f6d0e5d71149a8ec439d21
 SignatureApproval,带键更新,PUT /api/SignatureApproval/{key},未发现封装,,,SignatureApproval,/api/SignatureApproval({key}) /api/SignatureApproval/{key},0e57e6810fb353309d7838babcdcd257f98a2938c5f6d0e5d71149a8ec439d21
 Slitting,主事务,POST /api/Slitting,主事务已接入,prepare_container_slitting execute_production_station_transition,,Slitting,/api/Slitting,cda57022c94660a4c1e02c3f2287062a41adfec82a8671ae3ea6e8aa17632ec2

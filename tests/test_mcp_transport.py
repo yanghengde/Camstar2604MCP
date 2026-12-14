@@ -95,6 +95,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         assert 'get_quality_process_object_context' in listed_tools
         assert 'prepare_quality_process_object' in listed_tools
         assert 'get_quality_event_closure_context' in listed_tools
+        assert {'prepare_model_transfer', 'prepare_signalr_broadcast', 'get_inline_spc_context', 'get_transaction_reversal_context', 'get_remote_start_context', 'get_page_role_permissions'} <= listed_tools.keys()
         assert 'list_export_import_queue' in listed_tools
         assert 'prepare_export_import_control' in listed_tools
         assert 'get_export_import_progress' in listed_tools
@@ -129,9 +130,10 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
             else:
                 if tool in ('create_catalog_item', 'update_catalog_item'):
                     assert BASES <= allowed and 'concrete_entity' in listed_tools[tool]['properties']
-                expected = {'create_catalog_item': CREATABLE | (BASES & PROJECTED),
-                            'update_catalog_item': UPDATABLE | (BASES & PROJECTED),
-                            'delete_catalog_item': (DELETABLE | guarded.ENTITIES | guarded.typed.ROUTES) & PROJECTED, 'revise_catalog_item': {'isImages', 'Bills', 'ProcessLists', 'MaintenanceReqs', 'RevisionedObjectEntitySubEntities'}}
+                from tools import catalog_approved as approved
+                expected = {'create_catalog_item': CREATABLE | ((BASES | approved.CREATE) & PROJECTED),
+                            'update_catalog_item': UPDATABLE | ((BASES | approved.UPDATE) & PROJECTED),
+                            'delete_catalog_item': (DELETABLE | guarded.ENTITIES | guarded.typed.ROUTES | approved.DELETE) & PROJECTED, 'revise_catalog_item': {'isImages', 'Bills', 'ProcessLists', 'MaintenanceReqs', 'RevisionedObjectEntitySubEntities'}}
                 assert PROJECTED.intersection(allowed) == expected.get(tool, set())
         assert 'deletion_impact' in listed_tools['get_catalog_item']['properties']['view']['enum']
         assert PROJECTED <= choices(listed_tools['get_catalog_contract']['properties']['entity'])
@@ -177,7 +179,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
             for name in ('count_catalog_items', 'request_catalog_selection_values'):
                 assert repr(entity) in str(listed_tools[name]['properties']['entity'])
             for name in ('create_catalog_item', 'update_catalog_item', 'delete_catalog_item', 'revise_catalog_item'):
-                via_plan = entity == 'DataCollectionDefs'
+                via_plan = entity == 'DataCollectionDefs' or (entity=='Resources' and name=='delete_catalog_item')
                 assert (entity in choices(listed_tools[name]['properties']['entity'])) == via_plan
         assert 'base' in listed_tools['list_data_collections']['properties']['kind']['enum']
         assert 'base' not in listed_tools['prepare_data_collection_definition']['properties']['kind']['enum']

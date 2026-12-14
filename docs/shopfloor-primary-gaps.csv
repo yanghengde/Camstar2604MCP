@@ -9,17 +9,14 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 作业与流程,ExecuteProductionProcess,POST /api/ExecuteProductionProcess,ExecuteProductionProcess,/swagger/ExecuteProductionProcess/swagger.json
 作业与流程,ModifyProcessObject,POST /api/ModifyProcessObject,ModifyProcessObject,/swagger/ModifyProcessObject/swagger.json
 作业与流程,ProcessObjectTxn,POST /api/ProcessObjectTxn,ProcessObjectTxn,/swagger/ProcessObjectTxn/swagger.json
-其他或需辨明语义,BroadcastMessageTxn,POST /api/BroadcastMessageTxn,BroadcastMessageTxn,/swagger/BroadcastMessageTxn/swagger.json
 其他或需辨明语义,ChangeStatusTxn,POST /api/ChangeStatusTxn,ChangeStatusTxn,/swagger/ChangeStatusTxn/swagger.json
 其他或需辨明语义,ChangeStatusTxns,POST /api/ChangeStatusTxns,ChangeStatusTxns,/swagger/ChangeStatusTxns/swagger.json
 其他或需辨明语义,CompoundTxn,POST /api/CompoundTxn,CompoundTxn,/swagger/CompoundTxn/swagger.json
-其他或需辨明语义,Export,POST /api/Export,Export,/swagger/Export/swagger.json
 其他或需辨明语义,ExportImportController,POST /api/ExportImportController,ExportImportController,/swagger/ExportImportController/swagger.json
 其他或需辨明语义,ExportImportTxns,POST /api/ExportImportTxns,ExportImportTxns,/swagger/ExportImportTxns/swagger.json
 其他或需辨明语义,GenericTxn,POST /api/GenericTxn,GenericTxn,/swagger/GenericTxn/swagger.json
 其他或需辨明语义,GenericTxns,POST /api/GenericTxns,GenericTxns,/swagger/GenericTxns/swagger.json
 其他或需辨明语义,HistoryViewTxn,POST /api/HistoryViewTxn,HistoryViewTxn,/swagger/HistoryViewTxn/swagger.json
-其他或需辨明语义,Import,POST /api/Import,Import,/swagger/Import/swagger.json
 其他或需辨明语义,LogTxn,POST /api/LogTxn,LogTxn,/swagger/LogTxn/swagger.json
 其他或需辨明语义,MfgOrderTxn,POST /api/MfgOrderTxn,MfgOrderTxn,/swagger/MfgOrderTxn/swagger.json
 其他或需辨明语义,ShopFloor,POST /api/ShopFloor,ShopFloor,/swagger/ShopFloor/swagger.json

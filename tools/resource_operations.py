@@ -340,6 +340,9 @@ async def build(args,*,binding=None):
     if args['kind']=='mfg_operation':
         from tools.mfg_operation import snapshot
         return await snapshot(args,binding)
+    if args['kind'] in ('model_transfer','broadcast'):
+        from tools.shopfloor_exchange import snapshot
+        return await snapshot(args,binding)
     if args['kind']=='export_control':
         from tools.export_import_control import snapshot
         return await snapshot(args,binding)
@@ -470,12 +473,19 @@ async def prepare_activity_checklist(activity_name:str,activity_id:str,parent_id
 
 
 @mcp.tool
-async def get_change_package_context(package_name:str,package_id:str|None=None,include_approval:bool=False)->str:
+async def get_change_package_context(package_name:str,package_id:str|None=None,include_approval:bool=False,
+        decision_source:Literal['signature','plm']|None=None,approval_entry_id:str|None=None)->str:
     """按唯一包名只读核对变更包身份、责任人、流程版本、步骤、ECO/ECN 和最多 20 个受支持直接成员。
+    decision_source 与 approval_entry_id 同传可查原生决策候选，不签批。
     include_approval=true 另查唯一审批表、目标系统和默认路径。可绑定原 ID。返回 identity 用于维护计划，当前状态不能单独证明曾经提交成功。"""
     from tools.package_maintenance import context
     try:
         result = await context(package_name,package_id)
+        if decision_source is not None or approval_entry_id is not None:
+            from tools.shopfloor_review import decisions
+            from core.signature_channel import verified_channel
+            with verified_channel():
+                result['decision_context']=await decisions(result['package'],decision_source,approval_entry_id)
         if include_approval:
             from tools import package_approval as approval
             row = result['package']
@@ -554,6 +564,62 @@ async def prepare_rpt_control_limits_update(factory_name:str,factory_id:str,prod
     return await prepare(dict(kind='rpt_update',**locals()))
 
 
+async def _shopfloor_review(reader,*args):
+    from core.signature_channel import verified_channel
+    try:
+        with verified_channel():
+            return encode(await reader(*args))
+    except (TypeError,KeyError,AttributeError,ValueError,asyncio.TimeoutError):
+        return encode(dict(complete=False,submitted=False,error='无法完整核对原生上下文，请检查对象、状态、权限和契约。'))
+
+
+@mcp.tool
+async def get_transaction_reversal_context(object_kind:Literal['container','resource'],object_id:str,object_name:str)->str:
+    """只读核对容器或设备最后可冲销事务和全部关联主历史，不执行冲销。"""
+    from tools.shopfloor_review import reversal
+    return await _shopfloor_review(reversal,object_kind,object_id,object_name)
+
+
+@mcp.tool
+async def get_remote_start_context(container_id:str,container_name:str)->str:
+    """只读核对本地容器的原工厂、当前工厂、开工历史及 RemoteStart 回显，不调用跨站开工。"""
+    from tools.shopfloor_review import remote
+    return await _shopfloor_review(remote,container_id,container_name)
+
+
+@mcp.tool
+async def get_inline_spc_context(definition_id:str,container_id:str,container_name:str)->str:
+    """按采集定义版本 ID 和容器查询 InlineSPCTxn 图组各图的自动处置风险，不执行引擎。"""
+    from tools.shopfloor_review import inline_spc
+    return await _shopfloor_review(inline_spc,definition_id,container_id,container_name)
+
+
+@mcp.tool
+async def get_page_role_permissions(page_id:str,page_name:str,role_id:str,role_name:str)->str:
+    """只读核对门户页面直接权限、模式及 AssignPermissions 角色候选，不修改角色。"""
+    from tools.shopfloor_review import permissions
+    return await _shopfloor_review(permissions,page_id,page_name,role_id,role_name)
+
+
+@mcp.tool
+async def prepare_model_transfer(action:Literal['export','import'],task_name:str,
+        object_type:Literal['UOM','Operation','WorkCenter','Factory'],object_name:str,object_id:str,
+        comments:str,import_set_name:str|None=None,import_set_id:StrictInt|None=None,
+        allow_external_effects:StrictBool=False)->str:
+    """准备单个建模对象的本地异步导出或从已完成的单项导入集新增 UOM。导出不生成文件。
+    导入须指定集名和头 ID，不覆盖。明确 allow_external_effects 后准备，确认后 execute_resource_change。
+    用 reconcile_resource_change 核对受理，get_export_import_progress 查看后续进度，未知不重发。"""
+    return await prepare(dict(kind='model_transfer',**locals()))
+
+
+@mcp.tool
+async def prepare_signalr_broadcast(configuration_id:str,configuration_name:str,group_name:str,
+        message:str,comments:str,allow_external_effects:StrictBool=False)->str:
+    """准备向部署端允许的 SignalR 配置及指定组发送单条普通消息。禁止传地址、凭据或敏感数据。
+    明确 allow_external_effects 并核对内容和接收组，确认后 execute_resource_change。无法撤回，未知不重发。"""
+    return await prepare(dict(kind='broadcast',**locals()))
+
+
 @mcp.tool
 async def list_export_import_queue(task_type:Literal['export','import','import_set'],
         status:Literal['pending','running','failed','cancelled'],limit:StrictInt=20,
@@ -580,12 +646,24 @@ async def prepare_export_import_control(action:Literal['stop','resume','restart'
 
 @mcp.tool
 async def get_export_import_progress(task_name:str,task_type:Literal['export','import','import_set'],
-        header_id:StrictInt|None=None)->str:
+        header_id:StrictInt|None=None,include_import_item:StrictBool=False,
+        include_control_context:StrictBool=False)->str:
     """只读核对本地导出、导入或导入集任务进度、队列、明细和日志计数。同名同类须提供整数 header_id。
+    include_control_context=true 可核对本地控制候选，不调用控制事件。
+    include_import_item=true 仅核对给定导入集头 ID 的单个新增 UOM 候选。
     不读取文件、凭据或日志正文，不停止、重启或删除任务。"""
     from tools.export_import_progress import progress
     try:
-        return encode(await progress(task_name,task_type,header_id))
+        data=await progress(task_name,task_type,header_id)
+        if include_control_context:
+            from tools.export_import_control import control_context
+            data['control']=await control_context(task_name,task_type,int(data['header']['ExportImportHeaderId']),data)
+        if include_import_item:
+            from tools.shopfloor_exchange import import_set
+            if task_type!='import_set' or header_id is None:
+                raise ValueError('须指定导入集头 ID。')
+            data['new_uom_candidate']=(await import_set(task_name,header_id))['item']
+        return encode(data)
     except (ValueError,TypeError,KeyError,AttributeError):
         return encode(dict(submitted=False,error='不能稳定定位唯一任务，请核对名称、类型、头 ID 和本地记录后重查。'))
 
@@ -878,6 +956,9 @@ async def verify(snap,outcome):
     if snap['kind']=='mfg_operation':
         from tools.mfg_operation import receipt
         return await receipt(snap)
+    if snap['kind'] in ('model_transfer','broadcast'):
+        from tools.shopfloor_exchange import receipt
+        return await receipt(snap,outcome)
     if snap['kind']=='export_control':
         from tools.export_import_control import receipt
         return await receipt(snap,outcome)
