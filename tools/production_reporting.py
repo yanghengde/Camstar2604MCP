@@ -273,7 +273,7 @@ async def checked_snapshot(arguments):
     if service in ('MoveIn', 'MoveStd', 'Close', 'MoveNonStd'):
         from tools.production_station import station_snapshot
         return await station_snapshot(arguments)
-    if service == 'ContainerDefect':
+    if service in ('ContainerDefect','Defect'):
         from tools.production_records import reject_snapshot
         return await reject_snapshot(arguments)
     if service not in ('Thruput', 'MoveWithThruput'):
@@ -396,7 +396,7 @@ def checked_plan(row, signature):
         raise ValueError('计划不存在、摘要不符、已使用或过期。')
     data = json.loads(row[1])
     snap = data['snapshot']
-    if (snap.get('service') not in ('Thruput', 'MoveWithThruput', 'ContainerDefect', 'MoveIn', 'MoveStd', 'Close', 'MoveNonStd')
+    if (snap.get('service') not in ('Thruput', 'MoveWithThruput', 'ContainerDefect', 'Defect', 'MoveIn', 'MoveStd', 'Close', 'MoveNonStd')
             and snap.get('service') not in AUXILIARY_SERVICES):
         raise ValueError('计划不属于已核实的生产事务服务。')
     if (digest(snap) != signature or snap['environment'] != CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/')
@@ -429,8 +429,8 @@ def confirmation_summary(plan_id, plan_digest):
             if scope:
                 summary['confirmation_scope'] = scope
             return '请确认容器流转事务、目标及影响范围。\n' + raw_json(summary)
-        if snap['service'] == 'ContainerDefect':
-            return '登记不良并保留在制数量：\n' + raw_json({'request': snap['body'],
+        if snap['service'] in ('ContainerDefect','Defect'):
+            return '登记不良并保留在制数量：\n' + raw_json({'service':snap['service'],'request': snap['body'],
                 'reject_qty': snap['reject_qty'], 'quantity_deduction': False}) + '\n不良件数与缺陷次数分开；未知结果不重试。'
         return ('上报本次加工量：\n' + raw_json({'service': snap['service'], 'request': snap['body'], 'qty': snap['qty']})
                 + '\n加工量不等同良品量；带吞吐移站会推进工艺路线。仅提交一次，未知结果不自动重试。')
@@ -510,9 +510,10 @@ async def execute_container_throughput(plan_id: str, plan_digest: str) -> str:
                     outcome['history_after'] = await query_rows('SELECT TOP 3 HistoryMainlineId,TxnId,TxnTypeName,'
                         'WorkflowStepId,StepPass,Comments FROM HistoryMainline '
                         f"WHERE ContainerId='{snap['container_id']}' ORDER BY HistoryMainlineId DESC")
-                elif snap['service'] == 'ContainerDefect':
-                    from tools.production_records import reject_history
-                    outcome['history_after'] = await reject_history(snap['container_id'])
+                elif snap['service'] in ('ContainerDefect','Defect'):
+                    from tools.production_records import reject_history, defect_history
+                    read_history = defect_history if snap['service']=='Defect' else reject_history
+                    outcome['history_after'] = await read_history(snap['container_id'])
                 else:
                     outcome['history_after'] = await query_rows(throughput_sql(snap['container_id'], 0, 3))
             except Exception as exc:

@@ -1,0 +1,420 @@
+{
+ "ChangeCategory": {
+  "ChangeCategory": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "description": "CdoId: 7490; FieldId: 15705; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+     "nullable": true
+    },
+    "organization": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "qualityObject": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "newCategory": {
+     "type": "integer",
+     "description": "CdoId: 7847; FieldId: 15847; Workspace: csi; Flags: None; Annotations: The target Category",
+     "format": "int32",
+     "nullable": true
+    },
+    "triageComplete": {
+     "type": "boolean",
+     "description": "CdoId: 7847; FieldId: 15849; Workspace: csi; Flags: None; Annotations: The flag is used to determine if the QualityTxn have to update value in QualityObject",
+     "nullable": true
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "ChangeProcess": {
+  "ChangeProcess": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "organization": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "comments": {
+     "type": "string",
+     "description": "CdoId: 7688; FieldId: 17682; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+     "nullable": true
+    },
+    "processModelTemplate": {
+     "$ref": "#/components/schemas/RevisionedObjectRef"
+    },
+    "qualityObject": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "triageComplete": {
+     "type": "boolean",
+     "description": "CdoId: 7690; FieldId: 15846; Workspace: csi; Flags: None; Annotations: The flag is used to determine if the QualityTxn have to update value in QualityObject",
+     "nullable": true
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "RevisionedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    },
+    "revision": {
+     "type": "string",
+     "nullable": true
+    },
+    "useROR": {
+     "type": "boolean",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "ResolveCAR": {
+  "ResolveCAR": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "description": "CdoId: 7490; FieldId: 15705; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+     "nullable": true
+    },
+    "organization": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "closeDescription": {
+     "type": "string",
+     "description": "CdoId: 7712; FieldId: 14569; Workspace: csi; Flags: None; Annotations: Descriptive comments entered as part of the Close process.",
+     "nullable": true
+    },
+    "qualityResolutionCode": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "resolutionAction": {
+     "type": "integer",
+     "description": "CdoId: 7712; FieldId: 15908; Workspace: csi; Flags: None; Annotations: The action being performed to close the Quality Record.",
+     "format": "int32",
+     "nullable": true
+    },
+    "qualityObject": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "RecordDecisionTree": {
+  "RecordDecisionTree": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "description": "CdoId: 7490; FieldId: 15705; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+     "nullable": true
+    },
+    "organization": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "qualityObject": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "decisionTree": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "result": {
+     "type": "string",
+     "description": "CdoId: 7887; FieldId: 16178; Workspace: csi; Flags: None; Annotations: Result",
+     "nullable": true
+    },
+    "serviceDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/DecisionTreeDetail"
+     },
+     "description": "CdoId: 7887; FieldId: 16183; Workspace: csi; Flags: None; Annotations: Service Details",
+     "nullable": true
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "DecisionTreeDetail": {
+   "type": "object",
+   "required": [
+    "question",
+    "response",
+    "sequence"
+   ],
+   "properties": {
+    "question": {
+     "type": "string",
+     "description": "CdoId: 7888; FieldId: 16181; Workspace: csi; Flags: Required; Annotations: Question"
+    },
+    "response": {
+     "type": "string",
+     "description": "CdoId: 7888; FieldId: 16182; Workspace: csi; Flags: Required; Annotations: Response"
+    },
+    "sequence": {
+     "type": "integer",
+     "description": "CdoId: 7888; FieldId: 16180; Workspace: csi; Flags: Required; Annotations: Sequence",
+     "format": "int32"
+    }
+   }
+  }
+ },
+ "CreateRegulatoryReport": {
+  "CreateRegulatoryReport": {
+   "type": "object",
+   "required": [
+    "regulatoryAgency"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "description": "CdoId: 7490; FieldId: 15705; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+     "nullable": true
+    },
+    "organization": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "qualityObject": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "result": {
+     "type": "string",
+     "description": "CdoId: 7887; FieldId: 16178; Workspace: csi; Flags: None; Annotations: Result",
+     "nullable": true
+    },
+    "serviceDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/DecisionTreeDetail"
+     },
+     "description": "CdoId: 7887; FieldId: 16183; Workspace: csi; Flags: None; Annotations: Service Details",
+     "nullable": true
+    },
+    "decisionTree": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "regulatoryAgency": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "regulatoryReportDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/RegulatoryReportDetail"
+     },
+     "description": "CdoId: 7891; FieldId: 16219; Workspace: csi; Flags: None; Annotations: Regulatory Report Details",
+     "nullable": true
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "DecisionTreeDetail": {
+   "type": "object",
+   "required": [
+    "question",
+    "response",
+    "sequence"
+   ],
+   "properties": {
+    "question": {
+     "type": "string",
+     "description": "CdoId: 7888; FieldId: 16181; Workspace: csi; Flags: Required; Annotations: Question"
+    },
+    "response": {
+     "type": "string",
+     "description": "CdoId: 7888; FieldId: 16182; Workspace: csi; Flags: Required; Annotations: Response"
+    },
+    "sequence": {
+     "type": "integer",
+     "description": "CdoId: 7888; FieldId: 16180; Workspace: csi; Flags: Required; Annotations: Sequence",
+     "format": "int32"
+    }
+   }
+  },
+  "RegulatoryReportDetail": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "description": "CdoId: 7892; FieldId: 16308; Workspace: csi; Flags: None; Annotations: Comments for the Regulatory Report.",
+     "nullable": true
+    },
+    "regulatoryAgency": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "regulatoryReportType": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    },
+    "reportNumber": {
+     "type": "string",
+     "description": "CdoId: 7892; FieldId: 16312; Workspace: csi; Flags: None; Annotations: The Report Number for the Regulatory Report.",
+     "nullable": true
+    },
+    "submissionRequired": {
+     "type": "boolean",
+     "description": "CdoId: 7892; FieldId: 16315; Workspace: csi; Flags: None; Annotations: Identifies whether Submission is required fro the Regulatory Report.",
+     "nullable": true
+    }
+   }
+  }
+ },
+ "Defect": {
+  "Defect": {
+   "type": "object",
+   "required": [
+    "container",
+    "serviceDetails"
+   ],
+   "properties": {
+    "comments": {
+     "type": "string",
+     "description": "CdoId: 2180; FieldId: 25290; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+     "nullable": true
+    },
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "qtyInspected": {
+     "type": "number",
+     "description": "CdoId: 6846; FieldId: 6329; Workspace: csi; Flags: None; Annotations: Amount of quantity inspected that resulted in the defects being recorded by this transaction.",
+     "format": "double",
+     "nullable": true
+    },
+    "serviceDetails": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/DefectDetail"
+     },
+     "description": "CdoId: 6846; FieldId: 6328; Workspace: csi; Flags: Required; Annotations: ServiceDetails"
+    }
+   }
+  },
+  "ContainerRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  },
+  "DefectDetail": {
+   "type": "object",
+   "required": [
+    "defectCount",
+    "reasonCode"
+   ],
+   "properties": {
+    "container": {
+     "$ref": "#/components/schemas/ContainerRef"
+    },
+    "defectCount": {
+     "type": "integer",
+     "description": "CdoId: 6851; FieldId: 6313; Workspace: csi; Flags: Required; Annotations: The number of defects found for this entry.",
+     "format": "int32"
+    },
+    "reasonCode": {
+     "$ref": "#/components/schemas/NamedObjectRef"
+    }
+   }
+  },
+  "NamedObjectRef": {
+   "type": "object",
+   "required": [],
+   "properties": {
+    "instanceId": {
+     "type": "string",
+     "nullable": true
+    },
+    "name": {
+     "type": "string",
+     "nullable": true
+    }
+   }
+  }
+ }
+}

@@ -145,6 +145,46 @@ async def reject_history(cid):
         'ORDER BY ContainerDefectHistoryDetailId DESC')
 
 
+async def defect_history(cid):
+    return await p.query_rows('SELECT TOP 4 DefectHistoryDetailId,ContainerId,DefectCount,ReasonCodeId,TxnId '
+        f"FROM DefectHistoryDetail WHERE ContainerId='{p.identifier(cid)}' ORDER BY DefectHistoryDetailId DESC")
+
+
+async def validate_defect(body):
+    from core.modeling_payload import normalize_modeling_payload
+    from tools.component_corrections import native_contract
+    from tools.container_changes import native
+    from tools.quality_plans import wire_matches
+    from tools.quality_spc_annotations import schema_check
+    from tools import quality
+    schema,schemas = await native_contract('Defect')
+    if (set(schema.get('required',()))-body.keys()
+            or normalize_modeling_payload('Defect',body,schema,schemas,strict=True)!=body):
+        raise ValueError('Defect 契约不匹配。')
+    await schema_check({'DefectHistoryDetail':'DefectHistoryDetailId,DefectHistoryId,HistoryId,TxnId,ContainerId,DefectCount,ReasonCodeId'})
+    selected = await native('Defect/RequestSelectionValues',body,
+                            {'selectionValuesExpression':'ServiceDetails.ReasonCode','$top':100,'$skip':0})
+    rows = selected['ServiceDetails']
+    if not isinstance(rows,list) or len(rows)!=1:
+        raise ValueError('缺陷原因候选未唯一定位。')
+    table = rows[0]['ReasonCode']
+    values = table['SelectionValuesEx']
+    reason = body['serviceDetails'][0]['reasonCode']
+    if (not isinstance(values,list) or not 1<=len(values)<=100
+            or any(str(table[k])!=str(len(values)) for k in ('RecordCount','RowCount'))
+            or sum(r['Name']==reason['name'] and quality.identifier(r)==reason['instanceId'] for r in values)!=1):
+        raise ValueError('当前 Defect 未完整返回所选容器缺陷原因。')
+    data = await native('Defect',body,{'execute':'false',
+        '$select':'Container,Comments,QtyInspected,ProcessESignatures,ESigRequirement,AdditionalESigReqs',
+        '$expand':'ServiceDetails'})
+    if p.sql_number(data['QtyInspected'],'检查数量')!=Decimal(str(body['qtyInspected'])):
+        raise ValueError('检查数量未匹配。')
+    data['QtyInspected']=body['qtyInspected']
+    if (not wire_matches(body,data) or not p.sql_boolean(data['ProcessESignatures'],'签名')
+            or data['ESigRequirement'] is not None or data['AdditionalESigReqs'] not in (None,[])):
+        raise ValueError('Defect 原生回显或签名上下文不符。')
+
+
 async def reject_snapshot(arguments):
     """Native defect registration preserves WIP; bad units remain separate facts."""
     context, row, status = await report_context(arguments['container_name'], arguments.get('container_instance_id'))
@@ -168,7 +208,7 @@ async def reject_snapshot(arguments):
         raise ValueError('defect_count须明确提供正整数缺陷次数；不能从不良件数推断。')
     ctx = ReadContext(max_requests=4)
     reason = await ctx.resolve('ContainerDefectReasons', {'Name': text(arguments['reason_name'], '缺陷原因')}, revisioned=False)
-    if reason.get('IsFrozen') is not False:
+    if reason.get('IsFrozen') is not False or (arguments.get('service')=='Defect' and reason.get('Name')!=arguments['reason_name']):
         raise ValueError('缺陷原因必须明确未冻结。')
     body = {'container': {'name': context['container_name'], 'instanceId': context['container_id']},
             'qtyInspected': float(inspected), 'serviceDetails': [{'reasonCode': {'name': reason['Name'],
@@ -177,11 +217,16 @@ async def reject_snapshot(arguments):
         raise ValueError('检查数量无法无损传输，不自动舍入。')
     if arguments.get('comments') or arguments.get('_receipt_marker'):
         body['comments'] = p.receipt_comments(arguments)
-    return {'service': 'ContainerDefect', 'environment': p.CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/'),
+    service = arguments.get('service','ContainerDefect')
+    if service=='Defect':
+        await validate_defect(body)
+    elif service!='ContainerDefect':
+        raise ValueError('未知缺陷服务。')
+    return {'service': service, 'environment': p.CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/'),
             'query_environment': p.CAMSTAR_QUERY_BASE_URL.rstrip('/'), 'container_id': context['container_id'],
             'body': body, 'context': context, 'counters': row, 'reason': reason,
             'reject_qty': decimal_text(rejected), 'inspected_qty': decimal_text(inspected),
-            'quantity_deduction': False, 'history_baseline': await reject_history(context['container_id']),
+            'quantity_deduction': False, 'history_baseline': await (defect_history if service=='Defect' else reject_history)(context['container_id']),
             **({'receipt_marker': arguments['_receipt_marker']} if arguments.get('_receipt_marker') else {})}
 
 
@@ -190,8 +235,9 @@ async def prepare_production_reject(container_name: str, reject_qty: str,
         disposition: Literal['record', 'scrap'], reason_name: str,
         container_instance_id: str | None = None, inspected_qty: str | None = None,
         defect_count: int | None = None, close_when_zero: bool | None = None,
-        adjust_throughput: bool | None = None, comments: str = '') -> str:
-    """报工时明确选择不良处置：record登记原生ContainerDefect并保留在制数量；scrap复用LossDetails扣量。
+        adjust_throughput: bool | None = None, comments: str = '',
+        variant: Literal['ContainerDefect','Defect']='ContainerDefect') -> str:
+    """报工时明确选择不良处置：record默认登记原生ContainerDefect，显式 variant=Defect 须通过原因候选与预览并保留在制数量；scrap复用LossDetails扣量。
     record须明确检查数量及缺陷次数（不等同不良件数）；scrap须明确归零关闭和吞吐调整两个布尔值。
     返回固定执行工具及单次计划；准备不执行业务写入。scrap预览沿用已验证的质量准备契约。
     """
@@ -199,6 +245,8 @@ async def prepare_production_reject(container_name: str, reject_qty: str,
         rejected = amount(reject_qty, '不良数量', True)
         if disposition not in ('record', 'scrap'):
             raise ValueError('disposition仅支持record或scrap。')
+        if variant not in ('ContainerDefect','Defect') or disposition=='scrap' and variant!='ContainerDefect':
+            raise ValueError('Defect 仅适用于 record。')
         if disposition == 'scrap':
             if defect_count is not None or inspected_qty is not None:
                 raise ValueError('报废扣量不接受缺陷次数或检查数量，不自动替换为缺陷登记。')
@@ -220,7 +268,7 @@ async def prepare_production_reject(container_name: str, reject_qty: str,
                 'execute_tool': 'execute_quality_transaction', 'review_tool': 'review_quality_transaction'})
         if close_when_zero is not None or adjust_throughput is not None:
             raise ValueError('登记保留在制不接受报废扣量选项。')
-        args = dict(service='ContainerDefect', container_name=container_name, container_instance_id=container_instance_id,
+        args = dict(service=variant, container_name=container_name, container_instance_id=container_instance_id,
                     reject_qty=decimal_text(rejected), inspected_qty=inspected_qty, defect_count=defect_count,
                     reason_name=reason_name, comments=comments, _receipt_marker='MCP-PROD:' + uuid.uuid4().hex)
         snap = await asyncio.wait_for(reject_snapshot(args), 60)
@@ -230,7 +278,7 @@ async def prepare_production_reject(container_name: str, reject_qty: str,
             db.execute('INSERT INTO plans VALUES (?,?,?,?,?,NULL)',
                        (key, signature, raw_json({'arguments': args, 'snapshot': snap}), 'ready', time.time()))
         return raw_json({'plan_id': key, 'plan_digest': signature, 'state': 'ready', 'request': snap['body'],
-            'disposition': 'record', 'quantity_deduction': False, 'reject_qty': snap['reject_qty'],
+            'disposition': 'record', 'service':variant, 'quantity_deduction': False, 'reject_qty': snap['reject_qty'],
             'execute_tool': 'execute_production_reject', 'review_tool': 'review_container_throughput',
             'native_dynamic_validation_verified': False, 'mes_write_performed': False})
     except (ValueError, TypeError, KeyError, AttributeError, asyncio.TimeoutError) as exc:
@@ -239,14 +287,14 @@ async def prepare_production_reject(container_name: str, reject_qty: str,
 
 @mcp.tool
 async def execute_production_reject(plan_id: str, plan_digest: str) -> str:
-    """仅执行原ContainerDefect不良登记计划；扣量计划须使用原质量执行工具。
+    """仅执行原ContainerDefect或Defect不良登记计划；扣量计划须使用原质量执行工具。
     单次提交、unknown保留容器占用，不重试、不将缺陷次数当作不良件数。
     """
     with p.db_connect() as db:
         row = db.execute('SELECT digest,payload,state,created FROM plans WHERE id=?', (plan_id,)).fetchone()
     try:
         snap = p.checked_plan(row, plan_digest)['snapshot']
-        if snap['service'] != 'ContainerDefect':
+        if snap['service'] not in ('ContainerDefect','Defect'):
             raise ValueError('本入口仅接受原生缺陷登记计划。')
     except (ValueError, KeyError, TypeError) as exc:
         return raw_json({'submitted': False, 'error': str(exc)})
@@ -281,7 +329,7 @@ def reviewed_source(kind, key, signature):
 
 
 def source_context(snap):
-    if snap['service'] == 'ContainerDefect':
+    if snap['service'] in ('ContainerDefect','Defect'):
         return snap['context']
     if snap['service'] == 'Thruput':
         status = snap['status']
@@ -332,7 +380,7 @@ async def record_production_report(report_key: str, good_qty: str, reject_qty: s
             kind = 'quality' if disposition == 'scrap' else 'production'
             rejection = reviewed_source(kind, reject_plan_id, reject_plan_digest)
             if disposition == 'record':
-                if (rejection['service'] != 'ContainerDefect' or amount(rejection['reject_qty'], '原不良数量') != rejected
+                if (rejection['service'] not in ('ContainerDefect','Defect') or amount(rejection['reject_qty'], '原不良数量') != rejected
                         or amount(rejection['inspected_qty'], '原检查数量') != good + rejected):
                     raise ValueError('登记计划类型或不良数量不符。')
             elif rejection.get('kind') != 'quantity_loss' or amount(rejection.get('expected_loss_quantity'), '原损失量') != rejected:

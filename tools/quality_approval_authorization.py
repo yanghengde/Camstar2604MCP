@@ -39,6 +39,7 @@ def entry_policy(entry,args):
 
 def capture_headers(service='SignApproval'):
     if service not in ('SignApproval','NCRUpdate','DelegateTask','DelegateTasks','UpdateEvent','UpdateEventData','UpdateEventLogs',
+                       'ChangeCategory','ChangeProcess','ResolveCAR','RecordDecisionTree','CreateRegulatoryReport',
                        'UpdateEventFailures','UpdateEventFailureCauses','UpdateEventFailureActions',
                        'UpdateEventLots','UpdateEventDispositions','UpdateEventCrossRefs',
                        'AssignChecklistToEvent','DeleteQualityObject'):raise ValueError('不支持的签名会话绑定服务。')

@@ -77,7 +77,9 @@ DIRECT = {
 }
 EVENT_EXTENSIONS = ('UpdateEventFailureActions','UpdateEventFailureCauses','UpdateEventFailures',
                     'UpdateEventDispositions','UpdateEventLots','UpdateEventCrossRefs')
+LIFECYCLE = ('ChangeCategory','ChangeProcess','ResolveCAR','RecordDecisionTree','CreateRegulatoryReport')
 QUALITY = {
+    **{g:'quality_lifecycle_action' for g in LIFECYCLE},
     **{g:'quality_event_extension' for g in EVENT_EXTENSIONS},
     'NCRCreate':'nonconformance_report', 'NCRUpdate':'nonconformance_report', 'NCRClose':'nonconformance_report',
     'NCRCloseQuality':'quality_ncr_closure', 'NCREscalate':'ncr_escalation',
@@ -114,6 +116,7 @@ PRIMARY = {
     **{g:'prepare_container_start_extension execute_production_station_transition' for g in ('GroupStart','UnitStart','MaterialContainerStart')},
     **{g:'prepare_container_serialization execute_production_station_transition' for g in ('SerializePrimaryQty','SerializeSecondaryQty')},
     'Slitting':'prepare_container_slitting execute_production_station_transition',
+    'Defect':'prepare_production_reject execute_production_reject',
     'BatchStart':'prepare_batch_start execute_production_station_transition',
     **DIRECT,
     **{g:'prepare_resource_repair execute_resource_change' for g in JOBS},
@@ -137,6 +140,7 @@ NOTES = {
     'Thruput':'service=Thruput','MoveWithThruput':'service=MoveWithThruput',
 }
 EVENTS = {
+    **{g:('prepare_quality_lifecycle_action','Load') for g in LIFECYCLE},
     **{g:('get_quality_event_extension_context','Load') for g in EVENT_EXTENSIONS},
     'ContainerAttrMaint':('prepare_container_auxiliary_action','GetAttributes, action=update_attribute'),
     'UpdateEventChecklist':('get_quality_event_closure_context','Load, load_event_checklist=true'),
@@ -148,7 +152,7 @@ EVENTS = {
     'SignApproval':('prepare_quality_approval_decision','LoadESigDetails'),
     'ExecuteSamplingLot':('prepare_sampling_lot_scrap','Load'),
 }
-SELECTION = {'Start':'request_container_start_selection_values',
+SELECTION = {'ResolveCAR':'prepare_quality_lifecycle_action','Defect':'prepare_production_reject','Start':'request_container_start_selection_values',
              'ComponentIssue':'get_component_issue_difference_reasons',
              'CloseQualityObject':'get_quality_closure_options'}
 KINDS = {('POST',''):'主事务', ('POST','/PerformEvent'):'普通事件',

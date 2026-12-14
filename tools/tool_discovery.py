@@ -127,6 +127,7 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'get_moveout_diagnostics': '只读容器真实引用/当前状态/AllowMove/吞吐上报配置及原生静态元数据。错误标签候选ChangeQty.ServiceDetails不是已证实运行根因；无Shopfloor调用，不修改配置，不判空层级配置等于实际无子容器，ready_for_execution=null表示未评估，不是业务拒绝或跨请求禁令；根Swagger无直接入口不证明内部不能生成明细。',
         'get_quality_event_data_context': '只读已有8085标准EventData问题描述/设备位置及扩展收到/报告日期，保持原Event/28项映射值和禁用清单；仅已提交Active Category1且无复杂关联。可include_date_storage=true读取四列实际SQL类型/精度；默认不增加日期元数据查询，日期准备会自动强制核对。固定Load、验证证书HTTPS，无普通POST假预览或计划，执行就绪恒false。日期须明确偏移量且不推断MES时区，不同于原Event发生/报告时间。任意现场EventCustomData字段仍需部署契约。',
         'get_quality_event_log_context': '只读基础Active事件完整日志，核对SQL/Load原作者、时间、内容及当前用户；不预执行。',
+        'prepare_quality_lifecycle_action': '变更事件类别、首次分配流程、解决 CAR、登记决策树问答或内部法规报告。',
         'get_quality_event_extension_context': '质量事件失效与处置明细的原 ID、已有清单与 Load 上下文。',
         'prepare_quality_event_extension': '准备首条失效、原因、事件级措施、外部全检批、全额处置或事件交叉引用。',
         'prepare_quality_event_log_append': '完整保留旧清单，追加一条日志。可用comment_type_name选择既有未冻结标准类别、comment_type_instance_id核对名称与ID，类别版本复读保护；省略类别沿用无类别追加。原生当前用户与系统时间，不改删旧项或代签。确认后统一单次执行，unknown保留占用，原ID旧值和历史候选检查后人工审计。',

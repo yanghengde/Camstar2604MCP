@@ -142,8 +142,10 @@ async def ncr_snapshot(name='',instance_id=None):
     return {**row,'failure_code_assignments':assigned}
 
 
-async def closure_options(body=None):
-    raw=await request('POST','/api/CloseQualityObject/RequestSelectionValues',base_url=CAMSTAR_SHOPFLOOR_BASE_URL,
+async def closure_options(body=None,*,service='CloseQualityObject'):
+    if service not in ('ResolveCAR','CloseQualityObject'):
+        raise ValueError('未知质量解决服务。')
+    raw=await request('POST','/api/'+service+'/RequestSelectionValues',base_url=CAMSTAR_SHOPFLOOR_BASE_URL,
         body=body or {},params={'selectionValuesExpression':'ResolutionAction'},response_formatter=raw_json,retry_read_only=True)
     response=json.loads(raw)
     if not isinstance(response,dict):raise ValueError('质量关闭选项响应无效。')

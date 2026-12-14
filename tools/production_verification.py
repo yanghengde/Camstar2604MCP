@@ -34,7 +34,7 @@ def validate_plan(row, signature):
     outcome = json.loads(row[3]) if row[3] else {}
     if outcome.get('submitted') is not True:
         raise ValueError('没有本机实际提交尝试的持久证据。')
-    if (snap.get('service') not in ('Thruput', 'ContainerDefect', 'MoveIn', 'MoveStd', 'Close', 'MoveNonStd')
+    if (snap.get('service') not in ('Thruput', 'ContainerDefect', 'Defect', 'MoveIn', 'MoveStd', 'Close', 'MoveNonStd')
             and snap.get('service') not in p.AUXILIARY_SERVICES):
         raise ValueError('此原生服务的自动归因尚未核实；须人工核对最终事务。')
     return snap, outcome
@@ -121,7 +121,7 @@ async def history_receipt(snap):
                 or Decimal(str(p.sql_number(detail.get('Qty'), '实际吞吐量'))) != Decimal(str(snap['qty']))):
             raise ValueError('持久吞吐数量、单位或工序与原计划不符。')
         details = []
-    elif snap['service'] == 'ContainerDefect':
+    elif snap['service'] in ('ContainerDefect','Defect'):
         rows = await p.query_rows('SELECT TOP 3 DefectHistoryId,HistoryMainlineId,HistoryId,TxnId,QtyInspected '
             f"FROM DefectHistory WHERE HistoryMainlineId='{mid}' ORDER BY DefectHistoryId")
         if len(rows) != 1:
@@ -130,13 +130,14 @@ async def history_receipt(snap):
         did = p.identifier(detail.get('DefectHistoryId'))
         if Decimal(str(p.sql_number(detail.get('QtyInspected'), '实际检查数量'))) != Decimal(snap['inspected_qty']):
             raise ValueError('持久检查数量不符。')
-        details = await p.query_rows('SELECT TOP 3 ContainerDefectHistoryDetailId,DefectHistoryId,HistoryId,TxnId,'
-            f"ContainerId,DefectCount,ReasonCodeId FROM ContainerDefectHistoryDetail WHERE DefectHistoryId='{did}' "
-            'ORDER BY ContainerDefectHistoryDetailId')
+        table = 'DefectHistoryDetail' if snap['service']=='Defect' else 'ContainerDefectHistoryDetail'
+        details = await p.query_rows(f'SELECT TOP 3 {table}Id,DefectHistoryId,HistoryId,TxnId,'
+            f"ContainerId,DefectCount,ReasonCodeId FROM {table} WHERE DefectHistoryId='{did}' "
+            f'ORDER BY {table}Id')
         expected = snap['body']['serviceDetails'][0]
         if len(details) != 1:
             raise ValueError('缺陷明细不存在或超出原计划范围。')
-        d = details[0]; p.identifier(d.get('ContainerDefectHistoryDetailId'))
+        d = details[0]; p.identifier(d.get(table+'Id'))
         if (d.get('ContainerId') != cid or d.get('DefectHistoryId') != did
                 or d.get('ReasonCodeId') != expected['reasonCode']['instanceId']
                 or p.sql_number(d.get('DefectCount'), '实际缺陷次数', integer=True) != expected['defectCount']

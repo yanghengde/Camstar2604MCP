@@ -128,14 +128,8 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 设备与维修,PartTxn,POST /api/PartTxn,PartTxn,/swagger/PartTxn/swagger.json
 设备与维修,ResourceTxn,POST /api/ResourceTxn,ResourceTxn,/swagger/ResourceTxn/swagger.json
 设备与维修,ResourceTxnRev,POST /api/ResourceTxnRev,ResourceTxnRev,/swagger/ResourceTxnRev/swagger.json
-质量与事件,ChangeCategory,POST /api/ChangeCategory,ChangeCategory,/swagger/ChangeCategory/swagger.json
-质量与事件,ChangeProcess,POST /api/ChangeProcess,ChangeProcess,/swagger/ChangeProcess/swagger.json
-质量与事件,CreateRegulatoryReport,POST /api/CreateRegulatoryReport,CreateRegulatoryReport,/swagger/CreateRegulatoryReport/swagger.json
-质量与事件,Defect,POST /api/Defect,Defect,/swagger/Defect/swagger.json
 质量与事件,NCRTxn,POST /api/NCRTxn,NCRTxn,/swagger/NCRTxn/swagger.json
 质量与事件,QualityTxn,POST /api/QualityTxn,QualityTxn,/swagger/QualityTxn/swagger.json
-质量与事件,RecordDecisionTree,POST /api/RecordDecisionTree,RecordDecisionTree,/swagger/RecordDecisionTree/swagger.json
-质量与事件,ResolveCAR,POST /api/ResolveCAR,ResolveCAR,/swagger/ResolveCAR/swagger.json
 质量与事件,SamplingLotTxn,POST /api/SamplingLotTxn,SamplingLotTxn,/swagger/SamplingLotTxn/swagger.json
 质量与事件,UpdateEventChecklist,POST /api/UpdateEventChecklist,UpdateEventChecklist,/swagger/UpdateEventChecklist/swagger.json
 质量与事件,UpdateEventDetails,POST /api/UpdateEventDetails,UpdateEventDetails,/swagger/UpdateEventDetails/swagger.json
