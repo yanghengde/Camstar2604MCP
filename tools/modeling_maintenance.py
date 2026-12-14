@@ -54,8 +54,14 @@ def context_events(doc):
     return sorted({'Load', 'New'} & {v.strip() for v in events.split(';')}) if marker else []
 
 
+class CertificateRejected(ValueError):
+    pass
+
+
 async def read_operation_contract(group, method, path):
     raw = await request('GET', f'/swagger/{group}/swagger.json', response_formatter=raw_json)
+    if isinstance(raw, str) and raw.startswith('❌ Request failed:') and 'CERTIFICATE_VERIFY_FAILED' in raw:
+        raise CertificateRejected('维护服务 HTTPS 证书验证失败。')
     try:
         doc = json.loads(raw)
         op = doc['paths'][path][method.lower()]
@@ -311,6 +317,9 @@ async def get_contract(service, operation, keyed, key_format, schema_name):
                                         'reference': 'objectToChange', 'default_event_key_format': 'odata',
                                         'identity_fields': ['name', 'instanceId'] + (
                                             ['revision', 'useROR'] if ref_type == 'RevisionedObjectRef' else [])}
+        from tools.catalog_maintenance_scope import BLOCKED
+        if service.name in BLOCKED and operation != 'selection_values':
+            result.update(write_enabled=False, blocker=BLOCKED[service.name], preflight_supported=False)
         if service.name == 'ProcessTimerMaint' and operation != 'selection_values':
             result.update(write_enabled=False, support_note='路径键 Load 定位错误，OData 键 Load 未回显目标。切换 ROR 使用 revise_catalog_item。')
             if operation == 'perform_event':

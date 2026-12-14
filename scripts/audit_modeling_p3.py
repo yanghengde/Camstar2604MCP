@@ -149,7 +149,12 @@ class Mapper:
         return value in choices(self.tools.get(name, {}).get(key, {}))
 
     def native(self, g, a):
-        entity = self.catalog.events.BY_SERVICE.get(g)
+        entity = self.catalog.events.ALL_SERVICES.get(g)
+        if entity in self.catalog.extra.ROUTES and a == 'native_update':
+            if entity in self.catalog.extra.PUT and self.accepts('update_catalog_maintenance', entity):
+                detail = '绑定 special_profile，仅描述与备注' if entity in self.catalog.extra.PROFILE else '按 allowed_actions'
+                return '原生入口', 'update_catalog_maintenance', f'entity={entity}，{detail}'
+            return '仅契约', '', f'get_catalog_contract entity={entity}，仅开放维护事件'
         if a == 'native_update' and entity and self.accepts('update_catalog_maintenance', entity):
             return '原生入口', 'update_catalog_maintenance', f'entity={entity}，维护备注及受限字段或单包操作'
         if a in ('event', 'advanced') and entity and self.accepts('perform_catalog_maintenance_event', entity):

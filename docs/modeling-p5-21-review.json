@@ -1,0 +1,595 @@
+{
+  "checked_at": "2026-12-14T00:58:45+00:00",
+  "tools": 398,
+  "services": 60,
+  "event_services": 23,
+  "put_services": 9,
+  "wire_checks": 170,
+  "submission_state": "not_submitted",
+  "write_permission": "unverified",
+  "rows": [
+    {
+      "service": "AIServerMaint",
+      "entity": "AIServers",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "ApplicationMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "AssignedMaintReqMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "parent_or_business_context"
+    },
+    {
+      "service": "BillMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "DataCollectionDefMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "DataTransportMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "DelegationTaskMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "parent_or_business_context"
+    },
+    {
+      "service": "ESigMeaningMaint",
+      "entity": "ESigMeanings",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "ESigRequirementMaint",
+      "entity": "ESigRequirements",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "ESigRoleGroupMaint",
+      "entity": "ESigRoleGroups",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "EmployeeGroupMaint",
+      "entity": "EmployeeGroups",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "EmployeeMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "security_context"
+    },
+    {
+      "service": "EmployeeRoleMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "parent_or_business_context"
+    },
+    {
+      "service": "ExternalPermissionMaint",
+      "entity": "ExternalPermissions",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [
+        "objectChanges"
+      ],
+      "wire_checks": 8,
+      "blocker": null,
+      "special_profile_required": true
+    },
+    {
+      "service": "FTPTransportMaint",
+      "entity": "FTPTransports",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "FactoryMaint",
+      "entity": "Factories",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [
+        "changePackageToAssign",
+        "changePackagesToRemove",
+        "objectChanges"
+      ],
+      "wire_checks": 12,
+      "blocker": null,
+      "special_profile_required": false
+    },
+    {
+      "service": "JobControlMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "MSMQTransportMaint",
+      "entity": "MSMQTransports",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "MaintClassMaintReqMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "parent_or_business_context"
+    },
+    {
+      "service": "Maintenance",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "MaintenanceReqMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "MfgCalendarUpdateCalShiftMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "parent_or_business_context"
+    },
+    {
+      "service": "ModelingESigReqMaint",
+      "entity": "ModelingESigReqs",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [
+        "objectChanges"
+      ],
+      "wire_checks": 8,
+      "blocker": null,
+      "special_profile_required": true
+    },
+    {
+      "service": "NamedDataObjectMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "ObjectGroupMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "OperatorLogMaint",
+      "entity": "OperatorLogs",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [
+        "objectChanges"
+      ],
+      "wire_checks": 8,
+      "blocker": null,
+      "special_profile_required": true
+    },
+    {
+      "service": "ProcessListMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "ProcessObjectTemplateMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "ProcessTimerMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "target_echo_unverified"
+    },
+    {
+      "service": "ProductionProcessMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "ResourceMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "dedicated_resource_plan"
+    },
+    {
+      "service": "ResourceMaintReqMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "parent_or_business_context"
+    },
+    {
+      "service": "RevisionedObjectMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "RoleMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "security_context"
+    },
+    {
+      "service": "RolePermissionsMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "security_context"
+    },
+    {
+      "service": "SMTPTransportMaint",
+      "entity": "SMTPTransports",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "SPCConnectionMaint",
+      "entity": "SPCConnections",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "SPCControlMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "persistent_identity_unverified"
+    },
+    {
+      "service": "SPCQueryMaint",
+      "entity": "SPCQueries",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [
+        "changePackageToAssign",
+        "changePackagesToRemove"
+      ],
+      "wire_checks": 10,
+      "blocker": null,
+      "special_profile_required": false
+    },
+    {
+      "service": "SetSessionFilterTagMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "session_target_unverified"
+    },
+    {
+      "service": "SetupAccessMaint",
+      "entity": "SetupAccesses",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "ShopFloorSettingsMaint",
+      "entity": "ShopFloorSettingses",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "SignalRConfigurationMaint",
+      "entity": "SignalRConfigurations",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "SiteMaint",
+      "entity": "Sites",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [
+        "changePackageToAssign",
+        "changePackagesToRemove"
+      ],
+      "wire_checks": 10,
+      "blocker": null,
+      "special_profile_required": false
+    },
+    {
+      "service": "SubentityMaintenance",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "parent_or_business_context"
+    },
+    {
+      "service": "SummaryTableDefMaint",
+      "entity": "SummaryTableDefs",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [
+        "changePackageToAssign",
+        "changePackagesToRemove"
+      ],
+      "wire_checks": 10,
+      "blocker": null,
+      "special_profile_required": false
+    },
+    {
+      "service": "TargetSystemMaint",
+      "entity": "TargetSystems",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "TrainingRecordMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "parent_or_business_context"
+    },
+    {
+      "service": "UIPersonalizationMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "parent_or_business_context"
+    },
+    {
+      "service": "UIProviderComponentMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "UserCodeMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "UserCodeWithWMMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "base_or_abstract"
+    },
+    {
+      "service": "V4_InstanceSecurity",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "security_context"
+    },
+    {
+      "service": "V4_ObjectTypeSecurity",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "security_context"
+    },
+    {
+      "service": "V4_Security",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "security_context"
+    },
+    {
+      "service": "V4_ServiceSecurity",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "security_context"
+    },
+    {
+      "service": "V4_SystemSecurityGroupMaint",
+      "entity": "V4_SystemSecurityGroups",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [
+        "objectChanges"
+      ],
+      "wire_checks": 8,
+      "blocker": null,
+      "special_profile_required": true
+    },
+    {
+      "service": "WIPMsgMaint",
+      "entity": null,
+      "events": [],
+      "put_actions": [],
+      "wire_checks": 0,
+      "blocker": "parent_or_business_context"
+    },
+    {
+      "service": "WebServiceTransportMaint",
+      "entity": "WebServiceTransports",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [],
+      "wire_checks": 6,
+      "blocker": "event_only"
+    },
+    {
+      "service": "isImageMaint",
+      "entity": "isImages",
+      "events": [
+        "New",
+        "Load"
+      ],
+      "put_actions": [
+        "changePackageToAssign",
+        "changePackagesToRemove",
+        "objectChanges"
+      ],
+      "wire_checks": 12,
+      "blocker": null,
+      "special_profile_required": false
+    }
+  ]
+}

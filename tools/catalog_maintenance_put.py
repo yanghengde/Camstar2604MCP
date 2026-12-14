@@ -1,5 +1,8 @@
 """Reviewed Maintenance PUT routes. One target, one action and no write retries."""
+import httpx
+from core.http_client import get_client
 from tools import catalog_events as events, catalog_reads, modeling_maintenance as native
+from tools import catalog_maintenance_scope as extra, catalog_special as special
 from tools.modeling_details import _has_next_link, raw_json
 from tools.process_context import ReadContext
 from tools.production_reporting import identifier, query_rows, sql_number
@@ -18,7 +21,9 @@ def check(svc, op, root, schemas):
             or set(root.get('required', ())) - {'comments', 'objectToChange'}):
         raise ValueError
     props = root['properties']
-    kind = events.ROUTES[svc.entity][1]
+    if svc.entity not in events.ROUTES and svc.entity not in extra.PUT:
+        raise ValueError
+    kind = events.ALL_ROUTES[svc.entity][1]
     if (any(props[k].get('readOnly') for k in (ASSIGN, REMOVE, 'comments', 'objectToChange', 'dataVersion'))
             or props['comments']['type'] != 'string' or props['dataVersion']['type'] != 'integer'
             or props['dataVersion']['format'] != 'int32' or props[REMOVE]['type'] != 'array'):
@@ -37,6 +42,11 @@ def check(svc, op, root, schemas):
             raise ValueError
     changes = props[EDIT]
     model = schemas[changes['$ref'].rsplit('/', 1)[-1]]
+    if svc.entity in extra.PROFILE:
+        if not special.scope(svc.entity, 'PUT', model)['write_enabled']:
+            raise ValueError
+    elif svc.entity in extra.ROUTES and svc.entity not in extra.TEXT:
+        return []
     identity = {'name', 'revision'} if svc.revisioned else {'name'}
     if changes.get('readOnly') or set(model.get('required', ())) - identity:
         return []
@@ -54,7 +64,10 @@ def payload(svc, args, allowed, root, schemas):
     identity = {'instance_id', 'expected_name'}
     if svc.revisioned:
         identity.add('expected_revision')
-    if (not isinstance(args, dict) or set(args) != identity | {'fields'}
+    required = identity | {'fields'}
+    if svc.entity in extra.PROFILE:
+        required.add('special_profile')
+    if (not isinstance(args, dict) or set(args) != required
             or not all(text(args[k]) for k in identity)):
         raise ValueError
     target = events.target_identity(svc, args)
@@ -77,8 +90,10 @@ def payload(svc, args, allowed, root, schemas):
         if (not isinstance(value, dict) or not value or value.keys() - set(allowed)
                 or not all(map(text, value.values()))):
             raise ValueError
+        if svc.entity in extra.PROFILE:
+            special.profile(svc.entity, 'PUT', dict(args, fields=value))
         body[action] = {**changes, **value}
-    elif action in (ASSIGN, REMOVE):
+    elif action in (ASSIGN, REMOVE) and svc.entity not in extra.PROFILE:
         if action == REMOVE:
             if not isinstance(value, list) or len(value) != 1:
                 raise ValueError
@@ -125,6 +140,11 @@ async def snapshot(svc, target, changes, package, member, *, after=False):
         columns.append('IsRevOfRcd')
     columns.extend(k.title() for k in changes)
     key = target['InstanceID']
+    if svc.entity in extra.PROFILE:
+        if await special.net.locate(get_client(), '/api/' + svc.entity, target['Name']) != key:
+            raise ValueError
+        protected = {special.column(k) for k in special.OUTPUT[svc.entity]} | special.SNAPSHOT.get(svc.entity, set())
+        columns.extend(sorted((protected | {'Description', 'Notes'}) - set(columns)))
     try:
         row = await ReadContext(1).get(svc.entity, key, params={'$select': ','.join(columns)})
     except ValueError as exc:
@@ -140,10 +160,20 @@ async def snapshot(svc, target, changes, package, member, *, after=False):
     if changes and (values == changes) != after:
         raise ValueError
     state = await membership(key, package, member) if package else ()
-    return row.get('IsRevOfRcd'), values, state
+    changed = {x.title() for x in changes}
+    unchanged = {k: row[k] for k in columns if k not in changed}
+    return unchanged, values, state
 
 
 async def handle(entity, key_format, *, args=None, preview=False, schema_name=''):
+    try:
+        async with extra.channel(entity, not preview or args is not None):
+            return await _handle(entity, key_format, args, preview, schema_name)
+    except extra.ChannelError:
+        return raw_json(extra.channel_failure(preview=preview and args is not None))
+
+
+async def _handle(entity, key_format, args, preview, schema_name):
     stage = 'contract'
     result = dict(entity=entity, submission_state='not_submitted', effect_verified=False, comments_verified=False)
     try:
@@ -152,7 +182,9 @@ async def handle(entity, key_format, *, args=None, preview=False, schema_name=''
         op, root, schemas = await native._contract(svc, method, template)
         allowed = check(svc, op, root, schemas)
         if preview:
-            actions = [ASSIGN, REMOVE] + ([EDIT] if allowed else [])
+            actions = ([] if entity in extra.PROFILE else [ASSIGN, REMOVE]) + ([EDIT] if allowed else [])
+            if not actions:
+                raise ValueError
             result.update(method=method, path=template, schema=schemas[schema_name] if schema_name else root,
                           parameters=op['parameters'], write_enabled=True, allowed_actions=actions,
                           writable_fields=['comments', 'dataVersion', *actions], metadata_fields=allowed,
@@ -160,6 +192,11 @@ async def handle(entity, key_format, *, args=None, preview=False, schema_name=''
                           preflight_fields=['instance_id', 'expected_name', 'fields'] +
                                            (['expected_revision'] if svc.revisioned else []),
                           support_note='必填 comments，可选原始 dataVersion。一次仅一项操作，变更包必须指定 name 和 instanceId，移除传单元素数组。预查不证明写权限。')
+            if entity in extra.ROUTES:
+                result.update(verified_tls_required=True, maintenance_entity=entity)
+            if entity in extra.PROFILE:
+                result['preflight_fields'].append('special_profile')
+                result.update(special_profile_required=True, support_note='必填 comments 和绑定目标的 special_profile。仅修改 objectChanges 内的描述或备注，不修改权限、签名或关联。')
             if args is None:
                 return raw_json(result)
         stage = 'payload'
@@ -190,7 +227,12 @@ async def handle(entity, key_format, *, args=None, preview=False, schema_name=''
         if before[0] != after[0] or before[2][:-1] != after[2][:-1]:
             raise ValueError
         result.update(submission_state='acknowledged', effect_verified=True, readback_required=False)
-    except events.ERRORS as exc:
+    except native.CertificateRejected:
+        if result['submission_state'] == 'unknown':
+            result['warning'] = '提交后无法核实，请按原请求号核对，不要重发。'
+            return raw_json(result)
+        return raw_json(extra.channel_failure(preview=preview and args is not None, certificate=True))
+    except (*events.ERRORS, httpx.HTTPError, httpx.InvalidURL) as exc:
         result['stage'] = stage
         if result['submission_state'] == 'unknown':
             result['warning'] = '回执或业务效果未核实，请按请求号核对，禁止自动重发。'

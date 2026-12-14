@@ -1,5 +1,40 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-21 剩余原生 Maintenance 服务（2026-12-14）
+
+对 P5-20 后剩余 60 个服务逐项核对。扩展 `get_catalog_contract`、`perform_catalog_maintenance_event`、`update_catalog_maintenance`，MCP 仍为 398 个工具。现场 Swagger 与 EDM 取样后，在本地完成 170 个请求构造检查。新入口提交和回读仅执行模拟测试。
+
+| 新增范围 | 服务数 | 行为 |
+|---|---:|---|
+| 事件 | 23 | 集合 New 或实例 Load，普通及高级事件均只允许一次无参数调用，高级事件只接受第一事件 |
+| PUT 描述、备注或单个变更包 | 2 | Factories、isImages，后者要求显式版本，不改文件内容 |
+| PUT 单个变更包 | 3 | Sites、SPCQueries、SummaryTableDefs，不传凭据、SQL 或配置内容 |
+| PUT 绑定目标的描述、备注 | 4 | OperatorLogs、ModelingESigReqs、ExternalPermissions、V4_SystemSecurityGroups，沿用 P5-18 的 special_profile，核对关联字段未变 |
+
+9 个 PUT 服务均在上述 23 个事件服务内。其余 14 个仅开放 New 和 Load，连接设置、成员、授权及签名相关动作沿用既有专用流程。事件不返回业务对象、配置值或已填字段清单。调用 Load 前后按实体 ID、名称和适用版本核对身份，缺少目标回显即报告未知。New 不提交保存，但可能产生审计记录。超时或结果不明时只核查原请求，不切换键格式重发。
+
+**统计口径**　两种键格式合并。新增 92 条事件映射及 9 条 PUT 映射。按 P5-6 快照累计映射 3,509 / 3,836（91.48%），余 327 项。原生事件已映射 1,048 / 1,196，PUT 已映射 248 / 299。路径映射不说明所有字段、事件或现场写权限已通过验收。
+
+**未开放通用提交的 37 个服务**　16 个基类或抽象服务、10 个依赖父对象或专有业务上下文的服务、7 个权限或人员安全服务、ResourceMaint、ProcessTimerMaint、SPCControlMaint 与 SetSessionFilterTagMaint。设备主数据继续使用 `prepare_resource_change` 和 `execute_resource_change`。查询受限契约可查看 blocker。详见[服务逐项报告](modeling-p5-21-review.json)。
+
+### 预查和调用
+
+用服务名或实体名查询维护契约。执行工具传对应实体名。以下仅预查，不向 MES 提交事件。要核对实例 Load，传 keyed=true 并在 preflight 内加入 instance_id、expected_name，isImages 还需 expected_revision。PUT 预查使用 operation=update，按 allowed_actions 提供 fields，若要求 special_profile，放在 preflight 内与 fields 同级。执行时将 preflight 内参数平铺，附加实体名。不要把 special_profile 放进 fields。
+
+```json
+{
+  "entity": "FactoryMaint",
+  "operation": "perform_event",
+  "maintenance": true,
+  "keyed": false,
+  "preflight": {"event_name": "New"}
+}
+```
+
+**现场限制**　新范围的预查和提交复用连接配置工具的受信任 HTTPS 客户端。普通 Swagger 读取成功，受信任客户端在 FactoryMaint 的事件与 PUT 预查均返回 certificate_verify_failed，stage=tls，submission_state=not_submitted。当前进程没有配置 CAMSTAR_CONNECTION_CA_FILE。实际服务端证书链和访问名待核实，未修改信任配置。参见[虚拟机和 MCP 部署端核查任务](modeling-p5-21-vm-handoff.md)。变更包与直接成员的关联仍需历史样本核实。
+
+运行 `venv\Scripts\python.exe -X utf8 scripts\validate_modeling_p5_21.py` 重新读取契约并核对工具注册。该检查不执行实际服务事件、变更包操作或业务 PUT。
+
 ## P5-20 原生 Maintenance PUT（2026-12-14）
 
 扩展 `update_catalog_maintenance` 和 `get_catalog_contract`，仍为 398 个工具。新增 225 个服务的按实例 PUT 映射。按 P5-6 快照合并路径键和 OData 括号键后，原生 PUT 从 14 / 299 增至 239 / 299，60 项仅提供契约。整体映射 3,408 / 3,836（88.84%），余 428 项。路径映射只统计已提供调用入口的操作，字段和现场效果另行核实。

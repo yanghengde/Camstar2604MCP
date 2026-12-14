@@ -125,9 +125,8 @@ async def handle(entity, operation, keyed, key_format, *, args=None, preview=Fal
     try:
         async with extra.channel(entity, not preview or args is not None):
             return await _handle(entity, operation, keyed, key_format, args, preview, schema_name)
-    except (OSError, ValueError):
-        return raw_json(dict(stage='tls', submission_state='not_submitted', write_enabled=False,
-                             error='受信任 HTTPS 通道初始化失败。'))
+    except extra.ChannelError:
+        return raw_json(extra.channel_failure(preview=preview and args is not None))
 
 
 async def _handle(entity, operation, keyed, key_format, args, preview, schema_name):
@@ -192,6 +191,11 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
         else:
             result['populated_change_fields'] = returned_fields(reply, svc, schemas)
         result['submission_state'] = 'acknowledged'
+    except native.CertificateRejected:
+        if result['submission_state'] == 'unknown':
+            result['warning'] = '提交后无法核实，请按原请求号核对，不要重发。'
+            return raw_json(result)
+        return raw_json(extra.channel_failure(preview=preview and args is not None, certificate=True))
     except ERRORS:
         result['stage'] = stage
         if result['submission_state'] == 'unknown':
