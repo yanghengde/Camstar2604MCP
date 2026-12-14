@@ -41,7 +41,11 @@ def validate_plan(row, signature):
 
 
 async def history_receipt(snap):
-    cid = p.identifier(snap['container_id'])
+    if snap['service']=='BatchStart':
+        from tools.shopfloor_relocation import created_id
+        cid = await created_id(snap['body']['details']['containerName'])
+    else:
+        cid = p.identifier(snap['container_id'])
     comments = snap['body']['comments'].replace("'", "''")
     headers = await p.query_rows('SELECT TOP 3 HistoryMainlineId,HistoryId,TxnId,ContainerId,ContainerName,'
         'TxnTypeName,TxnServiceName,TxnParentTypeName,WorkflowStepId,StepPass,ReversalStatus,Comments,ResourceId '
@@ -55,7 +59,10 @@ async def history_receipt(snap):
         p.identifier(h.get(field))
     if snap['service'] in p.AUXILIARY_SERVICES:
         from tools.container_auxiliary import receipt
-        container = snap['body'].get('container') or snap['body']['containerInstance']
+        if snap['service']=='BatchStart':
+            container = {'name':snap['body']['details']['containerName']}
+        else:
+            container = snap['body'].get('container') or snap['body']['containerInstance']
         names = {container['name']}
         if snap['service'] == 'ContainerRename':
             names.add(snap['body']['serviceDetail']['newName'])
@@ -64,8 +71,13 @@ async def history_receipt(snap):
                 or h.get('TxnServiceName') != snap['service'] or h.get('TxnParentTypeName')
                 or p.sql_number(h.get('ReversalStatus'), '历史冲销状态', integer=True) != 1):
             raise ValueError('原生主历史的容器、服务、标记或冲销状态不符。')
+        if snap['service'] in p.RELOCATION_SERVICES:
+            from tools.shopfloor_relocation import receipt as relocation_receipt
+            details = await relocation_receipt(snap,cid)
+        else:
+            details = await receipt(snap,h)
         return {'verified': True, 'source': 'MES committed native history', 'header': h,
-                'details': await receipt(snap, h), 'snapshot_digest': p.digest(snap),
+                'details': details, 'snapshot_digest': p.digest(snap),
                 'receipt_marker': snap['receipt_marker']}
     status = snap.get('status', {})
     context = snap.get('context') or {}

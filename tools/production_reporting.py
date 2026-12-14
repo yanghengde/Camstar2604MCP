@@ -25,7 +25,8 @@ from tools.process_context import ReadContext
 
 PLAN_DB = Path(__file__).resolve().parents[1] / 'data' / 'production_reporting.sqlite3'
 TTL = 3600
-AUXILIARY_SERVICES = frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
+RELOCATION_SERVICES = frozenset({'Transfer','TransferRework','InventoryTransfer','Serialize','BatchStart'})
+AUXILIARY_SERVICES = RELOCATION_SERVICES | frozenset({'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
 
 
@@ -136,6 +137,14 @@ def ensure_no_unresolved_throughput(cid, services=None):
 
 
 def station_participants(snap):
+    if snap.get('service') in RELOCATION_SERVICES:
+        # Use distinct, stable lock keys for names and order capacity before new IDs exist.
+        keys = {digest(['name', n.casefold()])[:16] for n in snap['created_names']}
+        if snap['service']=='BatchStart':
+            keys.add(digest(['order',snap['body']['details']['mfgOrder']['instanceId'].casefold()])[:16])
+        else:
+            keys.add(identifier(snap['container_id']))
+        return keys
     scope = snap.get('related_scope')
     return set(scope['records']) if scope else {snap['container_id']}
 
@@ -244,6 +253,9 @@ async def get_container_throughput_history(container_name: str, container_instan
 
 async def checked_snapshot(arguments):
     service = arguments['service']
+    if service in RELOCATION_SERVICES:
+        from tools.shopfloor_relocation import snapshot
+        return await snapshot(arguments)
     if service in AUXILIARY_SERVICES:
         from tools.container_auxiliary import snapshot
         return await snapshot(arguments)
@@ -387,6 +399,10 @@ def confirmation_summary(plan_id, plan_digest):
         row = db.execute('SELECT digest,payload,state,created FROM plans WHERE id=?', (plan_id,)).fetchone()
     try:
         snap = checked_plan(row, plan_digest)['snapshot']
+        if snap['service'] in RELOCATION_SERVICES:
+            return '确认原生容器事务，结果不明禁止重发。' + raw_json({
+                'service':snap['service'],'request':snap['body'],'creation_count':len(snap['created_names']),
+                'names':snap['created_names']})
         if snap['service'] in AUXILIARY_SERVICES:
             return '确认容器业务事务。\n' + raw_json({'service': snap['service'], 'request': snap['body']})
         if snap['service'] in ('MoveIn', 'MoveStd', 'Close', 'MoveNonStd'):
@@ -467,7 +483,10 @@ async def execute_container_throughput(plan_id: str, plan_digest: str) -> str:
                 outcome['response'] = await request('POST', '/api/' + snap['service'],
                     base_url=CAMSTAR_SHOPFLOOR_BASE_URL, body=snap['body'],
                     params={'execute': 'true'}, response_formatter=raw_json)
-                if snap['service'] in ('MoveIn', 'MoveStd', 'Close', 'MoveNonStd') or snap['service'] in AUXILIARY_SERVICES:
+                if snap['service']=='BatchStart':
+                    from tools.container_changes import name_rows
+                    outcome['name_after'] = await name_rows(snap['body']['details']['containerName'])
+                elif snap['service'] in ('MoveIn', 'MoveStd', 'Close', 'MoveNonStd') or snap['service'] in AUXILIARY_SERVICES:
                     outcome['history_after'] = await query_rows('SELECT TOP 3 HistoryMainlineId,TxnId,TxnTypeName,'
                         'WorkflowStepId,StepPass,Comments FROM HistoryMainline '
                         f"WHERE ContainerId='{snap['container_id']}' ORDER BY HistoryMainlineId DESC")

@@ -102,6 +102,9 @@ AUX = {'Open':'reopen','ContainerRename':'rename','ContainerAttrMaint':'update_a
        'StopTimer':'stop_timer', 'PauseTaskTimer':'pause_task_timer', 'AttachDocument':'attach_document',
        'DetachDocument':'detach_document'}
 PRIMARY = {
+    **{g:'prepare_container_relocation execute_production_station_transition' for g in ('Transfer','TransferRework','InventoryTransfer')},
+    'Serialize':'prepare_container_serialization execute_production_station_transition',
+    'BatchStart':'prepare_batch_start execute_production_station_transition',
     **DIRECT,
     **{g:'prepare_resource_repair execute_resource_change' for g in JOBS},
     **{g:f'prepare_{suffix} execute_quality_transaction' for g,suffix in QUALITY.items()},
@@ -113,6 +116,7 @@ PRIMARY = {
        [('Combine','combination'), ('Split','split'), ('Associate','association'), ('Disassociate','disassociation')]},
 }
 NOTES = {
+    'Transfer':'action=transfer','TransferRework':'action=transfer_rework','InventoryTransfer':'action=inventory_transfer',
     **{g:'action='+a for g,a in JOBS.items()},
     **{g:'action='+a for g,a in AUX.items()},
     'ComponentDistribute':'prepare_plan=true', 'ComponentRemove':'action=remove', 'ComponentReplace':'action=replace',

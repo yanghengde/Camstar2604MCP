@@ -76,7 +76,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 审批与权限,RouteApproval,POST /api/RouteApproval,RouteApproval,/swagger/RouteApproval/swagger.json
 审批与权限,SignatureApproval,POST /api/SignatureApproval,SignatureApproval,/swagger/SignatureApproval/swagger.json
 容器与生产,AutoHold,POST /api/AutoHold,AutoHold,/swagger/AutoHold/swagger.json
-容器与生产,BatchStart,POST /api/BatchStart,BatchStart,/swagger/BatchStart/swagger.json
 容器与生产,ChgContainerAttribute,POST /api/ChgContainerAttribute,ChgContainerAttribute,/swagger/ChgContainerAttribute/swagger.json
 容器与生产,Closes,POST /api/Closes,Closes,/swagger/Closes/swagger.json
 容器与生产,ContainerMaint,POST /api/ContainerMaint,ContainerMaint,/swagger/ContainerMaint/swagger.json
@@ -105,13 +104,10 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 容器与生产,RemoteReceive,POST /api/RemoteReceive,RemoteReceive,/swagger/RemoteReceive/swagger.json
 容器与生产,RemoteStart,POST /api/RemoteStart,RemoteStart,/swagger/RemoteStart/swagger.json
 容器与生产,RenameContainers,POST /api/RenameContainers,RenameContainers,/swagger/RenameContainers/swagger.json
-容器与生产,Serialize,POST /api/Serialize,Serialize,/swagger/Serialize/swagger.json
 容器与生产,SerializePrimaryQty,POST /api/SerializePrimaryQty,SerializePrimaryQty,/swagger/SerializePrimaryQty/swagger.json
 容器与生产,SerializeSecondaryQty,POST /api/SerializeSecondaryQty,SerializeSecondaryQty,/swagger/SerializeSecondaryQty/swagger.json
 容器与生产,Ships,POST /api/Ships,Ships,/swagger/Ships/swagger.json
 容器与生产,Slitting,POST /api/Slitting,Slitting,/swagger/Slitting/swagger.json
-容器与生产,Transfer,POST /api/Transfer,Transfer,/swagger/Transfer/swagger.json
-容器与生产,TransferRework,POST /api/TransferRework,TransferRework,/swagger/TransferRework/swagger.json
 容器与生产,UnitStart,POST /api/UnitStart,UnitStart,/swagger/UnitStart/swagger.json
 打印与文档,DocAttachmentsTxn,POST /api/DocAttachmentsTxn,DocAttachmentsTxn,/swagger/DocAttachmentsTxn/swagger.json
 打印与文档,PrintLabelTxn,POST /api/PrintLabelTxn,PrintLabelTxn,/swagger/PrintLabelTxn/swagger.json
@@ -130,7 +126,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 物料与库存,EmptyMaterialContainer,POST /api/EmptyMaterialContainer,EmptyMaterialContainer,/swagger/EmptyMaterialContainer/swagger.json
 物料与库存,HVComponentIssue,POST /api/HVComponentIssue,HVComponentIssue,/swagger/HVComponentIssue/swagger.json
 物料与库存,HVComponentRemove,POST /api/HVComponentRemove,HVComponentRemove,/swagger/HVComponentRemove/swagger.json
-物料与库存,InventoryTransfer,POST /api/InventoryTransfer,InventoryTransfer,/swagger/InventoryTransfer/swagger.json
 设备与维修,HVResourceSetup,POST /api/HVResourceSetup,HVResourceSetup,/swagger/HVResourceSetup/swagger.json
 设备与维修,JobTxn,POST /api/JobTxn,JobTxn,/swagger/JobTxn/swagger.json
 设备与维修,MaintClassActivation,POST /api/MaintClassActivation,MaintClassActivation,/swagger/MaintClassActivation/swagger.json

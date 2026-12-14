@@ -143,7 +143,7 @@ BatchDispense,普通事件,POST /api/BatchDispense/PerformEvent,未发现封装,
 BatchDispense,候选值,POST /api/BatchDispense/RequestSelectionValues,未发现封装,,,BatchDispense,/api/BatchDispense/RequestSelectionValues,02f539d47e0eae85aacf191cc5a371ee309e3a2a98f740bca3d13424d0d3543b
 BatchDispense,带键高级事件,POST /api/BatchDispense/{key}/AdvancedPerformEvent,未发现封装,,,BatchDispenseAdvancedPerformEventModel,/api/BatchDispense({key})/AdvancedPerformEvent /api/BatchDispense/{key}/AdvancedPerformEvent,02f539d47e0eae85aacf191cc5a371ee309e3a2a98f740bca3d13424d0d3543b
 BatchDispense,带键更新,PUT /api/BatchDispense/{key},未发现封装,,,BatchDispense,/api/BatchDispense({key}) /api/BatchDispense/{key},02f539d47e0eae85aacf191cc5a371ee309e3a2a98f740bca3d13424d0d3543b
-BatchStart,主事务,POST /api/BatchStart,未发现封装,,,BatchStart,/api/BatchStart,29893a65cb3245c006cbe24fe3935e46a79141acc70a1c3551357768a3934353
+BatchStart,主事务,POST /api/BatchStart,主事务已接入,prepare_batch_start execute_production_station_transition,,BatchStart,/api/BatchStart,29893a65cb3245c006cbe24fe3935e46a79141acc70a1c3551357768a3934353
 BatchStart,高级事件,POST /api/BatchStart/AdvancedPerformEvent,未发现封装,,,BatchStartAdvancedPerformEventModel,/api/BatchStart/AdvancedPerformEvent,29893a65cb3245c006cbe24fe3935e46a79141acc70a1c3551357768a3934353
 BatchStart,普通事件,POST /api/BatchStart/PerformEvent,未发现封装,,,BatchStartShopfloorPerformEventModel,/api/BatchStart/PerformEvent,29893a65cb3245c006cbe24fe3935e46a79141acc70a1c3551357768a3934353
 BatchStart,候选值,POST /api/BatchStart/RequestSelectionValues,未发现封装,,,BatchStart,/api/BatchStart/RequestSelectionValues,29893a65cb3245c006cbe24fe3935e46a79141acc70a1c3551357768a3934353
@@ -720,7 +720,7 @@ InlineSPCTxn,普通事件,POST /api/InlineSPCTxn/PerformEvent,未发现封装,,,
 InlineSPCTxn,候选值,POST /api/InlineSPCTxn/RequestSelectionValues,未发现封装,,,InlineSPCTxn,/api/InlineSPCTxn/RequestSelectionValues,e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
 InlineSPCTxn,带键高级事件,POST /api/InlineSPCTxn/{key}/AdvancedPerformEvent,未发现封装,,,InlineSPCTxnAdvancedPerformEventModel,/api/InlineSPCTxn({key})/AdvancedPerformEvent /api/InlineSPCTxn/{key}/AdvancedPerformEvent,e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
 InlineSPCTxn,带键更新,PUT /api/InlineSPCTxn/{key},未发现封装,,,InlineSPCTxn,/api/InlineSPCTxn({key}) /api/InlineSPCTxn/{key},e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
-InventoryTransfer,主事务,POST /api/InventoryTransfer,未发现封装,,,InventoryTransfer,/api/InventoryTransfer,f8670062edf2d15302254433aef475a04270f9672fadb9ffcd766af20c0d00dd
+InventoryTransfer,主事务,POST /api/InventoryTransfer,主事务已接入,prepare_container_relocation execute_production_station_transition,action=inventory_transfer,InventoryTransfer,/api/InventoryTransfer,f8670062edf2d15302254433aef475a04270f9672fadb9ffcd766af20c0d00dd
 InventoryTransfer,高级事件,POST /api/InventoryTransfer/AdvancedPerformEvent,未发现封装,,,InventoryTransferAdvancedPerformEventModel,/api/InventoryTransfer/AdvancedPerformEvent,f8670062edf2d15302254433aef475a04270f9672fadb9ffcd766af20c0d00dd
 InventoryTransfer,普通事件,POST /api/InventoryTransfer/PerformEvent,未发现封装,,,InventoryTransferShopfloorPerformEventModel,/api/InventoryTransfer/PerformEvent,f8670062edf2d15302254433aef475a04270f9672fadb9ffcd766af20c0d00dd
 InventoryTransfer,候选值,POST /api/InventoryTransfer/RequestSelectionValues,未发现封装,,,InventoryTransfer,/api/InventoryTransfer/RequestSelectionValues,f8670062edf2d15302254433aef475a04270f9672fadb9ffcd766af20c0d00dd
@@ -1266,7 +1266,7 @@ SamplingLotTxn,普通事件,POST /api/SamplingLotTxn/PerformEvent,未发现封�
 SamplingLotTxn,候选值,POST /api/SamplingLotTxn/RequestSelectionValues,未发现封装,,,SamplingLotTxn,/api/SamplingLotTxn/RequestSelectionValues,306a967036dd92428cae4f867c5b863392b2f196404221e04c4619311aeb6eb5
 SamplingLotTxn,带键高级事件,POST /api/SamplingLotTxn/{key}/AdvancedPerformEvent,未发现封装,,,SamplingLotTxnAdvancedPerformEventModel,/api/SamplingLotTxn({key})/AdvancedPerformEvent /api/SamplingLotTxn/{key}/AdvancedPerformEvent,306a967036dd92428cae4f867c5b863392b2f196404221e04c4619311aeb6eb5
 SamplingLotTxn,带键更新,PUT /api/SamplingLotTxn/{key},未发现封装,,,SamplingLotTxn,/api/SamplingLotTxn({key}) /api/SamplingLotTxn/{key},306a967036dd92428cae4f867c5b863392b2f196404221e04c4619311aeb6eb5
-Serialize,主事务,POST /api/Serialize,未发现封装,,,Serialize,/api/Serialize,f8cffff36289c3da363c30cb7de4d37d185853f04fce5e908b207e5e9d9220f9
+Serialize,主事务,POST /api/Serialize,主事务已接入,prepare_container_serialization execute_production_station_transition,,Serialize,/api/Serialize,f8cffff36289c3da363c30cb7de4d37d185853f04fce5e908b207e5e9d9220f9
 Serialize,高级事件,POST /api/Serialize/AdvancedPerformEvent,未发现封装,,,SerializeAdvancedPerformEventModel,/api/Serialize/AdvancedPerformEvent,f8cffff36289c3da363c30cb7de4d37d185853f04fce5e908b207e5e9d9220f9
 Serialize,普通事件,POST /api/Serialize/PerformEvent,未发现封装,,,SerializeShopfloorPerformEventModel,/api/Serialize/PerformEvent,f8cffff36289c3da363c30cb7de4d37d185853f04fce5e908b207e5e9d9220f9
 Serialize,候选值,POST /api/Serialize/RequestSelectionValues,未发现封装,,,Serialize,/api/Serialize/RequestSelectionValues,f8cffff36289c3da363c30cb7de4d37d185853f04fce5e908b207e5e9d9220f9
@@ -1356,13 +1356,13 @@ TrackTargetDeployment,普通事件,POST /api/TrackTargetDeployment/PerformEvent,
 TrackTargetDeployment,候选值,POST /api/TrackTargetDeployment/RequestSelectionValues,未发现封装,,,TrackTargetDeployment,/api/TrackTargetDeployment/RequestSelectionValues,108195d86878392932c26458f4d8efc1e4ac820e6126de8b43138f15cf7c8e95
 TrackTargetDeployment,带键高级事件,POST /api/TrackTargetDeployment/{key}/AdvancedPerformEvent,未发现封装,,,TrackTargetDeploymentAdvancedPerformEventModel,/api/TrackTargetDeployment({key})/AdvancedPerformEvent /api/TrackTargetDeployment/{key}/AdvancedPerformEvent,108195d86878392932c26458f4d8efc1e4ac820e6126de8b43138f15cf7c8e95
 TrackTargetDeployment,带键更新,PUT /api/TrackTargetDeployment/{key},未发现封装,,,TrackTargetDeployment,/api/TrackTargetDeployment({key}) /api/TrackTargetDeployment/{key},108195d86878392932c26458f4d8efc1e4ac820e6126de8b43138f15cf7c8e95
-Transfer,主事务,POST /api/Transfer,未发现封装,,,Transfer,/api/Transfer,8e9095d08c54a71e900b855bf0988da376b92efe1633375e8d4a9f48b7f8fbdc
+Transfer,主事务,POST /api/Transfer,主事务已接入,prepare_container_relocation execute_production_station_transition,action=transfer,Transfer,/api/Transfer,8e9095d08c54a71e900b855bf0988da376b92efe1633375e8d4a9f48b7f8fbdc
 Transfer,高级事件,POST /api/Transfer/AdvancedPerformEvent,未发现封装,,,TransferAdvancedPerformEventModel,/api/Transfer/AdvancedPerformEvent,8e9095d08c54a71e900b855bf0988da376b92efe1633375e8d4a9f48b7f8fbdc
 Transfer,普通事件,POST /api/Transfer/PerformEvent,未发现封装,,,TransferShopfloorPerformEventModel,/api/Transfer/PerformEvent,8e9095d08c54a71e900b855bf0988da376b92efe1633375e8d4a9f48b7f8fbdc
 Transfer,候选值,POST /api/Transfer/RequestSelectionValues,未发现封装,,,Transfer,/api/Transfer/RequestSelectionValues,8e9095d08c54a71e900b855bf0988da376b92efe1633375e8d4a9f48b7f8fbdc
 Transfer,带键高级事件,POST /api/Transfer/{key}/AdvancedPerformEvent,未发现封装,,,TransferAdvancedPerformEventModel,/api/Transfer({key})/AdvancedPerformEvent /api/Transfer/{key}/AdvancedPerformEvent,8e9095d08c54a71e900b855bf0988da376b92efe1633375e8d4a9f48b7f8fbdc
 Transfer,带键更新,PUT /api/Transfer/{key},未发现封装,,,Transfer,/api/Transfer({key}) /api/Transfer/{key},8e9095d08c54a71e900b855bf0988da376b92efe1633375e8d4a9f48b7f8fbdc
-TransferRework,主事务,POST /api/TransferRework,未发现封装,,,TransferRework,/api/TransferRework,6b17c54f05394dc48781b9862bc3e63e4a425017a7c2d15d687ee77d0c7db1d4
+TransferRework,主事务,POST /api/TransferRework,主事务已接入,prepare_container_relocation execute_production_station_transition,action=transfer_rework,TransferRework,/api/TransferRework,6b17c54f05394dc48781b9862bc3e63e4a425017a7c2d15d687ee77d0c7db1d4
 TransferRework,高级事件,POST /api/TransferRework/AdvancedPerformEvent,未发现封装,,,TransferReworkAdvancedPerformEventModel,/api/TransferRework/AdvancedPerformEvent,6b17c54f05394dc48781b9862bc3e63e4a425017a7c2d15d687ee77d0c7db1d4
 TransferRework,普通事件,POST /api/TransferRework/PerformEvent,未发现封装,,,TransferReworkShopfloorPerformEventModel,/api/TransferRework/PerformEvent,6b17c54f05394dc48781b9862bc3e63e4a425017a7c2d15d687ee77d0c7db1d4
 TransferRework,候选值,POST /api/TransferRework/RequestSelectionValues,未发现封装,,,TransferRework,/api/TransferRework/RequestSelectionValues,6b17c54f05394dc48781b9862bc3e63e4a425017a7c2d15d687ee77d0c7db1d4
