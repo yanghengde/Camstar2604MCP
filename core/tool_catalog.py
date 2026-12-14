@@ -22,6 +22,8 @@ TOOL_POLICIES = {
     'prepare_container_start_extension': ToolPolicy('container'),
     'prepare_container_slitting': ToolPolicy('container'),
     'prepare_activity_checklist': ToolPolicy('resource'),
+    'get_change_package_context': ToolPolicy('resource'),
+    'prepare_change_package': ToolPolicy('resource'),
     'prepare_change_package_status': ToolPolicy('resource'),
     'prepare_change_package_status_batch': ToolPolicy('resource'),
     'prepare_business_process_move': ToolPolicy('resource'),

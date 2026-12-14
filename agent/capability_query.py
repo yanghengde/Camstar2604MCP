@@ -36,6 +36,8 @@ BUSINESS_CAPABILITIES = (
         ('get_production_activity', '查询生产活动节点'),
         ('prepare_production_activity', '准备生产活动执行和下一步流转'),
         ('prepare_activity_checklist', '为流程活动分配检查表'),
+        ('get_change_package_context', '查询变更包身份、流程和成员'),
+        ('prepare_change_package', '准备创建、更新变更包及维护成员'),
         ('prepare_change_package_status', '准备单个空变更包重开、关闭或作废'),
         ('prepare_change_package_status_batch', '准备批量空变更包重开、关闭或作废'),
         ('prepare_business_process_move', '准备受限的业务流程移站'),

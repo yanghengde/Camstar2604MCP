@@ -284,6 +284,8 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'prepare_resource_maintenance_completion': '仅限已激活且无检查表、采集、文档或特定签名要求的保养。共用资源事务执行和原生核实。现场写入待验收。',
         'get_resource_part_request': '回读单行备件申请状态及数量。',
         'prepare_activity_checklist': '给当前责任人的流程活动首次分配检查表。',
+        'get_change_package_context': '按包名核对变更包、责任人、流程及直接成员。',
+        'prepare_change_package': '创建变更包、更新空包 ECO/ECN、追加或解除建模成员关系。',
         'prepare_change_package_status': '准备单个空变更包重开、关闭、作废，保持原流程步骤。',
         'prepare_change_package_status_batch': '准备批量空变更包重开、关闭、作废，保持原流程步骤。',
         'prepare_business_process_move': '无审批及内容的空变更包业务流程标准、非标准相邻移站。',

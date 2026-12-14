@@ -13,8 +13,8 @@ TRANSITIONS = {'reopen':('OpenCPStatus',8735,0,1),
                'void':('VoidCPStatus',8710,1,4)}
 
 
-async def source(a):
-    row = await bp.package(a)
+async def source(a,*,allow_content=False):
+    row = await bp.package(a,allow_content=allow_content)
     oid = r.identifier(row['ChangePackageId'])
     if (bp.number(row['Status'])!=TRANSITIONS[a['action']][2]
             or row['WorkflowStepId']!=r.identifier(a['step_id'])):

@@ -337,6 +337,9 @@ def verify_collection_echo(body, data, extra):
 
 
 async def build(args):
+    if args['kind']=='package_maintenance':
+        from tools.package_maintenance import snapshot
+        return await snapshot(args)
     if args['kind']=='package_status_batch':
         from tools.package_status_batch import snapshot
         return await snapshot(args)
@@ -449,6 +452,41 @@ async def prepare_activity_checklist(activity_name:str,activity_id:str,parent_id
     """为已路由给当前员工的流程 Activity 首次分配固定版本检查表，最多20条。不填答、不覆盖，不用于容器活动或 Event。
     确认后 execute_resource_change，随后 reconcile_resource_change。"""
     return await prepare(dict(kind='activity_checklist',action='assign',**locals()))
+
+
+@mcp.tool
+async def get_change_package_context(package_name:str,package_id:str|None=None)->str:
+    """按唯一包名只读核对变更包身份、责任人、流程版本、步骤、ECO/ECN 和最多 20 个受支持直接成员。
+    可绑定原 ID。返回 identity 用于维护计划，当前状态不能单独证明曾经提交成功。"""
+    from tools.package_maintenance import context
+    try:
+        return encode(await context(package_name,package_id))
+    except (ValueError,TypeError,KeyError,AttributeError,asyncio.TimeoutError) as exc:
+        return encode(dict(complete=False,error=str(exc) or '读取变更包失败。'))
+
+
+class PackageObject(BaseModel):
+    model_config = ConfigDict(extra='forbid',strict=True)
+    object_type: Literal['Operation','WorkCenter','Factory','UOM']
+    object_name: str
+    object_id: str
+
+
+@mcp.tool
+async def prepare_change_package(action:Literal['create','update','add','add_batch','detach'],
+        package_name:str,owner_id:str,workflow_id:str,workflow_revision:str,step_id:str,comments:str,
+        package_id:str|None=None,ecoecn:str|None=None,
+        items:Annotated[list[PackageObject],Field(min_length=1,max_length=10)]|None=None)->str:
+    """创建变更包、更新空包 ECO/ECN 或维护直接成员。create 不传 package_id，指定首步骤，其他动作须传原包 ID。
+    create、update 只传 ecoecn 作为业务资料。add、detach 指定一个建模对象，add_batch 限空包 2 至 10 项。
+    detach 只解除成员关系。核对预览后 execute_resource_change 单次提交，未知先 reconcile_resource_change。"""
+    args = dict(kind='package_maintenance',**locals())
+    try:
+        if items is not None:
+            args['items'] = [PackageObject.model_validate(item).model_dump() for item in items]
+    except (TypeError,ValueError):
+        return encode(dict(submitted=False,error='请明确建模对象的受支持类型、原名和 ID。'))
+    return await prepare(args)
 
 
 class ChangePackageMember(BaseModel):
@@ -702,6 +740,9 @@ async def get_resource_collection_history(resource_name: str, resource_instance_
 
 
 async def verify(snap,outcome):
+    if snap['kind']=='package_maintenance':
+        from tools.package_maintenance import receipt
+        return await receipt(snap)
     if snap['kind']=='package_status_batch':
         from tools.package_status_batch import receipt
         return await receipt(snap)

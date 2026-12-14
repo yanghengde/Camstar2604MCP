@@ -49,10 +49,19 @@ def ready(row):
     if row[2] != 'ready' or time.time()-row[3] > TTL: raise ValueError('资源计划已用或过期，不可重放。')
 
 
+def pending_keys(snap):
+    keys = set(snap['resources'])
+    if snap['kind'] in ('package_status','business_move'):
+        keys.add('package-name:'+snap['name'].casefold())
+    if snap['kind']=='package_status_batch':
+        keys.update('package-name:'+item['name'].casefold() for item in snap['body']['changePackages'])
+    return keys
+
+
 def pending(db, snap):
     for raw, in db.execute("SELECT payload FROM plans WHERE state IN ('in_flight','unknown')"):
         other = json.loads(raw)['snapshot']
-        if other['environments'] == snap['environments'] and set(other['resources']) & set(snap['resources']):
+        if other['environments'] == snap['environments'] and pending_keys(other) & pending_keys(snap):
             raise ValueError('相关设备/定义有未核实尝试；不能另建计划绕过。')
 
 
@@ -81,6 +90,8 @@ def save(snap, args):
 def confirmation_summary(plan_id, plan_digest):
     with db_connect() as db: row = load(db,plan_id)
     snap=checked(row,plan_digest)['snapshot']; ready(row)
+    if snap['kind']=='package_maintenance':
+        return '确认原包、流程、变更单号或建模成员增删范围。未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='package_status_batch':
         return '逐包确认状态和共同原因。整批提交一次，作废后不可重开。部分未知禁止补交。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='package_status':
@@ -106,7 +117,7 @@ async def get_resource_change_plan(plan_id: str, include_details: bool=False) ->
 
 @mcp.tool
 async def execute_resource_change(plan_id: str, plan_digest: str) -> str:
-    """确认后单次执行单包或批量变更包状态维护、业务流程移站、流程活动检查表、资源主数据、激活、设置、吞吐、采集、保养完成、整类维护启停、HV 上料、维修、备件申请或零件生命周期计划。重读设备及依赖，比对摘要后发送一次，结果由 reconcile_resource_change 核实。"""
+    """确认后单次执行变更包创建、更新、内容管理、单包或批量变更包状态维护、业务流程移站、流程活动检查表、资源主数据、激活、设置、吞吐、采集、保养完成、整类维护启停、HV 上料、维修、备件申请或零件生命周期计划。重读设备及依赖，比对摘要后发送一次，结果由 reconcile_resource_change 核实。"""
     try:
         from tools.resource_operations import build
         from tools.collection_submission import PLAN_DB as collection_db

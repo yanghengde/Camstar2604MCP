@@ -82,7 +82,7 @@ async def checklist(a):
     return dict(activity=row,template=tpl),body
 
 
-async def package(a):
+async def package(a,*,allow_content=False):
     oid = r.identifier(a['package_id'])
     row = await one('SELECT TOP 2 p.ChangePackageId,p.Name,p.OwnerId,p.ChangeCount,p.Status,p.CurrentStatusId,'
         'p.LockAllModelingInstances,p.Locklnstances,p.NotifyOwnerRoleAllStateChgs,p.NotifyOwnerAllStateChanges,'
@@ -98,6 +98,8 @@ async def package(a):
     checks = [('ApprovalSheet','ParentId'),('CPModelingInstance','ParentId'),('ChangePackageTarget','ParentId'),
               ('ModelingInstanceLock','ChangePackageId'),('CPDeployment','ParentId'),('CPActivation','ParentId'),
               ('ChangePackagePreReqChangePkgs','ChangePackageId')]
+    if allow_content:
+        checks.remove(('CPModelingInstance','ParentId'))
     if a.get('kind')=='package_status':
         checks.append(('ChangePackagePreReqChangePkgs','PreReqChangePkgs'))
     blocked = [f"EXISTS (SELECT 1 FROM {t} WHERE {k}='{oid}')" for t,k in checks]
