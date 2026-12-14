@@ -1,5 +1,40 @@
 # Modeling Swagger 与 MCP 工具差距及开发计划
 
+## P5-20 原生 Maintenance PUT（2026-12-14）
+
+扩展 `update_catalog_maintenance` 和 `get_catalog_contract`，仍为 398 个工具。新增 225 个服务的按实例 PUT 映射。按 P5-6 快照合并路径键和 OData 括号键后，原生 PUT 从 14 / 299 增至 239 / 299，60 项仅提供契约。整体映射 3,408 / 3,836（88.84%），余 428 项。路径映射只统计已提供调用入口的操作，字段和现场效果另行核实。
+
+| 新增范围 | fields 的操作字段，三选一 | 回读依据 |
+|---|---|---|
+| 175 个服务 | objectChanges 内仅 description 或 notes，可同时提供 | 目标字段值 |
+| 225 个服务 | changePackageToAssign 为含 name、instanceId 的对象 | 目标包直接成员从 0 到 1 |
+| 225 个服务 | changePackagesToRemove 为单元素数组，元素同上 | 目标包直接成员从 1 到 0 |
+
+新入口要求非空 comments，可传服务原始 dataVersion，不从 ChangeCount 推算。文本不支持清空。50 个服务的 objectChanges 另有必填业务字段，保留为单包操作。普通更新仍用实体工具。旧服务沿用各自的处理逻辑。
+
+以下为 `get_catalog_contract` 只读预查示例。将占位值替换为目标身份。版本对象另传 expected_revision，工具固定 useROR=false。提交前核对 allowed_actions 和 metadata_fields，经确认后将 entity、key_format 和 preflight 内各参数平铺传给 `update_catalog_maintenance`。
+
+```json
+{
+  "entity": "ActionCategories",
+  "operation": "update",
+  "maintenance": true,
+  "key_format": "path",
+  "preflight": {
+    "instance_id": "1111111111111111",
+    "expected_name": "P520_SAMPLE",
+    "fields": {
+      "comments": "修订分类说明",
+      "objectChanges": {"description": "新的分类说明"}
+    }
+  }
+}
+```
+
+提交前重复读取身份、冻结和锁定标志、版本状态及相关字段，变更包操作另查包身份、状态、版本、成员与锁。发现漂移、无实际变更或证据不足即停止。只发一次 PUT，不切换键格式重试。回执异常、目标回显冲突或回读失败返回 unknown，按请求号核实后再决策。effect_verified 仅表示观察到业务目标值，不能证明审计备注已保存或独占事务。
+
+[契约报告](modeling-p5-20-review.json) 记录现场 Swagger 和 EDM 对照、两种键格式共 1,250 次本地请求构造。可运行 `venv\Scripts\python.exe -X utf8 scripts\validate_modeling_p5_20.py` 重新采集。现场 ActionCategories、WorkCenters、ChangeMgtSpecs、ChangeMgtWorkflows、DataPointCollectionDefs、SamplingPlans 通过描述修改只读预查。BusinessProcessSpecs、BusinessProcessWorkflows 详情返回 HTTP 400 / MES 13369354，已复核预查在提交前阻止。当前未见变更包样本，查询语句可执行，包与成员关联键和直接成员判定仍需样本确认。所有 PUT 及其效果回读仅模拟，未验证现场写权限。详见[虚拟机只读任务](modeling-p5-20-vm-handoff.md)。
+
 ## P5-19 原生 Maintenance 事件（2026-12-14）
 
 扩展 `perform_catalog_maintenance_event` 及 `get_catalog_contract`，工具总数保持 398。新增 225 个维护服务，其中 193 个按名称管理，32 个显式指定版本。旧入口仍按各自的契约处理，OperationMaint、SpecMaint 继续使用专用工具。

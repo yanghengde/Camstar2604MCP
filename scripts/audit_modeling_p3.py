@@ -150,6 +150,8 @@ class Mapper:
 
     def native(self, g, a):
         entity = self.catalog.events.BY_SERVICE.get(g)
+        if a == 'native_update' and entity and self.accepts('update_catalog_maintenance', entity):
+            return '原生入口', 'update_catalog_maintenance', f'entity={entity}，维护备注及受限字段或单包操作'
         if a in ('event', 'advanced') and entity and self.accepts('perform_catalog_maintenance_event', entity):
             return '原生入口', 'perform_catalog_maintenance_event', (
                 f'entity={entity},advanced={str(a == "advanced").lower()}，集合 New，实例 Load')

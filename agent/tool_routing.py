@@ -348,6 +348,12 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
         context, re.I)
     # Small discovery set when intent is ambiguous; the model can expand it.
     base = {"get_capabilities", "load_tool_group", "get_mcp_server_status", "search_camstar_read_tools"}
+    if re.search(r'原生维护\s*PUT|update_catalog_maintenance|[a-z0-9_]+maint\b.{0,32}\bput\b', current, re.I):
+        base.add('get_catalog_contract')
+        if (re.search(r'执行|调用|提交|invoke|execute|submit', current, re.I)
+                and not re.search(r'只读|预查|预览|仅查|不执行|不要|禁止|preview|preflight', current, re.I)
+                and not re.search(r'(?:operation|spec)maint\b', current, re.I)):
+            base.add('update_catalog_maintenance')
     if native_context:
         base.add('get_catalog_contract')
         if (re.search(r'执行|调用|触发|提交|invoke|execute|submit', current, re.I)

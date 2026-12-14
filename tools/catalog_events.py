@@ -101,6 +101,10 @@ def identity(service, keyed, args):
         raise ValueError
     if not keyed:
         return None
+    return target_identity(service, args)
+
+
+def target_identity(service, args):
     target = dict(InstanceID=identifier(args['instance_id']), Name=args['expected_name'])
     if target['InstanceID'] == '0'*16:
         raise ValueError

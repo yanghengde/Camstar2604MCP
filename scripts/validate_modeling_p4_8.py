@@ -134,6 +134,8 @@ def classify(g, op, entry, reads, native, previous, special):
         if result not in ('专用参数本地通过', '基础字段通过', '单实例契约通过'):
             return '待核实', source, result, '补齐请求验证'
         return '写入契约通过', source, result, '隔离环境验证业务效果和回读'
+    if status == '原生入口' and g in catalog.events.BY_SERVICE and action == 'native_update':
+        return '原生写入待验', 'P5-20', '受限维护 PUT，契约与模拟验证', '核对目标、维护备注和变更包成员关系'
     if status == '原生入口' and g in catalog.events.BY_SERVICE and action in ('event', 'advanced'):
         return '原生写入待验', 'P5-19', '仅集合 New 和实例 Load，契约与模拟验证', '按请求号核对事件回显和事务'
     if status == '原生入口':

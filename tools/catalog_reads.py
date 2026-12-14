@@ -57,7 +57,8 @@ def problem(entity, action, message, maintenance=False):
     if isinstance(message, ReadIssue):
         return message.issue
     text = str(message)
-    classified = entity in SERVICE_LABELS or entity in IDENTITY_CHILDREN
+    classified = (entity in SERVICE_LABELS or entity in IDENTITY_CHILDREN
+                  or entity in ('BusinessProcessSpecs', 'BusinessProcessWorkflows'))
     if classified and re.match(r'❌ HTTP 401\b', text):
         return dict(complete=False, error_code='authentication_required',
                     error=f'{entity} HTTP 401，请核实登录会话和认证配置。')
