@@ -130,6 +130,8 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'get_quality_transaction_candidates': '查询质量对象、NCR、抽样批、事件分类及检查表原生候选，只读。',
         'get_quality_process_object_context': '核对质量流程任务阶段、权限和排序所需的完整同级清单。',
         'prepare_quality_process_object': '准备质量活动附件说明修改 update_attachment、数据点采集、结束质量活动协作、流程活动改派、同级排序、重开、指定、路由、完成、作废或质量活动提交、调查、处置及重新处理。',
+        'prepare_object_hold': '工单或固定产品版本挂起 hold、解除 release。',
+        'prepare_production_event_labels': '生产事件批量标签首印，每个事件一张。',
         'prepare_quality_lifecycle_action': '生产事件单张首印、质量事件单张标签打印和补印、首次事件风险评估、变更事件类别、首次分配流程、解决 CAR、登记决策树问答或内部法规报告。',
         'get_quality_event_extension_context': '质量事件失效与处置明细的原 ID、已有清单与 Load 上下文。',
         'prepare_quality_event_extension': '准备首条失效、原因、事件级措施、外部全检批、全额处置或事件交叉引用。',

@@ -684,7 +684,7 @@ Hold,普通事件,POST /api/Hold/PerformEvent,未发现封装,,,HoldShopfloorPer
 Hold,候选值,POST /api/Hold/RequestSelectionValues,未发现封装,,,Hold,/api/Hold/RequestSelectionValues,cf0cb7762706ca283801a2f3acee9b884da3b6e1f188ec764080ed56cb2de25b
 Hold,带键高级事件,POST /api/Hold/{key}/AdvancedPerformEvent,未发现封装,,,HoldAdvancedPerformEventModel,/api/Hold({key})/AdvancedPerformEvent /api/Hold/{key}/AdvancedPerformEvent,cf0cb7762706ca283801a2f3acee9b884da3b6e1f188ec764080ed56cb2de25b
 Hold,带键更新,PUT /api/Hold/{key},未发现封装,,,Hold,/api/Hold({key}) /api/Hold/{key},cf0cb7762706ca283801a2f3acee9b884da3b6e1f188ec764080ed56cb2de25b
-HoldManagementTxn,主事务,POST /api/HoldManagementTxn,未发现封装,,,HoldManagementTxn,/api/HoldManagementTxn,b5f3df73e0ebf0e6f3669d851d48651e92008c735d62572ceb409d08e044bbe6
+HoldManagementTxn,主事务,POST /api/HoldManagementTxn,主事务已接入,prepare_object_hold execute_quality_transaction,"mfg_order/product hold,release",HoldManagementTxn,/api/HoldManagementTxn,b5f3df73e0ebf0e6f3669d851d48651e92008c735d62572ceb409d08e044bbe6
 HoldManagementTxn,高级事件,POST /api/HoldManagementTxn/AdvancedPerformEvent,未发现封装,,,HoldManagementTxnAdvancedPerformEventModel,/api/HoldManagementTxn/AdvancedPerformEvent,b5f3df73e0ebf0e6f3669d851d48651e92008c735d62572ceb409d08e044bbe6
 HoldManagementTxn,普通事件,POST /api/HoldManagementTxn/PerformEvent,未发现封装,,,HoldManagementTxnShopfloorPerformEventModel,/api/HoldManagementTxn/PerformEvent,b5f3df73e0ebf0e6f3669d851d48651e92008c735d62572ceb409d08e044bbe6
 HoldManagementTxn,候选值,POST /api/HoldManagementTxn/RequestSelectionValues,未发现封装,,,HoldManagementTxn,/api/HoldManagementTxn/RequestSelectionValues,b5f3df73e0ebf0e6f3669d851d48651e92008c735d62572ceb409d08e044bbe6
@@ -1068,7 +1068,7 @@ PrintPELabel,普通事件,POST /api/PrintPELabel/PerformEvent,未发现封装,,,
 PrintPELabel,候选值,POST /api/PrintPELabel/RequestSelectionValues,未发现封装,,,PrintPELabel,/api/PrintPELabel/RequestSelectionValues,83c4d8accc947d13ba80230b803c9e65ba7e75360827ae53744a72d288d04efc
 PrintPELabel,带键高级事件,POST /api/PrintPELabel/{key}/AdvancedPerformEvent,未发现封装,,,PrintPELabelAdvancedPerformEventModel,/api/PrintPELabel({key})/AdvancedPerformEvent /api/PrintPELabel/{key}/AdvancedPerformEvent,83c4d8accc947d13ba80230b803c9e65ba7e75360827ae53744a72d288d04efc
 PrintPELabel,带键更新,PUT /api/PrintPELabel/{key},未发现封装,,,PrintPELabel,/api/PrintPELabel({key}) /api/PrintPELabel/{key},83c4d8accc947d13ba80230b803c9e65ba7e75360827ae53744a72d288d04efc
-PrintPELabels,主事务,POST /api/PrintPELabels,未发现封装,,,PrintPELabels,/api/PrintPELabels,d3bde442b5090552134f71f0695279e849fdb8a1e1d2de04b28b26f94cdb0590
+PrintPELabels,主事务,POST /api/PrintPELabels,主事务已接入,prepare_production_event_labels execute_quality_transaction,2-8 events,PrintPELabels,/api/PrintPELabels,d3bde442b5090552134f71f0695279e849fdb8a1e1d2de04b28b26f94cdb0590
 PrintPELabels,高级事件,POST /api/PrintPELabels/AdvancedPerformEvent,未发现封装,,,PrintPELabelsAdvancedPerformEventModel,/api/PrintPELabels/AdvancedPerformEvent,d3bde442b5090552134f71f0695279e849fdb8a1e1d2de04b28b26f94cdb0590
 PrintPELabels,普通事件,POST /api/PrintPELabels/PerformEvent,未发现封装,,,PrintPELabelsShopfloorPerformEventModel,/api/PrintPELabels/PerformEvent,d3bde442b5090552134f71f0695279e849fdb8a1e1d2de04b28b26f94cdb0590
 PrintPELabels,候选值,POST /api/PrintPELabels/RequestSelectionValues,未发现封装,,,PrintPELabels,/api/PrintPELabels/RequestSelectionValues,d3bde442b5090552134f71f0695279e849fdb8a1e1d2de04b28b26f94cdb0590

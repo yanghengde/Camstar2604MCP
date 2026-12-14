@@ -26,7 +26,7 @@ async def history(key):
         "h.ReversalStatus,h.ContainerId,h.Comments,l.LabelHistorySummaryId,l.LabelCount,l.PrinterLabelDefinitionId,"
         "l.PrintQueueId FROM HistoryMainline h LEFT JOIN LabelHistorySummary l ON l.HistoryMainlineId=h.HistoryMainlineId "
         "AND l.TxnId=h.TxnId AND l.HistoryId=h.HistoryId "
-        f"WHERE h.HistoryId='{iid(key)}' AND (h.TxnType IN (8174,8175,8345,7310,7314) OR l.LabelHistorySummaryId IS NOT NULL) "
+        f"WHERE h.HistoryId='{iid(key)}' AND (h.TxnType IN (8174,8175,8345,8348,7310,7314) OR l.LabelHistorySummaryId IS NOT NULL) "
         "ORDER BY h.TxnDateGMT DESC,h.HistoryMainlineId",2)
 
 

@@ -87,7 +87,7 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         assert {'prepare_inventory_empty','prepare_hv_component'} <= set(listed_tools)
         assert {'prepare_activity_checklist','prepare_business_process_move','prepare_change_package_status','prepare_change_package_status_batch','prepare_change_package','get_change_package_context'} <= listed_tools.keys()
         assert {'next','set_pending'} <= set(listed_tools['prepare_production_activity']['properties']['action']['enum'])
-        assert {'get_production_activity','prepare_production_activity','prepare_recipe_execution','prepare_resource_log_entry'} <= listed_tools.keys()
+        assert {'get_production_activity','prepare_production_activity','prepare_recipe_execution','prepare_resource_log_entry','prepare_object_hold','prepare_production_event_labels'} <= listed_tools.keys()
         assert 'prepare_container_batch' in listed_tools
         assert {'prepare_container_start_extension','prepare_container_slitting'} <= set(listed_tools)
         assert {'get_quality_event_extension_context','prepare_quality_event_extension'} <= set(listed_tools)

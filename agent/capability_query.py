@@ -57,7 +57,9 @@ BUSINESS_CAPABILITIES = (
         ('prepare_resource_repair', '准备维修开单、派工、接单、计时和完工'),
         ('get_resource_history', '查询设备事务历史'),
     )),
+    ('工单和产品挂起', (('prepare_object_hold', '准备工单或固定产品版本挂起、解除'),)),
     ('发运、标签与附件', (
+        ('prepare_production_event_labels', '准备生产事件批量标签首印'),
         ('prepare_nonconformance_report', '准备 NCR 单张标签首印或原队列补印'),
         ('prepare_quality_lifecycle_action', '准备生产事件单张首印、质量事件单张标签首印或按原历史补印'),
         ('prepare_container_auxiliary_action', '准备容器备注修改、发运、标签打印与补打、XShare 文档挂接及普通附件挂接与移除'),

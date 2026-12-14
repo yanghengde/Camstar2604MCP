@@ -81,6 +81,7 @@ LIFECYCLE = ('ChangeCategory','ChangeProcess','ResolveCAR','RecordDecisionTree',
 QUALITY = {
     **{g:'quality_lifecycle_action' for g in LIFECYCLE},
     **{g:'quality_event_extension' for g in EVENT_EXTENSIONS},
+    'PrintPELabels':'production_event_labels','HoldManagementTxn':'object_hold',
     'PrintNCRLabel':'nonconformance_report','ReprintNCRLabel':'nonconformance_report',
     'NCRCreate':'nonconformance_report', 'NCRUpdate':'nonconformance_report', 'NCRClose':'nonconformance_report',
     'NCRCloseQuality':'quality_ncr_closure', 'NCREscalate':'ncr_escalation',
@@ -158,6 +159,7 @@ PRIMARY = {
 }
 NOTES = {
     **{g:'action='+a for g,a in (PACKAGE_STATUS | PACKAGE_BATCH | PACKAGE_MAINTENANCE).items()},
+    'PrintPELabels':'2-8 events','HoldManagementTxn':'mfg_order/product hold,release',
     'PrintPELabel':'action=print_production_label','PrintNCRLabel':'action=print_label','ReprintNCRLabel':'action=reprint_label',
     'PrintQualityObjectLabel':'action=print_label','ReprintQualityObjectLabel':'action=reprint_label',
     'CompleteRiskAssessment':'action=risk',
