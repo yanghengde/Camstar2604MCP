@@ -61,6 +61,7 @@ BUSINESS_CAPABILITIES = (
     ('变更包管理', (
         ('get_change_package_context', '查询流程和成员'),
         ('prepare_change_package', '准备创建或更新变更包'),
+        ('get_export_import_progress', '查询本地导入导出任务进度、队列和日志计数'),
         ('get_change_package_deployment', '查询变更包目标部署跟踪和激活状态'),
         ('prepare_change_package_deployment', '准备变更包首次部署、失败整头重新处理或本地激活'),
         ('prepare_change_package_approval', '准备变更包首次审批路由或撤销'),
@@ -86,6 +87,7 @@ BUSINESS_CAPABILITIES = (
     )),
     ('发运、附件与标签', (
         ('prepare_container_auxiliary_action', '准备容器发运、附件挂接与移除、标签打印与补打'),
+        ('get_production_event_label_context', '查询生产事件原标签、模板版本和补印队列'),
         ('prepare_production_event_labels', '准备生产事件批量标签首印'),
         ('prepare_quality_lifecycle_action', '准备质量事件标签首印或补印'),
     )),

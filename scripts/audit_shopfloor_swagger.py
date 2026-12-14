@@ -130,7 +130,7 @@ PRIMARY = {
     **{g:'prepare_change_package_approval execute_resource_change' for g in PACKAGE_APPROVAL},
     **{g:'prepare_change_package_status_batch execute_resource_change' for g in PACKAGE_BATCH},
     **{g:'prepare_change_package_status execute_resource_change' for g in PACKAGE_STATUS},
-    **{g:'prepare_quality_lifecycle_action execute_quality_transaction' for g in ('PrintQualityObjectLabel','ReprintQualityObjectLabel','PrintPELabel')},
+    **{g:'prepare_quality_lifecycle_action execute_quality_transaction' for g in ('PrintQualityObjectLabel','ReprintQualityObjectLabel','PrintPELabel','ReprintLabel')},
     'CompleteRiskAssessment':'prepare_quality_lifecycle_action execute_quality_transaction',
     **{g:'prepare_quality_process_object execute_quality_transaction' for g in PROCESS_OBJECTS},
     **{g:'prepare_container_relocation execute_production_station_transition' for g in ('Transfer','TransferRework','InventoryTransfer')},
@@ -166,7 +166,7 @@ PRIMARY = {
 NOTES = {
     **{g:'action='+a for g,a in (PACKAGE_DEPLOYMENT | PACKAGE_APPROVAL | PACKAGE_STATUS | PACKAGE_BATCH | PACKAGE_MAINTENANCE).items()},
     'PrintPELabels':'2-8 events','HoldManagementTxn':'mfg_order/product hold,release',
-    'PrintPELabel':'action=print_production_label','PrintNCRLabel':'action=print_label','ReprintNCRLabel':'action=reprint_label',
+    'ReprintLabel':'action=reprint_production_label','PrintPELabel':'action=print_production_label','PrintNCRLabel':'action=print_label','ReprintNCRLabel':'action=reprint_label',
     'PrintQualityObjectLabel':'action=print_label','ReprintQualityObjectLabel':'action=reprint_label',
     'RPTControlLimitsUpdate':'monthly single existing limit',
     'MfgOperation':'append only',

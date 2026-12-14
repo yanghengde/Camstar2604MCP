@@ -6,7 +6,7 @@ import re
 import uuid
 from decimal import Decimal
 from typing import Annotated, Literal
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 
 from tools import mcp
 from tools import resource_execution as plans
@@ -549,6 +549,18 @@ async def prepare_rpt_control_limits_update(factory_name:str,factory_id:str,prod
     明确 allow_queue_consumption 后核对样本和预计上下限。原生按工厂队列重算，不能指定新限值或原子锁定组合。
     确认后 execute_resource_change。未知用 reconcile_resource_change 核实，不重发。"""
     return await prepare(dict(kind='rpt_update',**locals()))
+
+
+@mcp.tool
+async def get_export_import_progress(task_name:str,task_type:Literal['export','import','import_set'],
+        header_id:StrictInt|None=None)->str:
+    """只读核对本地导出、导入或导入集任务进度、队列、明细和日志计数。同名同类须提供整数 header_id。
+    不读取文件、凭据或日志正文，不停止、重启或删除任务。"""
+    from tools.export_import_progress import progress
+    try:
+        return encode(await progress(task_name,task_type,header_id))
+    except (ValueError,TypeError,KeyError,AttributeError):
+        return encode(dict(submitted=False,error='不能稳定定位唯一任务，请核对名称、类型、头 ID 和本地记录后重查。'))
 
 
 @mcp.tool

@@ -629,9 +629,11 @@ def resource_sets(snap):
         writes.add('runtime:quality-event:id:'+snap['target_id'].lower())
     if snap['kind']=='sampling_lot':
         writes.add('runtime:lot:name:'+snap['name'].casefold())
-    if snap['kind'] in ('ncr','ncr_label') or snap.get('service')=='PrintPELabel':
+    if snap['kind'] in ('ncr','ncr_label') or snap.get('service') in ('PrintPELabel','ReprintLabel'):
         from tools.quality_lot_execution import runtime_claim
         cid=(snap.get('body',{}).get('container') or {}).get('instanceId') or (snap.get('before') or {}).get('ContainerId')
+        if snap.get('service')=='ReprintLabel':
+            cid=snap['before']['production']['container']['instanceId']
         if reads.valid_id(cid):writes.add(runtime_claim('container',cid))
     return reads_set,writes
 

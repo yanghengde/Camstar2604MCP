@@ -16,8 +16,9 @@ from tools.component_corrections import native_contract
 from tools.modeling_details import raw_json
 from tools.process_context import ReadContext
 
-LABELS = {'print_production_label','print_label','reprint_label'}
+LABELS = {'reprint_production_label','print_production_label','print_label','reprint_label'}
 SERVICES = {
+    'reprint_production_label':('ReprintLabel',7311,None),
     'print_production_label':('PrintPELabel',8345,None),
     'print_label':('PrintQualityObjectLabel',8174,None),
     'reprint_label':('ReprintQualityObjectLabel',8175,None),
@@ -30,6 +31,7 @@ SERVICES = {
 }
 NAMES = frozenset(v[0] for v in SERVICES.values())
 ARGS = {
+    'reprint_production_label':{'label_definition','label_revision','print_queue','container_instance_id','label_history_id'},
     'print_production_label':{'label_definition','label_revision','print_queue','container_instance_id'},
     'print_label':{'label_definition','label_revision','print_queue'},
     'reprint_label':{'label_definition','label_revision','print_queue','label_history_id'},
@@ -41,7 +43,7 @@ ARGS = {
 }
 CONFIG = {'agency_name':'RegulatoryAgencies','report_type_name':'RegulatoryReportTypes',
           'tree_name':'UIPageFlows','template_name':'ProcessModelTemplates'}
-Action = Literal['print_production_label','print_label','reprint_label','risk','category','process','resolve_car','decision','report']
+Action = Literal['reprint_production_label','print_production_label','print_label','reprint_label','risk','category','process','resolve_car','decision','report']
 
 
 class Answer(BaseModel):
@@ -132,12 +134,17 @@ async def source(a):
                     organization_name=a['organization_name'])
         before = await life.source(args,typ,1)
         row = before['event']
-        if a['action']=='print_production_label':
+        if a['action'] in ('print_production_label','reprint_production_label'):
             from tools.quality_event_labels import production_context
             before['production'] = await production_context(a,row)
         if row['CloseDateGMT'] or row['Category'] in (2,5) or row['Category']<1:
             raise ValueError('仅支持活动基础事件。')
         before['disallowed'] = await data.disallowed(row['EventId'],typ)
+        if a['action']=='reprint_production_label':
+            restricted=set(before['organization']['QualityESigTxns'])
+            restricted.update(i['DisallowedTxns'] for i in before['disallowed'])
+            if restricted.intersection({7308,7311,8175,8345}):
+                raise ValueError('标签打印或补印有签名或禁用要求，不能经通用服务提交。')
         if await q.sql_rows("SELECT TOP 1 RegulatoryReportId FROM RegulatoryReport WHERE ParentId='"
                             +iid(row['EventId'])+"'",1):
             raise ValueError('已有法规报告，不能由此入口覆盖。')
@@ -365,6 +372,24 @@ async def inspect(s):
 
 
 @mcp.tool
+async def get_production_event_label_context(object_name:str,object_id:str,organization_name:str,
+        container_instance_id:str)->str:
+    """只读核对生产事件唯一首印、原模板、版本、队列和标签内容摘要。不会打印或调用打印预检。"""
+    from tools.quality_event_labels import history,production_original
+    try:
+        a=dict(action='reprint_production_label',object_name=object_name,object_id=iid(object_id),
+               organization_name=organization_name,container_instance_id=iid(container_instance_id))
+        with verified_channel():
+            b=await source(a)
+            if b['event']['EventName']!=object_name or iid(b['event']['EventId'])!=a['object_id']:
+                raise ValueError('生产事件名称或 ID 不匹配。')
+            original=await production_original(a,await history(a['object_id']))
+        return q.encode(dict(**a,**original,submitted=False))
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return q.encode(dict(submitted=False,error=str(exc)))
+
+
+@mcp.tool
 async def prepare_quality_lifecycle_action(action:Action,object_name:str,object_id:str,organization_name:str,
         comments:str,new_category:StrictInt|None=None,template_name:str|None=None,template_revision:str|None=None,
         resolution_code_name:str|None=None,close_description:str|None=None,tree_name:str|None=None,
@@ -374,6 +399,7 @@ async def prepare_quality_lifecycle_action(action:Action,object_name:str,object_
         rpn:StrictInt|None=None,label_definition:str|None=None,label_revision:str|None=None,
         print_queue:str|None=None,label_history_id:str|None=None,container_instance_id:str|None=None)->str:
     """准备已分流事件的类别变更 category、首次流程分配 process、决策问答记录 decision、内部法规报告 report，
+    生产事件补印 reprint_production_label 先 get_production_event_label_context，传原模板、版本、队列、容器 ID、label_history_id 和补印原因 comments。
     生产事件单张首印 print_production_label 传模板、版本、队列及原 container_instance_id。
     质量事件单张首印 print_label 传 label_definition、label_revision、print_queue。补印 reprint_label 另传原 label_history_id 和补印原因 comments。
     首次风险评估 risk 需明确严重度 severity、发生度 occurrence、探测度 detection 及三者乘积 rpn，禁止豁免。

@@ -61,7 +61,7 @@ async def source(args,service_type,status,complex_context=False):
     if not row or row['CDOTypeId']!=7489 or row['Status']!=status or not row['IsSubmitted'] or row['IsFrozen'] or not row['TriageComplete']:
         raise ValueError('仅支持明确状态、已提交/分流且未冻结的基础Event。')
     linked_close=complex_context and args.get('allow_native_ncr_closure',False)
-    if (row['EventDataId'] and service_type!=8345 and not linked_close and not (complex_context and service_type==8039)) or row['ChecklistId'] or row['ChecklistSaved']:
+    if (row['EventDataId'] and service_type not in (8345,7311) and not linked_close and not (complex_context and service_type==8039)) or row['ChecklistId'] or row['ChecklistSaved']:
         raise ValueError('事件数据/批次自动处置/NCR子事务或检查表执行仍不在此入口范围。')
     if status==5 and not row['CloseDateGMT']:raise ValueError('Closed事件缺少关闭时间，不能准备开启。')
     if not complex_context and (row['ProcessModelId'] or row['OrigProcessModelTemplateId'] or row['IsCARRequiredToClose']):

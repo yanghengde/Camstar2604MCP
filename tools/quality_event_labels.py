@@ -1,4 +1,7 @@
 """One label for a triaged event, or one reprint tied to its only original."""
+import hashlib
+import json
+
 from config import CAMSTAR_SHOPFLOOR_BASE_URL
 from core.http_client import request
 from core.modeling_payload import normalize_modeling_payload
@@ -6,7 +9,7 @@ from tools import quality_lifecycle_extensions as x
 from tools.quality_spc_annotations import iid
 from tools.modeling_details import raw_json, _has_next_link
 
-COUNT_FIELDS = {'PrintPELabel':(8345,21195),'ReprintNCRLabel':(7311,10960),'PrintQualityObjectLabel':(8174,19403),'ReprintQualityObjectLabel':(7311,10960)}
+COUNT_FIELDS = {'ReprintLabel':(7311,10960),'PrintPELabel':(8345,21195),'ReprintNCRLabel':(7311,10960),'PrintQualityObjectLabel':(8174,19403),'ReprintQualityObjectLabel':(7311,10960)}
 
 
 async def reference(ctx,entity,name,revision=None):
@@ -26,8 +29,46 @@ async def history(key):
         "h.ReversalStatus,h.ContainerId,h.Comments,l.LabelHistorySummaryId,l.LabelCount,l.PrinterLabelDefinitionId,"
         "l.PrintQueueId FROM HistoryMainline h LEFT JOIN LabelHistorySummary l ON l.HistoryMainlineId=h.HistoryMainlineId "
         "AND l.TxnId=h.TxnId AND l.HistoryId=h.HistoryId "
-        f"WHERE h.HistoryId='{iid(key)}' AND (h.TxnType IN (8174,8175,8345,8348,7310,7314) OR l.LabelHistorySummaryId IS NOT NULL) "
+        f"WHERE h.HistoryId='{iid(key)}' AND (h.TxnType IN (8174,8175,8345,8348,7310,7314,7311) OR l.LabelHistorySummaryId IS NOT NULL) "
         "ORDER BY h.TxnDateGMT DESC,h.HistoryMainlineId",2)
+
+
+async def production_original(a,rows):
+    """Bind the sole original and its stored tags, without persisting tag values."""
+    if len(rows)!=1:
+        raise ValueError('仅支持一次生产事件首印，已有补印或多条历史时停止。')
+    h=rows[0]
+    eid,cid=iid(a['object_id']),iid(a['container_instance_id'])
+    sid,mid,tx=(iid(h[k]) for k in ('LabelHistorySummaryId','HistoryMainlineId','TxnId'))
+    if (iid(h['HistoryId'])!=eid or h['TxnTypeName']!='PrintPELabel' or x.life.iint(h['TxnType'])!=8345
+            or x.life.iint(h['ReversalStatus'])!=1 or x.life.iint(h['LabelCount'])!=1
+            or h['ContainerId'] not in (None,'',cid)):
+        raise ValueError('须为原生产事件及容器的有效单张首印。')
+    template_id,queue_id=iid(h['PrinterLabelDefinitionId']),iid(h['PrintQueueId'])
+    matches=await x.q.sql_rows("SELECT TOP 2 f.FactoryId,f.ChangeCount,f.IsFrozen,f.ReprintReasonRequired,"
+        "b.PrinterLabelDefinitionName,d.Revision,q.PrintQueueName FROM HistoryMainline h "
+        "JOIN Factory f ON f.FactoryId=h.FactoryId JOIN CurrentStatus cs ON cs.FactoryId=f.FactoryId "
+        "JOIN Container c ON c.CurrentStatusId=cs.CurrentStatusId "
+        f"JOIN PrinterLabelDefinition d ON d.PrinterLabelDefinitionId='{template_id}' "
+        "JOIN PrinterLabelDefinitionBase b ON b.PrinterLabelDefinitionBaseId=d.PrinterLabelDefinitionBaseId "
+        f"JOIN PrintQueue q ON q.PrintQueueId='{queue_id}' WHERE h.HistoryMainlineId='{mid}' "
+        f"AND h.HistoryId='{eid}' AND h.TxnId='{tx}' AND c.ContainerId='{cid}'",2)
+    if len(matches)!=1:
+        raise ValueError('首印工厂、容器、版本或打印队列无法核实。')
+    meta=matches[0]
+    iid(meta['FactoryId'])
+    if (x.update.i.wire_bool(meta['IsFrozen'],'工厂冻结')
+            or x.update.i.wire_bool(meta['ReprintReasonRequired'],'补印原因码')):
+        raise ValueError('冻结工厂或要求专用补印原因码时不可使用通用补印。')
+    tags=await x.q.sql_rows("SELECT TOP 101 LabelHistoryDetailId,HistoryId,TxnId,ChangeCount,TagName,TagValue "
+        f"FROM LabelHistoryDetail WHERE LabelHistorySummaryId='{sid}' ORDER BY LabelHistoryDetailId",101)
+    if (not 1<=len(tags)<=100 or len({iid(t['LabelHistoryDetailId']) for t in tags})!=len(tags)
+            or any(iid(t['HistoryId'])!=eid or iid(t['TxnId'])!=tx or not t['TagName'] for t in tags)):
+        raise ValueError('原标签内容不完整或归属不符。')
+    return dict(label_history_id=sid,original_mainline_id=mid,label_definition=meta['PrinterLabelDefinitionName'],
+                label_revision=meta['Revision'],print_queue=meta['PrintQueueName'],factory_id=meta['FactoryId'],
+                factory_version=meta['ChangeCount'],tag_count=len(tags),
+                tag_digest=hashlib.sha256(json.dumps(tags,sort_keys=True).encode()).hexdigest())
 
 
 async def selections(a):
@@ -38,6 +79,13 @@ async def selections(a):
     if a['action'] in ('print_label','print_production_label'):
         if rows:
             raise ValueError('已有标签历史，禁止再次首印。')
+    elif a['action']=='reprint_production_label':
+        original=await production_original(a,rows)
+        if (any(a[k]!=original[k] for k in ('label_definition','label_revision','print_queue','label_history_id'))
+                or iid(rows[0]['PrinterLabelDefinitionId'])!=label['InstanceID']
+                or iid(rows[0]['PrintQueueId'])!=queue['InstanceID']):
+            raise ValueError('原标签、模板或队列不匹配。')
+        rows=[dict(rows[0],original=original)]
     else:
         if len(rows)!=1:
             raise ValueError('补印必须唯一定位首次打印且无后续补印。')
@@ -65,6 +113,8 @@ def body_for(a,before,marker,refs,rows):
     body = x.data.root_body(before,marker,a['comments'])
     del body['organization']
     body.update(labelCount=1,printQueue=dict(name=refs['queue']['Name'],instanceId=refs['queue']['InstanceID']))
+    if a['action']=='reprint_production_label':
+        del body['qualityObject']
     if a['action']=='print_production_label':
         body['productionEvent'] = body.pop('qualityObject')
         body['container'] = before['production']['container']
@@ -82,13 +132,18 @@ async def preview(service,body,refs,before,headers):
     count = props['labelCount']
     ncr = service in ('PrintNCRLabel','ReprintNCRLabel')
     first_ncr = service=='PrintNCRLabel'
+    pe_reprint = service=='ReprintLabel'
     cdo,field = (7308,10943) if first_ncr else COUNT_FIELDS[service]
     flags = 'ReadOnly' if first_ncr else 'None'
     target = 'nonconformanceReport' if ncr else 'productionEvent' if service=='PrintPELabel' else 'qualityObject'
     # Only allow exact known writable EDM counts. NCR first print keeps the derived count read-only.
     if (count.get('type')!='integer' or count.get('format')!='int32'
             or not count.get('description','').startswith(f'CdoId: {cdo}; FieldId: {field}; Workspace: csi; Flags: {flags};')
-            or props[target].get('$ref')!='#/components/schemas/NamedObjectRef'):
+            or (not pe_reprint and props[target].get('$ref')!='#/components/schemas/NamedObjectRef')
+            or (pe_reprint and (set(schema.get('required',[]))!={'labelHistorySummary'}
+                or props['historyId'].get('$ref')!='#/components/schemas/BaseObjectRef'
+                or props['selectedHistoryMainline'].get('$ref')!='#/components/schemas/BaseObjectRef'
+                or props['labelHistorySummary'].get('$ref')!='#/components/schemas/SubentityRef'))):
         raise ValueError('质量标签字段契约变化。')
     request_schema = schema if first_ncr else dict(schema,properties=dict(props,labelCount=dict(count,readOnly=False)))
     if (set(schema.get('required',()))-body.keys()
@@ -96,7 +151,10 @@ async def preview(service,body,refs,before,headers):
         raise ValueError('标签请求与原生契约不匹配。')
     expected = dict(body,labelCount=1,printerLabelDefinition=template(refs))
     empty = ['ESigRequirement','AdditionalESigReqs','ESigDetails','DataCollectionDef','EmailGroup']
-    if 'container' not in body:
+    if pe_reprint:
+        expected.update(historyId=dict(instanceId=iid(before['event']['EventId'])),
+                        factory=dict(instanceId=before['original_label']['factory_id']))
+    elif 'container' not in body:
         empty.append('Container')
     fields = [k[0].upper()+k[1:] for k in expected]+empty+['Employee','User','ProcessESignatures']
     raw = await request('POST','/api/'+service,body=body,base_url=CAMSTAR_SHOPFLOOR_BASE_URL,
@@ -117,11 +175,17 @@ async def build(a,marker,binding):
     if iid(before['event']['EventId'])!=iid(a['object_id']) or before['event']['EventName']!=a['object_name']:
         raise ValueError('质量事件名称和 ID 不一致。')
     refs,rows = await selections(a)
+    if service=='ReprintLabel':
+        before['original_label']=rows[0]['original']
     body = body_for(a,before,marker,refs,rows)
     headers = x.auth.capture_headers(service)
     actor = await preview(service,body,refs,before,headers)
     proof = await x.auth.membership(actor,before['organization'],before['role'])
-    if (await x.source(a)!=before or await selections(a)!=(refs,rows)
+    refreshed=await x.source(a)
+    refreshed_refs,refreshed_rows=await selections(a)
+    if service=='ReprintLabel':
+        refreshed['original_label']=refreshed_rows[0]['original']
+    if (refreshed!=before or (refreshed_refs,refreshed_rows)!=(refs,rows)
             or await x.auth.membership(actor,before['organization'],before['role'])!=proof):
         raise ValueError('事件、配置或打印历史变化。')
     if binding is not None:
