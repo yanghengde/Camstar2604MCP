@@ -6,9 +6,9 @@ Swagger: /api/Specs
 """
 
 import json
-from typing import Optional
+from typing import Literal, Optional
 
-from tools import mcp
+from tools import mcp, modeling_details
 from core.http_client import request
 from core.modeling_payload import build_update_payload
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS
@@ -49,15 +49,16 @@ async def list_specs(
 
 
 @mcp.tool
-async def get_spec(key: str) -> str:
+async def get_spec(
+    key: str, view: Literal["raw", modeling_details.SpecView] = "raw",
+    offset: int = 0, limit: int = 50,
+) -> str:
+    """查询单个工艺规范。用 list_specs 返回的 InstanceID，名称加版本并非所有部署都支持。
+    省略 view 或 raw 沿用原始根对象返回。summary 返回非空主属性及引用，transactions 事务、labels 标签、signatures 电子签名、timers 起止计时器。
+    非 raw 视图返回 data、complete、pages、missing_fields、warnings。关联列表本地分页从 offset=0 开始，limit=1..200。
+    complete=false 时不可视为全量，缺失或 null 不代表未配置。
     """
-    Get a single Spec's root scalar attributes and top-level references using the InstanceID returned by list_specs.
-    Prefer InstanceID; name:revision is not supported by every server.
-    GET /api/Specs/{key}
-    Returns all root SpecEntity properties (without expanding sub-table navigation lists).
-    To inspect expanded configuration lists (TxnMap, LabelTxnMap, ESigTxnMap, StartTimerTxnMap, EndTimerTxnMap), use get_spec_details(key, view=...).
-    """
-    return await request("GET", f"/api/Specs/{key}")
+    return await modeling_details.read_object("Specs", key, view, offset, limit, request)
 
 
 @mcp.tool

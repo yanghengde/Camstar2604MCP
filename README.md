@@ -158,13 +158,26 @@ MCP_ALLOWED_ORIGINS=
 
 | 配置 | 外部目录行为 |
 |---|---|
-| `standard`（默认） | 按 [MCP-01 迁移清单](docs/mcp-optimization/04-tool-migration.csv) 隐藏 21 个 OData 兼容名、6 个禁用 PATCH 和 1 个 Excel 预览别名。MCP-02 基线显示 425 个工具 |
+| `standard`（默认） | 按 [MCP-01 迁移清单](docs/mcp-optimization/04-tool-migration.csv) 隐藏 21 个 OData 兼容名、6 个禁用 PATCH、1 个 Excel 预览别名及 4 个明细别名。MCP-02E 基线显示 421 个工具 |
 | `legacy` | 恢复历史完整目录，适用于必须先发现旧名称才能调用的客户端 |
 | `full` | 展示全部已注册工具，供集成核对。当前与 legacy 同为 453 个 |
 
 目录只影响发现，不提供权限隔离。已知旧名仍可直接通过 `tools/call` 调用。OData 保留原键和请求路径，禁用 PATCH 仍返回原错误，Excel 兼容名只生成预览计划。新调用优先选择普通键工具及 `preview_workflow_import`。写入结果未知时先回读，禁止换键重发。内置 Agent 和独立 stdio 的注册表保持原样。
 
-客户端连接参数如下，外层配置格式按客户端要求填写：
+#### 单对象查询与明细视图
+
+用查询返回的 InstanceID 作为 `key`。省略 `view` 或显式传 `raw` 时沿用主工具的根对象返回。原先调用 `get_spec_details(key)` 的客户端改用 `get_spec(key, view="summary")` 即可保持同样的明细结构。其他三个对象同理，旧名称仍可直接调用。
+
+| 主工具 | 除 `raw`、`summary` 以外的视图 |
+|---|---|
+| `get_spec` | `transactions` 事务、`labels` 标签、`signatures` 电子签名、`timers` 起止计时器 |
+| `get_operation` | `disallowed_transactions` 禁止事务、`scheduling` 排程 |
+| `get_product` | `attributes` 产品属性 |
+| `get_mfgorder` | `materials` 用料、`attributes` 属性、`executed_tasks` 已执行任务 |
+
+例如 `get_mfgorder(key="00071c8000000053", view="materials", offset=0, limit=50)`。关联列表在单次服务端响应内分页，直接调用的 limit 范围为 1–200。查看 `pages` 中每个字段的 `next_offset`，并核对 `complete`、`missing_fields` 和 `warnings`。本地分页结束时服务端仍可能有后续页。只读编排使用主工具时显式选择 `summary` 或关联视图，沿用编排上限 100。原有计划可保留旧工具名。
+
+#### 客户端连接参数
 
 ```json
 {

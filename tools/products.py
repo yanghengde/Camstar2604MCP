@@ -6,9 +6,9 @@ Swagger: /api/Products
 """
 
 import json
-from typing import Optional
+from typing import Literal, Optional
 
-from tools import mcp
+from tools import mcp, modeling_details
 from core.http_client import request
 from core.modeling_payload import build_update_payload
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS
@@ -49,13 +49,16 @@ async def list_products(
 
 
 @mcp.tool
-async def get_product(key: str) -> str:
+async def get_product(
+    key: str, view: Literal["raw", modeling_details.ProductView] = "raw",
+    offset: int = 0, limit: int = 50,
+) -> str:
+    """查询单个产品。使用 InstanceID，按实际 Workflow、BOM、BillOfProcess 引用判断关联。
+    省略 view 或 raw 沿用原始根对象返回。summary 返回非空主属性及引用，attributes 产品属性。
+    非 raw 视图返回 data、complete、pages、missing_fields、warnings。关联列表本地分页从 offset=0 开始，limit=1..200。
+    complete=false 时不可视为全量，缺失或 null 不代表未配置。
     """
-    Get a single Product's root attributes and top-level references by its key (prefer InstanceID).
-    GET /api/Products/{key}
-    Returns all root ProductEntity properties. To expand Attributes or check pagination completeness, use get_product_details(key, view=...).
-    """
-    return await request("GET", f"/api/Products/{key}")
+    return await modeling_details.read_object("Products", key, view, offset, limit, request)
 
 
 @mcp.tool

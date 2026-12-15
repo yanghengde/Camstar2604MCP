@@ -6,6 +6,11 @@ from urllib.parse import quote
 from core.http_client import request
 from tools import mcp
 
+SpecView = Literal["summary", "transactions", "labels", "signatures", "timers"]
+ProductView = Literal["summary", "attributes"]
+OperationView = Literal["summary", "disallowed_transactions", "scheduling"]
+MfgOrderView = Literal["summary", "materials", "attributes", "executed_tasks"]
+
 VIEWS = {
     "Specs": {"summary": [], "transactions": ["TxnMap"], "labels": ["LabelTxnMap"],
               "signatures": ["ESigTxnMap"], "timers": ["StartTimerTxnMap", "EndTimerTxnMap"]},
@@ -83,6 +88,15 @@ def read_envelope(raw: str, source: str, offset: int = 0, limit: int = 50,
     return encoded
 
 
+async def read_object(entity: str, key: str, view: str, offset: int, limit: int, raw_request) -> str:
+    """Preserve the original key path and response formatter for key-only clients."""
+    if view == "raw":
+        if offset != 0 or limit != 50:
+            return "Error: select a detail view before specifying pagination."
+        return await raw_request("GET", f"/api/{entity}/{key}")
+    return await _details(entity, key, view, offset, limit)
+
+
 async def _details(entity: str, key: str, view: str, offset: int, limit: int) -> str:
     if not key.strip() or not 1 <= limit <= 200 or offset < 0 or view not in VIEWS[entity]:
         return "Error: provide InstanceID, valid view, offset>=0 and limit=1..200."
@@ -94,24 +108,24 @@ async def _details(entity: str, key: str, view: str, offset: int, limit: int) ->
 
 
 @mcp.tool
-async def get_spec_details(key: str, view: Literal["summary", "transactions", "labels", "signatures", "timers"] = "summary", offset: int = 0, limit: int = 50) -> str:
+async def get_spec_details(key: str, view: SpecView = "summary", offset: int = 0, limit: int = 50) -> str:
     """Read full Spec attributes and refs (view=summary) or expanded configuration sub-tables (transactions=TxnMap, labels=LabelTxnMap, signatures=ESigTxnMap, timers=StartTimerTxnMap/EndTimerTxnMap). key=InstanceID. No field whitelist trimming. Check complete/pages. Null does not prove no configuration."""
     return await _details("Specs", key, view, offset, limit)
 
 
 @mcp.tool
-async def get_product_details(key: str, view: Literal["summary", "attributes"] = "summary", offset: int = 0, limit: int = 50) -> str:
+async def get_product_details(key: str, view: ProductView = "summary", offset: int = 0, limit: int = 50) -> str:
     """Read Product actual Workflow/BOM/BillOfProcess refs or Attributes. key=InstanceID. Follow returned Workflow via list_workflows and list_workflow_steps, never infer it from names."""
     return await _details("Products", key, view, offset, limit)
 
 
 @mcp.tool
-async def get_operation_details(key: str, view: Literal["summary", "disallowed_transactions", "scheduling"] = "summary", offset: int = 0, limit: int = 50) -> str:
+async def get_operation_details(key: str, view: OperationView = "summary", offset: int = 0, limit: int = 50) -> str:
     """Read Operation WorkCenter/DispatchRule/reason-group refs, DisallowedTxns or SchedulingDetail. key=InstanceID. Paginated output retains actual fields and reports completeness."""
     return await _details("Operations", key, view, offset, limit)
 
 
 @mcp.tool
-async def get_mfgorder_details(key: str, view: Literal["summary", "materials", "attributes", "executed_tasks"] = "summary", offset: int = 0, limit: int = 50) -> str:
+async def get_mfgorder_details(key: str, view: MfgOrderView = "summary", offset: int = 0, limit: int = 50) -> str:
     """Read MfgOrder actual Product/Qty/OrderStatus refs, materials, attributes or executed tasks. key=InstanceID. This is modeling configuration, not proof of completed production quantity."""
     return await _details("MfgOrders", key, view, offset, limit)

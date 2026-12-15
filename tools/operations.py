@@ -6,8 +6,8 @@ Swagger: /api/Operations
 """
 
 import json
-from typing import Optional
-from tools import mcp
+from typing import Literal, Optional
+from tools import mcp, modeling_details
 from core.http_client import request
 from core.modeling_payload import build_update_payload
 
@@ -48,13 +48,16 @@ async def list_operations(
 
 
 @mcp.tool
-async def get_operation(key: str) -> str:
+async def get_operation(
+    key: str, view: Literal["raw", modeling_details.OperationView] = "raw",
+    offset: int = 0, limit: int = 50,
+) -> str:
+    """查询单个工序。使用 InstanceID，返回工作中心、派工规则和原因组引用。
+    省略 view 或 raw 沿用原始根对象返回。summary 返回非空主属性及引用，disallowed_transactions 禁止事务、scheduling 排程配置。
+    非 raw 视图返回 data、complete、pages、missing_fields、warnings。关联列表本地分页从 offset=0 开始，limit=1..200。
+    complete=false 时不可视为全量，缺失或 null 不代表未配置。
     """
-    Get a single Operation's root attributes and top-level references by its key (prefer InstanceID).
-    GET /api/Operations/{key}
-    Returns all root OperationEntity properties. To expand DisallowedTxns or SchedulingDetail, use get_operation_details(key, view=...).
-    """
-    return await request("GET", f"/api/Operations/{key}")
+    return await modeling_details.read_object("Operations", key, view, offset, limit, request)
 
 
 @mcp.tool

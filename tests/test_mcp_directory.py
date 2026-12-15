@@ -46,8 +46,8 @@ def call(client, tool_name_to_call, **arguments):
 def test_migration_scope():
     path = Path(__file__).resolve().parents[1] / "docs/mcp-optimization/04-tool-migration.csv"
     with path.open(encoding="utf-8-sig", newline="") as f:
-        rows = [r for r in csv.DictReader(f) if r["batch"].startswith(("01 ", "02 "))]
-    assert len(rows) == len(STANDARD_EXCLUSIONS) == 28
+        rows = [r for r in csv.DictReader(f) if r["batch"].startswith(("01 ", "02 ", "03 "))]
+    assert len(rows) == len(STANDARD_EXCLUSIONS) == 32
     assert {r["tool"] for r in rows} == STANDARD_EXCLUSIONS
     assert {r["tool"]: r["primary_after_migration"] for r in rows
             if r["classes"] != "D7"} == COMPATIBILITY_TARGETS
@@ -67,7 +67,7 @@ def test_directory_profiles(server, profile):
         assert len(listed) == len(result["tools"])
         excluded = STANDARD_EXCLUSIONS if profile == "standard" else set()
         assert listed == {n: schema for n, schema in original.items() if n not in excluded}
-        assert {"stage_modeling_file", "create_document_with_file", "get_operation_details"} <= listed.keys()
+        assert {"stage_modeling_file", "create_document_with_file", "get_operation"} <= listed.keys()
         group = json.loads(call(client, "load_tool_group", group="excel", include_writes=True))
         assert ("import_workflows_from_excel" in group["tools"]) == (profile != "standard")
         caps = json.loads(call(client, "get_capabilities", group="excel"))
@@ -120,4 +120,139 @@ def test_standard_preserves_all_legacy_calls(server, monkeypatch):
         meta = json.loads(call(client, "get_camstar_read_metadata", kind="tool",
                                name="get_spec_by_odata_key"))
         assert meta["metadata"]["name"] == "get_spec_by_odata_key"
+
+
+# Independent expected navigation names guard both the primary and compatibility paths.
+DETAIL_CASES = [
+    (specs, "spec", "Specs", {"transactions": "TxnMap", "labels": "LabelTxnMap",
+        "signatures": "ESigTxnMap", "timers": "StartTimerTxnMap,EndTimerTxnMap"}),
+    (operations, "operation", "Operations", {"disallowed_transactions": "DisallowedTxns",
+        "scheduling": "SchedulingDetail"}),
+    (products, "product", "Products", {"attributes": "Attributes"}),
+    (mfgorders, "mfgorder", "MfgOrders", {"materials": "MaterialList", "attributes": "Attributes",
+        "executed_tasks": "MfgOrderExecutedTask,MfgOrderExecutedTaskList"}),
+]
+
+
+def test_standard_detail_views_and_legacy_names(server, monkeypatch):
+    from tools import modeling_details
+
+    read = AsyncMock()
+    monkeypatch.setattr(modeling_details, "request", read)
+    with server("standard") as client:
+        listed = {t["name"]: t for t in rpc(client, "tools/list")["tools"]}
+        metadata = json.loads(call(client, "get_camstar_read_metadata"))["metadata"]
+        for module, obj, entity, expansions in DETAIL_CASES:
+            primary, old = f"get_{obj}", f"get_{obj}_details"
+            assert old not in listed and old not in listed[primary]["description"]
+            assert primary in metadata["orchestration_tools"] and old not in metadata["orchestration_tools"]
+            group = json.loads(call(client, "load_tool_group", group=obj))
+            assert primary in group["tools"] and old not in group["tools"]
+            caps = json.loads(call(client, "get_capabilities", group=obj))
+            names = {t["name"] for g in caps["groups"] for t in g["tools"]}
+            assert primary in names and old not in names
+            schema = listed[primary]["inputSchema"]
+            assert schema["required"] == ["key"]
+            view = schema["properties"]["view"]
+            assert view["default"] == "raw"
+            assert set(view["enum"]) == {"raw", "summary", *expansions}
+            old_meta = json.loads(call(client, "get_capabilities", tool_name=old))["tool"]
+            assert old_meta["input_schema"]["properties"]["view"]["default"] == "summary"
+            assert set(old_meta["input_schema"]["properties"]["view"]["enum"]) == {"summary", *expansions}
+            raw = AsyncMock(return_value='{"Name":"old","nullable":null}')
+            monkeypatch.setattr(module, "request", raw)
+            for kwargs in ({}, {"view": "raw"}):
+                raw.reset_mock()
+                assert call(client, primary, key="ID", **kwargs) == raw.return_value
+                raw.assert_awaited_once_with("GET", f"/api/{entity}/ID")
+            for selected, expand in {"summary": "", **expansions}.items():
+                fields = expand.split(",") if expand else []
+                read.return_value = json.dumps({"Name": "test", "nullable": None, "flag": False,
+                                                **{f: [1, 2, 3] for f in fields}})
+                args = {"key": "A/B #?", "view": selected}
+                if fields:
+                    args.update(offset=1, limit=1)
+                read.reset_mock()
+                result = call(client, primary, **args)
+                read.assert_awaited_once_with("GET", f"/api/{entity}/A%2FB%20%23%3F",
+                    params={"$expand": expand} if expand else None, response_formatter=modeling_details.raw_json)
+                if not fields:
+                    del args["view"]
+                assert result == call(client, old, **args)
+                data = json.loads(result)
+                assert data["complete"] == (not fields)
+                assert data["data"] == {"Name": "test", "flag": False, **{f: [2] for f in fields}}
+                for f in fields:
+                    assert data["pages"][f]["next_offset"] == 2
+                    assert data["pages"][f]["available_count"] == 3
+
+
+@pytest.mark.parametrize("module,obj,entity,expansions", DETAIL_CASES)
+def test_view_validation_and_incomplete_results(monkeypatch, module, obj, entity, expansions):
+    from tools import modeling_details
+
+    read = AsyncMock()
+    monkeypatch.setattr(modeling_details, "request", read)
+    monkeypatch.setattr(module, "request", read)
+    get = getattr(module, "get_" + obj)
+    selected, field = next(iter(expansions.items()))
+    for args in [("id", "bad", 0, 50), (" ", selected, 0, 1), ("id", selected, -1, 1),
+                 ("id", selected, 0, 0), ("id", selected, 0, 201), ("id", "raw", 1, 50)]:
+        assert asyncio.run(get(*args)).startswith("Error")
+    read.assert_not_awaited()
+
+    def fetch(payload, offset=0):
+        read.return_value = json.dumps(payload)
+        return json.loads(asyncio.run(get("id", selected, offset, 200)))
+
+    for payload in ({}, {field: None}):
+        missing = fetch(payload)
+        assert missing["missing_fields"] == [field] and not missing["complete"]
+    assert fetch({field: []})["complete"]
+    assert not fetch({field: [], "@odata.nextLink": "more"})["complete"]
+    over = fetch({field: [1]}, offset=3)
+    assert not over["complete"] and over["warnings"] and over["data"][field] == []
+    oversized = fetch({field: ["x" * 80001]})
+    assert not oversized["complete"] and "error" in oversized and "data" not in oversized
+
+
+def test_standard_read_plans_preserve_saved_detail_calls(server, monkeypatch):
+    from tools import modeling_details
+
+    read = AsyncMock(return_value='{"Name":"ok"}')
+    monkeypatch.setattr(modeling_details, "request", read)
+    with server("standard") as client:
+        def run(name, **args):
+            plan = {"version": 1, "steps": [{"id": "one", "op": "call", "tool": name,
+                    "arguments": {"key": "ID", **args}}], "output": {"$ref": "one#/data"}}
+            return json.loads(call(client, "execute_camstar_read_plan", plan=plan))
+
+        for module, obj, _, _ in DETAIL_CASES:
+            raw = AsyncMock(return_value="unexpected")
+            monkeypatch.setattr(module, "request", raw)
+            primary = "get_" + obj
+            old = run(primary + "_details")
+            new = run(primary, view="summary")
+            assert old["complete"] and new["complete"]
+            assert old["output"] == new["output"]
+            assert new["output"]["data"] == {"Name": "ok"}
+            for args in ({}, {"view": "raw"}, {"view": "unknown"}):
+                assert run(primary, **args)["stage"] == "plan_validation"
+            raw.assert_not_awaited()
+        assert read.await_count == 8
+
+
+def test_incomplete_view_stays_incomplete_in_read_plan(server, monkeypatch):
+    from tools import modeling_details
+
+    read = AsyncMock(return_value='{"MaterialList":[1,2]}')
+    monkeypatch.setattr(modeling_details, "request", read)
+    with server("standard") as client:
+        for name in ("get_mfgorder", "get_mfgorder_details"):
+            plan = {"version": 1, "steps": [{"id": "order", "op": "call", "tool": name,
+                    "arguments": {"key": "ID", "view": "materials", "limit": 1}}],
+                    "output": {"$ref": "order#/data"}}
+            result = json.loads(call(client, "execute_camstar_read_plan", plan=plan))
+            assert not result["complete"] and not result["output"]["complete"]
+            assert result["output"]["pages"]["MaterialList"]["next_offset"] == 1
 

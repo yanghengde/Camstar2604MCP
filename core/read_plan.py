@@ -366,7 +366,21 @@ def join_rows(step, left, right):
 
 async def tool_schemas():
     from tools import mcp
-    return {t.name: t.parameters for t in await mcp.list_tools() if t.name in catalog.READ_TOOLS}
+    schemas = {t.name: t.parameters for t in await mcp.list_tools() if t.name in catalog.READ_TOOLS}
+    # Keep saved plans usable even when standard discovery hides the legacy names.
+    # Only bounded, structured detail views are reviewed for orchestration.
+    for legacy, primary in catalog.DETAIL_TARGETS.items():
+        if legacy not in schemas:
+            tool = await mcp.get_tool(legacy)
+            if tool is not None:
+                schemas[legacy] = tool.parameters
+        if primary in schemas:
+            schema = schemas[primary]
+            schemas[primary] = {
+                **schema, 'required': ['key', 'view'],
+                'not': {'properties': {'view': {'const': 'raw'}}},
+            }
+    return schemas
 
 
 def validate(plan, schemas):

@@ -98,7 +98,7 @@ def smart_response(data) -> str:
         trimmed_text = json.dumps(trimmed, ensure_ascii=False, indent=2)
         return (
             "⚠️ Single-object response exceeded the maximum size limit and has been trimmed to key fields.\n"
-            "Use the corresponding get_*_details(key) tool with a specific view and pagination (offset/limit) "
+            "For Spec/Product/Operation/MfgOrder use get_*(key, view=...) with offset/limit, otherwise use the available get_*_details(key) "
             "to inspect sub-tables.\n\n"
             + trimmed_text
         )
@@ -110,7 +110,7 @@ def smart_response(data) -> str:
     return (
         "⚠️ Response was too large and has been trimmed to key fields "
         "(instanceID, name, revision, status, description, timestamps, etc.).\n"
-        "Use the corresponding get_*_details(key) tool for full attributes and navigation views "
+        "For Spec/Product/Operation/MfgOrder use get_*(key, view=summary) or a navigation view. Otherwise use get_*_details(key) "
         "(or get_*(key) when no *_details tool exists).\n\n"
         + trimmed_text
     )

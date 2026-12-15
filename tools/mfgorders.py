@@ -8,9 +8,9 @@ Swagger: /api/MfgOrders
 import json
 import re
 from functools import lru_cache
-from typing import Optional
+from typing import Literal, Optional
 
-from tools import mcp
+from tools import mcp, modeling_details
 from core.http_client import request
 from core.modeling_payload import _schema as _modeling_schema, build_update_payload
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS
@@ -199,7 +199,7 @@ def _validate_mfgorder_odata_params(
             "Note: GET /api/MfgOrders only reliably populates summary fields (InstanceID, Name, Description, IsFrozen) "
             "and returns null for Qty/OrderStatus/Product/dates in collection queries. "
             "For filtering or sorting orders by Qty/dates, use execute_camstar_read_plan(dataset='orders'); "
-            "for a single order's full fields, use get_mfgorder_details(key=InstanceID).",
+            "for a single order's full fields, use get_mfgorder(key=InstanceID, view='summary').",
             extracted,
         )
 
@@ -209,7 +209,7 @@ def _validate_mfgorder_odata_params(
             f"❌ Invalid MfgOrderEntity $expand property: {', '.join(non_expandable)}. "
             "Only navigation subentity lists (e.g. MaterialList, Attributes, MfgOrderExecutedTask, "
             "MfgOrderExecutedTaskList) can be expanded; Containers is a string list, not expandable. "
-            "Use get_mfgorder_details(key=InstanceID, view=...) for order details or "
+            "Use get_mfgorder(key=InstanceID, view=...) for order details or "
             "execute_camstar_read_plan(dataset='containers') for linked containers.",
             extracted,
         )
@@ -252,7 +252,7 @@ def _annotate_shallow_collection_result(raw: str, extracted: dict[str, list[str]
         + "\n\n⚠️ 注意：GET /api/MfgOrders 集合接口通常不填充 Qty、OrderStatus、Product、日期等明细字段"
         "（返回空列表或 null 不代表业务上无匹配工单）。"
         "按数量/日期批量筛选或排序请改用 execute_camstar_read_plan（dataset='orders'），"
-        "查询单个工单明细请用 get_mfgorder_details(key=InstanceID)。"
+        "查询单个工单明细请用 get_mfgorder(key=InstanceID, view='summary')。"
     )
 
 
@@ -277,7 +277,7 @@ async def list_mfgorders(
       - MfgOrderEntity has NO Quantity, PlannedQty, Status, Workflow, or ProductRevision properties,
         and Containers cannot be $expanded.
       - To filter/sort orders in bulk by Qty or dates, use execute_camstar_read_plan (dataset='orders').
-      - To inspect a single MfgOrder's Qty/Product/OrderStatus/materials/tasks, use get_mfgorder_details(key=InstanceID).
+      - Use get_mfgorder(key=InstanceID, view='summary') for Qty/Product/OrderStatus, view='materials' for material lines or view='executed_tasks' for task records.
 
     Optional OData Parameters:
       - filter_expr: example "Name eq 'MO-00123'" or "contains(Name,'MO-')"
@@ -311,13 +311,16 @@ async def list_mfgorders(
 
 
 @mcp.tool
-async def get_mfgorder(key: str) -> str:
+async def get_mfgorder(
+    key: str, view: Literal["raw", modeling_details.MfgOrderView] = "raw",
+    offset: int = 0, limit: int = 50,
+) -> str:
+    """查询单个生产订单。使用 InstanceID，返回 Product、Qty 和 OrderStatus。执行任务记录不能证明完工数量。
+    省略 view 或 raw 沿用原始根对象返回。summary 返回非空主属性及引用，materials 用料、attributes 属性、executed_tasks 已执行任务。
+    非 raw 视图返回 data、complete、pages、missing_fields、warnings。关联列表本地分页从 offset=0 开始，limit=1..200。
+    complete=false 时不可视为全量，缺失或 null 不代表未配置。
     """
-    Get a single MfgOrder's root attributes and top-level references by its key (prefer InstanceID).
-    GET /api/MfgOrders/{key}
-    Returns all root MfgOrderEntity properties. To expand MaterialList, Attributes, or executed tasks, use get_mfgorder_details(key, view=...).
-    """
-    return await request("GET", f"/api/MfgOrders/{key}")
+    return await modeling_details.read_object("MfgOrders", key, view, offset, limit, request)
 
 
 @mcp.tool

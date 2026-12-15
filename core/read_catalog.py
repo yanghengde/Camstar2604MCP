@@ -8,6 +8,7 @@ import time
 
 from config import CAMSTAR_BASE_URL, CAMSTAR_QUERY_BASE_URL, CAMSTAR_USERNAME
 from core.http_client import request
+from core.mcp_directory import DETAIL_TARGETS
 
 CACHE_DB = Path(__file__).resolve().parents[1] / 'data' / 'read_metadata.sqlite3'
 CACHE_TTL = 21600
@@ -17,7 +18,7 @@ _locks = {}
 # authorize wrapping previews, plans, arbitrary Inquiry events or recursive plans.
 READ_TOOLS = frozenset({
     'get_container_details', 'get_container_history', 'get_container_throughput_history',
-    'get_mfgorder_details', 'get_product_details', 'get_spec_details', 'get_operation_details',
+    *DETAIL_TARGETS, *DETAIL_TARGETS.values(),
     'get_mfgorder_progress', 'get_mfgorder_production_summary', 'get_production_worktime',
     'get_production_reports', 'get_product_process', 'get_workflow_structure',
     'list_workflow_steps', 'get_workflow_step', 'get_resource_details', 'list_resources',

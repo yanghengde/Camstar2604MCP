@@ -10,8 +10,15 @@ from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS
 # None means an internal registry lookup outside the HTTP transport.
 http_profile: ContextVar[str | None] = ContextVar("mcp_http_profile", default=None)
 
-# MCP-01 R001–R028. Explicit scope keeps future tools out of this migration.
+# R029–R032 retain exact-name access for persisted read plans and older clients.
+DETAIL_TARGETS = {
+    f"get_{entity}_details": f"get_{entity}"
+    for entity in ("spec", "operation", "product", "mfgorder")
+}
+
+# MCP-01 R001–R032. Explicit scope keeps future tools out of this migration.
 COMPATIBILITY_TARGETS = {
+    **DETAIL_TARGETS,
     "import_workflows_from_excel": "preview_workflow_import",
     **{
         f"{action}_{entity}_by_odata_key": f"{action}_{entity}"

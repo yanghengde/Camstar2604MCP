@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from tools import mcp
 from tools.modeling_details import raw_json
 from core import read_catalog as catalog, read_plan
+from core.mcp_directory import http_profile, listed_in_profile
 
 
 class OrderDatesParameters(BaseModel):
@@ -63,7 +64,9 @@ async def get_camstar_read_metadata(kind: Literal['overview', 'dataset', 'entity
         if kind == 'overview':
             result = {'datasets': {key: {'table': v['table'], 'reviewed_fields': v['fields']}
                        for key, v in catalog.DATASETS.items()},
-                      'entities': sorted(catalog.ENTITIES), 'orchestration_tools': sorted(catalog.READ_TOOLS),
+                      'entities': sorted(catalog.ENTITIES),
+                      'orchestration_tools': sorted(n for n in catalog.READ_TOOLS
+                                                    if listed_in_profile(n, http_profile.get())),
                       'templates': {'order_dates': {'parameters': ['order_names', 'timezone'],
                           'scope': '工单计划/原生生产日期 + 全部当前关联容器最早FactoryStartDateGMT，含关闭容器'}},
                       'semantics': catalog.SEMANTICS, 'plan_schema': read_plan.PLAN_SCHEMA,
@@ -73,7 +76,6 @@ async def get_camstar_read_metadata(kind: Literal['overview', 'dataset', 'entity
         elif kind == 'entity':
             result = await catalog.entity_metadata(name, refresh)
         else:
-            from core.mcp_directory import http_profile, listed_in_profile
             from core.tool_catalog import TOOL_POLICIES
             policy = TOOL_POLICIES.get(name)
             matches = [t for t in await mcp.list_tools() if t.name == name]
@@ -86,6 +88,8 @@ async def get_camstar_read_metadata(kind: Literal['overview', 'dataset', 'entity
             tool = matches[0]
             result = {'name': name, 'description': tool.description, 'input_schema': tool.parameters,
                       'orchestration_allowed': name in catalog.READ_TOOLS}
+            if name in catalog.DETAIL_TARGETS.values():
+                result['orchestration_requirement'] = '显式指定 view=summary 或关联视图，不支持 raw。'
         encoded = raw_json({'complete': True, 'metadata': result, 'mes_write_performed': False})
         if len(encoded) > 80000:
             raise ValueError('元数据超过输出上限；请查询具体数据集或工具。')
@@ -103,6 +107,7 @@ async def execute_camstar_read_plan(plan: read_plan.ReadPlan) -> str:
     output须为引用对象，如{"rows":{"$ref":"orders#/data"}}，不可写裸字符串。最多12步、4并发、500行、30工具调用、120秒。
     所有步骤结构先验证，动态引用参数在解析后再验证；上游失败跳过后续，上游不完整禁止汇总。
     500行限制针对结构化数据集和本地变换；原工具沿用原分页。不接受原始SQL/Python/URL/写入/预览。
+    编排 get_spec/get_product/get_operation/get_mfgorder 必须显式指定 view=summary 或对应关联视图，不支持 raw。
     每步返回来源、完整性和耗时；生产结果不缓存、跨查询不保证事务快照。
     """
     try:

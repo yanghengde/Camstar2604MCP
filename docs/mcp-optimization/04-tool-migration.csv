@@ -27,10 +27,10 @@
 02 兼容键,update_producttype_by_odata_key,update_producttype,仅收敛目录，写入实现待验证,D2,R021,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/producttypes.py#L144
 02 兼容键,update_spec_by_odata_key,update_spec,仅收敛目录，写入实现待验证,D2,R016,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/specs.py#L155
 02 兼容键,update_workflow_by_odata_key,update_workflow,仅收敛目录，写入实现待验证,D2,R018,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/workflows.py#L145
-03 视图扩展,get_mfgorder_details,get_mfgorder,先扩展主入口 view，再保留旧适配,D3 | D6,R032 | R091,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,未实施,tools/modeling_details.py#L114
-03 视图扩展,get_operation_details,get_operation,先扩展主入口 view，再保留旧适配,D3,R029,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,未实施,tools/modeling_details.py#L108
-03 视图扩展,get_product_details,get_product,先扩展主入口 view，再保留旧适配,D3,R031,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,未实施,tools/modeling_details.py#L102
-03 视图扩展,get_spec_details,get_spec,先扩展主入口 view，再保留旧适配,D3,R030,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,未实施,tools/modeling_details.py#L96
+03 视图扩展,get_mfgorder_details,get_mfgorder,先扩展主入口 view，再保留旧适配,D3 | D6,R032 | R091,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,已整合 view，标准目录隐藏旧名并保留调用,tools/modeling_details.py#L128
+03 视图扩展,get_operation_details,get_operation,先扩展主入口 view，再保留旧适配,D3,R029,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,已整合 view，标准目录隐藏旧名并保留调用,tools/modeling_details.py#L122
+03 视图扩展,get_product_details,get_product,先扩展主入口 view，再保留旧适配,D3,R031,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,已整合 view，标准目录隐藏旧名并保留调用,tools/modeling_details.py#L116
+03 视图扩展,get_spec_details,get_spec,先扩展主入口 view，再保留旧适配,D3,R030,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,已整合 view，标准目录隐藏旧名并保留调用,tools/modeling_details.py#L110
 04 分支复核,change_container_quantity,change_container_quantity,保留，按关联表限定范围,D6,R119,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/production_basics.py#L83
 04 分支复核,container_move,container_move,保留，按关联表限定范围,D6,R121,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/container_moves.py#L279
 04 分支复核,container_start,container_start,保留，按关联表限定范围,D6,R120,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/container_start.py#L70
