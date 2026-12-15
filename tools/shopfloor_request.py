@@ -85,7 +85,7 @@ async def specialized(service, inputs):
     return result
 
 
-async def candidates(service, doc, container_id=None, offset=0, inputs=None):
+async def candidates(service, doc, container_id=None, offset=0, inputs=None, *, selection=None):
     from tools.quality import transaction_candidates
     if service in SPECIAL:
         if container_id is not None or offset:
@@ -93,7 +93,7 @@ async def candidates(service, doc, container_id=None, offset=0, inputs=None):
         return await specialized(service, inputs if inputs is not None else {})
     if inputs is not None:
         raise ValueError('该服务不接受 selection_context。')
-    if service not in SELECTIONS:
+    if selection is None and service not in SELECTIONS:
         raise ValueError('该服务须使用 restricted_calls 中带业务上下文的专用候选入口。')
     body = {}
     if service=='ActivityTxn':
@@ -104,7 +104,7 @@ async def candidates(service, doc, container_id=None, offset=0, inputs=None):
         raise ValueError('仅 ActivityTxn 接受容器上下文。')
     if type(offset) is not int or not 0<=offset<500:
         raise ValueError('候选起始位置必须在 0 至 499 之间。')
-    field,mode,ref = SELECTIONS[service]
+    field,mode,ref = selection or SELECTIONS[service]
     path = '/api/'+service+'/RequestSelectionValues'
     op = doc['paths'][path]['post']
     body_schema = op['requestBody']['content']['application/json']['schema']

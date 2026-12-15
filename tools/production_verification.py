@@ -41,6 +41,9 @@ def validate_plan(row, signature):
 
 
 async def history_receipt(snap):
+    if snap['service'] in p.ELECTRONICS:
+        from tools.electronics_transactions import receipt
+        return await receipt(snap)
     if snap['service'] in p.BATCH_SERVICES:
         from tools.container_batch import receipt
         return await receipt(snap)

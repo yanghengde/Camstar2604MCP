@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Literal
 
 from config import CAMSTAR_QUERY_BASE_URL, CAMSTAR_SHOPFLOOR_BASE_URL
+from core.electronics_services import EXECUTABLE as ELECTRONICS
 from core.http_client import request
 from core.transfer_attempt_lock import AttemptBusy, attempt_lock
 from tools import mcp
@@ -34,7 +35,7 @@ INVENTORY_SERVICES = frozenset({'EmptyCarrier','EmptyMaterialContainer','HVCompo
 ACTIVITY_SERVICES = frozenset({'ActivityNext','ActivitySetStatus','ActivityStart','ActivityEndProcessing','ActivityComplete'})
 BATCH_SERVICES = frozenset({'DBRenameContainers','RenameContainers','Holds','Releases','Closes','Opens','Ships','MoveNonStds'})
 RECIPE_SERVICES = frozenset({'ExecuteRecipeTask','RecipeDispense'})
-AUXILIARY_SERVICES = RECIPE_SERVICES | ACTIVITY_SERVICES | BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'ContainerMaint', 'XShareAttachDocument', 'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
+AUXILIARY_SERVICES = ELECTRONICS | RECIPE_SERVICES | ACTIVITY_SERVICES | BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'ContainerMaint', 'XShareAttachDocument', 'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
 
 
@@ -145,6 +146,8 @@ def ensure_no_unresolved_throughput(cid, services=None):
 
 
 def station_participants(snap):
+    if snap.get('service') in ELECTRONICS:
+        return set(snap['participants'])
     if snap.get('service') in RECIPE_SERVICES:
         return {identifier(snap['container_id']),identifier(snap['before']['batch']['ContainerId'])}
     if snap.get('service') in BATCH_SERVICES:
@@ -268,6 +271,9 @@ async def get_container_throughput_history(container_name: str, container_instan
 
 async def checked_snapshot(arguments):
     service = arguments['service']
+    if service in ELECTRONICS:
+        from tools.electronics_transactions import snapshot
+        return await snapshot(arguments)
     if service in RECIPE_SERVICES:
         from tools.recipe_execution import snapshot
         return await snapshot(arguments)
@@ -528,7 +534,9 @@ async def execute_container_throughput(plan_id: str, plan_digest: str) -> str:
                 outcome['response'] = await request('POST', '/api/' + snap['service'],
                     base_url=CAMSTAR_SHOPFLOOR_BASE_URL, body=snap['body'],
                     params={'execute': 'true'}, response_formatter=raw_json)
-                if snap['service'] in BATCH_SERVICES:
+                if snap['service'] in ELECTRONICS:
+                    outcome['receipt_marker'] = snap['receipt_marker']
+                elif snap['service'] in BATCH_SERVICES:
                     outcome['pending_members'] = snap['impact'] if snap['service'] in ('DBRenameContainers','RenameContainers') else snap['body']['containers']
                 elif snap['service'] in START_SERVICES:
                     from tools.container_changes import name_rows

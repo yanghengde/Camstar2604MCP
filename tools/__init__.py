@@ -108,7 +108,7 @@ from tools import spec_context, spec_versions, spec_maintenance
 from tools import operation_maintenance
 from tools import workflow_route_edit
 from tools import component_corrections
-from tools import container_auxiliary
+from tools import container_auxiliary, electronics_transactions
 from tools import component_defects, shopfloor_tasks, recipe_execution, shopfloor_relocation, shopfloor_inventory, container_batch, production_activity, container_extensions
 
 
@@ -140,7 +140,7 @@ def get_tool_func(name: str):
     if orchestration_tool is not None:
         return orchestration_tool
     for module in (spec_context, spec_versions, spec_maintenance, operation_maintenance, workflow_route_edit,
-                   component_corrections, component_defects, shopfloor_tasks, recipe_execution, shopfloor_relocation, shopfloor_inventory, container_batch, production_activity, container_extensions, container_auxiliary):
+                   component_corrections, component_defects, shopfloor_tasks, recipe_execution, shopfloor_relocation, shopfloor_inventory, container_batch, production_activity, container_extensions, container_auxiliary, electronics_transactions):
         func = getattr(module, name, None)
         if callable(func):
             return func

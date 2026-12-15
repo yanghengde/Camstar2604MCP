@@ -141,6 +141,10 @@ async def history(service, txn_id):
 
 
 async def inspect(service, concrete_service, txn_id, live_contract, fields, registered, *, draft=None, include_candidates=False, container_id=None, offset=0, selection_context=None, offline=False):
+    if service.startswith('ES_'):
+        from tools.electronics_transactions import context
+        return await context(service, concrete_service, txn_id, live_contract, fields, draft, include_candidates,
+                             container_id, offset, selection_context, offline)
     root = canonical(service)
     target = canonical(concrete_service) if concrete_service else root
     if root not in lineage(target):
