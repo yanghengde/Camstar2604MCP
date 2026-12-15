@@ -197,7 +197,9 @@ MCP_ALLOWED_ORIGINS=
 }
 ```
 
-### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-08）
+### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-09）
+
+[MCP-09 任务结束检查](docs/mcp-optimization/19-completion-evaluation.md) 提供可选客户端检查、只读纠正和两批 DeepSeek Flash 复测结果。
 
 [MCP-08 多工具协同评测](docs/mcp-optimization/17-workflow-evaluation.md) 记录了 DeepSeek Flash 在 20 个制造任务中的参数传递、异常恢复、任务成功率和 Token 消耗。
 

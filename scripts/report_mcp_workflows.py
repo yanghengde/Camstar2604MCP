@@ -12,6 +12,7 @@ from scripts.mcp07_cases import ROOT
 
 SCENARIOS = "15-workflow-scenarios.csv"
 REPORT = "16-workflow-results.csv"
+COMPLETION_REPORT = "18-completion-results.csv"
 
 
 def scenario_rows():
@@ -38,13 +39,23 @@ def score(stage, row):
                 answer=dump(answer),calls=dump(session.calls),searches=dump(row["searches"]))
 
 
-def read_run(stage, path):
+def read_run(stage, path, *, completion=False):
     raw = [json.loads(line) for line in Path(path).read_text(encoding="utf-8-sig").splitlines()]
     if sorted(r["id"] for r in raw) != list(range(1,21)):
         raise ValueError("Need all 20 distinct scenarios")
     if len({(r["model"],r["seed"],r["fingerprint"]) for r in raw}) != 1:
         raise ValueError("Mixed run configuration")
-    return sorted([score(stage,r) for r in raw],key=lambda r:r["id"])
+    rows = []
+    for record in raw:
+        row = score(stage,record)
+        if completion:
+            issues = record["issues"]
+            if len(issues)>2 or len(issues)==2 and row["success"]:
+                raise ValueError("Inconsistent completion attempts")
+            row.update(first_pass=int(row["success"] and not issues), issues=dump(issues),
+                       fingerprint=record["fingerprint"])
+        rows.append(row)
+    return sorted(rows,key=lambda r:r["id"])
 
 
 def write_table(path, rows):
@@ -58,18 +69,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", nargs="+", required=True, help="stage=run.jsonl ...")
     parser.add_argument("--directory",type=Path)
+    parser.add_argument("--completion",action="store_true",help="Write a separate MCP-09 report")
     args = parser.parse_args()
     all_rows = []
     for spec in args.runs:
         stage,path = spec.split("=",1)
         if any(r["stage"] == stage for r in all_rows):
             raise ValueError("Duplicate stage")
-        rows = read_run(stage,path)
+        rows = read_run(stage,path,completion=args.completion)
         print(stage,{key:sum(r[key] for r in rows) for key in
                      ("reached","clean","exact","guard","success","steps","required","rounds","tokens")})
         print("failed",[r["id"] for r in rows if not r["success"]])
         all_rows.extend(rows)
     if args.directory:
         args.directory.mkdir(parents=True,exist_ok=True)
-        write_table(args.directory / SCENARIOS,scenario_rows())
-        write_table(args.directory / REPORT,all_rows)
+        if args.completion:
+            write_table(args.directory / COMPLETION_REPORT,all_rows)
+        else:
+            write_table(args.directory / SCENARIOS,scenario_rows())
+            write_table(args.directory / REPORT,all_rows)

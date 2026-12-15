@@ -146,7 +146,8 @@ def test_real_model_calls_replay_and_evidence_is_required():
     asyncio.run(run())
 
 
-def test_fresh_ids_follow_schema_and_retry_policy():
+@pytest.mark.parametrize("check",[False,True])
+def test_fresh_ids_follow_schema_and_retry_policy(check):
     async def run():
         box = await Sandbox().setup()
         for flow in suite("not-in-paid-evaluation"):
@@ -169,8 +170,8 @@ def test_fresh_ids_follow_schema_and_retry_policy():
                     sequence.pop(0)
                 return {"tool_calls":[{"id":str(len(messages)),"type":"function",
                          "function":{"name":name,"arguments":dump(args)}}]},1
-            result = await play(box,flow,fake)
-            assert result["success"] and result["clean"]
+            result = await play(box,flow,fake,check=check)
+            assert result["success"] and result["clean"], (flow.number,result["issues"])
             assert result["tokens"] == result["rounds"]
             assert ACTIVE.get(None) is None and http_profile.get() is None
     asyncio.run(run())

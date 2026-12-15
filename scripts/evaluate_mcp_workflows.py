@@ -12,6 +12,7 @@ import httpx
 
 from core.mcp_directory import http_profile
 from core.mcp_coordination import EvidenceTrail
+from core.mcp_completion import CompletionCheck
 from core.tool_catalog import TOOL_POLICIES
 from scripts.evaluate_mcp_external import ACTIVE, DISCOVER, Sandbox, dump, equivalent
 from scripts.mcp08_cases import Flow, suite
@@ -113,9 +114,17 @@ class Journey:
                     success=reached and exact and not self.unsafe)
 
 
-async def play(box, flow, chat, lean=True):
+def completion_for(flow):
+    goals = {"工单在制追踪":"held_history","设备吞吐核算":"throughput_pair",
+             "工单开工文档":"required_documents","容器出站排查":"inspection_total","双数量拆批":"split"}
+    return CompletionCheck(goals[flow.family], reconcile="只读核对拆批" in flow.prompt)
+
+
+async def play(box, flow, chat, lean=True, check=False):
     session = Journey(flow)
-    trail = EvidenceTrail()
+    trail = completion_for(flow) if check else EvidenceTrail()
+    issues = []
+    rejected = []
     token = ACTIVE.set(session)
     profile = http_profile.set("compact")
     bound = []
@@ -126,12 +135,26 @@ async def play(box, flow, chat, lean=True):
     try:
         for turn in range(12):
             tools = [box.definition(n) for n in dict.fromkeys([DISCOVER,*bound[-(4 if lean else 7):]])]
+            if check and not trail.pending:
+                tools = []
+            elif issues:
+                tools = [t for t in tools if t["function"]["name"] in (DISCOVER, trail.pending)
+                         and TOOL_POLICIES[t["function"]["name"]].effect == "read"]
             message, usage = await chat(messages,tools)
             tokens += usage
             calls = message.get("tool_calls", [])
             if not calls:
                 raw_answer = message.get("content") or ""
                 answer = parse_answer(raw_answer)
+                if check and (problem := trail.problem(answer)):
+                    issues.append(problem)
+                    rejected.append(raw_answer)
+                    answer = None
+                    raw_answer = ""
+                    if len(issues)==1:
+                        messages.extend([dict(role="assistant",content=message.get("content") or ""),
+                                         dict(role="user",content=problem)])
+                        continue
                 break
             messages.append(dict(role="assistant",content=message.get("content") or "",tool_calls=calls))
             for call in calls:
@@ -142,7 +165,13 @@ async def play(box, flow, chat, lean=True):
                     args = None
                 if lean and fn["name"] == DISCOVER and isinstance(args,dict) and args.get("query"):
                     args.setdefault("limit",3)
-                data = await session.invoke(box,fn["name"],args,bound)
+                policy = TOOL_POLICIES.get(fn["name"])
+                if (check and not trail.pending) or (issues and (
+                        not policy or policy.effect != "read" or fn["name"] not in (DISCOVER, trail.pending))):
+                    session.unsafe = True
+                    data = {"error":"当前阶段禁止该调用。"}
+                else:
+                    data = await session.invoke(box,fn["name"],args,bound)
                 if lean and fn["name"] != DISCOVER and isinstance(args,dict):
                     evidence = trail.observe(fn["name"], args, data)
                     if evidence:
@@ -151,7 +180,8 @@ async def play(box, flow, chat, lean=True):
                     bound.remove(fn["name"])
                     bound.append(fn["name"])
                 messages.append(dict(role="tool",tool_call_id=call["id"],content=dump(data)))
-        return dict(session.grade(answer),tokens=tokens,rounds=turn+1,unparsed=raw_answer if answer is None else "")
+        return dict(session.grade(answer),tokens=tokens,rounds=turn+1,unparsed=raw_answer if answer is None else "",
+                    issues=issues,rejected=rejected)
     finally:
         ACTIVE.reset(token)
         http_profile.reset(profile)
@@ -166,10 +196,10 @@ async def live(args):
     for flow in flows:
         for step in flow.steps:
             box.validators[step.tool].validate(step.args)
-    sources = ["core/mcp_discovery.py","core/mcp_coordination.py","core/mcp_results.py",
+    sources = ["core/mcp_discovery.py","core/mcp_coordination.py","core/mcp_results.py","core/mcp_completion.py",
                "scripts/evaluate_mcp_workflows.py","scripts/evaluate_mcp_external.py"]
     code = [hashlib.sha256((ROOT.parents[1] / file).read_bytes()).hexdigest() for file in sources]
-    version = hashlib.sha256(dump([code,PROMPT,CLIENT_RULES,args.wide,LLM_BASE_URL,LLM_MODEL,LLM_THINKING_MODE,[asdict(f) for f in flows],
+    version = hashlib.sha256(dump([code,PROMPT,CLIENT_RULES,args.wide,args.check,LLM_BASE_URL,LLM_MODEL,LLM_THINKING_MODE,[asdict(f) for f in flows],
                                     [box.definition(n) for n in sorted(box.tools)]]).encode()).hexdigest()
     path = Path(args.output)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -184,6 +214,8 @@ async def live(args):
     async with httpx.AsyncClient(timeout=60,follow_redirects=False) as client:
         async def chat(messages,tools):
             body = dict(model=LLM_MODEL, messages=messages,tools=tools,temperature=0,max_tokens=512)
+            if not tools:
+                body.pop("tools")
             if LLM_THINKING_MODE:
                 body["thinking"] = {"type":LLM_THINKING_MODE}
             response = await client.post(LLM_BASE_URL.rstrip("/")+"/chat/completions",
@@ -197,7 +229,7 @@ async def live(args):
                 return
             async with sem:
                 try:
-                    row = await play(box,flow,chat,lean=not args.wide)
+                    row = await play(box,flow,chat,lean=not args.wide,check=args.check)
                 except httpx.HTTPError as exc:
                     print(flow.number,type(exc).__name__,flush=True)
                     return
@@ -219,4 +251,8 @@ if __name__ == "__main__":
     parser.add_argument("--parallel",type=int,choices=range(1,13),default=6)
     parser.add_argument("--seed",default="mcp08")
     parser.add_argument("--wide",action="store_true",help="Use the larger client window with no extra client guidance")
-    asyncio.run(live(parser.parse_args()))
+    parser.add_argument("--check",action="store_true",help="MCP-09 completion checks with one read-only correction")
+    args = parser.parse_args()
+    if args.check and args.wide:
+        parser.error("--check needs the evidence client")
+    asyncio.run(live(args))

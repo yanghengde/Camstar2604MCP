@@ -4,6 +4,12 @@
 
 **453 个外部工具中，标准目录已收敛 32 个名称，当前展示 421 个工具。** 只有 Excel 预览兼容函数确认直接转发。6 个 PATCH 已经禁用，21 个 OData 名称属于键路径兼容。不要按 130 条对照关系删除 130 个工具。
 
+## MCP-09 任务结束与证据核对
+
+[逐项记录](18-completion-results.csv) · [结果、限制及复现步骤](19-completion-evaluation.md)
+
+启用客户端结束检查后，两个批次分别通过 20/20。同一批 audit-lot 相比 MCP-08 多完成 1 个任务，Token 减少 9.1%。历史调用默认保持原行为。
+
 ## MCP-08 复杂制造任务与多工具协同
 
 [20 个场景](15-workflow-scenarios.csv) · [140 条调用记录](16-workflow-results.csv) · [评测方法与复现步骤](17-workflow-evaluation.md)
