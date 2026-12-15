@@ -175,6 +175,51 @@ def _request_schema_name(operation: dict) -> Optional[str]:
     return None
 
 
+def _summarize_property_type(prop: object) -> Optional[str]:
+    """Return a concise Swagger field type label so callers don't guess scalar vs array/object."""
+    if not isinstance(prop, dict) or not prop:
+        return None
+    ref = prop.get("$ref")
+    if isinstance(ref, str) and ref:
+        return f"object({ref.rsplit('/', 1)[-1]})"
+    prop_type = prop.get("type")
+    if prop_type == "array":
+        items = prop.get("items")
+        if isinstance(items, dict):
+            item_ref = items.get("$ref")
+            if isinstance(item_ref, str) and item_ref:
+                return f"array<{item_ref.rsplit('/', 1)[-1]}>"
+            item_type = items.get("type")
+            if isinstance(item_type, str) and item_type:
+                return f"array<{item_type}>"
+        return "array"
+    if isinstance(prop_type, str) and prop_type:
+        fmt = prop.get("format")
+        if isinstance(fmt, str) and fmt:
+            return f"{prop_type}({fmt})"
+        return prop_type
+    for union_key in ("oneOf", "anyOf"):
+        variants = prop.get(union_key)
+        if isinstance(variants, list) and variants:
+            labels = [_summarize_property_type(v) for v in variants]
+            labels = [lbl for lbl in labels if lbl]
+            if labels:
+                return "|".join(dict.fromkeys(labels))
+    return None
+
+
+_NON_NAMED_QUERY_SERVICES = frozenset({
+    "adhoc",
+    "advancedquery",
+    "getchangepackagedetails",
+})
+
+
+def _looks_like_inquiry_cdo(name: str) -> bool:
+    folded = name.strip().casefold()
+    return folded.endswith("inquiry") or folded in _NON_NAMED_QUERY_SERVICES
+
+
 @mcp.tool
 async def list_query_services(name_filter: Optional[str] = None) -> str:
     """
@@ -264,18 +309,27 @@ async def get_query_service_schema(
         all_schemas = swagger.get("components", {}).get("schemas", {})
         for schema_name in sorted(schema_names):
             schema = all_schemas.get(schema_name, {})
-            property_names = list(schema.get("properties", {}).keys())
+            properties = schema.get("properties", {})
+            property_names = list(properties.keys())
             if field_filter:
                 folded_filter = field_filter.casefold()
                 property_names = [
                     name for name in property_names
                     if folded_filter in name.casefold()
                 ]
-            schema_summary[schema_name] = {
+            entry: dict = {
                 "required": schema.get("required", []),
-                "fieldCount": len(schema.get("properties", {})),
+                "fieldCount": len(properties),
                 "fields": property_names,
             }
+            field_types = {
+                name: field_type
+                for name in property_names
+                if (field_type := _summarize_property_type(properties.get(name))) is not None
+            }
+            if field_types:
+                entry["fieldTypes"] = field_types
+            schema_summary[schema_name] = entry
 
         return json.dumps(
             {
@@ -411,13 +465,21 @@ async def _execute_named_query(
 ) -> str:
     if not query_name or not query_name.strip():
         return "❌ query_name must not be empty."
+    stripped_name = query_name.strip()
+    if _looks_like_inquiry_cdo(stripped_name):
+        return (
+            f"❌ {stripped_name!r} is a Query Inquiry CDO/service endpoint, not a "
+            "User/Advanced Query. Use execute_query_inquiry(cdo_name=...) after "
+            "checking get_query_service_schema, or use execute_camstar_read_plan "
+            "for reviewed datasets."
+        )
     parameters, parameters_error = _parse_parameters_json(parameters_json)
     if parameters_error:
         return parameters_error
     payload: dict = {"queryType": query_type}
     if parameters is not None:
         payload["parameters"] = parameters
-    key = quote(query_name.strip(), safe="")
+    key = quote(stripped_name, safe="")
     return await request_query(
         "POST",
         f"/api/AdvancedQuery/{key}",
@@ -453,7 +515,8 @@ async def execute_user_query(
     Execute a User Query created through the Modeling UserQueries entity.
     POST Query /api/AdvancedQuery/{query_name} with queryType="user"
 
-    queryType is intentionally lowercase as required by the REST API guide.
+    Do not pass Inquiry CDO names from list_query_services (such as *Inquiry)
+    here; use execute_query_inquiry instead. queryType is added automatically.
     """
     return await _execute_named_query(
         query_name,

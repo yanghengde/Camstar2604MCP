@@ -29,6 +29,7 @@ class Filter(Strict):
 DatasetName = Literal[
     'orders', 'containers', 'current_status', 'history',
     'products', 'product_bases', 'workflows', 'workflow_bases', 'workflow_steps',
+    'change_packages', 'trackable_status',
 ]
 
 

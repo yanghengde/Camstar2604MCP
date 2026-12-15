@@ -54,6 +54,15 @@ DATASETS = {
         'WorkflowStepId', 'WorkflowStepName', 'WorkflowId', 'SpecId', 'SpecBaseId',
         'SubWorkflowId', 'SubWorkflowBaseId', 'StepType', 'Sequence', 'IsLastStep',
         'OnDefaultRoute', 'Description')},
+    'change_packages': {'table': 'ChangePackage', 'key': 'ChangePackageId', 'fields': (
+        'ChangePackageId', 'Name', 'Description', 'Status', 'ECOECN',
+        'OwnerId', 'OwnerName', 'OwnerRoleName', 'AuthorId', 'AuthorName',
+        'PackageTypeName', 'PriorityName', 'ReasonName', 'CurrentStatusId',
+        'CreationDateGMT', 'LastUpdatedDateGMT', 'LastActivityDateGMT',
+        'RecommendedDeploymentDate', 'CPExportStatus', 'CPImportStatus',
+        'ExportCount', 'SourceSystemName', 'LockAllModelingInstances', 'Locklnstances')},
+    'trackable_status': {'table': 'TrackableObjectCurrentStatus', 'key': 'TrackableObjectCurrentStatusId', 'fields': (
+        'TrackableObjectCurrentStatusId', 'WorkflowId', 'WorkflowStepId', 'SpecId', 'LastMoveDateGMT')},
 }
 ENTITIES = frozenset({'Products', 'Specs', 'Operations', 'Workflows', 'MfgOrders', 'Resources',
                      'ContainerLevels', 'UOMs', 'BOMs'})

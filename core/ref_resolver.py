@@ -54,6 +54,8 @@ FIELD_TO_KIND: dict[str, str] = {
     "CarrierId": "resource",
     "BOMId": "bom",
     "BOMBaseId": "bom_base",
+    "OwnerId": "employee",
+    "AuthorId": "employee",
 }
 
 # Friendly Chinese column labels for common Camstar physical columns
@@ -117,6 +119,25 @@ COLUMN_LABELS: dict[str, str] = {
     "ThruputAdjustmentQty": "吞吐调整量",
     "Comments": "备注",
     "Description": "描述",
+    "ChangePackageId": "变更包ID",
+    "Name": "名称",
+    "ECOECN": "ECO/ECN",
+    "OwnerId": "责任人",
+    "OwnerName": "责任人",
+    "OwnerRoleName": "责任角色",
+    "AuthorId": "创建人",
+    "AuthorName": "创建人",
+    "PackageTypeName": "包类型",
+    "PriorityName": "优先级",
+    "ReasonName": "原因",
+    "CreationDateGMT": "创建时间(GMT)",
+    "LastUpdatedDateGMT": "更新时间(GMT)",
+    "LastActivityDateGMT": "最近活动(GMT)",
+    "RecommendedDeploymentDate": "建议部署时间",
+    "CPExportStatus": "导出状态",
+    "CPImportStatus": "导入状态",
+    "ExportCount": "导出次数",
+    "SourceSystemName": "源系统",
 }
 
 # Pure internal primary-key columns hidden when a sibling human name column exists
@@ -128,8 +149,12 @@ _REDUNDANT_PK_WHEN_NAME_PRESENT: dict[str, tuple[str, ...]] = {
     "WorkflowId": ("WorkflowName",),
     "WorkflowBaseId": ("WorkflowName",),
     "WorkflowStepId": ("WorkflowStepName",),
+    "ChangePackageId": ("Name",),
 }
-_ALWAYS_HIDDEN_INTERNAL_KEYS = frozenset({"CurrentStatusId", "HistoryMainlineId", "StepEntryTxnId", "TxnId"})
+_ALWAYS_HIDDEN_INTERNAL_KEYS = frozenset({
+    "CurrentStatusId", "HistoryMainlineId", "StepEntryTxnId", "TxnId",
+    "TrackableObjectCurrentStatusId",
+})
 _BOOL_FIELDS = frozenset({"InProcess", "InRework", "ProductionComplete", "IsFrozen", "IsLastStep", "OnDefaultRoute"})
 _CONTAINER_STATUS_MAP = {
     "1": "活动(1)",
@@ -293,6 +318,17 @@ async def _batch_lookup(kind: str, ids: list[str]) -> dict[str, str]:
         )
         return {str(r["BOMBaseId"]).strip().lower(): str(r["BOMName"]).strip()
                 for r in rows if r.get("BOMBaseId") and r.get("BOMName")}
+    if kind == "employee":
+        rows = await catalog.sql_rows(
+            f"SELECT EmployeeId, EmployeeName, FullName FROM Employee WHERE EmployeeId IN ({in_clause})"
+        )
+        return {
+            str(r["EmployeeId"]).strip().lower(): (
+                str(r.get("FullName") or r.get("EmployeeName") or "").strip()
+            )
+            for r in rows
+            if r.get("EmployeeId") and (r.get("FullName") or r.get("EmployeeName"))
+        }
     return {}
 
 

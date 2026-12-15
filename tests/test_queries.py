@@ -242,6 +242,61 @@ class QueryToolTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("CustomConfiguredColumn", result)
         self.assertNotIn("id-29", result)
 
+    async def test_get_query_service_schema_includes_field_types(self):
+        swagger = {
+            "paths": {
+                "/api/ChangePackageInquiry": {
+                    "post": {
+                        "requestBody": {
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "$ref": "#/components/schemas/ChangePackageInquiry"
+                                    }
+                                }
+                            }
+                        },
+                        "parameters": [],
+                    }
+                }
+            },
+            "components": {
+                "schemas": {
+                    "ChangePackageInquiry": {
+                        "required": [],
+                        "properties": {
+                            "packageName": {"type": "string", "nullable": True},
+                            "packageDetails": {
+                                "type": "array",
+                                "items": {"$ref": "#/components/schemas/ChangePackageInquiryDetail"},
+                            },
+                            "packageOwner": {"$ref": "#/components/schemas/NamedObjectRef"},
+                            "txnDate": {"type": "string", "format": "date-time"},
+                        },
+                    }
+                }
+            },
+        }
+        with patch.object(queries, "_fetch_query_json", AsyncMock(return_value=swagger)):
+            result = await queries.get_query_service_schema("ChangePackageInquiry")
+
+        data = json.loads(result)
+        field_types = data["requestSchemas"]["ChangePackageInquiry"]["fieldTypes"]
+        self.assertEqual(field_types["packageName"], "string")
+        self.assertEqual(field_types["packageDetails"], "array<ChangePackageInquiryDetail>")
+        self.assertEqual(field_types["packageOwner"], "object(NamedObjectRef)")
+        self.assertEqual(field_types["txnDate"], "string(date-time)")
+
+    async def test_named_query_blocks_inquiry_cdo_names(self):
+        request_mock = AsyncMock(return_value="ok")
+        with patch.object(queries, "request_query", request_mock):
+            user_res = await queries.execute_user_query("ChangePackageInquiry")
+            adv_res = await queries.execute_advanced_query("ContainerInquiry")
+
+        self.assertIn("execute_query_inquiry", user_res)
+        self.assertIn("execute_query_inquiry", adv_res)
+        request_mock.assert_not_awaited()
+
 
 if __name__ == "__main__":
     unittest.main()
