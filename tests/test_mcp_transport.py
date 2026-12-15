@@ -1,5 +1,7 @@
 """Integration coverage for the external MCP Streamable HTTP endpoint."""
 
+import json
+
 from fastapi.testclient import TestClient
 from mcp.types import LATEST_PROTOCOL_VERSION
 from tools.catalog_modeling import EQUIPMENT_ENTITIES, ORDER_SHIPPING_ENTITIES, PERSONNEL_ENTITIES, QUALITY_TEMPLATES, REPAIR_ENTITIES
@@ -83,6 +85,18 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         )
         assert listed.status_code == 200
         listed_tools = {tool["name"]: tool["inputSchema"] for tool in listed.json()["result"]["tools"]}
+        context_name = 'get_shopfloor_transaction_context'
+        assert {'request_draft','offline','include_candidates','selection_context'} <= set(
+            listed_tools[context_name]['properties'])
+        offline = client.post(
+            '/mcp/', headers=_headers('integration-secret'),
+            json={'jsonrpc':'2.0','id':40,'method':'tools/call',
+                  'params':{'name':context_name,'arguments':{'service':'MoveTxn','offline':True,
+                            'request_draft':{'container':{'instanceId':'1'*16}}}}},
+        ).json()['result']
+        assert not offline['isError']
+        result = json.loads(offline['content'][0]['text'])
+        assert result['contract']['draft']['shape_checked'] and not result['submitted']
         assert {'prepare_container_relocation', 'prepare_container_serialization', 'prepare_batch_start'} <= set(listed_tools)
         assert {'prepare_inventory_empty','prepare_hv_component'} <= set(listed_tools)
         assert {'get_rpt_control_limits','prepare_rpt_control_limits_update','get_change_package_deployment','prepare_change_package_deployment','prepare_change_package_approval','prepare_activity_checklist','prepare_business_process_move','prepare_change_package_status','prepare_change_package_status_batch','prepare_change_package','get_change_package_context'} <= listed_tools.keys()

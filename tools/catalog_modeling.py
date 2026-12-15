@@ -3356,9 +3356,17 @@ async def update_catalog_item(
     password_secret: str | None = None, connection_profile: str | None = None, concrete_entity: str | None = None,
     special_profile: str | None = None, direct_definition: bool = False, typed_base: bool = False,
     approved_request: str | None = None,
+    history_view_path: Literal['modeling','HistoryViewTxn'] = 'modeling',
+    original_ui_fields: list[str] | None = None,
 ) -> str:
-    """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。typed_base=true 时按契约指定 concrete_entity，原基类 PUT 仅修改 description、notes。独立 DataCollectionDefs 传 direct_definition=true、expected_revision 和 description 或 notes。按 ID 和预期名称修改目录并回读。特殊定义需目标绑定 special_profile，仅支持 description、notes。基类须传 concrete_entity。标准 BOM 和采集定义子类仅生成计划，fields 传 changes，另传 expected_revision。传输和连接配置须传绑定原目标的 connection_profile，fields 可为 {} 或仅 description、notes，仍会提交绑定配置和已启用的口令。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
+    """HistoryViews 可选 history_view_path=HistoryViewTxn，须给 original_ui_fields 原顺序，fields 仅含 histViewHistMainlineDtl.uiFields 的重排。结果未知禁止重发。
+    受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。typed_base=true 时按契约指定 concrete_entity，原基类 PUT 仅修改 description、notes。独立 DataCollectionDefs 传 direct_definition=true、expected_revision 和 description 或 notes。按 ID 和预期名称修改目录并回读。特殊定义需目标绑定 special_profile，仅支持 description、notes。基类须传 concrete_entity。标准 BOM 和采集定义子类仅生成计划，fields 传 changes，另传 expected_revision。传输和连接配置须传绑定原目标的 connection_profile，fields 可为 {} 或仅 description、notes，仍会提交绑定配置和已启用的口令。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
     try:
+        if history_view_path != 'modeling' or original_ui_fields is not None:
+            if (history_view_path != 'HistoryViewTxn' or entity != 'HistoryViews' or not original_ui_fields
+                    or typed_base or direct_definition or any(v is not None for v in (
+                        password_secret,connection_profile,concrete_entity,special_profile,approved_request,expected_revision))):
+                raise ValueError('HistoryViewTxn 仅允许指定原显示列的独立历史视图修改。')
         if approved_request is not None:
             if fields!={} or any(v is not None for v in (password_secret,connection_profile,concrete_entity,special_profile)) or typed_base or direct_definition:
                 raise ValueError('审批请求不能混用普通写入参数。')
@@ -3414,6 +3422,9 @@ async def update_catalog_item(
         if any(key.casefold() in {'revision', 'isrevofrcd'} for key in body):
             raise ValueError('升版或 ROR 切换请使用 revise_catalog_item。')
         await _check_catalog_references(entity, body, target)
+        if history_view_path == 'HistoryViewTxn':
+            from tools.history_view_transaction import reorder
+            return await reorder(instance_id, expected_name, original_ui_fields, body)
         if any(key.casefold() == 'name' for key in body):
             new_name = _nonempty(_value(body, 'name'), 'name')
             if entity in spc.SERVICES:

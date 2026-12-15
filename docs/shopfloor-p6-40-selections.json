@@ -1,0 +1,217 @@
+{
+  "InlineSPCTxn": [
+    "SamplingPlan",
+    1,
+    "RevisionedObjectRef"
+  ],
+  "SPCTxn": [
+    "SamplingPlan",
+    1,
+    "RevisionedObjectRef"
+  ],
+  "ActivityTxn": [
+    "Container",
+    3,
+    "ContainerRef"
+  ],
+  "BPMoveTxn": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "BPStartTxn": [
+    "Workflow",
+    1,
+    "RevisionedObjectRef"
+  ],
+  "BusinessProcessTxn": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "ExecuteProductionProcess": [
+    "Container",
+    3,
+    "ContainerRef"
+  ],
+  "ModifyProcessObject": [
+    "QualityObject",
+    3,
+    "NamedObjectRef"
+  ],
+  "ProcessObjectTxn": [
+    "QualityObject",
+    3,
+    "NamedObjectRef"
+  ],
+  "ChangeStatusTxn": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "ChangeStatusTxns": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "CompoundTxn": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "ExportImportController": [
+    "Employee",
+    1,
+    "NamedObjectRef"
+  ],
+  "ExportImportTxns": [
+    "Employee",
+    1,
+    "NamedObjectRef"
+  ],
+  "GenericTxn": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "GenericTxns": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "LogTxn": [
+    "OperatorLog",
+    1,
+    "NamedObjectRef"
+  ],
+  "MfgOrderTxn": [
+    "MfgOrder",
+    3,
+    "NamedObjectRef"
+  ],
+  "ShopFloor": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "V4_ChangeAttribute": [
+    "Container",
+    3,
+    "ContainerRef"
+  ],
+  "ChangeMgtTxn": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "ChangeMgtTxns": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "ApprovalTxn": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "AutoHold": [
+    "HoldReason",
+    1,
+    "NamedObjectRef"
+  ],
+  "ChgContainerAttribute": [
+    "Container",
+    3,
+    "ContainerRef"
+  ],
+  "ContainerStatusChange": [
+    "ChangeStatusReason",
+    1,
+    "NamedObjectRef"
+  ],
+  "ContainerStatusChanges": [
+    "ChangeStatusReason",
+    1,
+    "NamedObjectRef"
+  ],
+  "ContainerTxn": [
+    "Container",
+    3,
+    "ContainerRef"
+  ],
+  "ContainerTxnRev": [
+    "Container",
+    3,
+    "ContainerRef"
+  ],
+  "ContainersTxn": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "HoldStatusTxn": [
+    "HoldReason",
+    1,
+    "NamedObjectRef"
+  ],
+  "HoldStatusTxns": [
+    "Factory",
+    1,
+    "NamedObjectRef"
+  ],
+  "MoveTxn": [
+    "Container",
+    3,
+    "ContainerRef"
+  ],
+  "MoveTxns": [
+    "Resource",
+    1,
+    "NamedObjectRef"
+  ],
+  "RemoteReceive": [
+    "ToFactory",
+    1,
+    "NamedObjectRef"
+  ],
+  "RemoteStart": [
+    "Container",
+    3,
+    "ContainerRef"
+  ],
+  "PrintLabelTxn": [
+    "PrinterLabelDefinition",
+    1,
+    "RevisionedObjectRef"
+  ],
+  "PrintLabelsTxn": [
+    "PrinterLabelDefinition",
+    1,
+    "RevisionedObjectRef"
+  ],
+  "JobTxn": [
+    "ResourceFamily",
+    2,
+    "NamedObjectRef"
+  ],
+  "MaintenanceReqTxn": [
+    "MaintenanceReq",
+    1,
+    "RevisionedObjectRef"
+  ],
+  "PartTxn": [
+    "PartFamily",
+    2,
+    "NamedObjectRef"
+  ],
+  "ResourceTxn": [
+    "Resource",
+    1,
+    "NamedObjectRef"
+  ],
+  "ResourceTxnRev": [
+    "Resource",
+    1,
+    "NamedObjectRef"
+  ]
+}

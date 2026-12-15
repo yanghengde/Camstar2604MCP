@@ -406,6 +406,8 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
         context, re.I)
     # Small discovery set when intent is ambiguous; the model can expand it.
     base = {"get_capabilities", "load_tool_group", "get_mcp_server_status", "search_camstar_read_tools"}
+    if re.search(r'shopfloor|事务(?:类型|父类|子类|契约|历史|调用链)|txn(?:rev|s)?(?![a-z])|executeproductionprocess|modifyprocessobject|exportimportcontroller|v4_changeattribute|plmapprovepackage|assignpermissions|signatureapproval|autohold|chgcontainerattribute|containerstatuschanges?|remote(?:start|receive)|updateevent(?:checklist|details)', current, re.I):
+        base.add('get_shopfloor_transaction_context')
     if re.search(r'原生维护\s*PUT|update_catalog_maintenance|[a-z0-9_]+maint\b.{0,32}\bput\b', current, re.I):
         base.add('get_catalog_contract')
         if (re.search(r'执行|调用|提交|invoke|execute|submit', current, re.I)

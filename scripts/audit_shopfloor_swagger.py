@@ -124,6 +124,7 @@ PACKAGE_BATCH = {'OpenCPStatuses':'reopen','CloseCPStatuses':'close','VoidCPStat
 PACKAGE_STATUS = {'OpenCPStatus':'reopen','CloseCPStatus':'close','VoidCPStatus':'void'}
 RECIPES = {'ExecuteRecipeTask':'instruction','RecipeDispense':'dispense'}
 PRIMARY = {
+    'HistoryViewTxn':'update_catalog_item',
     'DBAssociate':'prepare_container_association execute_container_association',
     'DBClose':'prepare_production_station_transition execute_production_station_transition',
     'DBDisassociate':'prepare_container_disassociation execute_container_disassociation',
@@ -173,6 +174,7 @@ PRIMARY = {
        [('Combine','combination'), ('Split','split'), ('Associate','association'), ('Disassociate','disassociation')]},
 }
 NOTES = {
+    'HistoryViewTxn':'entity=HistoryViews, history_view_path=HistoryViewTxn',
     'DBAssociate':'engine=hpe_exclusive',
     'DBClose':'engine=hpe_exclusive',
     'DBDisassociate':'engine=hpe_exclusive',
@@ -231,7 +233,9 @@ EVENTS = {
     'SignApproval':('prepare_quality_approval_decision','LoadESigDetails'),
     'ExecuteSamplingLot':('prepare_sampling_lot_scrap','Load'),
 }
-SELECTION = {'AssignPermissions':'get_page_role_permissions',
+CONTEXT_SELECTIONS = json.loads((DOCS/'shopfloor-p6-40-selections.json').read_bytes())
+SELECTION = {**dict.fromkeys(CONTEXT_SELECTIONS,'get_shopfloor_transaction_context'),
+             'AssignPermissions':'get_page_role_permissions',
              'SignatureApproval':'get_change_package_context','PLMApprovePackage':'get_change_package_context',
              **dict.fromkeys(('QualityTxn','SamplingLotTxn','NCRTxn','UpdateEventDetails','UpdateEventChecklist'),'get_quality_transaction_candidates'),
              'ResolveCAR':'prepare_quality_lifecycle_action','Defect':'prepare_production_reject','Start':'request_container_start_selection_values',
@@ -268,6 +272,8 @@ def rows_for(group, record):
             tools, note = ADVANCED_KEYED.get(group, ('',''))
         elif kind == '候选值':
             tools = SELECTION.get(group,'')
+            if group in CONTEXT_SELECTIONS:
+                note = CONTEXT_SELECTIONS[group][0] + ', include_candidates=true'
         if tools and (path not in variants or not model):
             raise ValueError(path)
         status = ('主事务已接入' if kind == '主事务' else '限定调用') if tools else '未发现封装'

@@ -1,0 +1,52 @@
+﻿分组,CDO,根事务边界,根必填字段,候选字段,候选入口,只读联调,主事务限制
+InlineSPCTxn,8968,只读预检,未声明,SamplingPlan,get_shopfloor_transaction_context,现场候选查询通过,只核对图组和自动处置风险，缺采集绑定、逐图判定和自动挂起回执。
+SPCTxn,8392,抽象,未声明,SamplingPlan,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ActivityTxn,9023,框架父类,container,Container,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果
+BPMoveTxn,8499,抽象,trackableObject,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+BPStartTxn,8498,抽象,trackableObject,Workflow,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+BusinessProcessTxn,8497,抽象,trackableObject,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ExecuteProductionProcess,7219,抽象,container | task | taskList,Container,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ModifyProcessObject,8046,缺写入契约,未声明,QualityObject,get_shopfloor_transaction_context,现场候选查询通过,ProcessObjectDetails 为引用，缺少明确修改明细，保留 Load
+ProcessObjectTxn,7688,抽象,未声明,QualityObject,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ChangeStatusTxn,8707,抽象,changePackage,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ChangeStatusTxns,8723,抽象,changePackages,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+CompoundTxn,6000,抽象,未声明,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ExportImportController,7392,固定事件,exportImportType,Employee,get_shopfloor_transaction_context,现场候选查询通过,仅控制已绑定的原任务，不提交控制器根事务。
+ExportImportTxns,7389,抽象,未声明,Employee,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+GenericTxn,8133,框架父类,trackableObject,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果
+GenericTxns,8685,抽象,未声明,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+LogTxn,9001,框架父类,operatorLog,OperatorLog,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果
+MfgOrderTxn,8915,框架父类,未声明,MfgOrder,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果
+ShopFloor,1110,抽象,未声明,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+V4_ChangeAttribute,2630,已弃用,container,Container,get_shopfloor_transaction_context,现场候选查询通过,仅支持现行容器用户属性，不能将旧字段直接透传。
+ChangeMgtTxn,8478,抽象,未声明,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ChangeMgtTxns,8722,抽象,changePackages,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+PLMApprovePackage,8582,只读预检,approvalDecision | trackableObject,ApprovalDecision,get_change_package_context,复用专用入口，本轮模拟校验,需指定审批条目，未验证外部审批主体及异步回执。
+ApprovalTxn,8565,抽象,trackableObject,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+AssignPermissions,8144,只读预检,objectInstanceId,Role,get_page_role_permissions,复用专用入口，本轮模拟校验,仅核对角色权限和候选，缺授权增量、审批及权限变更审计。
+SignatureApproval,8568,只读预检,approvalDecision | trackableObject,ApprovalDecision,get_change_package_context,复用专用入口，本轮模拟校验,需指定审批条目，候选不构成电子签名。
+AutoHold,6921,系统触发,container,HoldReason,get_shopfloor_transaction_context,现场候选查询通过,系统自动挂起可能跳过 WIP 消息。人工挂起为不同操作。
+ChgContainerAttribute,7104,抽象,container,Container,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ContainerStatusChange,6994,抽象,container,ChangeStatusReason,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ContainerStatusChanges,8387,框架父类,未声明,ChangeStatusReason,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果
+ContainerTxn,2180,抽象,container,Container,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ContainerTxnRev,5440,只读预检,container,Container,get_shopfloor_transaction_context,现场候选查询通过,核对最后可冲销事务，缺后继依赖检查、冲销及逆向历史证据。
+ContainersTxn,8226,框架父类,未声明,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果
+HoldStatusTxn,6897,抽象,container,HoldReason,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+HoldStatusTxns,8230,框架父类,未声明,Factory,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果
+MoveTxn,2880,抽象,container,Container,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+MoveTxns,8390,框架父类,未声明,Resource,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果
+RemoteReceive,6975,从属服务,containerStatus,ToFactory,get_shopfloor_transaction_context,现场候选查询通过,由跨站移交协调，不能单独根据目标站历史判定源站成功。
+RemoteStart,6963,只读预检,container,Container,get_shopfloor_transaction_context,现场候选查询通过,仅核对本地工厂、开工历史与 Load，缺源站移交及目标站对账。
+PrintLabelTxn,7308,框架父类,未声明,PrinterLabelDefinition,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。1167 校验模板及张数，按业务对象使用专用首印或补印入口
+PrintLabelsTxn,8347,抽象,未声明,PrinterLabelDefinition,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+JobTxn,4752113,框架父类,jobOrder | resource,ResourceFamily,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。679478557 根据 AutoCompleteMaintenance 触发 679478556 完成维修，不能作为独立无副作用工单入口
+MaintenanceReqTxn,8243,抽象,maintenanceReq,MaintenanceReq,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+PartTxn,4752114,抽象,requestOrder | resource,PartFamily,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ResourceTxn,2190,抽象,resource,Resource,get_shopfloor_transaction_context,现场候选查询通过,通过具体业务子类选择入口。
+ResourceTxnRev,5450,只读预检,resource,Resource,get_shopfloor_transaction_context,现场候选查询通过,核对最后可冲销事务，缺后继依赖检查、冲销及逆向历史证据。
+NCRTxn,7185,抽象,nonconformanceReport,NonconformanceReport,get_quality_transaction_candidates,复用专用入口，本轮模拟校验,通过具体业务子类选择入口。
+QualityTxn,7490,框架父类,未声明,QualityObject,get_quality_transaction_candidates,复用专用入口，本轮模拟校验,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果
+SamplingLotTxn,8588,抽象,未声明,SamplingLot,get_quality_transaction_candidates,复用专用入口，本轮模拟校验,通过具体业务子类选择入口。
+UpdateEventChecklist,8762,缺写入契约,未声明,QualityObject,get_quality_transaction_candidates,复用专用入口，本轮模拟校验,当前根契约未暴露 executeChecklist，保留 Load 和草稿校验，不替代正式保存
+UpdateEventDetails,8758,抽象,未声明,Classification,get_quality_transaction_candidates,复用专用入口，本轮模拟校验,通过具体业务子类选择入口。

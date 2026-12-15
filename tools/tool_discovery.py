@@ -123,6 +123,7 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
               'reference': '基础资料与原因码', 'query': '查询服务', 'excel': '表格导入', 'system': '系统与能力发现'}
     disabled = DISABLED_MODELING_PATCH_TOOLS
     caveats = {
+        'get_shopfloor_transaction_context': '按 Shopfloor 服务查 CDO 子类、已注册工具和调用限制，可核对现场契约及原事务历史。',
         'get_spc_test_chart_display': '仅原C6测试图：只读核实显示、现场枚举及四笔历史，返回原状态摘要和拟改字段。不开引擎、不生成图、不批准原生结果。',
         'update_spc_test_chart_display': '用户授权后绑定原状态摘要，单次将固定测试图切换Inline SPC/Run Time Display及不存图。保持原点、引用和处置关闭；未知不重试。显示保存不等于原生出图，仍缺图类型、查询和连接等实际配置。',
         'prepare_spc_modeling_test': '六类固定SPC建模测试资料的只读准备；新测试前缀、现场契约及同名检查。查询仅存合成9/10/11/14文本；未编译规则和图类型为展示骨架，不代表计算可用。不创建连接或生产绑定。',
@@ -398,3 +399,28 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
                             for key, label in labels.items() if not group or key == group]
         result['next'] = '使用 tool_name 查询完整参数；执行前通过 load_tool_group 加载对应定义。'
     return json.dumps(result, ensure_ascii=False)
+
+
+@mcp.tool
+async def get_shopfloor_transaction_context(service:str, concrete_service:str|None=None,
+        txn_id:str|None=None, live_contract:bool=False, fields:list[str]|None=None,
+        request_draft:dict|None=None, include_candidates:bool=False,
+        selection_container_id:str|None=None, candidate_offset:int=0, selection_context:dict[str,str]|None=None, offline:bool=False)->str:
+    """按 Shopfloor 服务名查询 CDO 子类和 MCP 调用链。可用 concrete_service 指定后代，例如 MoveTxn 下的 Rework。
+    默认仅读本地目录。live_contract=true 核对现场 Swagger 和最多 20 个根字段，txn_id 查询指定原事务的主历史。
+    request_draft 仅在本地按现场契约检查请求，不传口令或签名。include_candidates=true 只查询固定字段候选。ActivityTxn 须提供 selection_container_id。每页 50 项，candidate_offset 使用上页 next_offset。两者自动读取现场 Swagger。
+    offline=true 仅按 P6-40 的 51 份本地快照校验草稿或查询字段，不访问现场。
+    专用候选通过 selection_context 提供默认查询返回的 selection_context_fields 所列全部参数。
+    不执行 Shopfloor 事务，不生成计划，不认定审批、提交或冲销成功。
+    """
+    from tools.shopfloor_transactions import inspect
+    try:
+        registered = {t.name:t for t in await mcp.list_tools()}
+        result = await inspect(service, concrete_service, txn_id, live_contract, fields, registered, draft=request_draft, include_candidates=include_candidates,
+                               container_id=selection_container_id,offset=candidate_offset,selection_context=selection_context,offline=offline)
+        if concrete_service and result['route']['primary_bound']:
+            from tools.shopfloor_transactions import entry_binding
+            result['entry'] = entry_binding(result['route'],registered)
+    except (ValueError,KeyError,TypeError,AttributeError,TimeoutError) as exc:
+        result = dict(error=str(exc), submitted=False, ready_for_execution=False)
+    return json.dumps(result,ensure_ascii=False)

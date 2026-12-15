@@ -177,23 +177,23 @@ TXN_SELECTION = {
 }
 
 
-def transaction_candidates(raw, field):
+def transaction_candidates(raw, field, *, row_limit=100, extra_name=None):
     response = json.loads(raw)
     data = response.get('data', response) if isinstance(response, dict) else None
     table = data.get(field) if isinstance(data, dict) else None
     for part in (response, data, table):
         if (not isinstance(part, dict) or _has_next_link(part)
                 or any(part.get(k) for k in ('Error', 'error', 'ErrorCode', 'errorCode', 'Errors', 'errors'))):
-            raise ValueError('质量事务候选返回错误或分页。')
+            raise ValueError('事务候选返回错误或分页。')
     rows = table.get('SelectionValuesEx')
-    if (not isinstance(rows, list) or len(rows) > 100
+    if (not isinstance(rows, list) or len(rows) > row_limit
             or any(str(table.get(k)) != str(len(rows)) for k in ('RecordCount', 'RowCount'))):
-        raise ValueError('候选总数缺失、不一致或超过100。')
+        raise ValueError(f'候选总数缺失、不一致或超过{row_limit}。')
     result, seen = [], set()
     for row in rows:
         if not isinstance(row, dict):
             raise ValueError('候选行无效。')
-        names = [text(row[k]) for k in ('Name', field+'Name') if k in row]
+        names = [text(row[k]) for k in ('Name', field+'Name',extra_name) if k and k in row]
         keys = [row[k] for k in ('InstanceId','InstanceID',field+'Id',field+'ID') if k in row]
         if len(set(names)) != 1 or not keys or not all(valid_id(k) for k in keys):
             raise ValueError('候选名称或ID缺失、无效或有歧义。')

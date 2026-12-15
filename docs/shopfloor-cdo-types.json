@@ -1,0 +1,1247 @@
+{
+ "ActivateChangePkg": [
+  8528,
+  "ChangeMgtTxn",
+  false
+ ],
+ "ActivityComplete": [
+  9024,
+  "ActivityTxn",
+  false
+ ],
+ "ActivityEndProcessing": [
+  9025,
+  "ActivityTxn",
+  false
+ ],
+ "ActivityNext": [
+  9026,
+  "ActivityTxn",
+  false
+ ],
+ "ActivitySetStatus": [
+  9028,
+  "ActivityTxn",
+  true
+ ],
+ "ActivityStart": [
+  9027,
+  "ActivityTxn",
+  false
+ ],
+ "ActivityTxn": [
+  9023,
+  "ContainerTxn",
+  false
+ ],
+ "AddSPCAnnotation": [
+  8393,
+  "SPCTxn",
+  false
+ ],
+ "ApprovalTxn": [
+  8565,
+  "ShopFloor",
+  true
+ ],
+ "AssignApprovalSheet": [
+  7852,
+  "RouteApprovalSheet",
+  false
+ ],
+ "AssignChangePkgContent": [
+  8524,
+  "ChangeMgtTxn",
+  false
+ ],
+ "AssignChecklist": [
+  8402,
+  "GenericTxn",
+  false
+ ],
+ "AssignChecklistToEvent": [
+  8405,
+  "QualityTxn",
+  false
+ ],
+ "AssignPermissions": [
+  8144,
+  "ShopFloor",
+  false
+ ],
+ "AssignSingleCPContent": [
+  8610,
+  "AssignChangePkgContent",
+  false
+ ],
+ "Assignment": [
+  7689,
+  "ProcessObjectTxn",
+  false
+ ],
+ "Associate": [
+  2210,
+  "ContainerTxn",
+  false
+ ],
+ "AttachDocument": [
+  8573,
+  "GenericTxn",
+  false
+ ],
+ "AutoHold": [
+  6921,
+  "Hold",
+  false
+ ],
+ "BPMoveNonStd": [
+  8537,
+  "BPMoveTxn",
+  true
+ ],
+ "BPMoveStd": [
+  8544,
+  "BPMoveTxn",
+  true
+ ],
+ "BPMoveTxn": [
+  8499,
+  "BusinessProcessTxn",
+  true
+ ],
+ "BPStartTxn": [
+  8498,
+  "BusinessProcessTxn",
+  true
+ ],
+ "BatchDispense": [
+  7986,
+  "ComponentIssue",
+  false
+ ],
+ "BatchStart": [
+  7941,
+  "Start",
+  false
+ ],
+ "BroadcastMessageTxn": [
+  8955,
+  "ShopFloor",
+  false
+ ],
+ "BusinessProcessTxn": [
+  8497,
+  "GenericTxn",
+  true
+ ],
+ "CancelApproval": [
+  8566,
+  "ApprovalTxn",
+  false
+ ],
+ "CancelApprovalSheet": [
+  7837,
+  "QualityTxn",
+  false
+ ],
+ "ChangeCategory": [
+  7847,
+  "QualityTxn",
+  false
+ ],
+ "ChangeMgtTxn": [
+  8478,
+  "ShopFloor",
+  true
+ ],
+ "ChangeMgtTxns": [
+  8722,
+  "ShopFloor",
+  true
+ ],
+ "ChangeOwner": [
+  7728,
+  "QualityTxn",
+  false
+ ],
+ "ChangeProcess": [
+  7690,
+  "ProcessObjectTxn",
+  false
+ ],
+ "ChangeQty": [
+  4000,
+  "ContainerTxn",
+  false
+ ],
+ "ChangeStatusTxn": [
+  8707,
+  "ChangeMgtTxn",
+  true
+ ],
+ "ChangeStatusTxns": [
+  8723,
+  "ChangeMgtTxns",
+  true
+ ],
+ "ChgContainerAttribute": [
+  7104,
+  "ContainerTxn",
+  true
+ ],
+ "Close": [
+  6996,
+  "ContainerStatusChange",
+  false
+ ],
+ "CloseCPStatus": [
+  8709,
+  "ChangeStatusTxn",
+  false
+ ],
+ "CloseCPStatuses": [
+  8725,
+  "ChangeStatusTxns",
+  false
+ ],
+ "CloseQualityObject": [
+  7712,
+  "QualityTxn",
+  false
+ ],
+ "Closes": [
+  8388,
+  "ContainerStatusChanges",
+  false
+ ],
+ "CollectData": [
+  2200,
+  "ContainerTxn",
+  false
+ ],
+ "CollectDataPoints": [
+  8147,
+  "GenericTxn",
+  false
+ ],
+ "CollectLotSamplingData": [
+  8589,
+  "CollectSamplingData",
+  false
+ ],
+ "CollectResourceData": [
+  2240,
+  "ResourceTxn",
+  false
+ ],
+ "CollectSamplingData": [
+  8452,
+  "ContainerTxn",
+  false
+ ],
+ "Combine": [
+  5520,
+  "ContainerTxn",
+  false
+ ],
+ "CompleteActivity": [
+  8030,
+  "ProcessObjectTxn",
+  false
+ ],
+ "CompleteActivityDisposition": [
+  8039,
+  "CompleteActivity",
+  false
+ ],
+ "CompleteActivityInvestigation": [
+  8031,
+  "CompleteActivity",
+  false
+ ],
+ "CompleteMaintenance": [
+  7353,
+  "ResourceTxn",
+  false
+ ],
+ "CompleteProcessObject": [
+  7851,
+  "ProcessObjectTxn",
+  false
+ ],
+ "CompleteRiskAssessment": [
+  8155,
+  "QualityTxn",
+  false
+ ],
+ "ComponentDefect": [
+  7095,
+  "Defect",
+  false
+ ],
+ "ComponentDistribute": [
+  6967,
+  "ContainerTxn",
+  false
+ ],
+ "ComponentIssue": [
+  6440,
+  "ContainerTxn",
+  false
+ ],
+ "ComponentIssueR2": [
+  8748,
+  "ComponentIssue",
+  false
+ ],
+ "ComponentRemove": [
+  6862,
+  "ContainerTxn",
+  false
+ ],
+ "ComponentReplace": [
+  8784,
+  "ContainerTxn",
+  false
+ ],
+ "CompoundTxn": [
+  6000,
+  "ShopFloor",
+  true
+ ],
+ "ContainerAttrMaint": [
+  7996,
+  "ContainerTxn",
+  false
+ ],
+ "ContainerDefect": [
+  7094,
+  "Defect",
+  false
+ ],
+ "ContainerMaint": [
+  7108,
+  "ChgContainerAttribute",
+  false
+ ],
+ "ContainerRename": [
+  8830,
+  "ChgContainerAttribute",
+  false
+ ],
+ "ContainerStatusChange": [
+  6994,
+  "ContainerTxn",
+  true
+ ],
+ "ContainerStatusChanges": [
+  8387,
+  "ContainersTxn",
+  false
+ ],
+ "ContainerTxn": [
+  2180,
+  "ShopFloor",
+  true
+ ],
+ "ContainerTxnRev": [
+  5440,
+  "ContainerTxn",
+  false
+ ],
+ "ContainersTxn": [
+  8226,
+  "ShopFloor",
+  false
+ ],
+ "CreateCAPA": [
+  7649,
+  "QualityTxn",
+  false
+ ],
+ "CreateEvent": [
+  7491,
+  "QualityTxn",
+  false
+ ],
+ "CreateProductionEvent": [
+  8341,
+  "CreateEvent",
+  false
+ ],
+ "CreateRegulatoryReport": [
+  7891,
+  "RecordDecisionTree",
+  false
+ ],
+ "CreateSamplingLot": [
+  8591,
+  "SamplingLotTxn",
+  false
+ ],
+ "CurrentSamplingStatusUpdate": [
+  8590,
+  "GenericTxn",
+  false
+ ],
+ "DBAssociate": [
+  8816,
+  "Associate",
+  false
+ ],
+ "DBClose": [
+  8860,
+  "Close",
+  false
+ ],
+ "DBDisassociate": [
+  8815,
+  "Disassociate",
+  false
+ ],
+ "DBRPTControlLimitsUpdate": [
+  8963,
+  "RPTControlLimitsUpdate",
+  false
+ ],
+ "DBRenameContainers": [
+  8866,
+  "RenameContainers",
+  false
+ ],
+ "DBStart": [
+  8814,
+  "Start",
+  false
+ ],
+ "DBStartSimple": [
+  8825,
+  "DBStart",
+  false
+ ],
+ "Defect": [
+  6846,
+  "ContainerTxn",
+  true
+ ],
+ "DelegateTask": [
+  8682,
+  "GenericTxn",
+  false
+ ],
+ "DelegateTasks": [
+  8686,
+  "GenericTxns",
+  false
+ ],
+ "DeleteQualityObject": [
+  7897,
+  "QualityTxn",
+  false
+ ],
+ "DeployChangePkg": [
+  8526,
+  "ChangeMgtTxn",
+  false
+ ],
+ "DesignateProcessObject": [
+  8043,
+  "ProcessObjectTxn",
+  false
+ ],
+ "DetachDocument": [
+  8574,
+  "AttachDocument",
+  false
+ ],
+ "DetachSingleCPContent": [
+  8611,
+  "AssignChangePkgContent",
+  false
+ ],
+ "Disassociate": [
+  2220,
+  "ContainerTxn",
+  false
+ ],
+ "DocAttachmentsTxn": [
+  7531,
+  "ShopFloor",
+  false
+ ],
+ "EmptyCarrier": [
+  7979,
+  "ChangeQty",
+  false
+ ],
+ "EmptyMaterialContainer": [
+  7982,
+  "EmptyCarrier",
+  false
+ ],
+ "EndCollaboration": [
+  8044,
+  "ProcessObjectTxn",
+  false
+ ],
+ "ExecuteChecklist": [
+  8134,
+  "GenericTxn",
+  false
+ ],
+ "ExecuteMfgOrdertask": [
+  8916,
+  "MfgOrderTxn",
+  false
+ ],
+ "ExecuteProductionProcess": [
+  7219,
+  "ContainerTxn",
+  true
+ ],
+ "ExecuteRecipeTask": [
+  7954,
+  "ExecuteProductionProcess",
+  false
+ ],
+ "ExecuteSamplingLot": [
+  8980,
+  "SamplingLotTxn",
+  false
+ ],
+ "ExecuteTask": [
+  7277,
+  "ExecuteProductionProcess",
+  false
+ ],
+ "Export": [
+  7390,
+  "ExportImportTxns",
+  false
+ ],
+ "ExportImportController": [
+  7392,
+  "ExportImportTxns",
+  false
+ ],
+ "ExportImportTxns": [
+  7389,
+  "Update",
+  true
+ ],
+ "GenericTxn": [
+  8133,
+  "ShopFloor",
+  false
+ ],
+ "GenericTxns": [
+  8685,
+  "ShopFloor",
+  true
+ ],
+ "GroupStart": [
+  2420,
+  "Start",
+  false
+ ],
+ "HVComponentIssue": [
+  8888,
+  "ContainerTxn",
+  false
+ ],
+ "HVComponentRemove": [
+  8900,
+  "ContainerTxn",
+  false
+ ],
+ "HVResourceSetup": [
+  8886,
+  "ResourceTxn",
+  false
+ ],
+ "HistoryViewTxn": [
+  8791,
+  "ShopFloor",
+  false
+ ],
+ "Hold": [
+  6898,
+  "HoldStatusTxn",
+  false
+ ],
+ "HoldManagementTxn": [
+  8972,
+  "ShopFloor",
+  false
+ ],
+ "HoldStatusTxn": [
+  6897,
+  "ContainerTxn",
+  true
+ ],
+ "HoldStatusTxns": [
+  8230,
+  "ContainersTxn",
+  false
+ ],
+ "Holds": [
+  8231,
+  "HoldStatusTxns",
+  false
+ ],
+ "Import": [
+  7391,
+  "ExportImportTxns",
+  false
+ ],
+ "InlineSPCTxn": [
+  8968,
+  "SPCTxn",
+  false
+ ],
+ "InventoryTransfer": [
+  7012,
+  "Transfer",
+  false
+ ],
+ "JobAcknowledge": [
+  4752139,
+  "JobTxn",
+  false
+ ],
+ "JobAssign": [
+  4752140,
+  "JobTxn",
+  false
+ ],
+ "JobCancel": [
+  4752141,
+  "JobTxn",
+  false
+ ],
+ "JobClockOff": [
+  4752142,
+  "JobTxn",
+  false
+ ],
+ "JobClockOn": [
+  4752143,
+  "JobTxn",
+  false
+ ],
+ "JobComplete": [
+  4752144,
+  "JobTxn",
+  false
+ ],
+ "JobCreate": [
+  4752145,
+  "JobTxn",
+  false
+ ],
+ "JobProgress": [
+  4752146,
+  "JobTxn",
+  false
+ ],
+ "JobTxn": [
+  4752113,
+  "ResourceTxn",
+  false
+ ],
+ "LogTxn": [
+  9001,
+  "ShopFloor",
+  false
+ ],
+ "MaintClassActivation": [
+  8244,
+  "MaintenanceReqTxn",
+  false
+ ],
+ "MaintenanceReqTxn": [
+  8243,
+  "ShopFloor",
+  true
+ ],
+ "MaterialContainerStart": [
+  7948,
+  "Start",
+  false
+ ],
+ "MfgOperation": [
+  8841,
+  "GenericTxn",
+  false
+ ],
+ "MfgOrderTxn": [
+  8915,
+  "ShopFloor",
+  false
+ ],
+ "ModifyProcessObject": [
+  8046,
+  "ProcessObjectTxn",
+  false
+ ],
+ "MoveIn": [
+  2650,
+  "ContainerTxn",
+  false
+ ],
+ "MoveNonStd": [
+  6650,
+  "MoveTxn",
+  false
+ ],
+ "MoveNonStdChangePkg": [
+  8551,
+  "BPMoveNonStd",
+  false
+ ],
+ "MoveNonStds": [
+  8391,
+  "MoveTxns",
+  false
+ ],
+ "MoveOut": [
+  6843,
+  "CompoundTxn",
+  false
+ ],
+ "MoveStd": [
+  6640,
+  "MoveTxn",
+  false
+ ],
+ "MoveStdChangePkg": [
+  8545,
+  "BPMoveStd",
+  false
+ ],
+ "MoveTxn": [
+  2880,
+  "ContainerTxn",
+  true
+ ],
+ "MoveTxns": [
+  8390,
+  "ContainersTxn",
+  false
+ ],
+ "MoveWithThruput": [
+  6980,
+  "CompoundTxn",
+  false
+ ],
+ "NCRClose": [
+  7217,
+  "NCRUpdate",
+  false
+ ],
+ "NCRCloseQuality": [
+  8081,
+  "NCRClose",
+  false
+ ],
+ "NCRCreate": [
+  7202,
+  "NCRTxn",
+  false
+ ],
+ "NCREscalate": [
+  8079,
+  "NCRTxn",
+  false
+ ],
+ "NCRTxn": [
+  7185,
+  "ShopFloor",
+  true
+ ],
+ "NCRUpdate": [
+  7210,
+  "NCRTxn",
+  false
+ ],
+ "Open": [
+  6995,
+  "ContainerStatusChange",
+  false
+ ],
+ "OpenCPStatus": [
+  8735,
+  "ChangeStatusTxn",
+  false
+ ],
+ "OpenCPStatuses": [
+  8736,
+  "ChangeStatusTxns",
+  false
+ ],
+ "OpenProcessObject": [
+  8045,
+  "ProcessObjectTxn",
+  false
+ ],
+ "OpenQualityObject": [
+  8412,
+  "QualityTxn",
+  false
+ ],
+ "Opens": [
+  8389,
+  "ContainerStatusChanges",
+  false
+ ],
+ "PLMApprovePackage": [
+  8582,
+  "SignatureApproval",
+  false
+ ],
+ "PartCreate": [
+  4752147,
+  "PartTxn",
+  false
+ ],
+ "PartRequest": [
+  4752148,
+  "PartTxn",
+  false
+ ],
+ "PartRequestAcknowledge": [
+  4752149,
+  "PartTxn",
+  false
+ ],
+ "PartRequestAssign": [
+  4752150,
+  "PartTxn",
+  false
+ ],
+ "PartRequestCancel": [
+  4752151,
+  "PartTxn",
+  false
+ ],
+ "PartRequestCancelAcknowledge": [
+  4752152,
+  "PartTxn",
+  false
+ ],
+ "PartRequestComplete": [
+  4752153,
+  "PartTxn",
+  false
+ ],
+ "PartRequestIssue": [
+  4752154,
+  "PartTxn",
+  false
+ ],
+ "PartRequestUpdate": [
+  4752155,
+  "PartTxn",
+  false
+ ],
+ "PartScrap": [
+  4752156,
+  "PartTxn",
+  false
+ ],
+ "PartSetup": [
+  4752129,
+  "ResourceSetup",
+  false
+ ],
+ "PartTxn": [
+  4752114,
+  "ResourceTxn",
+  true
+ ],
+ "PauseTaskTimer": [
+  8982,
+  "ContainerTxn",
+  false
+ ],
+ "PrintContainerLabel": [
+  7309,
+  "PrintLabelTxn",
+  false
+ ],
+ "PrintLabelTxn": [
+  7308,
+  "ShopFloor",
+  false
+ ],
+ "PrintLabelsTxn": [
+  8347,
+  "ShopFloor",
+  true
+ ],
+ "PrintNCRLabel": [
+  7310,
+  "PrintLabelTxn",
+  false
+ ],
+ "PrintPELabel": [
+  8345,
+  "PrintLabelTxn",
+  false
+ ],
+ "PrintPELabels": [
+  8348,
+  "PrintLabelsTxn",
+  false
+ ],
+ "PrintQualityObjectLabel": [
+  8174,
+  "PrintLabelTxn",
+  false
+ ],
+ "ProcessObjectTxn": [
+  7688,
+  "QualityTxn",
+  true
+ ],
+ "QualityTxn": [
+  7490,
+  "ShopFloor",
+  false
+ ],
+ "RPTControlLimitsUpdate": [
+  8961,
+  "CompoundTxn",
+  false
+ ],
+ "RecipeDispense": [
+  7949,
+  "ComponentIssue",
+  false
+ ],
+ "RecordDecisionTree": [
+  7887,
+  "QualityTxn",
+  false
+ ],
+ "RecordLogEntry": [
+  9002,
+  "LogTxn",
+  false
+ ],
+ "RecordSPCViolation": [
+  8396,
+  "SPCTxn",
+  false
+ ],
+ "Release": [
+  6899,
+  "HoldStatusTxn",
+  false
+ ],
+ "Releases": [
+  8232,
+  "HoldStatusTxns",
+  false
+ ],
+ "RemoteReceive": [
+  6975,
+  "CompoundTxn",
+  false
+ ],
+ "RemoteStart": [
+  6963,
+  "ContainerTxn",
+  false
+ ],
+ "RenameContainers": [
+  8831,
+  "CompoundTxn",
+  false
+ ],
+ "ReorderProcessObject": [
+  8075,
+  "ProcessObjectTxn",
+  false
+ ],
+ "ReprintContainerLabel": [
+  7313,
+  "ReprintLabel",
+  false
+ ],
+ "ReprintLabel": [
+  7311,
+  "PrintLabelTxn",
+  false
+ ],
+ "ReprintNCRLabel": [
+  7314,
+  "ReprintLabel",
+  false
+ ],
+ "ReprintQualityObjectLabel": [
+  8175,
+  "ReprintLabel",
+  false
+ ],
+ "ReprocessActivity": [
+  8047,
+  "ProcessObjectTxn",
+  false
+ ],
+ "ResolveCAR": [
+  7733,
+  "CloseQualityObject",
+  false
+ ],
+ "ResourceActivation": [
+  8245,
+  "MaintenanceReqTxn",
+  false
+ ],
+ "ResourceSetup": [
+  3160,
+  "ResourceTxn",
+  false
+ ],
+ "ResourceSetupTransition": [
+  8333,
+  "ResourceSetup",
+  false
+ ],
+ "ResourceThruput": [
+  6859,
+  "ResourceTxn",
+  false
+ ],
+ "ResourceTxn": [
+  2190,
+  "ShopFloor",
+  true
+ ],
+ "ResourceTxnRev": [
+  5450,
+  "ResourceTxn",
+  false
+ ],
+ "Rework": [
+  6660,
+  "MoveTxn",
+  false
+ ],
+ "RouteApproval": [
+  8567,
+  "ApprovalTxn",
+  false
+ ],
+ "RouteApprovalSheet": [
+  7838,
+  "QualityTxn",
+  false
+ ],
+ "RouteProcessObject": [
+  7742,
+  "ProcessObjectTxn",
+  false
+ ],
+ "SPCTxn": [
+  8392,
+  "ShopFloor",
+  true
+ ],
+ "SamplingLotTxn": [
+  8588,
+  "ShopFloor",
+  true
+ ],
+ "Serialize": [
+  6989,
+  "ContainerTxn",
+  false
+ ],
+ "SerializePrimaryQty": [
+  7014,
+  "Serialize",
+  false
+ ],
+ "SerializeSecondaryQty": [
+  7015,
+  "Serialize",
+  false
+ ],
+ "Ship": [
+  6937,
+  "MoveNonStd",
+  false
+ ],
+ "Ships": [
+  8832,
+  "MoveNonStds",
+  false
+ ],
+ "ShopFloor": [
+  1110,
+  "Update",
+  true
+ ],
+ "SignApproval": [
+  7839,
+  "QualityTxn",
+  false
+ ],
+ "SignatureApproval": [
+  8568,
+  "ApprovalTxn",
+  false
+ ],
+ "Slitting": [
+  8950,
+  "Split",
+  false
+ ],
+ "Split": [
+  5490,
+  "ContainerTxn",
+  false
+ ],
+ "Start": [
+  2400,
+  "ContainerTxn",
+  false
+ ],
+ "StartChangePkg": [
+  8500,
+  "BPStartTxn",
+  false
+ ],
+ "StopTimer": [
+  8692,
+  "ContainerTxn",
+  false
+ ],
+ "Thruput": [
+  3390,
+  "ContainerTxn",
+  false
+ ],
+ "TrackTargetDeployment": [
+  8507,
+  "ShopFloor",
+  false
+ ],
+ "Transfer": [
+  6913,
+  "MoveNonStd",
+  false
+ ],
+ "TransferRework": [
+  6914,
+  "Rework",
+  false
+ ],
+ "TriageQualityObject": [
+  7788,
+  "QualityTxn",
+  false
+ ],
+ "UnitStart": [
+  2410,
+  "Start",
+  false
+ ],
+ "UpdateCAPA": [
+  7654,
+  "QualityTxn",
+  false
+ ],
+ "UpdateChangePkg": [
+  8485,
+  "ChangeMgtTxn",
+  false
+ ],
+ "UpdateEvent": [
+  7578,
+  "QualityTxn",
+  false
+ ],
+ "UpdateEventChecklist": [
+  8762,
+  "UpdateEventDetails",
+  false
+ ],
+ "UpdateEventCrossRefs": [
+  8763,
+  "UpdateEventDetails",
+  false
+ ],
+ "UpdateEventData": [
+  8764,
+  "UpdateEventDetails",
+  false
+ ],
+ "UpdateEventDetails": [
+  8758,
+  "QualityTxn",
+  true
+ ],
+ "UpdateEventDispositions": [
+  8765,
+  "UpdateEventDetails",
+  false
+ ],
+ "UpdateEventFailureActions": [
+  8767,
+  "UpdateEventDetails",
+  false
+ ],
+ "UpdateEventFailureCauses": [
+  8766,
+  "UpdateEventDetails",
+  false
+ ],
+ "UpdateEventFailures": [
+  8760,
+  "UpdateEventDetails",
+  false
+ ],
+ "UpdateEventLogs": [
+  8761,
+  "UpdateEventDetails",
+  false
+ ],
+ "UpdateEventLots": [
+  8759,
+  "UpdateEventDetails",
+  false
+ ],
+ "UpdateSamplingLot": [
+  8592,
+  "SamplingLotTxn",
+  false
+ ],
+ "V4_ChangeAttribute": [
+  2630,
+  "ContainerTxn",
+  false
+ ],
+ "VoidCPStatus": [
+  8710,
+  "ChangeStatusTxn",
+  false
+ ],
+ "VoidCPStatuses": [
+  8727,
+  "ChangeStatusTxns",
+  false
+ ],
+ "VoidProcessObject": [
+  8048,
+  "ProcessObjectTxn",
+  false
+ ],
+ "XShareAttachDocument": [
+  8868,
+  "AttachDocument",
+  false
+ ]
+}

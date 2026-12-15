@@ -1,0 +1,53 @@
+﻿分组,CDO,处理方式,业务入口,参数,限制,根必填,Swagger SHA256
+InlineSPCTxn,8968,只读预检,get_inline_spc_context,,只核对图组和自动处置风险，缺采集绑定、逐图判定和自动挂起回执。,未声明,e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed
+SPCTxn,8392,抽象,AddSPCAnnotation | InlineSPCTxn | RecordSPCViolation,,通过具体业务子类选择入口。,未声明,24f2ff85b3fe50a76706202e9ab7976083ad610658a79b6ba50dcab6df610797
+ActivityTxn,9023,框架父类,ActivityComplete | ActivityEndProcessing | ActivityNext | ActivitySetStatus | ActivityStart,,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,container,68ea99e3dfc0f3f08aa5e12aab3efbde674db7382f2457e327060169a7cbcc4c
+BPMoveTxn,8499,抽象,BPMoveNonStd | BPMoveStd,,通过具体业务子类选择入口。,trackableObject,062a365ebbb8db38038e01eda3988d0805d959c4035cac4ffb9b1e433b35fcf9
+BPStartTxn,8498,抽象,StartChangePkg,,通过具体业务子类选择入口。,trackableObject,72b45a77d7533071dc99d2b8a68058c0d5709ea8fb1e7aff52824e9e719086e0
+BusinessProcessTxn,8497,抽象,BPMoveTxn | BPStartTxn,,通过具体业务子类选择入口。,trackableObject,d96f7dda1a7c312e01d9676fd8d2f067fdeadf588816b660e11bc5656d50969c
+ExecuteProductionProcess,7219,抽象,ExecuteRecipeTask | ExecuteTask,,通过具体业务子类选择入口。,container | task | taskList,d1c700b3df878db4bbe1b2c9260f30a3a170d002028d83448a47a8a4fbf55bd6
+ModifyProcessObject,8046,缺写入契约,get_quality_process_object_context,"action=modify, include_contract_evidence=true",ProcessObjectDetails 为引用，缺少明确修改明细，保留 Load,未声明,1419fe653226b71222f31d509f19b1fb6ab4acde4ea5620398346e95ed1a3f63
+ProcessObjectTxn,7688,抽象,Assignment | ChangeProcess | CompleteActivity | CompleteProcessObject | DesignateProcessObject | EndCollaboration | ModifyProcessObject | OpenProcessObject | ReorderProcessObject | ReprocessActivity | RouteProcessObject | VoidProcessObject,,通过具体业务子类选择入口。,未声明,8eae33100c3f9e95897943a6cbc72ae16629ffd4338d3fe5e996170319d51df9
+ChangeStatusTxn,8707,抽象,CloseCPStatus | OpenCPStatus | VoidCPStatus,,通过具体业务子类选择入口。,changePackage,f683bb73a6ad91e18f7f2716f668a897a85ebc9aacdd45b0493c78b576e97879
+ChangeStatusTxns,8723,抽象,CloseCPStatuses | OpenCPStatuses | VoidCPStatuses,,通过具体业务子类选择入口。,changePackages,1abf1da40bedc6f413f0ff472905277021c7d8b7548c093cc1f89f3b3709178b
+CompoundTxn,6000,抽象,MoveOut | MoveWithThruput | RPTControlLimitsUpdate | RemoteReceive | RenameContainers,,通过具体业务子类选择入口。,未声明,05a6006e74f8c16a56f0715974a0ec5e4c489e268ddbd416f81b08f629efec86
+ExportImportController,7392,固定事件,prepare_export_import_control execute_resource_change,action=stop/resume/restart,仅控制已绑定的原任务，不提交控制器根事务。,exportImportType,a3098019d84e0b68a489dea5d3eb8a6c7a24a0c1da5c18b38b8054cd6b6ffd45
+ExportImportTxns,7389,抽象,Export | ExportImportController | Import,,通过具体业务子类选择入口。,未声明,f7c97ad69f041860bcc483176dc2e5c42a69dc4d8d49ece05c4a73e0c3277583
+GenericTxn,8133,框架父类,AssignChecklist | AttachDocument | BusinessProcessTxn | CollectDataPoints | CurrentSamplingStatusUpdate | DelegateTask | ExecuteChecklist | MfgOperation,,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,trackableObject,f1ec7ac985cf04d3e554958fe2219b7582fdb46c821100fc076e19df4edf961a
+GenericTxns,8685,抽象,DelegateTasks,,通过具体业务子类选择入口。,未声明,ca021b7aeb709a29d14153196899b5de86b086d41092bef30e5885913504cdf2
+HistoryViewTxn,8791,受限主事务,update_catalog_item,history_view_path=HistoryViewTxn,仅重排现有主历史列，须提供原顺序。,historyView,256922e1b784a3598ae7b27245fe60a54b3f7a6d4840197cc187339c373c5dfa
+LogTxn,9001,框架父类,RecordLogEntry,,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,operatorLog,2aff222b920a0a202afc790f4380378ca727e21abfbcaf31d25330f24ecd4ce5
+MfgOrderTxn,8915,框架父类,ExecuteMfgOrdertask,,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,未声明,2bf1af3bfd2c061cde022f0474691feb26b65dd8fb0ca8d59af5e0e9ad4d456d
+ShopFloor,1110,抽象,ApprovalTxn | AssignPermissions | BroadcastMessageTxn | ChangeMgtTxn | ChangeMgtTxns | CompoundTxn | ContainerTxn | ContainersTxn | DocAttachmentsTxn | GenericTxn | GenericTxns | HistoryViewTxn | HoldManagementTxn | LogTxn | MaintenanceReqTxn | MfgOrderTxn | NCRTxn | PrintLabelTxn | PrintLabelsTxn | QualityTxn | ResourceTxn | SPCTxn | SamplingLotTxn | TrackTargetDeployment,,通过具体业务子类选择入口。,未声明,ab48fd7f0a96248147031dc27cd47a16f89cd1666aa9f70b10a7ccc9656e4c53
+V4_ChangeAttribute,2630,已弃用,prepare_container_auxiliary_action execute_production_station_transition,action=update_attribute,仅支持现行容器用户属性，不能将旧字段直接透传。,container,db260e270d73083fb7be6240e38e0fbc453cab64741838b4afbe57bcfb37062c
+ChangeMgtTxn,8478,抽象,ActivateChangePkg | AssignChangePkgContent | ChangeStatusTxn | DeployChangePkg | UpdateChangePkg,,通过具体业务子类选择入口。,未声明,4eafac6274e86544465a3b7083b4ec34c08abdbb1477731c8546d46e66780740
+ChangeMgtTxns,8722,抽象,ChangeStatusTxns,,通过具体业务子类选择入口。,changePackages,bc96c70dd76a183b441b897a9cac9e34d94b1cd32343de868218669227519788
+PLMApprovePackage,8582,只读预检,get_change_package_context,decision_source=plm,需指定审批条目，未验证外部审批主体及异步回执。,approvalDecision | trackableObject,bbffb99b5b5403a4ac0f98f3a3b18c40286bd6f1adffa0077b24df8b10003f94
+ApprovalTxn,8565,抽象,CancelApproval | RouteApproval | SignatureApproval,,通过具体业务子类选择入口。,trackableObject,bbd943d2e825083a55cbbb9d2742869e06d33da5768c93648f4825cfb76996f3
+AssignPermissions,8144,只读预检,get_page_role_permissions,,仅核对角色权限和候选，缺授权增量、审批及权限变更审计。,objectInstanceId,ec8e05f3c87780f829d7972317d26f5250958dd4a683b74c9118480d3e811f9d
+SignatureApproval,8568,只读预检,get_change_package_context,decision_source=signature,需指定审批条目，候选不构成电子签名。,approvalDecision | trackableObject,0e57e6810fb353309d7838babcdcd257f98a2938c5f6d0e5d71149a8ec439d21
+AutoHold,6921,系统触发,,,系统自动挂起可能跳过 WIP 消息。人工挂起为不同操作。,container,984e51a8e77b641f75d91b93f0ba64fd7b6f92b3fb445f00c639fbaf88fdea08
+ChgContainerAttribute,7104,抽象,ContainerMaint | ContainerRename,,通过具体业务子类选择入口。,container,a012598ff494d1ae4031dc896e5caa54173bafa3cc8582c37a8c68bb10e2d5cd
+ContainerStatusChange,6994,抽象,Close | Open,,通过具体业务子类选择入口。,container,9f8d409046fac0820534f3dbcae38aaf595118f9d129d8b6b82c50140f330c59
+ContainerStatusChanges,8387,框架父类,Closes | Opens,,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,未声明,06d874e39c0036aa236972eaa642f6c260ec39f29479986db330c21223c87690
+ContainerTxn,2180,抽象,ActivityTxn | Associate | ChangeQty | ChgContainerAttribute | CollectData | CollectSamplingData | Combine | ComponentDistribute | ComponentIssue | ComponentRemove | ComponentReplace | ContainerAttrMaint | ContainerStatusChange | ContainerTxnRev | Defect | Disassociate | ExecuteProductionProcess | HVComponentIssue | HVComponentRemove | HoldStatusTxn | MoveIn | MoveTxn | PauseTaskTimer | RemoteStart | Serialize | Split | Start | StopTimer | Thruput | V4_ChangeAttribute,,通过具体业务子类选择入口。,container,d05b3e611ab2de00f2ae0b6f68a3360b697297fe34b44717dc73922c57ddf521
+ContainerTxnRev,5440,只读预检,get_transaction_reversal_context,object_kind=container,核对最后可冲销事务，缺后继依赖检查、冲销及逆向历史证据。,container,9e834d766615a79d91aa2797cdf08997a470238aabb96363e21e00b9e0935b2a
+ContainersTxn,8226,框架父类,ContainerStatusChanges | HoldStatusTxns | MoveTxns,,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,未声明,53fbbf6724490ba5d7cee8814edaa2dd72fd67e00a94aadb10362caab77f7112
+HoldStatusTxn,6897,抽象,Hold | Release,,通过具体业务子类选择入口。,container,e028aee6b79223c857acea4af3cad645f08eee23ecdd89bcbc4af06f6ff390c0
+HoldStatusTxns,8230,框架父类,Holds | Releases,,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,未声明,bc9d7dd69f9a9184735218b6defdff2ce88ca9aea0cd2a115b794121f264cd51
+MoveTxn,2880,抽象,MoveNonStd | MoveStd | Rework,,通过具体业务子类选择入口。,container,aceaf10bc80c79f6e1906a35a051f83b1b5ed1238b2a1211c27f1d3c0e3b02bd
+MoveTxns,8390,框架父类,MoveNonStds,,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,未声明,c112cf3c5cc25fa4eb8a673f63cd71d8736630624b6fd487a678b6766e8f1e90
+RemoteReceive,6975,从属服务,,,由跨站移交协调，不能单独根据目标站历史判定源站成功。,containerStatus,bb1b69ceaacadf14c08488dec5e5d34a802b5bfa1f02b5270caa437296b1f123
+RemoteStart,6963,只读预检,get_remote_start_context,,仅核对本地工厂、开工历史与 Load，缺源站移交及目标站对账。,container,a6ead4aeb9c253db47e93e68511b00dbf628075866793abb94aeddd44dd3b182
+PrintLabelTxn,7308,框架父类,PrintContainerLabel | PrintNCRLabel | PrintPELabel | PrintQualityObjectLabel | ReprintLabel,,通过具体业务子类选择入口。1167 校验模板及张数，按业务对象使用专用首印或补印入口,未声明,066dad7ab525578894fbf3507e05e89943d87c89f57e0de5ede01e8f225ba43f
+PrintLabelsTxn,8347,抽象,PrintPELabels,,通过具体业务子类选择入口。,未声明,ba01d4bc3b3974d9095ed797408cf07a2878629c2c8442ac095b4d34e36b2dbc
+JobTxn,4752113,框架父类,JobAcknowledge | JobAssign | JobCancel | JobClockOff | JobClockOn | JobComplete | JobCreate | JobProgress,,通过具体业务子类选择入口。679478557 根据 AutoCompleteMaintenance 触发 679478556 完成维修，不能作为独立无副作用工单入口,jobOrder | resource,d192d00cf2da2b22bc670002b1b55d03602bdbf24d230bc81c04736f6df601e2
+MaintenanceReqTxn,8243,抽象,MaintClassActivation | ResourceActivation,,通过具体业务子类选择入口。,maintenanceReq,97d2aac00423e99706ddab0c59f4be14438567a504d277acaa9c6a71c82368dd
+PartTxn,4752114,抽象,PartCreate | PartRequest | PartRequestAcknowledge | PartRequestAssign | PartRequestCancel | PartRequestCancelAcknowledge | PartRequestComplete | PartRequestIssue | PartRequestUpdate | PartScrap,,通过具体业务子类选择入口。,requestOrder | resource,84d70b0959c477280265a4279a77afee352609b0fe44da698e01f788611db063
+ResourceTxn,2190,抽象,CollectResourceData | CompleteMaintenance | HVResourceSetup | JobTxn | PartTxn | ResourceSetup | ResourceThruput | ResourceTxnRev,,通过具体业务子类选择入口。,resource,593db4c1da2b6ddd93f9a3b19f7c28fae36e1d16dc3024f530f144cd579fa4a0
+ResourceTxnRev,5450,只读预检,get_transaction_reversal_context,object_kind=resource,核对最后可冲销事务，缺后继依赖检查、冲销及逆向历史证据。,resource,3bf082db0d7ea394fb2069037ead1764b613a86cc518a11e9cd12ac53574b84a
+NCRTxn,7185,抽象,NCRCreate | NCREscalate | NCRUpdate,,通过具体业务子类选择入口。,nonconformanceReport,185d4a9f99e9987ccae3ed106e2338b1bff0275b1d4d9c1f73c473560e1c3d52
+QualityTxn,7490,框架父类,AssignChecklistToEvent | CancelApprovalSheet | ChangeCategory | ChangeOwner | CloseQualityObject | CompleteRiskAssessment | CreateCAPA | CreateEvent | DeleteQualityObject | OpenQualityObject | ProcessObjectTxn | RecordDecisionTree | RouteApprovalSheet | SignApproval | TriageQualityObject | UpdateCAPA | UpdateEvent | UpdateEventDetails,,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,未声明,866c296ec2474c143a95c4b537538fb514fbedc52e3ae7980b536f913d2e72ce
+SamplingLotTxn,8588,抽象,CreateSamplingLot | ExecuteSamplingLot | UpdateSamplingLot,,通过具体业务子类选择入口。,未声明,306a967036dd92428cae4f867c5b863392b2f196404221e04c4619311aeb6eb5
+UpdateEventChecklist,8762,缺写入契约,get_quality_event_closure_context,include_contract_evidence=true,当前根契约未暴露 executeChecklist，保留 Load 和草稿校验，不替代正式保存,未声明,60a6af3e587e9da0d0da3c8a55a472570ad2b7e3d7f29c359b71e54143fc94ab
+UpdateEventDetails,8758,抽象,UpdateEventChecklist | UpdateEventCrossRefs | UpdateEventData | UpdateEventDispositions | UpdateEventFailureActions | UpdateEventFailureCauses | UpdateEventFailures | UpdateEventLogs | UpdateEventLots,,通过具体业务子类选择入口。,未声明,ff2793f33e234edfaf674ef38d0ea2769ab3ccc79f1a6d5ce56de400b0d7bc47

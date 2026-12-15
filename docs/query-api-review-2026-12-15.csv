@@ -1,0 +1,295 @@
+﻿Service,Method,Path,MCP tool,Route coverage,Swagger parameters
+ActionsMenuInquiry,POST,/api/ActionsMenuInquiry,execute_query_inquiry,Mock verified,
+ActionsMenuInquiry,POST,/api/ActionsMenuInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ActionsMenuInquiry,PUT,/api/ActionsMenuInquiry({key}),,No keyed PUT wrapper,key
+ActionsMenuInquiry,PUT,/api/ActionsMenuInquiry/{key},,No keyed PUT wrapper,key
+ActivationInquiry,POST,/api/ActivationInquiry,execute_query_inquiry,Mock verified,
+ActivationInquiry,POST,/api/ActivationInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ActivationInquiry,PUT,/api/ActivationInquiry({key}),,No keyed PUT wrapper,key
+ActivationInquiry,PUT,/api/ActivationInquiry/{key},,No keyed PUT wrapper,key
+AdHoc,POST,/api/AdHoc,execute_adhoc_query,Mock verified,
+AdvancedQuery,POST,/api/AdvancedQuery/{key},execute_user_query / execute_advanced_query,Mock verified,key
+AIRepairAdvisorInquiry,POST,/api/AIRepairAdvisorInquiry,execute_query_inquiry,Mock verified,
+AIRepairAdvisorInquiry,POST,/api/AIRepairAdvisorInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+AIRepairAdvisorInquiry,PUT,/api/AIRepairAdvisorInquiry({key}),,No keyed PUT wrapper,key
+AIRepairAdvisorInquiry,PUT,/api/AIRepairAdvisorInquiry/{key},,No keyed PUT wrapper,key
+ApprovalCycleInquiry,POST,/api/ApprovalCycleInquiry,execute_query_inquiry,Mock verified,
+ApprovalCycleInquiry,POST,/api/ApprovalCycleInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ApprovalCycleInquiry,PUT,/api/ApprovalCycleInquiry({key}),,No keyed PUT wrapper,key
+ApprovalCycleInquiry,PUT,/api/ApprovalCycleInquiry/{key},,No keyed PUT wrapper,key
+AuditTrailInquiry,POST,/api/AuditTrailInquiry,execute_query_inquiry,Mock verified,
+AuditTrailInquiry,POST,/api/AuditTrailInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+AuditTrailInquiry,PUT,/api/AuditTrailInquiry({key}),,No keyed PUT wrapper,key
+AuditTrailInquiry,PUT,/api/AuditTrailInquiry/{key},,No keyed PUT wrapper,key
+BatchInquiry,POST,/api/BatchInquiry,execute_query_inquiry,Mock verified,
+BatchInquiry,POST,/api/BatchInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+BatchInquiry,PUT,/api/BatchInquiry({key}),,No keyed PUT wrapper,key
+BatchInquiry,PUT,/api/BatchInquiry/{key},,No keyed PUT wrapper,key
+CDOInquiry,POST,/api/CDOInquiry,execute_query_inquiry,Mock verified,
+CDOInquiry,POST,/api/CDOInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+CDOInquiry,PUT,/api/CDOInquiry({key}),,No keyed PUT wrapper,key
+CDOInquiry,PUT,/api/CDOInquiry/{key},,No keyed PUT wrapper,key
+CDOInstanceInfoInquiry,POST,/api/CDOInstanceInfoInquiry,execute_query_inquiry,Mock verified,
+CDOInstanceInfoInquiry,POST,/api/CDOInstanceInfoInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+CDOInstanceInfoInquiry,PUT,/api/CDOInstanceInfoInquiry({key}),,No keyed PUT wrapper,key
+CDOInstanceInfoInquiry,PUT,/api/CDOInstanceInfoInquiry/{key},,No keyed PUT wrapper,key
+ChangePackageInquiry,POST,/api/ChangePackageInquiry,execute_query_inquiry,Mock verified,
+ChangePackageInquiry,POST,/api/ChangePackageInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ChangePackageInquiry,PUT,/api/ChangePackageInquiry({key}),,No keyed PUT wrapper,key
+ChangePackageInquiry,PUT,/api/ChangePackageInquiry/{key},,No keyed PUT wrapper,key
+ChangePackageModelingInquiry,POST,/api/ChangePackageModelingInquiry,execute_query_inquiry,Mock verified,
+ChangePackageModelingInquiry,POST,/api/ChangePackageModelingInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ChangePackageModelingInquiry,PUT,/api/ChangePackageModelingInquiry({key}),,No keyed PUT wrapper,key
+ChangePackageModelingInquiry,PUT,/api/ChangePackageModelingInquiry/{key},,No keyed PUT wrapper,key
+CIOInquiry,POST,/api/CIOInquiry,execute_query_inquiry,Mock verified,
+CIOInquiry,POST,/api/CIOInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+CIOInquiry,PUT,/api/CIOInquiry({key}),,No keyed PUT wrapper,key
+CIOInquiry,PUT,/api/CIOInquiry/{key},,No keyed PUT wrapper,key
+CIOLogInquiry,POST,/api/CIOLogInquiry,execute_query_inquiry,Mock verified,
+CIOLogInquiry,POST,/api/CIOLogInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+CIOLogInquiry,PUT,/api/CIOLogInquiry({key}),,No keyed PUT wrapper,key
+CIOLogInquiry,PUT,/api/CIOLogInquiry/{key},,No keyed PUT wrapper,key
+CIOMessageChannelInquiry,POST,/api/CIOMessageChannelInquiry,execute_query_inquiry,Mock verified,
+CIOMessageChannelInquiry,POST,/api/CIOMessageChannelInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+CIOMessageChannelInquiry,PUT,/api/CIOMessageChannelInquiry({key}),,No keyed PUT wrapper,key
+CIOMessageChannelInquiry,PUT,/api/CIOMessageChannelInquiry/{key},,No keyed PUT wrapper,key
+cioQueryPortalPageInquiry,POST,/api/cioQueryPortalPageInquiry,execute_query_inquiry,Mock verified,
+cioQueryPortalPageInquiry,POST,/api/cioQueryPortalPageInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+cioQueryPortalPageInquiry,PUT,/api/cioQueryPortalPageInquiry({key}),,No keyed PUT wrapper,key
+cioQueryPortalPageInquiry,PUT,/api/cioQueryPortalPageInquiry/{key},,No keyed PUT wrapper,key
+ComponentIssueInquiry,POST,/api/ComponentIssueInquiry,execute_query_inquiry,Mock verified,
+ComponentIssueInquiry,POST,/api/ComponentIssueInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ComponentIssueInquiry,PUT,/api/ComponentIssueInquiry({key}),,No keyed PUT wrapper,key
+ComponentIssueInquiry,PUT,/api/ComponentIssueInquiry/{key},,No keyed PUT wrapper,key
+ComponentReplaceInquiry,POST,/api/ComponentReplaceInquiry,execute_query_inquiry,Mock verified,
+ComponentReplaceInquiry,POST,/api/ComponentReplaceInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ComponentReplaceInquiry,PUT,/api/ComponentReplaceInquiry({key}),,No keyed PUT wrapper,key
+ComponentReplaceInquiry,PUT,/api/ComponentReplaceInquiry/{key},,No keyed PUT wrapper,key
+ContainerHistoryInquiry,POST,/api/ContainerHistoryInquiry,execute_query_inquiry,Mock verified,
+ContainerHistoryInquiry,POST,/api/ContainerHistoryInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ContainerHistoryInquiry,PUT,/api/ContainerHistoryInquiry({key}),,No keyed PUT wrapper,key
+ContainerHistoryInquiry,PUT,/api/ContainerHistoryInquiry/{key},,No keyed PUT wrapper,key
+ContainerInfoInquiry,POST,/api/ContainerInfoInquiry,execute_query_inquiry,Mock verified,
+ContainerInfoInquiry,POST,/api/ContainerInfoInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ContainerInfoInquiry,PUT,/api/ContainerInfoInquiry({key}),,No keyed PUT wrapper,key
+ContainerInfoInquiry,PUT,/api/ContainerInfoInquiry/{key},,No keyed PUT wrapper,key
+ContainerInquiry,POST,/api/ContainerInquiry,execute_query_inquiry,Mock verified,
+ContainerInquiry,POST,/api/ContainerInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ContainerInquiry,PUT,/api/ContainerInquiry({key}),,No keyed PUT wrapper,key
+ContainerInquiry,PUT,/api/ContainerInquiry/{key},,No keyed PUT wrapper,key
+ContentChangeHistoryInquiry,POST,/api/ContentChangeHistoryInquiry,execute_query_inquiry,Mock verified,
+ContentChangeHistoryInquiry,POST,/api/ContentChangeHistoryInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ContentChangeHistoryInquiry,PUT,/api/ContentChangeHistoryInquiry({key}),,No keyed PUT wrapper,key
+ContentChangeHistoryInquiry,PUT,/api/ContentChangeHistoryInquiry/{key},,No keyed PUT wrapper,key
+DelegateDateInquiry,POST,/api/DelegateDateInquiry,execute_query_inquiry,Mock verified,
+DelegateDateInquiry,POST,/api/DelegateDateInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+DelegateDateInquiry,PUT,/api/DelegateDateInquiry({key}),,No keyed PUT wrapper,key
+DelegateDateInquiry,PUT,/api/DelegateDateInquiry/{key},,No keyed PUT wrapper,key
+DelegateTaskInquiry,POST,/api/DelegateTaskInquiry,execute_query_inquiry,Mock verified,
+DelegateTaskInquiry,POST,/api/DelegateTaskInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+DelegateTaskInquiry,PUT,/api/DelegateTaskInquiry({key}),,No keyed PUT wrapper,key
+DelegateTaskInquiry,PUT,/api/DelegateTaskInquiry/{key},,No keyed PUT wrapper,key
+DictionaryService,POST,/api/DictionaryService,execute_query_inquiry,Mock verified,
+DictionaryService,POST,/api/DictionaryService/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+DictionaryService,PUT,/api/DictionaryService({key}),,No keyed PUT wrapper,key
+DictionaryService,PUT,/api/DictionaryService/{key},,No keyed PUT wrapper,key
+EligibleContainersInquiry,POST,/api/EligibleContainersInquiry,execute_query_inquiry,Mock verified,
+EligibleContainersInquiry,POST,/api/EligibleContainersInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+EligibleContainersInquiry,PUT,/api/EligibleContainersInquiry({key}),,No keyed PUT wrapper,key
+EligibleContainersInquiry,PUT,/api/EligibleContainersInquiry/{key},,No keyed PUT wrapper,key
+ES_CurrentDefectRepairInquiry,POST,/api/ES_CurrentDefectRepairInquiry,execute_query_inquiry,Mock verified,
+ES_CurrentDefectRepairInquiry,POST,/api/ES_CurrentDefectRepairInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ES_CurrentDefectRepairInquiry,PUT,/api/ES_CurrentDefectRepairInquiry({key}),,No keyed PUT wrapper,key
+ES_CurrentDefectRepairInquiry,PUT,/api/ES_CurrentDefectRepairInquiry/{key},,No keyed PUT wrapper,key
+ES_Inquiry,POST,/api/ES_Inquiry,execute_query_inquiry,Mock verified,
+ES_Inquiry,POST,/api/ES_Inquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ES_Inquiry,PUT,/api/ES_Inquiry({key}),,No keyed PUT wrapper,key
+ES_Inquiry,PUT,/api/ES_Inquiry/{key},,No keyed PUT wrapper,key
+ES_MfgOrderInquiry,POST,/api/ES_MfgOrderInquiry,execute_query_inquiry,Mock verified,
+ES_MfgOrderInquiry,POST,/api/ES_MfgOrderInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ES_MfgOrderInquiry,PUT,/api/ES_MfgOrderInquiry({key}),,No keyed PUT wrapper,key
+ES_MfgOrderInquiry,PUT,/api/ES_MfgOrderInquiry/{key},,No keyed PUT wrapper,key
+ES_OnlineQuery,POST,/api/ES_OnlineQuery,execute_query_inquiry,Mock verified,
+ES_OnlineQuery,POST,/api/ES_OnlineQuery/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ES_OnlineQuery,PUT,/api/ES_OnlineQuery({key}),,No keyed PUT wrapper,key
+ES_OnlineQuery,PUT,/api/ES_OnlineQuery/{key},,No keyed PUT wrapper,key
+ES_RecipePlanInquiry,POST,/api/ES_RecipePlanInquiry,execute_query_inquiry,Mock verified,
+ES_RecipePlanInquiry,POST,/api/ES_RecipePlanInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ES_RecipePlanInquiry,PUT,/api/ES_RecipePlanInquiry({key}),,No keyed PUT wrapper,key
+ES_RecipePlanInquiry,PUT,/api/ES_RecipePlanInquiry/{key},,No keyed PUT wrapper,key
+ES_ResourceSNInquiry,POST,/api/ES_ResourceSNInquiry,execute_query_inquiry,Mock verified,
+ES_ResourceSNInquiry,POST,/api/ES_ResourceSNInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ES_ResourceSNInquiry,PUT,/api/ES_ResourceSNInquiry({key}),,No keyed PUT wrapper,key
+ES_ResourceSNInquiry,PUT,/api/ES_ResourceSNInquiry/{key},,No keyed PUT wrapper,key
+EventLotDetailInquiry,POST,/api/EventLotDetailInquiry,execute_query_inquiry,Mock verified,
+EventLotDetailInquiry,POST,/api/EventLotDetailInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+EventLotDetailInquiry,PUT,/api/EventLotDetailInquiry({key}),,No keyed PUT wrapper,key
+EventLotDetailInquiry,PUT,/api/EventLotDetailInquiry/{key},,No keyed PUT wrapper,key
+ExportImportInquiry,POST,/api/ExportImportInquiry,execute_query_inquiry,Mock verified,
+ExportImportInquiry,POST,/api/ExportImportInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ExportImportInquiry,PUT,/api/ExportImportInquiry({key}),,No keyed PUT wrapper,key
+ExportImportInquiry,PUT,/api/ExportImportInquiry/{key},,No keyed PUT wrapper,key
+ExportStatusInquiry,POST,/api/ExportStatusInquiry,execute_query_inquiry,Mock verified,
+ExportStatusInquiry,POST,/api/ExportStatusInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ExportStatusInquiry,PUT,/api/ExportStatusInquiry({key}),,No keyed PUT wrapper,key
+ExportStatusInquiry,PUT,/api/ExportStatusInquiry/{key},,No keyed PUT wrapper,key
+ExportTargetInquiry,POST,/api/ExportTargetInquiry,execute_query_inquiry,Mock verified,
+ExportTargetInquiry,POST,/api/ExportTargetInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ExportTargetInquiry,PUT,/api/ExportTargetInquiry({key}),,No keyed PUT wrapper,key
+ExportTargetInquiry,PUT,/api/ExportTargetInquiry/{key},,No keyed PUT wrapper,key
+FactoryHierarchyModelInquiry,POST,/api/FactoryHierarchyModelInquiry,execute_query_inquiry,Mock verified,
+FactoryHierarchyModelInquiry,POST,/api/FactoryHierarchyModelInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+FactoryHierarchyModelInquiry,PUT,/api/FactoryHierarchyModelInquiry({key}),,No keyed PUT wrapper,key
+FactoryHierarchyModelInquiry,PUT,/api/FactoryHierarchyModelInquiry/{key},,No keyed PUT wrapper,key
+FilterTagInquiry,POST,/api/FilterTagInquiry,execute_query_inquiry,Mock verified,
+FilterTagInquiry,POST,/api/FilterTagInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+FilterTagInquiry,PUT,/api/FilterTagInquiry({key}),,No keyed PUT wrapper,key
+FilterTagInquiry,PUT,/api/FilterTagInquiry/{key},,No keyed PUT wrapper,key
+GetAttachedDocuments,POST,/api/GetAttachedDocuments,execute_query_inquiry,Mock verified,
+GetAttachedDocuments,POST,/api/GetAttachedDocuments/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+GetAttachedDocuments,PUT,/api/GetAttachedDocuments({key}),,No keyed PUT wrapper,key
+GetAttachedDocuments,PUT,/api/GetAttachedDocuments/{key},,No keyed PUT wrapper,key
+GetChangePackageDetails,POST,/api/GetChangePackageDetails,execute_query_inquiry,Mock verified,
+GetChangePackageDetails,POST,/api/GetChangePackageDetails/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+GetChangePackageDetails,PUT,/api/GetChangePackageDetails({key}),,No keyed PUT wrapper,key
+GetChangePackageDetails,PUT,/api/GetChangePackageDetails/{key},,No keyed PUT wrapper,key
+GetGeneralMessage,POST,/api/GetGeneralMessage,execute_query_inquiry,Mock verified,
+GetGeneralMessage,POST,/api/GetGeneralMessage/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+GetGeneralMessage,PUT,/api/GetGeneralMessage({key}),,No keyed PUT wrapper,key
+GetGeneralMessage,PUT,/api/GetGeneralMessage/{key},,No keyed PUT wrapper,key
+GetImpactDetailsInquiry,POST,/api/GetImpactDetailsInquiry,execute_query_inquiry,Mock verified,
+GetImpactDetailsInquiry,POST,/api/GetImpactDetailsInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+GetImpactDetailsInquiry,PUT,/api/GetImpactDetailsInquiry({key}),,No keyed PUT wrapper,key
+GetImpactDetailsInquiry,PUT,/api/GetImpactDetailsInquiry/{key},,No keyed PUT wrapper,key
+GetMaintenanceStatuses,POST,/api/GetMaintenanceStatuses,execute_query_inquiry,Mock verified,
+GetMaintenanceStatuses,POST,/api/GetMaintenanceStatuses/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+GetMaintenanceStatuses,PUT,/api/GetMaintenanceStatuses({key}),,No keyed PUT wrapper,key
+GetMaintenanceStatuses,PUT,/api/GetMaintenanceStatuses/{key},,No keyed PUT wrapper,key
+GetMfgData,POST,/api/GetMfgData,execute_query_inquiry,Mock verified,
+GetMfgData,POST,/api/GetMfgData/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+GetMfgData,PUT,/api/GetMfgData({key}),,No keyed PUT wrapper,key
+GetMfgData,PUT,/api/GetMfgData/{key},,No keyed PUT wrapper,key
+GetMfgLots,POST,/api/GetMfgLots,execute_query_inquiry,Mock verified,
+GetMfgLots,POST,/api/GetMfgLots/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+GetMfgLots,PUT,/api/GetMfgLots({key}),,No keyed PUT wrapper,key
+GetMfgLots,PUT,/api/GetMfgLots/{key},,No keyed PUT wrapper,key
+GetNCRs,POST,/api/GetNCRs,execute_query_inquiry,Mock verified,
+GetNCRs,POST,/api/GetNCRs/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+GetNCRs,PUT,/api/GetNCRs({key}),,No keyed PUT wrapper,key
+GetNCRs,PUT,/api/GetNCRs/{key},,No keyed PUT wrapper,key
+GetToDoList,POST,/api/GetToDoList,execute_query_inquiry,Mock verified,
+GetToDoList,POST,/api/GetToDoList/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+GetToDoList,PUT,/api/GetToDoList({key}),,No keyed PUT wrapper,key
+GetToDoList,PUT,/api/GetToDoList/{key},,No keyed PUT wrapper,key
+ImportStatusInquiry,POST,/api/ImportStatusInquiry,execute_query_inquiry,Mock verified,
+ImportStatusInquiry,POST,/api/ImportStatusInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ImportStatusInquiry,PUT,/api/ImportStatusInquiry({key}),,No keyed PUT wrapper,key
+ImportStatusInquiry,PUT,/api/ImportStatusInquiry/{key},,No keyed PUT wrapper,key
+Inquiry,POST,/api/Inquiry,execute_query_inquiry,Mock verified,
+Inquiry,POST,/api/Inquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+Inquiry,PUT,/api/Inquiry({key}),,No keyed PUT wrapper,key
+Inquiry,PUT,/api/Inquiry/{key},,No keyed PUT wrapper,key
+isResourceInquiry,POST,/api/isResourceInquiry,execute_query_inquiry,Mock verified,
+isResourceInquiry,POST,/api/isResourceInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+isResourceInquiry,PUT,/api/isResourceInquiry({key}),,No keyed PUT wrapper,key
+isResourceInquiry,PUT,/api/isResourceInquiry/{key},,No keyed PUT wrapper,key
+isResourceOEEInquiry,POST,/api/isResourceOEEInquiry,execute_query_inquiry,Mock verified,
+isResourceOEEInquiry,POST,/api/isResourceOEEInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+isResourceOEEInquiry,PUT,/api/isResourceOEEInquiry({key}),,No keyed PUT wrapper,key
+isResourceOEEInquiry,PUT,/api/isResourceOEEInquiry/{key},,No keyed PUT wrapper,key
+isSrcResourceSearchInquiry,POST,/api/isSrcResourceSearchInquiry,execute_query_inquiry,Mock verified,
+isSrcResourceSearchInquiry,POST,/api/isSrcResourceSearchInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+isSrcResourceSearchInquiry,PUT,/api/isSrcResourceSearchInquiry({key}),,No keyed PUT wrapper,key
+isSrcResourceSearchInquiry,PUT,/api/isSrcResourceSearchInquiry/{key},,No keyed PUT wrapper,key
+isWorkOrderInquiry,POST,/api/isWorkOrderInquiry,execute_query_inquiry,Mock verified,
+isWorkOrderInquiry,POST,/api/isWorkOrderInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+isWorkOrderInquiry,PUT,/api/isWorkOrderInquiry({key}),,No keyed PUT wrapper,key
+isWorkOrderInquiry,PUT,/api/isWorkOrderInquiry/{key},,No keyed PUT wrapper,key
+MfgAuditTrailInquiry,POST,/api/MfgAuditTrailInquiry,execute_query_inquiry,Mock verified,
+MfgAuditTrailInquiry,POST,/api/MfgAuditTrailInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+MfgAuditTrailInquiry,PUT,/api/MfgAuditTrailInquiry({key}),,No keyed PUT wrapper,key
+MfgAuditTrailInquiry,PUT,/api/MfgAuditTrailInquiry/{key},,No keyed PUT wrapper,key
+MfgOrderInquiry,POST,/api/MfgOrderInquiry,execute_query_inquiry,Mock verified,
+MfgOrderInquiry,POST,/api/MfgOrderInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+MfgOrderInquiry,PUT,/api/MfgOrderInquiry({key}),,No keyed PUT wrapper,key
+MfgOrderInquiry,PUT,/api/MfgOrderInquiry/{key},,No keyed PUT wrapper,key
+ModelingAuditTrailInquiry,POST,/api/ModelingAuditTrailInquiry,execute_query_inquiry,Mock verified,
+ModelingAuditTrailInquiry,POST,/api/ModelingAuditTrailInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ModelingAuditTrailInquiry,PUT,/api/ModelingAuditTrailInquiry({key}),,No keyed PUT wrapper,key
+ModelingAuditTrailInquiry,PUT,/api/ModelingAuditTrailInquiry/{key},,No keyed PUT wrapper,key
+NCRHistoryInquiry,POST,/api/NCRHistoryInquiry,execute_query_inquiry,Mock verified,
+NCRHistoryInquiry,POST,/api/NCRHistoryInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+NCRHistoryInquiry,PUT,/api/NCRHistoryInquiry({key}),,No keyed PUT wrapper,key
+NCRHistoryInquiry,PUT,/api/NCRHistoryInquiry/{key},,No keyed PUT wrapper,key
+OperatorLogInquiry,POST,/api/OperatorLogInquiry,execute_query_inquiry,Mock verified,
+OperatorLogInquiry,POST,/api/OperatorLogInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+OperatorLogInquiry,PUT,/api/OperatorLogInquiry({key}),,No keyed PUT wrapper,key
+OperatorLogInquiry,PUT,/api/OperatorLogInquiry/{key},,No keyed PUT wrapper,key
+PackageInquiry,POST,/api/PackageInquiry,execute_query_inquiry,Mock verified,
+PackageInquiry,POST,/api/PackageInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+PackageInquiry,PUT,/api/PackageInquiry({key}),,No keyed PUT wrapper,key
+PackageInquiry,PUT,/api/PackageInquiry/{key},,No keyed PUT wrapper,key
+PermissionInquiry,POST,/api/PermissionInquiry,execute_query_inquiry,Mock verified,
+PermissionInquiry,POST,/api/PermissionInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+PermissionInquiry,PUT,/api/PermissionInquiry({key}),,No keyed PUT wrapper,key
+PermissionInquiry,PUT,/api/PermissionInquiry/{key},,No keyed PUT wrapper,key
+ProcessSPCChartDynamicParams,POST,/api/ProcessSPCChartDynamicParams,execute_query_inquiry,Mock verified,
+ProcessSPCChartDynamicParams,POST,/api/ProcessSPCChartDynamicParams/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ProcessSPCChartDynamicParams,PUT,/api/ProcessSPCChartDynamicParams({key}),,No keyed PUT wrapper,key
+ProcessSPCChartDynamicParams,PUT,/api/ProcessSPCChartDynamicParams/{key},,No keyed PUT wrapper,key
+ProcessTimerInquiry,POST,/api/ProcessTimerInquiry,execute_query_inquiry,Mock verified,
+ProcessTimerInquiry,POST,/api/ProcessTimerInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ProcessTimerInquiry,PUT,/api/ProcessTimerInquiry({key}),,No keyed PUT wrapper,key
+ProcessTimerInquiry,PUT,/api/ProcessTimerInquiry/{key},,No keyed PUT wrapper,key
+ProductionEventInquiry,POST,/api/ProductionEventInquiry,execute_query_inquiry,Mock verified,
+ProductionEventInquiry,POST,/api/ProductionEventInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ProductionEventInquiry,PUT,/api/ProductionEventInquiry({key}),,No keyed PUT wrapper,key
+ProductionEventInquiry,PUT,/api/ProductionEventInquiry/{key},,No keyed PUT wrapper,key
+QualityObjectHistoryInquiry,POST,/api/QualityObjectHistoryInquiry,execute_query_inquiry,Mock verified,
+QualityObjectHistoryInquiry,POST,/api/QualityObjectHistoryInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+QualityObjectHistoryInquiry,PUT,/api/QualityObjectHistoryInquiry({key}),,No keyed PUT wrapper,key
+QualityObjectHistoryInquiry,PUT,/api/QualityObjectHistoryInquiry/{key},,No keyed PUT wrapper,key
+QualityObjectInquiry,POST,/api/QualityObjectInquiry,execute_query_inquiry,Mock verified,
+QualityObjectInquiry,POST,/api/QualityObjectInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+QualityObjectInquiry,PUT,/api/QualityObjectInquiry({key}),,No keyed PUT wrapper,key
+QualityObjectInquiry,PUT,/api/QualityObjectInquiry/{key},,No keyed PUT wrapper,key
+ResourceAuditTrailInquiry,POST,/api/ResourceAuditTrailInquiry,execute_query_inquiry,Mock verified,
+ResourceAuditTrailInquiry,POST,/api/ResourceAuditTrailInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ResourceAuditTrailInquiry,PUT,/api/ResourceAuditTrailInquiry({key}),,No keyed PUT wrapper,key
+ResourceAuditTrailInquiry,PUT,/api/ResourceAuditTrailInquiry/{key},,No keyed PUT wrapper,key
+SmartScanInquiry,POST,/api/SmartScanInquiry,execute_query_inquiry,Mock verified,
+SmartScanInquiry,POST,/api/SmartScanInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+SmartScanInquiry,PUT,/api/SmartScanInquiry({key}),,No keyed PUT wrapper,key
+SmartScanInquiry,PUT,/api/SmartScanInquiry/{key},,No keyed PUT wrapper,key
+SystemInfoInquiry,POST,/api/SystemInfoInquiry,execute_query_inquiry,Mock verified,
+SystemInfoInquiry,POST,/api/SystemInfoInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+SystemInfoInquiry,PUT,/api/SystemInfoInquiry({key}),,No keyed PUT wrapper,key
+SystemInfoInquiry,PUT,/api/SystemInfoInquiry/{key},,No keyed PUT wrapper,key
+UIProviderComponentInquiry,POST,/api/UIProviderComponentInquiry,execute_query_inquiry,Mock verified,
+UIProviderComponentInquiry,POST,/api/UIProviderComponentInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+UIProviderComponentInquiry,PUT,/api/UIProviderComponentInquiry({key}),,No keyed PUT wrapper,key
+UIProviderComponentInquiry,PUT,/api/UIProviderComponentInquiry/{key},,No keyed PUT wrapper,key
+V4_CDOInquiry,POST,/api/V4_CDOInquiry,execute_query_inquiry,Mock verified,
+V4_CDOInquiry,POST,/api/V4_CDOInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+V4_CDOInquiry,PUT,/api/V4_CDOInquiry({key}),,No keyed PUT wrapper,key
+V4_CDOInquiry,PUT,/api/V4_CDOInquiry/{key},,No keyed PUT wrapper,key
+V4_SecurityAuditTrailInquiry,POST,/api/V4_SecurityAuditTrailInquiry,execute_query_inquiry,Mock verified,
+V4_SecurityAuditTrailInquiry,POST,/api/V4_SecurityAuditTrailInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+V4_SecurityAuditTrailInquiry,PUT,/api/V4_SecurityAuditTrailInquiry({key}),,No keyed PUT wrapper,key
+V4_SecurityAuditTrailInquiry,PUT,/api/V4_SecurityAuditTrailInquiry/{key},,No keyed PUT wrapper,key
+ViewContainer,POST,/api/ViewContainer,execute_query_inquiry,Mock verified,
+ViewContainer,POST,/api/ViewContainer/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ViewContainer,PUT,/api/ViewContainer({key}),,No keyed PUT wrapper,key
+ViewContainer,PUT,/api/ViewContainer/{key},,No keyed PUT wrapper,key
+ViewContainerStatus,POST,/api/ViewContainerStatus,execute_query_inquiry,Mock verified,
+ViewContainerStatus,POST,/api/ViewContainerStatus/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+ViewContainerStatus,PUT,/api/ViewContainerStatus({key}),,No keyed PUT wrapper,key
+ViewContainerStatus,PUT,/api/ViewContainerStatus/{key},,No keyed PUT wrapper,key
+WhereUsedInquiry,POST,/api/WhereUsedInquiry,execute_query_inquiry,Mock verified,
+WhereUsedInquiry,POST,/api/WhereUsedInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+WhereUsedInquiry,PUT,/api/WhereUsedInquiry({key}),,No keyed PUT wrapper,key
+WhereUsedInquiry,PUT,/api/WhereUsedInquiry/{key},,No keyed PUT wrapper,key
+WIPMessageEntityInquiry,POST,/api/WIPMessageEntityInquiry,execute_query_inquiry,Mock verified,
+WIPMessageEntityInquiry,POST,/api/WIPMessageEntityInquiry/RequestSelectionValues,request_query_selection_values,Mock verified,selectionValuesExpression
+WIPMessageEntityInquiry,PUT,/api/WIPMessageEntityInquiry({key}),,No keyed PUT wrapper,key
+WIPMessageEntityInquiry,PUT,/api/WIPMessageEntityInquiry/{key},,No keyed PUT wrapper,key

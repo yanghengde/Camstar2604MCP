@@ -1,8 +1,8 @@
 # Shopfloor Swagger 与 MCP 封装评审
 
-2026-12-15，P6-38 后共注册 451 个 MCP 工具。249 个 Shopfloor 主事务中，197 个找到调用链，52 个未发现封装，接入率 79.12%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
+2026-12-15，P6-40 后共注册 452 个 MCP 工具。249 个 Shopfloor 主事务中，198 个找到调用链，51 个没有根 POST 调用链，接入率 79.52%。接入只代表存在受限调用路径，权限、现场数据和真实执行效果需另行验收。
 
-[52 个主事务缺口](shopfloor-primary-gaps.csv) · [全部路径与代表工具](shopfloor-operations-review.csv) · [P6-2 组件缺陷与返工](shopfloor-p6-2.md)
+[51 个主事务缺口](shopfloor-primary-gaps.csv) · [全部路径与代表工具](shopfloor-operations-review.csv) · [P6-2 组件缺陷与返工](shopfloor-p6-2.md)
 
 [P6-3 生产任务与检查表](shopfloor-p6-3.md)
 
@@ -69,6 +69,12 @@
 
 [P6-38 DB 服务及受限契约](shopfloor-p6-38.md)
 
+[P6-39 全量核对与历史视图重排](shopfloor-p6-39.md) · [52 项逐项处理记录](shopfloor-p6-39.csv)
+
+[P6-40 剩余 51 项请求校验与候选查询](shopfloor-p6-40.md) · [逐项调用清单](shopfloor-p6-40.csv)
+
+全部 249 个分组至少有一条已封装的操作。未接入根 POST 的 51 项均有候选值入口。
+
 ## 建议的 P6 开发顺序
 
 | 顺序 | 主事务候选 | 契约和已有能力边界 |
@@ -76,22 +82,22 @@
 | 2 | UpdateEventChecklist | 已接入固定 Load，根模型缺少 executeChecklist，事件保存仍待接入。 |
 | 3 | ChgContainerAttribute | 根模型没有公开属性修改明细，用户属性维护使用 ContainerAttrMaint。 |
 
-上表为早期候选中的两项。P6-13 分级表中 11 个 P1 均已有受限调用链，P6-16 已接入 5 项设备备件 P2 服务。排序按现有能力可复用程度与业务闭环判断。另核对了 JobClockOn、JobClockOff 的 jobOrder、resource 必填项。未发现封装的分组也包含基类、批量变体和可能等效的服务，需逐项判断业务效果，不能据此直接安排 52 个新工具。
+上表为早期候选中的两项。P6-13 分级表中 11 个 P1 均已有受限调用链，P6-16 已接入 5 项设备备件 P2 服务。排序按现有能力可复用程度与业务闭环判断。另核对了 JobClockOn、JobClockOff 的 jobOrder、resource 必填项。未发现封装的分组也包含基类、批量变体和可能等效的服务，需逐项判断业务效果，不能据此直接安排 51 个新工具。
 
 ## 操作口径
 
 | 归一化操作 | 总数 | 已有入口或限定调用 | 未发现封装 |
 | --- | ---: | ---: | ---: |
-| POST 主事务 | 249 | 197 | 52 |
-| RequestSelectionValues | 249 | 13 | 236 |
+| POST 主事务 | 249 | 198 | 51 |
+| RequestSelectionValues | 249 | 56 | 193 |
 | PerformEvent | 249 | 48 | 201 |
 | AdvancedPerformEvent 无键 | 249 | 0 | 249 |
 | AdvancedPerformEvent 带键 | 249 | 1 | 248 |
 | PUT 带键 | 249 | 0 | 249 |
 | DocAttachmentsTxn/Download | 1 | 0 | 1 |
-| 合计 | 1,495 | 259 | 1,236 |
+| 合计 | 1,495 | 303 | 1,192 |
 
-原始操作 1,993 条。按方法及路径合并 249 对 PUT 和 249 对带键高级事件的括号键与斜杠键，检查请求模型一致性。无键和带键操作分别统计。候选值覆盖 Start、ComponentIssue、CloseQualityObject、ResolveCAR、Defect、P6-12 的 5 个质量服务以及 AssignPermissions、SignatureApproval、PLMApprovePackage。普通事件仅计实际调用的 Load、LoadESigDetails、GetImportContents、GetLastTxnHistory 或 GetAttributes，不能任意指定事件。带键高级事件仅计 ExportImportController 的固定 Execute 路径及三种控制动作。Modeling 文档下载不计入 Shopfloor 附件下载。
+原始操作 1,993 条。按方法及路径合并 249 对 PUT 和 249 对带键高级事件的括号键与斜杠键，检查请求模型一致性。无键和带键操作分别统计。候选值覆盖 Start、ComponentIssue、CloseQualityObject、ResolveCAR、Defect、P6-12 的 5 个质量服务以及 AssignPermissions、SignatureApproval、PLMApprovePackage，以及 P6-40 的 43 项固定字段查询。普通事件仅计实际调用的 Load、LoadESigDetails、GetImportContents、GetLastTxnHistory 或 GetAttributes，不能任意指定事件。带键高级事件仅计 ExportImportController 的固定 Execute 路径及三种控制动作。Modeling 文档下载不计入 Shopfloor 附件下载。
 
 ## 主事务缺口初筛
 
@@ -108,11 +114,11 @@
 | 物料与库存 | 0 | 已接入受限调用路径，待现场验收 |
 | 审批与权限 | 3 | ApprovalTxn、AssignPermissions、SignatureApproval |
 | SPC | 2 | InlineSPCTxn、SPCTxn |
-| 其他或需辨明语义 | 12 | GenericTxn、ShopFloor、CompoundTxn |
+| 其他或需辨明语义 | 11 | GenericTxn、ShopFloor、CompoundTxn |
 
 ## 证据与复核方法
 
-- 客户端对配置的 HTTPS 站点校验证书失败。本次只对 Swagger 索引和分组定义使用未验证证书的匿名 GET，未携带凭据、未调用业务接口或预览。站点身份仍待可信证书核实。CSV 的 SHA256 记录所读契约内容，不能代替站点身份验证。
+- 客户端对配置的 HTTPS 站点校验证书失败。初始盘点只对 Swagger 索引和分组定义使用未验证证书的匿名 GET，未携带凭据、未调用业务接口或预览。P6-40 另行联调了只读候选接口，未执行写入。站点身份仍待可信证书核实。CSV 的 SHA256 记录所读契约内容，不能代替站点身份验证。
 - 对照工具源码、动态分派、计划与执行链、注册参数及函数查找。以 tools/quality_plans.py、tools/repair_jobs.py、tools/container_auxiliary.py、tools/production_reporting.py 等的服务分派为依据。只有查询历史、列出服务、读取 Swagger 或引用同名字段的情况不计为执行。未发现封装是本次代码审查的结论，未排除等效业务路径。
 - scripts/audit_shopfloor_swagger.py 内的映射由人工审查维护。新增工具后须更新映射。运行 python scripts/audit_shopfloor_swagger.py --refresh 默认验证 TLS，仅读取 Swagger。直接运行脚本可复用本地 tmp/shopfloor-review.json。刷新会重新生成两张 CSV，报告数字需随之复核。
 - 离线运行 python -m pytest -q tests/test_shopfloor_swagger_review.py tests/test_mcp_transport.py 复核快照、键合并、注册、分派及认证后 MCP 工具列表。

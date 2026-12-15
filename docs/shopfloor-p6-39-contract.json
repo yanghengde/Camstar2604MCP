@@ -1,0 +1,84 @@
+{
+  "HistoryViewTxn": {
+    "required": [
+      "historyView"
+    ],
+    "type": "object",
+    "properties": {
+      "comments": {
+        "type": "string",
+        "description": "CdoId: 1110; FieldId: 15704; Workspace: csi; Flags: None; Annotations: Free-form text notes the user can provide when performing a service.",
+        "nullable": true
+      },
+      "historyMainlineFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "CdoId: 8791; FieldId: 26292; Workspace: csi; Flags: None; Annotations: History Mainline Fields",
+        "nullable": true
+      },
+      "historyView": {
+        "$ref": "#/components/schemas/NamedObjectRef"
+      }
+    },
+    "additionalProperties": false
+  },
+  "NamedObjectRef": {
+    "type": "object",
+    "properties": {
+      "instanceId": {
+        "type": "string",
+        "nullable": true
+      },
+      "cdoTypeName": {
+        "type": "string",
+        "nullable": true
+      },
+      "name": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "HistoryViewEntity": {
+    "required": [
+      "histViewHistMainlineDtl",
+      "name"
+    ],
+    "type": "object",
+    "properties": {
+      "histViewHistMainlineDtl": {
+        "$ref": "#/components/schemas/HistViewHistMainlineDtlChanges"
+      },
+      "name": {
+        "type": "string",
+        "description": "CdoId: 7081; FieldId: 9163; Workspace: csi; Flags: Required; Annotations: Unique name for this instance"
+      }
+    },
+    "additionalProperties": false
+  },
+  "HistViewHistMainlineDtlChanges": {
+    "required": [
+      "name",
+      "uiFields",
+      "uiFields-Expanded"
+    ],
+    "type": "object",
+    "properties": {
+      "uiFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "CdoId: 7088; FieldId: 8954; Workspace: csi; Flags: Required; Annotations: Generic String"
+      },
+      "name": {
+        "type": "string",
+        "description": "CdoId: 7090; FieldId: 8964; Workspace: csi; Flags: Required; Annotations: Unique name for the name subentity."
+      }
+    },
+    "additionalProperties": false
+  }
+}

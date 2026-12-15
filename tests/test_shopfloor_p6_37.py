@@ -287,5 +287,7 @@ def test_no_endpoint_inflation():
              if i['分组'] in services and i['代表入口及执行链']}
     assert len(services)==11 and {n for n,k in tracked}==services
     assert {n for n,k in tracked if k=='主事务'}=={'Export','Import','BroadcastMessageTxn'}
-    assert {n for n,k in tracked if k=='候选值'}=={'AssignPermissions','SignatureApproval','PLMApprovePackage'}
+    assert {n for n,k in tracked if k=='候选值'}=={
+        'AssignPermissions','SignatureApproval','PLMApprovePackage','InlineSPCTxn',
+        'ExportImportController','ResourceTxnRev','RemoteStart','ContainerTxnRev'}
     assert ('ExportImportController','带键高级事件') in tracked
