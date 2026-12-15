@@ -21,7 +21,7 @@
 容器,容器当前有哪些待采集要求,get_container_collection_requirements,0,3,3,1,get_container_collection_requirements | get_container_details | get_container_collection_history
 容器,列出容器的检验任务,get_container_inspection_tasks,0,8,8,1,get_container_inspection_tasks | list_container_levels | list_numbering_rules
 容器,查询容器的检验历史,get_container_inspection_history,0,4,4,1,get_container_inspection_history | get_container_inspection_tasks | prepare_container_inspection
-产品,产品实际工艺路线是什么,get_product_process,0,1,1,1,get_product_process | list_workflows | get_spec_usage
+产品,产品实际工艺路线是什么,get_product_process,0,1,1,1,get_product_process | check_mfgorder_readiness | list_workflows
 产品,查产品的标准用料需求,get_product_material_requirements,0,5,3,1,get_product_material_requirements | get_component_requirement | request_product_selection_values
 产品,列出产品类型,list_producttypes,0,18,1,1,list_producttypes | list_products | list_mfglines
 产品,统计产品总数,get_products_count,0,12,1,1,get_products_count | get_producttypes_count | get_mfglines_count

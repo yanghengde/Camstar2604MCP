@@ -197,7 +197,9 @@ MCP_ALLOWED_ORIGINS=
 }
 ```
 
-### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-07）
+### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-08）
+
+[MCP-08 多工具协同评测](docs/mcp-optimization/17-workflow-evaluation.md) 记录了 DeepSeek Flash 在 20 个制造任务中的参数传递、异常恢复、任务成功率和 Token 消耗。
 
 | Profile | 暴露工具数 | 说明 |
 | --- | --- | --- |

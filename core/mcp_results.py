@@ -7,6 +7,7 @@ from fastmcp.exceptions import ValidationError
 from fastmcp.tools.base import ToolResult
 
 from core.tool_catalog import TOOL_POLICIES
+from core.mcp_coordination import continuation
 from core.user_errors import diagnostic_text
 
 
@@ -203,6 +204,7 @@ def project(name, raw, args, fields, kind=None):
                   else "结果不完整，请检查原始说明、缩小范围或核对来源。")
     else:
         status = "ok"
+    action = continuation(name, obj, pages, status, error, action)
     contract = dict(status=status, data=data, complete=complete, pages=pages, error=error,
                     retryable=retryable, next_action=action)
     # Saved read plans consume validation reports as normal protocol results.

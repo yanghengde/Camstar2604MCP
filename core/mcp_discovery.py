@@ -62,7 +62,7 @@ ALIASES = {
     "get_mfgorder_execution": "前置流程 后置流程 前置过程 后置过程",
     "get_mfgorder_tasks": "待办任务 任务清单 任务阻塞",
     "get_mfgorder_task_history": "任务历史 已执行任务 执行记录",
-    "check_mfgorder_readiness": "开工准备 能否开工 开工检查",
+    "check_mfgorder_readiness": "开工准备 能否开工 开工检查 工单绑定产品 开工工艺路线",
     "get_mfgorder_completion_readiness": "能否结单 能否收尾 完工条件",
     "run_camstar_read_template": "工单日期 开工日期 完工日期 order_dates",
     "get_product_process": "产品路线 产品工艺 实际流程",
@@ -102,6 +102,10 @@ BOUNDARIES = {
 # Short selection and argument cues for clients which bind tools dynamically.
 # Preserve all original descriptions and the legacy/full profiles.
 CALL_HINTS = {
+    "get_resource_history": "查设备事件变化，数量和单位明细改用 get_resource_throughput_history。",
+    "get_resource_throughput_history": "按设备名称和持久 ID 核对吞吐数量及原始单位。",
+    "get_container_inspection_tasks": "沿用容器持久 ID。按 has_more 和 next_offset 连续翻页，剩余量看 remaining_required。",
+    "get_mfgorder_progress": "全单定位需逐页核对 has_more、instance_id 和 current.OnHold，同名容器不能合并。",
     "get_mfgorder_execution": "查前后置过程时默认深度即可，明确要求层数才传 info_depth。",
     "get_resource_details": "只查档案传 name 或 instance_id，明确需要保养信息才加 include_maintenance。",
     "get_resource_group_details": "查组详情优先默认视图，明确反查使用方才选 where_used。",
