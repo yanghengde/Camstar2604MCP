@@ -172,6 +172,16 @@ MCP_ALLOWED_ORIGINS=
 
 准备计划不代表已提交。执行前先核对实际计划、授权、确认及签名条件。执行结果未知时按原计划核验，避免重新提交。
 
+#### 标准 HTTP 目录的返回与错误处理（MCP-05）
+
+标准目录的 `tools/list` 通过 `outputSchema` 声明统一结果。调用后读取 `structuredContent.mcp`，保留了原来的 `content`、`structuredContent.result` 和服务状态字段。JSON 业务结果已解析到 `mcp.data`，文本结果仍为字符串。
+
+1. 先看 `status`。当值为 `unknown` 时，按原目标、计划或事务记录核验，禁止重发，也不要改用其他入口。工具返回 `ok` 只表示未检测到调用错误，业务是否提交、生效、获批仍以原始证据为准。
+2. 当值为 `error` 时，按 `error.code`、`error.message` 和 `next_action` 处理。只有 `retryable=true` 才建议等待后重试一次原只读请求。服务不会据此自动重试。
+3. 当值为 `partial` 时，逐项查看 `pages`。保留筛选条件，使用对应页的 `next` 替换旧分页参数。例如 `{"offset":20}` 应替换原来的 `skip` 或 `start_row`。不要把多个子表的续页参数混用。只有 `complete=true` 才有明确的完整性声明。
+
+标准目录对识别到的业务失败也会设置 `isError=true`，历史只读计划校验报告保留原标志。客户端需读取错误响应中的结构化内容。依赖旧协议标志或严格匹配旧输出结构的客户端可继续使用 `legacy` 或 `full`。详见 [返回契约与错误处理表](docs/mcp-optimization/09-result-contract.md)。
+
 #### 标准 HTTP 目录的输入规则（MCP-04）
 
 可在 [421 个工具的输入清单](docs/mcp-optimization/08-standard-input-contracts.csv) 查找必填项、定位方式和分页范围。调用时以当前连接的 `tools/list` 返回的 `inputSchema` 为准。

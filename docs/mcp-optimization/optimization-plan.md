@@ -4,6 +4,10 @@
 
 **453 个外部工具中，标准目录已收敛 32 个名称，当前展示 421 个工具。** 只有 Excel 预览兼容函数确认直接转发。6 个 PATCH 已经禁用，21 个 OData 名称属于键路径兼容。不要按 130 条对照关系删除 130 个工具。
 
+## MCP-05 返回值与错误契约统一
+
+[返回契约与错误处理表](09-result-contract.md) 适用于标准 HTTP 目录的 421 个入口。输出投影复用工具策略判断读写风险，保留业务响应与原始文本，不执行重试。legacy、full、标准目录隐藏的 32 个历史名称及内部 Agent 沿用原契约。验收见 `tests/test_mcp_results.py`。
+
 ## MCP-04 参数与输入契约统一
 
 [08 标准目录输入清单](08-standard-input-contracts.csv) 收录 421 个入口，相对 MCP-03 有 193 个输入定义变化。表中 required 与 identity_alternatives 需一起读取，后者用斜线分隔可选定位方式。空白 limit_max 表示未声明该上限。运行 `python -m scripts.export_mcp_descriptions` 同步刷新 07（full）与 08（standard）。

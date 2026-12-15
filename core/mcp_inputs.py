@@ -7,6 +7,10 @@ from contextvars import ContextVar
 from fastmcp.exceptions import ToolError
 
 
+class InputError(ToolError):
+    """A rejected standard input, before submission."""
+
+
 # Set only around a standard HTTP call, never during an Agent or legacy call.
 strict_inputs = ContextVar("strict_mcp_inputs", default=False)
 
@@ -138,7 +142,7 @@ def _unique(pairs):
     seen = set()
     for key, value in pairs:
         if key.casefold() in seen:
-            raise ToolError(f"重复字段 {key}，请只提供一次。")
+            raise InputError(f"重复字段 {key}，请只提供一次。")
         seen.add(key.casefold())
         result[key] = value
     return result
@@ -150,25 +154,25 @@ def _json_argument(key, raw):
         value = json.loads(text, object_pairs_hook=_unique)
         json.dumps(value, allow_nan=False)  # Reject NaN, Infinity and overflowing exponents in text.
     except (TypeError, ValueError, RecursionError) as exc:
-        raise ToolError(f"{key} 不是有效 JSON，请直接传结构化值。") from exc
+        raise InputError(f"{key} 不是有效 JSON，请直接传结构化值。") from exc
     kind = "object" if isinstance(value, dict) else "array" if isinstance(value, list) else None
     if kind not in JSON_TYPES[key]:
-        raise ToolError(f"{key} 需要 {' 或 '.join(JSON_TYPES[key])}，请勿双重编码。")
+        raise InputError(f"{key} 需要 {' 或 '.join(JSON_TYPES[key])}，请勿双重编码。")
     if kind == "array":
         from jsonschema import Draft202012Validator
         validator = Draft202012Validator(ARRAY_ITEMS[key])
         if not value and key != "parameters_json":
-            raise ToolError(f"{key} 数组不能为空。")
+            raise InputError(f"{key} 数组不能为空。")
         for i, item in enumerate(value):
             if not validator.is_valid(item):
-                raise ToolError(f"{key}[{i}] 与参数结构不符，请核对字段和类型。")
+                raise InputError(f"{key}[{i}] 与参数结构不符，请核对字段和类型。")
             if key == "route_json" and isinstance(item, dict):
                 if "step_name" in item and "name" in item and item["step_name"] != item["name"]:
-                    raise ToolError(f"{key}[{i}] 的 step_name 与 name 冲突。")
+                    raise InputError(f"{key}[{i}] 的 step_name 与 name 冲突。")
                 if not (item.get("step_name") or item.get("name") or "").strip():
-                    raise ToolError(f"{key}[{i}] 的步骤名不能为空。")
+                    raise InputError(f"{key}[{i}] 的步骤名不能为空。")
             if isinstance(item, str) and not item.strip():
-                raise ToolError(f"{key}[{i}] 的步骤名不能为空。")
+                raise InputError(f"{key}[{i}] 的步骤名不能为空。")
     return text
 
 
@@ -203,11 +207,11 @@ def checked_extra(payload, extra, *, recursive=False, path="body_json"):
                 k.casefold() == "instanceid" or (k.casefold() == "useror" and v is True)
                 for k, v in nested.items()
             ):
-                raise ToolError(f"{path}.{original} 不可用 JSON 改写已指定的引用身份。")
+                raise InputError(f"{path}.{original} 不可用 JSON 改写已指定的引用身份。")
             if nested:
                 remaining[key] = nested
         else:
-            raise ToolError(f"{path}.{original} 与显式参数冲突，请只保留一种输入。")
+            raise InputError(f"{path}.{original} 与显式参数冲突，请只保留一种输入。")
     return remaining
 
 
@@ -216,7 +220,7 @@ def _page(args, alias, native, shift=0):
         return
     value = args.pop(alias) + shift
     if native in args and (type(args[native]) is not int or args[native] != value):
-        raise ToolError(f"{alias} 与 {native} 分页冲突，请只传一组。")
+        raise InputError(f"{alias} 与 {native} 分页冲突，请只传一组。")
     args[native] = value
 
 
@@ -225,24 +229,24 @@ async def _resolve_name(name, args):
     from tools.process_context import ReadContext
 
     if "key" in args or "instance_id" in args:
-        raise ToolError("按名称定位时请勿同时传 key 或 instance_id。")
+        raise InputError("按名称定位时请勿同时传 key 或 instance_id。")
     target = args.pop("name", None)
     if not isinstance(target, str) or not target.strip():
-        raise ToolError("请提供非空 name 或目标 InstanceID。")
+        raise InputError("请提供非空 name 或目标 InstanceID。")
     expected = {"Name": target}
     if name in REVISIONED:
         revision = args.pop("revision", None)
         current = args.pop("use_ror", False)
         if type(current) is not bool or (current and revision is not None):
-            raise ToolError("固定 revision 与 use_ror=true 不能同时使用。")
+            raise InputError("固定 revision 与 use_ror=true 不能同时使用。")
         if current:
             expected["IsRevOfRcd"] = True
         elif isinstance(revision, str) and revision.strip():
             expected["Revision"] = revision
         else:
-            raise ToolError("按名称查询版本对象须提供 revision 或 use_ror=true。")
+            raise InputError("按名称查询版本对象须提供 revision 或 use_ror=true。")
     elif "revision" in args or "use_ror" in args:
-        raise ToolError("该对象不接受版本参数。")
+        raise InputError("该对象不接受版本参数。")
 
     def literal(value):
         return "true" if value is True else "'" + value.replace("'", "''") + "'"
@@ -251,17 +255,17 @@ async def _resolve_name(name, args):
     try:
         found = await ReadContext(1).get(ENTITIES[name], params={"$filter": expression, "$top": 2})
     except ValueError as exc:
-        raise ToolError("名称解析失败，未获取目标。请核对名称或使用 instance_id。") from exc
+        raise InputError("名称解析失败，未获取目标。请核对名称或使用 instance_id。") from exc
     rows = found.get("value")
     if (not isinstance(rows, list) or len(rows) != 1 or _has_next_link(found)
             or found.get("@odata.count", 1) not in (1, "1")):
-        raise ToolError("未唯一匹配目标，请用列表工具核对名称、版本和 InstanceID。")
+        raise InputError("未唯一匹配目标，请用列表工具核对名称、版本和 InstanceID。")
     row = rows[0]
     if not isinstance(row, dict) or any(not _equal(row.get(k), v) for k, v in expected.items()):
-        raise ToolError("返回的对象身份与查询条件不符，请核对 InstanceID。")
+        raise InputError("返回的对象身份与查询条件不符，请核对 InstanceID。")
     identity = row.get("InstanceID")
     if not isinstance(identity, str) or not re.fullmatch(ID_PATTERN, identity):
-        raise ToolError("无法确定返回对象的 InstanceID。")
+        raise InputError("无法确定返回对象的 InstanceID。")
     args["key"] = identity
 
 
@@ -274,18 +278,18 @@ async def normalize_arguments(name, arguments, properties):
     for k in ("offset", "limit", "choice_offset", "start_row", "container_offset", "sample_offset"):
         if k in args and (k in properties or k in {"offset", "limit"}):
             if type(args[k]) is not int or args[k] < (1 if k in {"limit", "start_row"} else 0):
-                raise ToolError(f"{k} 须为有效分页整数，offset 从 0 起，limit 和 start_row 从 1 起。")
+                raise InputError(f"{k} 须为有效分页整数，offset 从 0 起，limit 和 start_row 从 1 起。")
     if "limit" in args and ("limit" in properties or name in PAGE_LIMITS):
         maximum = PAGE_LIMITS.get(name, 100)
         if args["limit"] > maximum:
-            raise ToolError(f"{name} 的 limit 范围为 1..{maximum}。")
+            raise InputError(f"{name} 的 limit 范围为 1..{maximum}。")
     if "top" in properties and "skip" in properties:
         _page(args, "offset", "skip")
         _page(args, "limit", "top")
         for field in ("top", "skip"):
             value = args.get(field)
             if value is not None and (type(value) is not int or value < 0):
-                raise ToolError(f"{field} 须为非负整数。")
+                raise InputError(f"{field} 须为非负整数。")
     elif "start_row" in properties:
         _page(args, "offset", "start_row", 1)
     elif "choice_offset" in properties:
@@ -296,10 +300,10 @@ async def normalize_arguments(name, arguments, properties):
         if "instance_id" in args:
             identity = args.pop("instance_id")
             if not isinstance(identity, str) or not re.fullmatch(ID_PATTERN, identity):
-                raise ToolError("instance_id 须为 16 位十六进制 InstanceID。")
+                raise InputError("instance_id 须为 16 位十六进制 InstanceID。")
             if "key" in args and args["key"] != identity:
-                raise ToolError("key 与 instance_id 指向不同目标。")
+                raise InputError("key 与 instance_id 指向不同目标。")
             args["key"] = identity
         if not isinstance(args.get("key"), str) or not args["key"].strip():
-            raise ToolError("请用 key 或 instance_id 明确目标。修改时 name 表示新名称。")
+            raise InputError("请用 key 或 instance_id 明确目标。修改时 name 表示新名称。")
     return args

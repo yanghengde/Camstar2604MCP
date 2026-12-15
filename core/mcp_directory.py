@@ -7,6 +7,7 @@ from fastmcp.server.middleware import Middleware
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS
 from core.tool_descriptions import CHOICE_HINTS, PLAN_EXECUTORS, TITLES
 from core.mcp_inputs import normalize_arguments, standard_definition, strict_inputs
+from core.mcp_results import exception_result, output_schema, project
 
 
 # None means an internal registry lookup outside the HTTP transport.
@@ -81,10 +82,13 @@ def external_definition(tool):
     else:
         return tool
     schema = tool.parameters
+    output = tool.output_schema
     if http_profile.get() == "standard" and name not in STANDARD_EXCLUSIONS:
         schema, hint = standard_definition(name, schema, hint)
+        output = output_schema(output)
     description = f"{title}。{hint}\n{source}"
-    return tool.model_copy(update={"title": title, "description": description, "parameters": schema})
+    return tool.model_copy(update={"title": title, "description": description, "parameters": schema,
+                                   "output_schema": output})
 
 
 class ExternalDirectory(Middleware):
@@ -95,12 +99,17 @@ class ExternalDirectory(Middleware):
         tool = await context.fastmcp_context.fastmcp.get_tool(msg.name)
         if tool is None:
             return await call_next(context)
-        args = await normalize_arguments(msg.name, msg.arguments or {}, tool.parameters["properties"])
+        fields = tool.parameters["properties"]
+        args = msg.arguments or {}
         token = strict_inputs.set(True)
         try:
-            return await call_next(context.copy(message=msg.model_copy(update={"arguments": args})))
+            args = await normalize_arguments(msg.name, args, fields)
+            raw = await call_next(context.copy(message=msg.model_copy(update={"arguments": args})))
+        except Exception as exc:
+            return exception_result(msg.name, exc, args, fields)
         finally:
             strict_inputs.reset(token)
+        return project(msg.name, raw, args, fields)
 
     async def on_list_tools(self, context, call_next):
         tools = await call_next(context)
