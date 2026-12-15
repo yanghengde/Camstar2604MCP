@@ -332,8 +332,8 @@ async def inspect(s):
 
 @mcp.tool
 async def get_quality_process_object_context(action:Literal['update_attachment','collect_points','end_collaboration','reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','modify','route','complete','void'],
-        event_name:str,event_id:str,organization_name:str,activity_id:str)->str:
-    """核对质量事件流程活动层级、阶段和指定动作权限。modify 仅查询。"""
+        event_name:str,event_id:str,organization_name:str,activity_id:str,include_contract_evidence:bool=False)->str:
+    """核对质量事件流程活动层级、阶段和指定动作权限。modify 仅查询。include_contract_evidence 核对 Swagger 和 EDM 的流程明细引用。"""
     a = dict(locals())
     try:
         with verified_channel():
@@ -341,7 +341,13 @@ async def get_quality_process_object_context(action:Literal['update_attachment',
             headers = auth.capture_headers(SERVICES[action][0])
             actor,mask = await load(a,b,'MCP-QUAL:'+uuid.uuid4().hex,headers)
             await auth.membership(actor,b['organization'],b['role'])
-            return raw_json(dict(action=action,employee_id=actor,available_actions_raw=mask,
+            extra = {}
+            if include_contract_evidence:
+                if action != 'modify':
+                    raise ValueError('仅 modify 支持契约核对。')
+                from tools.quality_contract_evidence import evidence
+                extra['contract_evidence'] = await evidence('ModifyProcessObject')
+            return raw_json(dict(**extra,action=action,employee_id=actor,available_actions_raw=mask,
                 hierarchy=b['chain'],attachments=b.get('attachments'),points=b.get('points'),siblings=b.get('siblings'),assignment=b.get('assignment'),disposition=b.get('code'),submitted=False,write_supported=action!='modify'))
     except Exception:
         return raw_json(dict(submitted=False,error='无法核实事件、流程层级或当前动作权限。'))

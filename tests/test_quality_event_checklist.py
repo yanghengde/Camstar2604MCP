@@ -129,6 +129,15 @@ def test_contract_read_failure_preserves_checklist_gaps(env):
     assert detail['assessment']['missing_response_entry_ids'] == [ENTRY]
 
 
+def test_checklist_evidence(env, monkeypatch):
+    from tools import quality_contract_evidence
+    check = AsyncMock(return_value={'write_supported':False})
+    monkeypatch.setattr(quality_contract_evidence, 'evidence', check)
+    out = json.loads(asyncio.run(closure.get_quality_event_closure_context('E','Org',include_contract_evidence=True)))
+    assert not out['ready_for_execution'] and not out['checklist_context']['contract_evidence']['write_supported']
+    check.assert_awaited_once_with('UpdateEventChecklist')
+
+
 def test_default_diagnostic_keeps_previous_dependencies(env):
     out = json.loads(asyncio.run(closure.get_quality_event_closure_context('E', 'Org')))
     assert out['complete'] and out['checklist_context'] is None

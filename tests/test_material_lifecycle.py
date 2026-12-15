@@ -232,7 +232,7 @@ def test_tracked_replacement_of_issued_substitute_binds_both_native_materials(mo
     assert not asyncio.run(correction.correction_receipt(payload))['verified_success']
 
 
-@pytest.mark.parametrize('action,service', life.SERVICES.items())
+@pytest.mark.parametrize('action,service', [*life.SERVICES.items(), ('close','DBClose')])
 def test_lifecycle_uses_station_executor_and_native_receipt(monkeypatch, tmp_path, action, service):
     monkeypatch.setattr(production, 'PLAN_DB', tmp_path / 'production.sqlite')
     monkeypatch.setattr(issues, 'PLAN_DB', tmp_path / 'material.sqlite')
@@ -254,6 +254,11 @@ def test_lifecycle_uses_station_executor_and_native_receipt(monkeypatch, tmp_pat
     monkeypatch.setattr(production, 'request', AsyncMock(return_value='{"CompletionMsg":"Submitted"}'))
     opts = {} if action == 'close' else {'target_workflow_name': 'New', 'target_workflow_revision': 'B',
                                        'target_step_name': 'Target'}
+    if service == 'DBClose':
+        from tools import shopfloor_hpe
+        opts.update(engine='hpe_exclusive',change_status_reason='Reason')
+        monkeypatch.setattr(life.ReadContext,'resolve',AsyncMock(return_value=dict(Name='Reason',InstanceID=F,IsFrozen=False)))
+        monkeypatch.setattr(shopfloor_hpe,'guard',AsyncMock())
     result = run(station.prepare_production_station_transition('C', action, C, **opts))
     assert result['state'] == 'ready', result
     mid, hid, txn = key('7'), key('8'), key('9')

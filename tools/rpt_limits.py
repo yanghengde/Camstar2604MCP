@@ -147,9 +147,17 @@ async def snapshot(a,binding=None):
             raise ValueError('原生队列、工厂、身份、月中窗口或签名要求不匹配。')
         if await source(a)!=before:
             raise ValueError('预检期间队列、控制限或样本变化。')
+        service = SERVICE
+        if a.get('engine','standard') != 'standard':
+            from tools.shopfloor_hpe import guard
+            service = 'DBRPTControlLimitsUpdate'
+            if a['engine'] != 'hpe_exclusive' or auth.capture_headers(service) != headers:
+                raise ValueError('HPE 选择或身份不一致。')
+            body = dict(body, isDBTxn=True)
+            await guard(service, body)
         if binding is not None:
             binding['headers']=headers
-    return dict(kind='rpt_update',name=a['factory_name'],service=SERVICE,method='POST',path='/api/'+SERVICE,
+    return dict(kind='rpt_update',name=a['factory_name'],service=service,method='POST',path='/api/'+service,
         resources=['rpt-factory:'+a['factory_id'].lower()],execute_params={'execute':'true'},body=body,
         before=before,expected=dict(limits=before['estimate']['candidate'],consume_queue_id=a['queue_id'],
         scope='按工厂月度队列处理一个组合。服务执行时重新选取样本，不支持按 ID 原子锁定。'),
@@ -168,7 +176,7 @@ async def receipt(snap):
         return result
     h,updated=history[0],now['limits'][0]
     if (h['Comments']!=snap['body']['comments'] or h['EmployeeId']!=snap['native_preview']['employee_id']
-            or bp.number(h['TxnType'])!=8961 or h['TxnTypeName']!=SERVICE or bp.number(h['ReversalStatus'])!=1
+            or bp.number(h['TxnType'])!=(8963 if snap['service'].startswith('DB') else 8961) or h['TxnTypeName']!=snap['service'] or bp.number(h['ReversalStatus'])!=1
             or h['FactoryId']!=f['FactoryId'] or now['factory']['LastRPTMonthly']!=f['LastRPTMonthly']
             or updated['RPTControlLimitsId']!=old['RPTControlLimitsId'] or any(updated[k]!=old[k] for k in KEYS)
             or bp.number(updated['ChangeCount'])!=bp.number(old['ChangeCount'])+1

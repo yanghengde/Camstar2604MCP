@@ -15,11 +15,13 @@ FIELDS=('Status','Category','Organization','Owner','Role','ProcessModel','IsAppr
 
 @mcp.tool
 async def get_quality_event_closure_context(event_name:str,organization_name:str,event_instance_id:str|None=None,include_checklist_details:bool=False,load_event_checklist:bool=False,
-        draft_checklist_id:str|None=None,draft_answers:Annotated[list[ChecklistAnswer],Field(min_length=1,max_length=20)]|None=None)->str:
+        draft_checklist_id:str|None=None,draft_answers:Annotated[list[ChecklistAnswer],Field(min_length=1,max_length=20)]|None=None,
+        include_contract_evidence:bool=False)->str:
     """只读基础Event关闭前置诊断，需明确事件/组织，可绑定原ID。汇总状态、提交/分流、CAR、流程/检查表、审批、签名及最多20条关联NCR。
     查询原生Close处置候选，不准备计划、不关闭事件或关联NCR、不绕过流程/审批/签名。complete仅表示本次读取完整；ready_for_execution恒false。
     CAR要求不等于缺失CAR，存在流程不等于未完成；批次处置、CAR关联、流程完成及动态权限仍须原生校验，不据空清单宣称可关闭。
     draft_checklist_id 和 draft_answers 只校验首次完整作答草稿，须绑定 event_instance_id。不会保存或执行。
+    include_contract_evidence=true 对照 Swagger 与 EDM 的检查表和答案明细，仅诊断。
     load_event_checklist=true 额外调用 UpdateEventChecklist 的固定 Load 核对身份，不保存。
     include_checklist_details=true可读取原检查表、最多20项条目及200条实际响应，诊断必填响应和评论缺口，并核对UpdateEventChecklist嵌套执行字段是否公开。默认false保持原读取依赖。检查表已保存标志、必填内容匹配及接口字段公开均不授权执行。
     """
@@ -72,9 +74,12 @@ async def get_quality_event_closure_context(event_name:str,organization_name:str
         if draft and (not draft_answers or not event_instance_id or iid(event_instance_id)!=before['EventId']
                       or iid(draft_checklist_id)!=before['ChecklistId'] or before['ChecklistSaved']):
             raise ValueError('请绑定原事件及未保存检查表 ID，提供完整答案。')
-        if include_checklist_details or load_event_checklist or draft:
+        if include_checklist_details or load_event_checklist or draft or include_contract_evidence:
             from tools.quality_event_checklist import context
             checklist_context = await context(before, org if load_event_checklist else None)
+            if include_contract_evidence:
+                from tools.quality_contract_evidence import evidence
+                checklist_context['contract_evidence'] = await evidence('UpdateEventChecklist')
             if draft:
                 from tools.shopfloor_tasks import answer_details
                 from tools.quality_event_checklist import snapshot

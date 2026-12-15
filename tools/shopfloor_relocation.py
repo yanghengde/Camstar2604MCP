@@ -172,6 +172,9 @@ async def snapshot(a):
         builder = build
     body, deps, names = await builder(ctx,a)
     body['comments'] = p.receipt_comments(a)
+    if service in ('DBStart','DBStartSimple'):
+        from tools.shopfloor_hpe import start
+        start(service, body, names)
     schema, schemas = await native_contract(service)
     normalized = normalize_modeling_payload(service,body,schema,schemas,strict=True)
     if service in p.EXTENDED_SERVICES and normalized!=body:
@@ -183,6 +186,9 @@ async def snapshot(a):
         required.discard('serviceDetails')
     if required-body.keys():
         raise ValueError('服务存在未提供的必填字段。')
+    if service in ('DBStart','DBStartSimple'):
+        from tools.shopfloor_hpe import check_tables
+        await check_tables(service)
     if service not in p.START_SERVICES:
         fields = [k[0].upper()+k[1:] for k in body]
         params = {'execute':'false','$select':','.join(fields+['ProcessESignatures','ESigRequirement','AdditionalESigReqs'])}
@@ -236,7 +242,8 @@ async def prepare(args):
             **({'impact':snap['impact']} if 'impact' in snap else {}),
             request=snap['body'],creation_count=len(snap['created_names']),writes_executed=False,
             execute_tool='execute_production_station_transition',verify_tool='verify_production_transaction',
-            preview='static' if snap['service'] in p.START_SERVICES else 'execute=false'))
+            preview='static' if snap['service'] in p.START_SERVICES else (
+                'RenameContainers execute=false + DB static' if snap['service']=='DBRenameContainers' else 'execute=false')))
     except (ValueError, TypeError, KeyError, AttributeError, TimeoutError, OverflowError) as exc:
         return raw_json({'executable':False,'error':str(exc) or '准备超时。'})
 

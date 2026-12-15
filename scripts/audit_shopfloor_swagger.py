@@ -124,6 +124,13 @@ PACKAGE_BATCH = {'OpenCPStatuses':'reopen','CloseCPStatuses':'close','VoidCPStat
 PACKAGE_STATUS = {'OpenCPStatus':'reopen','CloseCPStatus':'close','VoidCPStatus':'void'}
 RECIPES = {'ExecuteRecipeTask':'instruction','RecipeDispense':'dispense'}
 PRIMARY = {
+    'DBAssociate':'prepare_container_association execute_container_association',
+    'DBClose':'prepare_production_station_transition execute_production_station_transition',
+    'DBDisassociate':'prepare_container_disassociation execute_container_disassociation',
+    'DBRPTControlLimitsUpdate':'prepare_rpt_control_limits_update execute_resource_change',
+    'DBRenameContainers':'prepare_container_batch execute_production_station_transition',
+    'DBStart':'prepare_container_start_extension execute_production_station_transition',
+    'DBStartSimple':'prepare_container_start_extension execute_production_station_transition',
     **{g:'prepare_recipe_execution execute_production_station_transition' for g in RECIPES},
     **{g:'prepare_change_package execute_resource_change' for g in PACKAGE_MAINTENANCE},
     **{g:'prepare_change_package_deployment execute_resource_change' for g in PACKAGE_DEPLOYMENT},
@@ -166,6 +173,13 @@ PRIMARY = {
        [('Combine','combination'), ('Split','split'), ('Associate','association'), ('Disassociate','disassociation')]},
 }
 NOTES = {
+    'DBAssociate':'engine=hpe_exclusive',
+    'DBClose':'engine=hpe_exclusive',
+    'DBDisassociate':'engine=hpe_exclusive',
+    'DBRPTControlLimitsUpdate':'engine=hpe_exclusive',
+    'DBRenameContainers':'engine=hpe_exclusive',
+    'DBStart':'engine=hpe_exclusive',
+    'DBStartSimple':'engine=hpe_simple_exclusive',
     **{g:'action='+a for g,a in (PACKAGE_DEPLOYMENT | PACKAGE_APPROVAL | PACKAGE_STATUS | PACKAGE_BATCH | PACKAGE_MAINTENANCE).items()},
     'PrintPELabels':'2-8 events','HoldManagementTxn':'mfg_order/product hold,release',
     'ReprintLabel':'action=reprint_production_label','PrintPELabel':'action=print_production_label','PrintNCRLabel':'action=print_label','ReprintNCRLabel':'action=reprint_label',

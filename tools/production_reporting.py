@@ -25,14 +25,14 @@ from tools.process_context import ReadContext
 
 PLAN_DB = Path(__file__).resolve().parents[1] / 'data' / 'production_reporting.sqlite3'
 TTL = 3600
-START_SERVICES = frozenset({'BatchStart','UnitStart','GroupStart','MaterialContainerStart'})
+START_SERVICES = frozenset({'DBStart','DBStartSimple','BatchStart','UnitStart','GroupStart','MaterialContainerStart'})
 SERIAL_SERVICES = frozenset({'Serialize','SerializePrimaryQty','SerializeSecondaryQty'})
 EXTENDED_SERVICES = (START_SERVICES | SERIAL_SERVICES | {'Slitting'}) - {'BatchStart','Serialize'}
 RELOCATION_SERVICES = frozenset({'Transfer','TransferRework','InventoryTransfer','Serialize','BatchStart'})
 CONTAINER_SERVICES = RELOCATION_SERVICES | EXTENDED_SERVICES
 INVENTORY_SERVICES = frozenset({'EmptyCarrier','EmptyMaterialContainer','HVComponentIssue','HVComponentRemove'})
 ACTIVITY_SERVICES = frozenset({'ActivityNext','ActivitySetStatus','ActivityStart','ActivityEndProcessing','ActivityComplete'})
-BATCH_SERVICES = frozenset({'RenameContainers','Holds','Releases','Closes','Opens','Ships','MoveNonStds'})
+BATCH_SERVICES = frozenset({'DBRenameContainers','RenameContainers','Holds','Releases','Closes','Opens','Ships','MoveNonStds'})
 RECIPE_SERVICES = frozenset({'ExecuteRecipeTask','RecipeDispense'})
 AUXILIARY_SERVICES = RECIPE_SERVICES | ACTIVITY_SERVICES | BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'ContainerMaint', 'XShareAttachDocument', 'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
@@ -139,7 +139,7 @@ def ensure_no_unresolved_throughput(cid, services=None):
             snap = json.loads(payload)['snapshot']
             if (snap['environment'] == CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/') and cid.casefold() in {key.casefold() for key in station_participants(snap)}
                     and (services is None or snap.get('service') in services)):
-                if snap.get('service') in ('Close', 'MoveNonStd'):
+                if snap.get('service') in ('Close', 'DBClose', 'MoveNonStd'):
                     raise ValueError('此容器有未核实的关闭或非标准移站请求，先核对原事务。')
                 raise ValueError('此容器有未核实吞吐请求；不能通过普通移站绕过占用。')
 
@@ -283,7 +283,7 @@ async def checked_snapshot(arguments):
     if service in AUXILIARY_SERVICES:
         from tools.container_auxiliary import snapshot
         return await snapshot(arguments)
-    if service in ('MoveIn', 'MoveStd', 'Close', 'MoveNonStd'):
+    if service in ('MoveIn', 'MoveStd', 'Close', 'DBClose', 'MoveNonStd'):
         from tools.production_station import station_snapshot
         return await station_snapshot(arguments)
     if service in ('ContainerDefect','Defect'):
@@ -409,7 +409,7 @@ def checked_plan(row, signature):
         raise ValueError('计划不存在、摘要不符、已使用或过期。')
     data = json.loads(row[1])
     snap = data['snapshot']
-    if (snap.get('service') not in ('Thruput', 'MoveWithThruput', 'ContainerDefect', 'Defect', 'MoveIn', 'MoveStd', 'Close', 'MoveNonStd')
+    if (snap.get('service') not in ('Thruput', 'MoveWithThruput', 'ContainerDefect', 'Defect', 'MoveIn', 'MoveStd', 'Close', 'DBClose', 'MoveNonStd')
             and snap.get('service') not in AUXILIARY_SERVICES):
         raise ValueError('计划不属于已核实的生产事务服务。')
     if (digest(snap) != signature or snap['environment'] != CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/')
@@ -423,6 +423,9 @@ def confirmation_summary(plan_id, plan_digest):
         row = db.execute('SELECT digest,payload,state,created FROM plans WHERE id=?', (plan_id,)).fetchone()
     try:
         snap = checked_plan(row, plan_digest)['snapshot']
+        if snap['service'].startswith('DB'):
+            return 'HPE 独占提交，开工和关闭不支持冲销。请核对服务、范围和请求。' + json.dumps(
+                [snap['service'], snap.get('impact', snap.get('created_names')), snap['body']], ensure_ascii=False)
         if snap['service'] in RECIPE_SERVICES:
             return '请核对配方版本、批次、指令结果或称配物料与数量。未知禁止重发。'+raw_json({
                 'service':snap['service'],'request':snap['body'],'impact':snap['impact']})
@@ -444,7 +447,7 @@ def confirmation_summary(plan_id, plan_digest):
                 'original_comments':snap['dependencies']['original_comments']})
         if snap['service'] in AUXILIARY_SERVICES:
             return '确认容器业务事务。\n' + raw_json({'service': snap['service'], 'request': snap['body']})
-        if snap['service'] in ('MoveIn', 'MoveStd', 'Close', 'MoveNonStd'):
+        if snap['service'] in ('MoveIn', 'MoveStd', 'Close', 'DBClose', 'MoveNonStd'):
             from tools.container_lifecycle import confirmation_scope
             summary = {'service': snap['service'], 'action': snap['action'], 'request': snap['body']}
             scope = confirmation_scope(snap)
@@ -499,8 +502,10 @@ async def execute_container_throughput(plan_id: str, plan_digest: str) -> str:
                 row = db.execute('SELECT digest,payload,state,created FROM plans WHERE id=?', (plan_id,)).fetchone()
             data = checked_plan(row, plan_digest)
             snap = data['snapshot']
+            if snap['service'].startswith('DB'):
+                lifecycle_lock.enter_context(attempt_lock(PLAN_DB, 'hpe-domain'))
             participants = station_participants(snap)
-            if snap['service'] in ('Close', 'MoveNonStd') or snap['service'] in AUXILIARY_SERVICES:
+            if snap['service'] in ('Close', 'DBClose', 'MoveNonStd') or snap['service'] in AUXILIARY_SERVICES:
                 lifecycle_lock.enter_context(container_execution_locks(participants))
             current = await asyncio.wait_for(checked_snapshot(data['arguments']), timeout=60)
             if digest(current) != plan_digest:
@@ -524,11 +529,11 @@ async def execute_container_throughput(plan_id: str, plan_digest: str) -> str:
                     base_url=CAMSTAR_SHOPFLOOR_BASE_URL, body=snap['body'],
                     params={'execute': 'true'}, response_formatter=raw_json)
                 if snap['service'] in BATCH_SERVICES:
-                    outcome['pending_members'] = snap['impact'] if snap['service']=='RenameContainers' else snap['body']['containers']
+                    outcome['pending_members'] = snap['impact'] if snap['service'] in ('DBRenameContainers','RenameContainers') else snap['body']['containers']
                 elif snap['service'] in START_SERVICES:
                     from tools.container_changes import name_rows
                     outcome['name_after'] = await name_rows(snap['body']['details']['containerName'])
-                elif snap['service'] in ('MoveIn', 'MoveStd', 'Close', 'MoveNonStd') or snap['service'] in AUXILIARY_SERVICES:
+                elif snap['service'] in ('MoveIn', 'MoveStd', 'Close', 'DBClose', 'MoveNonStd') or snap['service'] in AUXILIARY_SERVICES:
                     outcome['history_after'] = await query_rows('SELECT TOP 3 HistoryMainlineId,TxnId,TxnTypeName,'
                         'WorkflowStepId,StepPass,Comments FROM HistoryMainline '
                         f"WHERE ContainerId='{snap['container_id']}' ORDER BY HistoryMainlineId DESC")

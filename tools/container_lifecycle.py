@@ -223,7 +223,7 @@ async def destination(ctx, name, revision, step_name, current_step_id):
 
 async def snapshot(args):
     action = args['action']
-    if SERVICES.get(action) != args.get('service'):
+    if SERVICES.get(action) != args.get('service') and not (action == 'close' and args['service'] == 'DBClose'):
         raise ValueError('容器生命周期计划与原生服务不匹配。')
     status, cid = await production.container_state(args['container_name'], args.get('container_instance_id'))
     row = await persistent_state(cid)
@@ -285,6 +285,12 @@ async def snapshot(args):
             'receipt_marker': args['_receipt_marker'],
             'status': {k: status.get(k) for k in ('Step', 'Workflow', 'InProcess')},
             'counters': row, 'workflow_step': source, 'destination': target, 'history_baseline': []}
+    if args['service'] == 'DBClose':
+        from tools.shopfloor_hpe import guard
+        if scope or activity or row.get('SamplingLotId') or 'changeStatusReason' not in body:
+            raise ValueError('DBClose 不支持关联对象、抽样批、活动流程或缺少原因。')
+        body['printLabels'] = False
+        await guard(args['service'], body)
     if scope or activity:
         result['native_preview'] = await native_preview(args['service'], body, row, scope, activity)
         result['related_scope'] = scope
@@ -324,7 +330,7 @@ async def scope_receipt(snap, actual):
     if not scope:
         return {'preserved_activity_workflow': current} if activity else {}
     cid = snap['container_id']
-    closed = set(scope['affected']) if snap['service'] == 'Close' else set()
+    closed = set(scope['affected']) if snap['service'] in ('Close','DBClose') else set()
     moved = set(scope['affected']) if snap['service'] == 'MoveNonStd' else set()
     records = {}
     for key, before in scope['records'].items():
@@ -368,7 +374,7 @@ async def receipt(snap, mainline):
     before = snap['counters']
     if any(actual.get(k) != before.get(k) for k in ('Qty', 'Qty2', 'UOMId', 'UOM2Id')):
         raise ValueError('当前原容器数量或单位与原计划不符。')
-    if snap['service'] == 'Close':
+    if snap['service'] in ('Close','DBClose'):
         if production.sql_number(actual.get('Status'), '当前关闭状态', integer=True) != 2:
             raise ValueError('原容器尚未证实为关闭状态。')
         return {'persisted_container': actual, **await scope_receipt(snap, actual)}

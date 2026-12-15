@@ -36,7 +36,7 @@ async def numbering(ctx,level):
 async def extend_start(ctx,a,d,level,deps,names):
     deps['numbering'] = await numbering(ctx,level)
     service = a['service']
-    if service=='GroupStart':
+    if service in ('GroupStart','DBStart','DBStartSimple'):
         children = a['child_names']
         if not isinstance(children,list) or not 1<=len(children)<=20 or number(d['qty'])!=len(children):
             raise ValueError('组开工要求 1 至 20 个显式子容器，每个一单位，合计等于组数量。')
@@ -143,7 +143,7 @@ async def receipt(snap,cid,header):
             result['planned_qty']=d['plannedQty']
         elif number(row['Qty'])!=number(d['qty']):
             raise ValueError('新容器实际数量不符。')
-        if service=='GroupStart':
+        if service in ('GroupStart','DBStart','DBStartSimple'):
             result['created'].extend(await children(cid,names[1:],d['product'],d['defaultChildLevel'],
                 d['uom']['instanceId'],1,order=d['mfgOrder']))
         return result
@@ -179,12 +179,18 @@ async def receipt(snap,cid,header):
 async def prepare_container_start_extension(action:Literal['unit','group','material'],container_name:str,
         mfgorder_name:str,product_name:str,product_revision:str,level_name:str,uom_name:str,owner_name:str,
         start_reason_name:str,qty:Annotated[float,Field(strict=True,gt=0,allow_inf_nan=False)],
-        child_level_name:str|None=None,child_names:list[str]|None=None,comments:str='')->str:
+        child_level_name:str|None=None,child_names:list[str]|None=None,comments:str='', engine:Literal['standard','hpe_exclusive','hpe_simple_exclusive']='standard')->str:
     """静态准备显式命名的单元、组或物料容器开工。unit 数量为 1，group 逐一指定子名称与层级，
-    material 的 qty 仅表示计划量，实际量由 MES 生成。"""
+    material 的 qty 仅表示计划量，实际量由 MES 生成。 hpe_exclusive 仅限已取得 MES 独占窗口，禁止并发及自动重试。 group 可选 DBStart 或 hpe_simple_exclusive 对应 DBStartSimple，2 至 7 个子容器，无法冲销。"""
     if action not in START:
         return raw_json({'error':'未知开工类型。'})
-    return await plans.prepare(dict(locals(),service=START[action]))
+    args = locals().copy()
+    args.pop('engine')
+    if engine == 'standard':
+        return await plans.prepare(dict(args, service=START[action]))
+    if action != 'group' or engine not in ('hpe_exclusive','hpe_simple_exclusive'):
+        return raw_json(dict(executable=False,error='HPE 仅允许组开工。'))
+    return await plans.prepare(dict(args,service='DBStart' if engine=='hpe_exclusive' else 'DBStartSimple'))
 
 
 @mcp.tool

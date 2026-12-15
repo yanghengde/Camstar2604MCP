@@ -103,18 +103,23 @@ async def prepare_production_station_transition(container_name: str, action: Lit
         resource_name: str | None=None, comments: str='', target_workflow_name: str | None=None,
         target_workflow_revision: str | None=None, target_step_name: str | None=None,
         change_status_reason: str | None=None, related_container_ids: list[str] | None=None,
-        preserve_activity_workflow: bool=False) -> str:
+        preserve_activity_workflow: bool=False, engine:Literal['standard','hpe_exclusive']='standard') -> str:
     """明确准备分步生产流程：enter原生MoveIn；exit/complete原生MoveStd，绝非MoveOut失败后的自动替代。
     exit须先全部独立吞吐已提交核实并明确真实路径；complete沿真实路径移入IsLastStep生产完成节点。
     不补报吞吐、不扣不良、不跳过原生采集/签名/培训/计时等校验，不直接修改工单状态或日期。
     失败立即停止该容器流程；每步独立提交而非跨步骤原子事务，未知先查原事务不重试。
-    close 使用独立 Close，原因可选。nonstandard_move 使用 MoveNonStd，须明确目标 Workflow、版本和步骤。
+    close 使用独立 Close，原因可选。DBClose 须给 ID 和原因，无法冲销。 hpe_exclusive 仅限已取得 MES 独占窗口，禁止并发及自动重试。nonstandard_move 使用 MoveNonStd，须明确目标 Workflow、版本和步骤。
     层级/载具须确认除目标外的完整关联容器 ID（含目标最多 8 个），先做原生预检并展示实际核对范围。
     活动流程限单个容器且须明确 preserve_activity_workflow=true，保留原生校验、流程及当前活动。
     """
     try:
         services = {'enter': 'MoveIn', 'exit': 'MoveStd', 'complete': 'MoveStd',
                     'close': 'Close', 'nonstandard_move': 'MoveNonStd'}
+        if engine != 'standard':
+            if (engine != 'hpe_exclusive' or action != 'close' or not container_instance_id
+                    or not change_status_reason or related_container_ids is not None or preserve_activity_workflow):
+                raise ValueError('HPE 仅限指定 ID 和关闭原因的独立容器关闭。')
+            services['close'] = 'DBClose'
         if action not in services:
             raise ValueError('未知容器流转动作。')
         args=dict(container_name=container_name,container_instance_id=container_instance_id,action=action,
@@ -157,7 +162,7 @@ async def execute_production_station_transition(plan_id: str, plan_digest: str) 
         with p.db_connect() as db:
             row=db.execute('SELECT digest,payload,state,created FROM plans WHERE id=?',(plan_id,)).fetchone()
         snap=p.checked_plan(row,plan_digest)['snapshot']
-        if (snap['service'] not in ('MoveIn','MoveStd','Close','MoveNonStd')
+        if (snap['service'] not in ('MoveIn','MoveStd','Close','DBClose','MoveNonStd')
                 and snap['service'] not in p.AUXILIARY_SERVICES):
             raise ValueError('须使用原容器流转或附属业务计划。')
     except (ValueError,TypeError,KeyError) as exc:

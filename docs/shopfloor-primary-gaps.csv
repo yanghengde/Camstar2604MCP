@@ -1,5 +1,4 @@
 ﻿初筛领域,分组,主事务,请求模型,Swagger 相对路径
-SPC,DBRPTControlLimitsUpdate,POST /api/DBRPTControlLimitsUpdate,DBRPTControlLimitsUpdate,/swagger/DBRPTControlLimitsUpdate/swagger.json
 SPC,InlineSPCTxn,POST /api/InlineSPCTxn,InlineSPCTxn,/swagger/InlineSPCTxn/swagger.json
 SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 作业与流程,ActivityTxn,POST /api/ActivityTxn,ActivityTxn,/swagger/ActivityTxn/swagger.json
@@ -34,12 +33,6 @@ SPC,SPCTxn,POST /api/SPCTxn,SPCTxn,/swagger/SPCTxn/swagger.json
 容器与生产,ContainerTxn,POST /api/ContainerTxn,ContainerTxn,/swagger/ContainerTxn/swagger.json
 容器与生产,ContainerTxnRev,POST /api/ContainerTxnRev,ContainerTxnRev,/swagger/ContainerTxnRev/swagger.json
 容器与生产,ContainersTxn,POST /api/ContainersTxn,ContainersTxn,/swagger/ContainersTxn/swagger.json
-容器与生产,DBAssociate,POST /api/DBAssociate,DBAssociate,/swagger/DBAssociate/swagger.json
-容器与生产,DBClose,POST /api/DBClose,DBClose,/swagger/DBClose/swagger.json
-容器与生产,DBDisassociate,POST /api/DBDisassociate,DBDisassociate,/swagger/DBDisassociate/swagger.json
-容器与生产,DBRenameContainers,POST /api/DBRenameContainers,DBRenameContainers,/swagger/DBRenameContainers/swagger.json
-容器与生产,DBStart,POST /api/DBStart,DBStart,/swagger/DBStart/swagger.json
-容器与生产,DBStartSimple,POST /api/DBStartSimple,DBStartSimple,/swagger/DBStartSimple/swagger.json
 容器与生产,HoldStatusTxn,POST /api/HoldStatusTxn,HoldStatusTxn,/swagger/HoldStatusTxn/swagger.json
 容器与生产,HoldStatusTxns,POST /api/HoldStatusTxns,HoldStatusTxns,/swagger/HoldStatusTxns/swagger.json
 容器与生产,MoveTxn,POST /api/MoveTxn,MoveTxn,/swagger/MoveTxn/swagger.json

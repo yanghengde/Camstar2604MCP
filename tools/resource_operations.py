@@ -557,8 +557,8 @@ async def get_rpt_control_limits(factory_name:str,factory_id:str,product_id:str|
 
 @mcp.tool
 async def prepare_rpt_control_limits_update(factory_name:str,factory_id:str,product_id:str,workflow_id:str,
-        step_id:str,queue_id:str,limit_id:str,month:str,comments:str,allow_queue_consumption:StrictBool=False)->str:
-    """先 get_rpt_control_limits。仅月度 YYYYMM 已初始化、当月 2 至 27 日、全厂唯一队列且已有控制限。
+        step_id:str,queue_id:str,limit_id:str,month:str,comments:str,allow_queue_consumption:StrictBool=False, engine:Literal['standard','hpe_exclusive']='standard')->str:
+    """先 get_rpt_control_limits。 hpe_exclusive 仅限已取得 MES 独占窗口，禁止并发及自动重试。仅月度 YYYYMM 已初始化、当月 2 至 27 日、全厂唯一队列且已有控制限。
     明确 allow_queue_consumption 后核对样本和预计上下限。原生按工厂队列重算，不能指定新限值或原子锁定组合。
     确认后 execute_resource_change。未知用 reconcile_resource_change 核实，不重发。"""
     return await prepare(dict(kind='rpt_update',**locals()))

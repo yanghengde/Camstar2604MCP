@@ -15,7 +15,7 @@ from tools.quality_plans import wire_matches
 from tools.shopfloor_relocation import prepare, resolve
 
 SERVICES = {'rename':'RenameContainers', 'hold':'Holds', 'release':'Releases', 'close':'Closes', 'reopen':'Opens', 'ship':'Ships', 'nonstandard_move':'MoveNonStds'}
-SINGLE = {'RenameContainers':'ContainerRename', 'Holds':'Hold', 'Releases':'Release', 'Closes':'Close', 'Opens':'Open', 'Ships':'Ship', 'MoveNonStds':'MoveNonStd'}
+SINGLE = {'DBRenameContainers':'ContainerRename', 'RenameContainers':'ContainerRename', 'Holds':'Hold', 'Releases':'Release', 'Closes':'Close', 'Opens':'Open', 'Ships':'Ship', 'MoveNonStds':'MoveNonStd'}
 REASONS = {'hold':('HoldReasons','holdReason'), 'release':('ReleaseReasons','releaseReason'),
            'reopen':('ChangeStatusReasons','changeStatusReason'),
            'close':('ChangeStatusReasons','changeStatusReason')}
@@ -54,6 +54,17 @@ async def read_member(ref):
 
 async def snapshot(a):
     action = a['action']
+    if a['service'] == 'DBRenameContainers':
+        from tools.shopfloor_hpe import guard, joined
+        if action != 'rename':
+            raise ValueError('DBRenameContainers 仅限改名。')
+        snap = await snapshot(dict(a, service='RenameContainers'))
+        body = snap['body']
+        body.pop('renameContainersInfo')
+        body.update(isDBTxn=True, containerNamesStr=joined([x['name'] for x in snap['impact']]),
+                    newContainerNamesStr=joined([x['new_name'] for x in snap['impact']]))
+        await guard(a['service'], body)
+        return dict(snap, service=a['service'])
     service = SERVICES[action]
     if service != a['service']:
         raise ValueError('批量动作与服务不匹配。')
@@ -181,7 +192,7 @@ async def member_receipt(snap, ref):
     h = history[0]
     single = SINGLE[service]
     target = ref
-    if service=='RenameContainers':
+    if service in ('RenameContainers','DBRenameContainers'):
         target = dict(name=ref['new_name'],instanceId=cid)
         if (await name_rows(target['name']) != [dict(ContainerId=cid,ContainerName=target['name'])]
                 or await name_rows(ref['name'])):
@@ -195,7 +206,7 @@ async def member_receipt(snap, ref):
     p.identifier(h['HistoryMainlineId'])
     p.identifier(h['TxnId'])
     row = await read_member(target)
-    if service=='RenameContainers':
+    if service in ('RenameContainers','DBRenameContainers'):
         check_row(row,target,1)
         if any(row[k]!=before[k] for k in ('Qty2','UOM2Id','SpecId')):
             raise ValueError('改名后次计量或工艺发生变化。')
@@ -232,7 +243,7 @@ async def member_receipt(snap, ref):
 
 async def receipt(snap):
     results=[]
-    for ref in (snap['impact'] if snap['service']=='RenameContainers' else snap['body']['containers']):
+    for ref in (snap['impact'] if snap['service'] in ('RenameContainers','DBRenameContainers') else snap['body']['containers']):
         try:
             evidence = await member_receipt(snap,ref)
             results.append(dict(ref,verified=True,evidence=evidence))
@@ -250,14 +261,16 @@ async def receipt(snap):
 async def prepare_container_batch(action:Literal['hold','release','close','nonstandard_move','reopen','ship','rename'],
         containers:Annotated[list[Member],Field(min_length=2,max_length=8)],
         reason_name:str|None=None, workflow_name:str|None=None, workflow_revision:str|None=None,
-        step_name:str|None=None, comments:str='',shipment_destination:str|None=None, new_names:dict[str,str]|None=None)->str:
-    """准备 2 至 8 个独立容器的一次批量冻结、解冻、关闭、重开、发运、改名或非标准移站。逐项填 name 和 instance_id。rename 须用 new_names 将每个原名称映射到新名称。
+        step_name:str|None=None, comments:str='',shipment_destination:str|None=None, new_names:dict[str,str]|None=None, engine:Literal['standard','hpe_exclusive']='standard')->str:
+    """准备 2 至 8 个独立容器的一次批量冻结、解冻、关闭、重开、发运、改名或非标准移站。逐项填 name 和 instance_id。rename 须用 new_names 将每个原名称映射到新名称。 hpe_exclusive 仅限已取得 MES 独占窗口，禁止并发及自动重试。仅 rename 支持。
     前四项须填原因，重开仅限已关闭容器。发运限同厂已完工容器，须填同一 shipment_destination。移站须指定固定版本路线和步骤。部分结果未核实禁止重发。"""
     try:
+        if engine != 'standard' and (engine != 'hpe_exclusive' or action != 'rename'):
+            raise ValueError('HPE 批量操作仅限改名。')
         refs = references(containers)
         containers = [dict(name=r['name'],instance_id=r['instanceId']) for r in refs]
         return await prepare(dict(action=action,containers=containers,reason_name=reason_name,
             workflow_name=workflow_name,workflow_revision=workflow_revision,step_name=step_name,
-            comments=comments,new_names=new_names,shipment_destination=shipment_destination,service=SERVICES[action]))
+            comments=comments,new_names=new_names,shipment_destination=shipment_destination,service='DBRenameContainers' if engine=='hpe_exclusive' else SERVICES[action]))
     except (ValueError,KeyError,TypeError) as exc:
         return raw_json(dict(executable=False,error=str(exc)))

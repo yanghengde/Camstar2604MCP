@@ -329,6 +329,11 @@ async def association_plan(args):
         raise ValueError('allow_nested_children 须为明确布尔值。')
     names = {key: args[key] for key in ('parent_container_name', 'child_container_names')}
     snap = checked_association(json.loads(await preview_container_associate(**names, verify_service=True)), nested)
+    if args.get('engine','standard') != 'standard':
+        from tools.shopfloor_hpe import family
+        if nested or args['engine'] != 'hpe_exclusive':
+            raise ValueError('HPE 不接受嵌套装箱。')
+        return await family(snap)
     if nested:
         rows = await nested_association_scope(snap)
         snap['hierarchy_expected'] = project_nested_association(snap, rows)
@@ -355,6 +360,9 @@ def confirmation_summary(plan_id, plan_digest):
            'Disassociate':'仅解除以下明确子容器关系，不执行全部拆箱：'}[snap['operation']]
     preview = {'request': snap['body'], 'involved_containers': involved_containers(snap),
                'hierarchy_expected': snap['hierarchy_expected']} if 'hierarchy_expected' in snap else snap['body']
+    if 'db_service' in snap:
+        label = snap['db_service'] + ' 独占窗口，禁止并发。' + label
+        preview = dict(request=snap['body'], involved_containers=involved_containers(snap))
     return label+'\n'+json.dumps(preview,ensure_ascii=False)
 
 
@@ -379,10 +387,12 @@ async def prepare_container_split(container_name: str, new_container_name: str, 
 
 @mcp.tool
 async def prepare_container_association(parent_container_name: str, child_container_names: list[str],
-                                        allow_nested_children: bool = False) -> str:
-    """准备明确装箱计划。allow_nested_children=true 可携带完整活动子树，全部涉及容器最多8个，执行前重核关系。请求只关联指定根容器，容量仍由MES校验。"""
+                                        allow_nested_children: bool = False, engine:Literal['standard','hpe_exclusive']='standard') -> str:
+    """准备明确装箱计划。 hpe_exclusive 仅限已取得 MES 独占窗口，禁止并发及自动重试。allow_nested_children=true 可携带完整活动子树，全部涉及容器最多8个，执行前重核关系。请求只关联指定根容器，容量仍由MES校验。"""
     try:
         args={'parent_container_name':parent_container_name,'child_container_names':child_container_names}
+        if engine != 'standard':
+            args['engine'] = engine
         if allow_nested_children is not False:
             args['allow_nested_children'] = allow_nested_children
         snap=await asyncio.wait_for(association_plan(args),60)
@@ -392,6 +402,8 @@ async def prepare_container_association(parent_container_name: str, child_contai
                 json.dumps({'snapshot':snap,'arguments':args},ensure_ascii=False),'ready',time.time(),None))
         out={'plan_id':plan_id,'plan_digest':plan_digest,'state':'ready','request':snap['body'],
              'capacity_verified':False,'expires_in_seconds':3600,'note':snap['capacity_policy']}
+        if 'db_service' in snap:
+            out.update(service=snap['db_service'], involved_containers=involved_containers(snap))
         if 'hierarchy_before' in snap:
             out['involved_containers'] = involved_containers(snap)
             out['hierarchy_expected'] = snap['hierarchy_expected']
@@ -420,18 +432,31 @@ async def prepare_container_combination(target_container_name: str, source_conta
         return encode({'error':str(error),'executable':False})
 
 
+async def disassociation_plan(engine='standard', **names):
+    preview = await preview_container_disassociate(**names, verify_service=True)
+    snap = checked_snapshot(json.loads(preview))
+    if engine == 'standard':
+        return snap
+    if engine != 'hpe_exclusive':
+        raise ValueError('未知拆箱方式。')
+    from tools.shopfloor_hpe import family
+    return await family(snap)
+
+
 @mcp.tool
-async def prepare_container_disassociation(parent_container_name: str, child_container_names: list[str]) -> str:
-    """生成1小时有效的单次拆箱计划，明确子容器，检查直属关系、Active状态和execute=false回显。不执行事务；现场验收待补。"""
+async def prepare_container_disassociation(parent_container_name: str, child_container_names: list[str], engine:Literal['standard','hpe_exclusive']='standard') -> str:
+    """生成1小时有效的单次拆箱计划。 hpe_exclusive 仅限已取得 MES 独占窗口，禁止并发及自动重试。请明确子容器，检查直属关系、Active状态和execute=false回显。不执行事务；现场验收待补。"""
     try:
-        preview = json.loads(await preview_container_disassociate(parent_container_name, child_container_names, verify_service=True))
-        snap = checked_snapshot(preview)
+        args = dict(parent_container_name=parent_container_name, child_container_names=child_container_names)
+        if engine != 'standard':
+            args['engine'] = engine
+        snap = await disassociation_plan(**args)
         plan_id, plan_digest = uuid.uuid4().hex, digest(snap)
-        data = {'snapshot':snap,'arguments':{'parent_container_name':parent_container_name,'child_container_names':child_container_names}}
+        data = {'snapshot':snap,'arguments':args}
         with db_connect() as db:
             db.execute('INSERT INTO plans VALUES (?,?,?,?,?,?)',(plan_id,plan_digest,json.dumps(data,ensure_ascii=False),'ready',time.time(),None))
         return encode({'plan_id':plan_id,'plan_digest':plan_digest,'state':'ready','request':snap['body'],
-                       'expires_in_seconds':3600,'note':'执行仍需确认及重新核对，现场事务验收待补。'})
+                       'service':snap.get('db_service',snap['operation']),'expires_in_seconds':3600,'note':'执行仍需确认及重新核对，现场事务验收待补。'})
     except (ValueError,TypeError,KeyError) as error:
         return encode({'error':str(error),'executable':False})
 
@@ -489,6 +514,13 @@ async def execute_locked_plan(plan_id,plan_digest,operation):
         return encode({'submitted':False,'error':'计划操作类型不匹配。'})
     if digest(data['snapshot']) != plan_digest:
         return encode({'submitted':False,'error':'存储计划摘要不匹配，禁止提交。'})
+    if 'db_service' in data['snapshot']:
+        with attempt_lock(PLAN_DB, 'hpe-domain'):
+            return await submit_checked_plan(data, plan_id, plan_digest, operation, row[3])
+    return await submit_checked_plan(data, plan_id, plan_digest, operation, row[3])
+
+
+async def submit_checked_plan(data, plan_id, plan_digest, operation, created):
     try:
         if operation=='Split':
             refreshed=await split_snapshot(**data['arguments'])
@@ -498,8 +530,7 @@ async def execute_locked_plan(plan_id,plan_digest,operation):
         elif operation=='Associate':
             refreshed=await asyncio.wait_for(association_plan(data['arguments']),60)
         else:
-            preview=json.loads(await preview_container_disassociate(**data['arguments'],verify_service=True))
-            refreshed=checked_snapshot(preview)
+            refreshed=await disassociation_plan(**data['arguments'])
         if digest(refreshed) != plan_digest:
             raise ValueError('容器状态或关系变化，请重新预览。')
     except (ValueError,TypeError,KeyError,AttributeError,ArithmeticError,asyncio.TimeoutError) as error:
@@ -518,7 +549,7 @@ async def execute_locked_plan(plan_id,plan_digest,operation):
             if other['environment']==snap['environment'] and (involved.keys() & other_involved.keys()
                     or reserved.intersection(other_reserved|other_names) or used_names.intersection(other_reserved)):
                 return encode({'submitted':False,'error':'涉及容器已有未核实事务，禁止重复提交。'})
-        if time.time()-row[3]>3600 or db.execute("UPDATE plans SET state='in_flight' WHERE id=? AND state='ready'",(plan_id,)).rowcount != 1:
+        if time.time()-created>3600 or db.execute("UPDATE plans SET state='in_flight' WHERE id=? AND state='ready'",(plan_id,)).rowcount != 1:
             return encode({'submitted':False,'error':'计划过期或已被领取。'})
         attempt_id = uuid.uuid4().hex
         db.execute('INSERT INTO transfer_attempts VALUES (?,?,?,NULL)', (plan_id, attempt_id, time.time()))
@@ -526,7 +557,7 @@ async def execute_locked_plan(plan_id,plan_digest,operation):
              'attempt_id':attempt_id,
              'note':'无已验证的请求到历史事务关联；当前状态或历史列表不证明本次事务成功，不自动解除锁。'}
     try:
-        outcome['response']=await request('POST','/api/'+operation,body=snap['body'],params={'execute':'true'},
+        outcome['response']=await request('POST','/api/'+snap.get('db_service',operation),body=snap['body'],params={'execute':'true'},
                                           base_url=CAMSTAR_SHOPFLOOR_BASE_URL,response_formatter=raw_json)
         for cid, name in involved.items():
             evidence=json.loads(await get_container_trace(name,cid,section={'Combine':'combines','Split':'splits'}.get(operation,'current_family')))

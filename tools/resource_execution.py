@@ -97,7 +97,8 @@ def confirmation_summary(plan_id, plan_digest):
     if snap['kind']=='export_control':
         return '核对原任务、进度、队列及控制事件。停止不回滚，异步结果未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='rpt_update':
-        return '核对工厂、唯一月度队列、样本与预计控制限，原生重新选样并消耗队列。未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
+        warning = 'HPE 需独占窗口，预检使用标准服务。' if snap['service']=='DBRPTControlLimitsUpdate' else ''
+        return warning + '核对工厂、唯一月度队列、样本与预计控制限，原生重新选样并消耗队列。未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='package_deployment':
         return '核对目标、成员和异步影响，未知禁止重发。'+json.dumps(snap,ensure_ascii=False)
     if snap['kind']=='package_approval':

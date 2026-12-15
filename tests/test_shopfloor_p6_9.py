@@ -12,11 +12,16 @@ from agent.tool_routing import select_tools
 
 DOC=json.loads((Path(__file__).parents[1]/'docs/shopfloor-p6-9-contract.json').read_text())
 NAMES=['S1','S2']
+DB_GROUP = {'DBStart':'hpe_exclusive','DBStartSimple':'hpe_simple_exclusive'}
+DOC.update(json.loads((Path(__file__).parents[1]/'docs/shopfloor-p6-38-contract.json').read_bytes()))
 
 
 def prepare(service,**kw):
     if service in p.START_SERVICES:
         args={k:v for k,v in BARGS.items() if not k.startswith('master_recipe')}
+        if service in DB_GROUP:
+            args['engine'] = DB_GROUP[service]
+            service = 'GroupStart'
         args['action']={v:k for k,v in ext.START.items()}[service]
         if service=='UnitStart':
             args['qty']=1
@@ -56,6 +61,8 @@ def site(env,monkeypatch):
     async def persistent(cid):
         return (row if cid==CID else env['new']).copy()
     async def sql(query):
+        if 'tempdb..##Start_' in query:
+            return [dict(Busy=0)]
         if 'FROM SplitHistory' in query:
             return [dict(FromContainerId=CID,ToContainerId=env.get('target',BATCH),Qty=1)]
         return await old_sql(query)
@@ -87,7 +94,7 @@ def site(env,monkeypatch):
             row['ChangeCount']+=1
         if service=='Slitting':
             row['Qty']-=1
-        if service in p.SERIAL_SERVICES or service=='GroupStart':
+        if service in p.SERIAL_SERVICES or service=='GroupStart' or service in DB_GROUP:
             parent=env['new'] if start else row
             parent['ChildCount']=2
             dual=service=='SerializeSecondaryQty'
@@ -111,7 +118,7 @@ def execute(site,service):
     plan=prepare(service)
     assert plan.get('state')=='ready',plan
     ids=plan['plan_id'],plan['plan_digest']
-    assert plan['creation_count']==(3 if service=='GroupStart' else 2 if service in p.SERIAL_SERVICES else 1)
+    assert plan['creation_count']==(3 if service=='GroupStart' or service in DB_GROUP else 2 if service in p.SERIAL_SERVICES else 1)
     if service=='MaterialContainerStart':
         assert 'qty' not in plan['request']['details']
     assert service in p.confirmation_summary(*ids)

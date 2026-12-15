@@ -34,7 +34,7 @@ def validate_plan(row, signature):
     outcome = json.loads(row[3]) if row[3] else {}
     if outcome.get('submitted') is not True:
         raise ValueError('没有本机实际提交尝试的持久证据。')
-    if (snap.get('service') not in ('Thruput', 'ContainerDefect', 'Defect', 'MoveIn', 'MoveStd', 'Close', 'MoveNonStd')
+    if (snap.get('service') not in ('Thruput', 'ContainerDefect', 'Defect', 'MoveIn', 'MoveStd', 'Close', 'DBClose', 'MoveNonStd')
             and snap.get('service') not in p.AUXILIARY_SERVICES):
         raise ValueError('此原生服务的自动归因尚未核实；须人工核对最终事务。')
     return snap, outcome
@@ -109,7 +109,7 @@ async def history_receipt(snap):
     mid, txn, hid = h['HistoryMainlineId'], h['TxnId'], h['HistoryId']
     if any(r.get('TxnId') == txn for r in snap.get('history_baseline', [])):
         raise ValueError('匹配事务已存在于提交前基线中。')
-    if snap['service'] in ('Close', 'MoveNonStd'):
+    if snap['service'] in ('Close', 'DBClose', 'MoveNonStd'):
         from tools.container_lifecycle import receipt
         details = await receipt(snap, h)
         return {'verified': True, 'source': 'MES committed native history and current state',

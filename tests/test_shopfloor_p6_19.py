@@ -85,6 +85,16 @@ def test_cycle(flow,action,stage):
     assert check['history_candidates']==[] and not check['retry_allowed']
 
 
+def test_modify_evidence(flow,monkeypatch):
+    from tools import quality_contract_evidence
+    from unittest.mock import AsyncMock
+    check = AsyncMock(return_value={'write_supported':False})
+    monkeypatch.setattr(quality_contract_evidence,'evidence',check)
+    context = result(x.get_quality_process_object_context('modify','E',EVENT,'Org',TASK,include_contract_evidence=True))
+    assert not context['contract_evidence']['write_supported'] and not context['submitted']
+    check.assert_awaited_once_with('ModifyProcessObject')
+
+
 def test_modify_read_only(flow):
     context = result(x.get_quality_process_object_context('modify','E',EVENT,'Org',TASK))
     assert not context['write_supported']
