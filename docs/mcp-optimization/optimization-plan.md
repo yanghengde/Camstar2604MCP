@@ -4,6 +4,33 @@
 
 **453 个外部工具中，标准目录已收敛 32 个名称，当前展示 421 个工具。** 只有 Excel 预览兼容函数确认直接转发。6 个 PATCH 已经禁用，21 个 OData 名称属于键路径兼容。不要按 130 条对照关系删除 130 个工具。
 
+## MCP-03 外部工具名称与描述
+
+[07 外部工具说明表](07-external-tool-definitions.csv) 按原始调用名记录中文标题、标准目录可见性、MCP-01 优先级和关联编号、描述首行、Schema 必填字段、推荐入口及计划执行工具。没有对应替代的禁用入口不填推荐名称。Schema 必填字段只反映静态约束，字段组合、前置条件和现场权限以完整描述与执行校验为准。
+
+本轮覆盖 279 个歧义项，其中高优先级 53 个、中优先级 226 个。421 个标准入口采用业务显示名，32 个兼容或禁用入口在完整目录标明用途。旧调用名、输入 Schema 和业务处理函数保持兼容。对不显示 title 的客户端，描述首行也包含业务用途。99 个准备入口注明准备与提交的区别，并指向 17 个执行入口。映射只提供选取提示，不自动调用或授权。
+
+| 业务意图 | 选取依据 |
+|---|---|
+| 查设备基础配置或运行信息 | get_resource_details 用 name 或 instance_id，get_resource_operational_state 用 resource_name |
+| 修改工序属性或维护变更包 | update_operation 至少给一个变更字段，原生维护查 get_operation_maintenance_contract |
+| 修改一条路径或全量重建 | prepare_workflow_route_change 生成增量计划，rebuild_workflow_route 清空后重建 |
+| 按抽样结果处置或明确报废 | prepare_sampling_lot_completion 可能生成 OK 计划，明确报废用 prepare_sampling_lot_scrap |
+| 核对事务或登记人工结论 | 先读取计划及历史证据。recover 和 resolve 可变更本地审计状态，不能据此推断 MES 执行结果 |
+
+与本次修改前的注册快照比对，三个目录调用名集合及输入 Schema 一致。标准目录描述合计从 93,398 增至 110,330 个字符，保留原契约说明并前置选用条件。字符数不等于模型 token 数。可通过按需选取候选工具减少上下文占用。
+
+维护时更新 [显示名、选取条件及执行映射](../../core/tool_descriptions.py)，业务限制仍由原工具文档维护。下列命令可在本地刷新快照并核对实际 HTTP 目录。
+
+```powershell
+.\venv\Scripts\python.exe -m scripts.export_mcp_descriptions
+.\venv\Scripts\python.exe -m pytest -p scripts.offline_test_guard tests/test_mcp_descriptions.py tests/test_mcp_directory.py tests/test_mcp_transport.py -q
+```
+
+[描述测试](../../tests/test_mcp_descriptions.py) 核对易混意图的首行提示、历史入口、执行工具引用、原始契约保留和不同目录间隔离。22 组对照用例验证定义内容，不代表真实模型选型准确率。
+
+本次本地验收以 bed91dd 为改动前基线。描述测试和 MCP-02E 相关回归共 444 项、9 项子测试通过，HTTPX 离线守卫记录 0 次外连尝试。未执行真实 MES 事务，未重新运行全仓库测试。
+
 ## MCP-02 当前进度
 
 R001–R028 已完成默认发现调整，未改动原工具及事务实现。外部 HTTP 默认 standard。legacy 和 full 均可恢复完整发现。名称发现与授权独立，历史客户端仍能直接按原名调用。按名查旧工具元数据也保留。需要先列出旧名称的客户端请按 [README](../../README.md) 切换配置并刷新缓存。

@@ -5,6 +5,7 @@ from contextvars import ContextVar
 from fastmcp.server.middleware import Middleware
 
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS
+from core.tool_descriptions import CHOICE_HINTS, PLAN_EXECUTORS, TITLES
 
 
 # None means an internal registry lookup outside the HTTP transport.
@@ -41,10 +42,51 @@ def listed_in_profile(name: str, profile: str | None) -> bool:
     return profile != "standard" or name not in STANDARD_EXCLUSIONS
 
 
+def external_definition(tool):
+    """Decorate a copy. Registry tools, callable names and input schemas stay intact."""
+    if tool is None or http_profile.get() is None:
+        return tool
+    name = tool.name
+    source = tool.description or ""
+    if name in DISABLED_MODELING_PATCH_TOOLS:
+        primary = name.replace("patch_", "update_", 1)
+        title = "已禁用 · " + TITLES[primary] + "（集合 PATCH）"
+        hint = f"此入口始终拒绝。普通字段修改用 {primary}，不得自动转发创建或升版请求。"
+    elif name in COMPATIBILITY_TARGETS:
+        primary = COMPATIBILITY_TARGETS[name]
+        if name in DETAIL_TARGETS:
+            title = "兼容明细 · " + TITLES[primary]
+            hint = f"旧名默认 summary。新调用请用 {primary}(key, view='summary') 或原关联视图。"
+        elif name == "import_workflows_from_excel":
+            title = "兼容预览 · " + TITLES[primary]
+            hint = f"仅生成预览计划，不导入工作流。新调用请用 {primary}。"
+        else:
+            title = "兼容键 · " + TITLES[primary]
+            hint = f"保留 OData 括号键。新调用优先 {primary}。"
+            if not name.startswith("get_"):
+                hint += "不要换键重发结果未知的写入。"
+            if name.startswith("update_"):
+                hint += "除 key 外至少给一个变更字段，避免与 body_json 重复。"
+    elif name in TITLES:
+        title = TITLES[name]
+        hint = CHOICE_HINTS.get(name, "")
+        if name in PLAN_EXECUTORS:
+            executor = PLAN_EXECUTORS[name]
+            hint += "仅准备，不提交该事务。"
+            if executor not in source:
+                hint += f"核对计划及授权后用 {executor}。"
+        elif name in PLAN_EXECUTORS.values() and "plan_digest" in tool.parameters.get("required", []):
+            hint += "使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。"
+    else:
+        return tool
+    description = f"{title}。{hint}\n{source}"
+    return tool.model_copy(update={"title": title, "description": description})
+
+
 class ExternalDirectory(Middleware):
     async def on_list_tools(self, context, call_next):
         tools = await call_next(context)
         profile = http_profile.get()
         if profile is None:
             return tools
-        return [tool for tool in tools if listed_in_profile(tool.name, profile)]
+        return [external_definition(tool) for tool in tools if listed_in_profile(tool.name, profile)]

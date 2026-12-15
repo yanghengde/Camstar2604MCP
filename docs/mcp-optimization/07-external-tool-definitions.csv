@@ -1,0 +1,454 @@
+﻿name,title,standard,MCP01_priority,relations,first_line,required_by_schema,preferred_name,plan_executor
+add_spec_step_to_workflow,添加工艺规范步骤,True,,,添加工艺规范步骤。,"workflow_id, step_name, spec_name",add_spec_step_to_workflow,
+analyze_spc_attributes,分析计数型 SPC 数据,True,,,分析计数型 SPC 数据。,"chart_type, count_kind, points, context, rule",analyze_spc_attributes,
+analyze_spc_history,分析历史 SPC 数据,True,,,分析历史 SPC 数据。,"chart_type, groups, rules",analyze_spc_history,
+analyze_spc_series,分析计量型 SPC 序列,True,,,分析计量型 SPC 序列。,"chart_type, points, context, rules",analyze_spc_series,
+change_container_quantity,调整容器数量,True,中,R119,调整容器数量。仅普通数量调整。损失扣量先查 get_quantity_loss_scope，按范围准备损失计划。,"container_name, change_qty_type, reason_name, qty",change_container_quantity,
+check_mfgorder_readiness,检查工单开工条件,True,,,检查工单开工条件。,mfgorder_name,check_mfgorder_readiness,
+check_modeling_integrity,检查建模引用完整性,True,,,检查建模引用完整性。,"kind, name",check_modeling_integrity,
+check_sampling_plan_configuration,检查抽样方案配置,True,,,检查抽样方案配置。,"sampling_plan_name, sampling_plan_revision",check_sampling_plan_configuration,
+collect_container_data,提交容器采集数据,True,,,提交容器采集数据。,"plan_id, plan_digest",collect_container_data,
+compare_bom_versions,比较物料清单版本,True,,,比较物料清单版本。,"left_name, left_revision, right_name, right_revision",compare_bom_versions,
+compare_modeling_versions,比较建模版本,True,,,比较建模版本。,"kind, left_name, left_revision, right_name, right_revision",compare_modeling_versions,
+component_defect,登记组件缺陷,True,,,登记组件缺陷。,"container_name, container_instance_id, issue_actual_history_id, product_name, product_revision, reason_code_name, defect_count",component_defect,
+connect_workflow_steps,连接工作流步骤,True,,,连接工作流步骤。,"workflow_id, workflow_name, workflow_revision, from_step, to_step",connect_workflow_steps,
+container_defect,登记容器缺陷,True,,,登记容器缺陷。,"container_name, reason_code_name, defect_count",container_defect,
+container_move,执行容器标准移站,True,中,R121,执行容器标准移站。按标准路径移动。仅准备分步流转用 prepare_production_station_transition。,container_name,container_move,
+container_move_in,执行容器进站,True,,,执行容器进站。,container_name,container_move_in,
+container_move_out,执行容器出站,True,,,执行容器出站。,container_name,container_move_out,
+container_start,执行普通容器开工,True,中,R120,执行普通容器开工。直接开工。单元、组或物料容器的计划用 prepare_container_start_extension。,"mfg_order_name, product_name, product_revision, qty, level_name, owner_name, start_reason_name",container_start,
+count_catalog_items,统计通用建模对象数量,True,中,R037 | R038,统计通用建模对象数量。按 entity 计数，不从当前分页推算总量。,entity,count_catalog_items,
+count_factory_modeling_objects,统计工厂建模对象,True,中,R037 | R038,统计工厂建模对象。普通工厂建模含 ResStatusCodeGroups 和 ResStatusReasonGroups。原生维护另查 get_catalog_contract。,entity,count_factory_modeling_objects,
+create_catalog_item,创建通用建模对象,True,中,R041 | R042 | R081,创建通用建模对象。先查 get_catalog_contract 的创建条件。不要用于修改已有对象。,"entity, fields",create_catalog_item,
+create_container_level,创建容器层级,True,,,创建容器层级。,name,create_container_level,
+create_document_with_file,上传文件并创建正式文档,True,中,R116,上传文件并创建正式文档。创建并持久化文档。仅检查上传结果用 verify_document_upload。,"filename, content_base64",create_document_with_file,
+create_factory_hierarchy_node,创建工厂层级节点,True,中,R110,创建工厂层级节点。指定层级和父节点。设备主数据计划用 prepare_resource_change。,"name, level",create_factory_hierarchy_node,
+create_factory_modeling_object,创建工厂建模对象,True,中,R041 | R042,创建工厂建模对象。普通工厂建模含 ResStatusCodeGroups 和 ResStatusReasonGroups。原生维护另查 get_catalog_contract。,"entity, fields",create_factory_modeling_object,
+create_mfgline,创建产线,True,,,创建产线。,name,create_mfgline,
+create_mfgorder,创建生产工单,True,,,创建生产工单。,"name, product_name, product_revision, qty",create_mfgorder,
+create_operation,创建工序,True,,,创建工序。,"name, thruput_reporting_level",create_operation,
+create_product,创建产品,True,,,创建产品。,"name, revision, product_type_name",create_product,
+create_producttype,创建产品类型,True,,,创建产品类型。,name,create_producttype,
+create_spec,创建工艺规范,True,,,创建工艺规范。,"name, revision, operation_name",create_spec,
+create_uom,创建计量单位,True,,,创建计量单位。,name,create_uom,
+create_workflow,创建工作流,True,,,创建工作流。,"name, revision",create_workflow,
+delete_catalog_item,删除通用建模对象,True,中,R045 | R046 | R084,删除通用建模对象。核对 instance_id、expected_name 和删除影响。结果不明时只读核验。,"entity, instance_id, expected_name",delete_catalog_item,
+delete_container_level,删除容器层级,True,高,,删除容器层级。直接删除建模对象。先回读并核对目标 InstanceID 和引用影响。结果未知时只核验，不重发。,key,delete_container_level,
+delete_factory_modeling_object,删除工厂建模对象,True,中,R045 | R046,删除工厂建模对象。普通工厂建模含 ResStatusCodeGroups 和 ResStatusReasonGroups。原生维护另查 get_catalog_contract。,"entity, instance_id, expected_name",delete_factory_modeling_object,
+delete_mfgline,删除产线,True,高,R027,删除产线。直接删除建模对象。先回读并核对目标 InstanceID 和引用影响。结果未知时只核验，不重发。,key,delete_mfgline,
+delete_mfgline_by_odata_key,兼容键 · 删除产线,False,高,R027,兼容键 · 删除产线。保留 OData 括号键。新调用优先 delete_mfgline。不要换键重发结果未知的写入。,key,delete_mfgline,
+delete_mfgorder,删除生产工单,True,高,R026,删除生产工单。直接删除建模对象。先回读并核对目标 InstanceID 和引用影响。结果未知时只核验，不重发。,key,delete_mfgorder,
+delete_mfgorder_by_odata_key,兼容键 · 删除生产工单,False,高,R026,兼容键 · 删除生产工单。保留 OData 括号键。新调用优先 delete_mfgorder。不要换键重发结果未知的写入。,key,delete_mfgorder,
+delete_operation,删除工序,True,高,R022,删除工序。直接删除建模对象。先回读并核对目标 InstanceID 和引用影响。结果未知时只核验，不重发。,key,delete_operation,
+delete_operation_by_odata_key,兼容键 · 删除工序,False,高,R022,兼容键 · 删除工序。保留 OData 括号键。新调用优先 delete_operation。不要换键重发结果未知的写入。,key,delete_operation,
+delete_product,删除产品,True,高,R024,删除产品。直接删除建模对象。先回读并核对目标 InstanceID 和引用影响。结果未知时只核验，不重发。,key,delete_product,
+delete_product_by_odata_key,兼容键 · 删除产品,False,高,R024,兼容键 · 删除产品。保留 OData 括号键。新调用优先 delete_product。不要换键重发结果未知的写入。,key,delete_product,
+delete_producttype,删除产品类型,True,高,R028,删除产品类型。直接删除建模对象。先回读并核对目标 InstanceID 和引用影响。结果未知时只核验，不重发。,key,delete_producttype,
+delete_producttype_by_odata_key,兼容键 · 删除产品类型,False,高,R028,兼容键 · 删除产品类型。保留 OData 括号键。新调用优先 delete_producttype。不要换键重发结果未知的写入。,key,delete_producttype,
+delete_spec,删除工艺规范,True,高,R023,删除工艺规范。直接删除建模对象。先回读并核对目标 InstanceID 和引用影响。结果未知时只核验，不重发。,key,delete_spec,
+delete_spec_by_odata_key,兼容键 · 删除工艺规范,False,高,R023,兼容键 · 删除工艺规范。保留 OData 括号键。新调用优先 delete_spec。不要换键重发结果未知的写入。,key,delete_spec,
+delete_uom,删除计量单位,True,高,,删除计量单位。直接删除建模对象。先回读并核对目标 InstanceID 和引用影响。结果未知时只核验，不重发。,"key, expected_name",delete_uom,
+delete_workflow,删除工作流,True,高,R025,删除工作流。直接删除建模对象。先回读并核对目标 InstanceID 和引用影响。结果未知时只核验，不重发。,key,delete_workflow,
+delete_workflow_by_odata_key,兼容键 · 删除工作流,False,高,R025,兼容键 · 删除工作流。保留 OData 括号键。新调用优先 delete_workflow。不要换键重发结果未知的写入。,key,delete_workflow,
+delete_workflow_steps,删除指定工作流步骤,True,,,删除指定工作流步骤。,"workflow_id, step_names_json",delete_workflow_steps,
+download_document_file,下载文档文件,True,,,下载文档文件。,document_name,download_document_file,
+execute_adhoc_query,运行临时只读查询,True,中,R093,运行临时只读查询。仅作兜底。已审核的数据集优先 execute_camstar_read_plan。,query_text,execute_adhoc_query,
+execute_advanced_query,运行已定义的高级查询,True,中,,运行已定义的高级查询。使用 Advanced Query 定义，用户查询用 execute_user_query。,query_name,execute_advanced_query,
+execute_bom_change,执行物料清单变更或产品绑定,True,,,执行物料清单变更或产品绑定。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_bom_change,
+execute_camstar_read_plan,执行多步骤只读查询,True,中,,执行多步骤只读查询。适合跨表关联、批量筛选和汇总。只能调用审核过的只读操作。,plan,execute_camstar_read_plan,
+execute_checklist,执行检查表任务,True,,,执行检查表任务。,"trackable_object_id, checklist_id, answers",execute_checklist,
+execute_container_association,执行容器装箱计划,True,,,执行容器装箱计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_container_association,
+execute_container_combination,执行容器合批计划,True,,,执行容器合批计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_container_combination,
+execute_container_disassociation,执行容器拆箱计划,True,,,执行容器拆箱计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_container_disassociation,
+execute_container_split,执行容器拆批计划,True,,,执行容器拆批计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_container_split,
+execute_container_task,执行容器任务,True,,,执行容器任务。,"container_name, container_instance_id, task_list_id, task_id, passed",execute_container_task,
+execute_container_throughput,提交容器吞吐计划,True,中,R114,提交容器吞吐计划。只执行已有加工量计划，良品和不良品台账另用 record_production_report。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_container_throughput,
+execute_data_collection_change,执行采集配置变更,True,,,执行采集配置变更。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_data_collection_change,
+execute_mfgorder_task_result,提交工单任务结果,True,,,提交工单任务结果。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_mfgorder_task_result,
+execute_production_labor_submission,提交人工工时到 MES,True,中,R088,提交人工工时到 MES。按 record_id 执行已有计划，登记本地工时用 record_production_labor。,record_id,execute_production_labor_submission,
+execute_production_reject,执行报工不良处置,True,,,执行报工不良处置。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_production_reject,
+execute_production_station_transition,执行已确认的现场流转及扩展事务计划,True,,,执行已确认的现场流转及扩展事务计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_production_station_transition,
+execute_quality_transaction,提交已准备的质量事务,True,中,R125,提交已准备的质量事务。已有尝试先用 inspect_quality_transaction 查询执行证据。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_quality_transaction,
+execute_query_inquiry,读取原生 Inquiry 数据,True,中,,读取原生 Inquiry 数据。指定查询服务，不用于触发自定义事件。,cdo_name,execute_query_inquiry,
+execute_query_inquiry_event,调用 Inquiry 自定义事件,True,,,调用 Inquiry 自定义事件。,"cdo_name, event_name",execute_query_inquiry_event,
+execute_resource_change,执行设备或业务流程计划,True,,,执行设备或业务流程计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_resource_change,
+execute_spc_modeling_test,执行 SPC 测试建模计划,True,,,执行 SPC 测试建模计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_spc_modeling_test,
+execute_spec_revision,执行规范版本计划,True,,,执行规范版本计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_spec_revision,
+execute_user_query,运行已定义的用户查询,True,中,R093,运行已定义的用户查询。使用 User Query 名称和参数，不传临时 SQL。,query_name,execute_user_query,
+execute_workflow_import_plan,执行已确认的工作流计划,True,,,执行已确认的工作流计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_workflow_import_plan,
+find_quality_execution_candidates,查找质量事务候选历史,True,,,查找质量事务候选历史。仅匹配已有尝试的候选历史，提交前候选值用 get_quality_transaction_candidates。,"plan_id, plan_digest",find_quality_execution_candidates,
+get_bom_change_plan,查询物料清单变更计划,True,,,查询物料清单变更计划。,plan_id,get_bom_change_plan,
+get_bom_details,查询物料清单明细,True,,,查询物料清单明细。,,get_bom_details,
+get_camstar_read_metadata,查询只读编排元数据,True,中,R118,查询只读编排元数据。查数据集、字段和可编排性。通用工具参数用 get_capabilities。,,get_camstar_read_metadata,
+get_capabilities,查询业务能力和工具参数,True,中,R094 | R117 | R118,查询业务能力和工具参数。按 group 浏览，按 tool_name 查精确输入。外部完整可见清单以 tools/list 为准。,,get_capabilities,
+get_catalog_contract,查询建模字段和操作契约,True,中,R047 | R048 | R049 | R050 | R051 | R052 | R053 | R054 | R055 | R056 | R057 | R058 | R059 | R060 | R061 | R062,查询建模字段和操作契约。用 entity 和 operation 查字段与条件。原生服务传 maintenance=true。查询契约不会提交该操作。,"entity, operation",get_catalog_contract,
+get_catalog_item,查询单个通用建模对象,True,中,R035 | R036 | R067 | R068 | R069 | R070 | R071 | R072 | R073 | R074 | R080,查询单个通用建模对象。按 entity 及目标身份选取。质量引用明细优先 get_quality_reference_details。,entity,get_catalog_item,
+get_change_package_context,查询变更包上下文,True,,,查询变更包上下文。,package_name,get_change_package_context,
+get_change_package_deployment,查询变更包部署状态,True,,,查询变更包部署状态。,"package_name, package_id",get_change_package_deployment,
+get_collection_submission_plan,查询采集提交计划,True,,,查询采集提交计划。,plan_id,get_collection_submission_plan,
+get_component_issue_difference_reasons,查询投料差异原因,True,,,查询投料差异原因。,"container_name, product_name, product_revision, qty",get_component_issue_difference_reasons,
+get_component_issue_history,查询组件投料历史,True,,,查询组件投料历史。,container_name,get_component_issue_history,
+get_component_issue_plan,查询组件投料计划,True,,,查询组件投料计划。,plan_id,get_component_issue_plan,
+get_component_requirement,查询容器现场组件需求,True,中,R127,查询容器现场组件需求。按现场对象核对投料要求。产品标准用料用 get_product_material_requirements。,"container_name, object_name",get_component_requirement,
+get_container_auxiliary_history,查询容器辅助操作历史,True,,,查询容器辅助操作历史。,"container_name, kind",get_container_auxiliary_history,
+get_container_collection_history,查询容器普通采集历史,True,中,R122,查询容器普通采集历史。分组记录用 get_grouped_collection_history。,container_name,get_container_collection_history,
+get_container_collection_requirements,查询容器待采集要求,True,,,查询容器待采集要求。,container_name,get_container_collection_requirements,
+get_container_details,查询单个容器当前状态,True,,,查询单个容器当前状态。,container_name,get_container_details,
+get_container_genealogy,递归追溯容器谱系,True,中,R086,递归追溯容器谱系。查多层来源和去向。仅查一层用 get_container_trace。,container_name,get_container_genealogy,
+get_container_history,查询容器事务历史,True,,,查询容器事务历史。,container_name,get_container_history,
+get_container_inspection_history,查询容器检验历史,True,,,查询容器检验历史。,container_name,get_container_inspection_history,
+get_container_inspection_tasks,查询容器检验任务,True,,,查询容器检验任务。,container_name,get_container_inspection_tasks,
+get_container_level,查询单个容器层级,True,中,,查询单个容器层级。key 用层级名称或 InstanceID。查具体容器用 get_container_details。,key,get_container_level,
+get_container_level_schema,查询容器层级字段契约,True,,,查询容器层级字段契约。,,get_container_level_schema,
+get_container_levels_count,统计容器层级总数,True,,,统计容器层级总数。,,get_container_levels_count,
+get_container_quality_context,查询容器质量上下文,True,,,查询容器质量上下文。,container_name,get_container_quality_context,
+get_container_throughput_history,查询容器加工量历史,True,,,查询容器加工量历史。,container_name,get_container_throughput_history,
+get_container_throughput_plan,查询容器吞吐计划,True,,,查询容器吞吐计划。,plan_id,get_container_throughput_plan,
+get_container_trace,查询容器单跳追溯关系,True,中,R086,查询容器单跳追溯关系。查直接父子、拆合批及返工证据。多层追溯用 get_container_genealogy。,container_name,get_container_trace,
+get_container_transfer_plan,查询容器拆合批及装拆箱计划,True,,,查询容器拆合批及装拆箱计划。,plan_id,get_container_transfer_plan,
+get_current_sampling_status,查询当前抽样状态,True,,,查询当前抽样状态。,"product_name, product_revision",get_current_sampling_status,
+get_data_collection_change_plan,查询采集配置变更计划,True,,,查询采集配置变更计划。,plan_id,get_data_collection_change_plan,
+get_data_collection_details,查询采集定义和变更影响,True,中,R080,查询采集定义和变更影响。按 kind 区分基础定义、用户定义和采集点分组。实际采集记录请查历史。,,get_data_collection_details,
+get_employee_training_records,查询员工培训记录,True,,,查询员工培训记录。,"employee_name, requirement_name, requirement_revision",get_employee_training_records,
+get_export_import_progress,查询导入导出进度,True,,,查询导入导出进度。,"task_name, task_type",get_export_import_progress,
+get_factory_modeling_contract,查询工厂建模操作契约,True,中,R047 | R048 | R049 | R050 | R051 | R052 | R053 | R054 | R055 | R056 | R057 | R058 | R059 | R060 | R061 | R062,查询工厂建模操作契约。查询普通工厂建模字段。维护服务或变更包另查 get_catalog_contract。,entity,get_factory_modeling_contract,
+get_factory_modeling_object,查询工厂建模对象详情,True,中,R035 | R036,查询工厂建模对象详情。普通工厂建模含 ResStatusCodeGroups 和 ResStatusReasonGroups。原生维护另查 get_catalog_contract。,entity,get_factory_modeling_object,
+get_grouped_collection_history,查询分组采集历史,True,中,R122,查询分组采集历史。普通记录用 get_container_collection_history。,container_name,get_grouped_collection_history,
+get_inline_spc_context,查询在线 SPC 上下文,True,,,查询在线 SPC 上下文。,"definition_id, container_id, container_name",get_inline_spc_context,
+get_inspection_result_history,查询检验结果历史,True,,,查询检验结果历史。,summary_history_id,get_inspection_result_history,
+get_inspection_test_definition,查询检验项目定义,True,,,查询检验项目定义。,"sample_test_name, sample_test_revision",get_inspection_test_definition,
+get_maintenance_class_activation,查询保养类启用状态,True,,,查询保养类启用状态。,"maintenance_class_name, maintenance_class_id, maintenance_req_name, maintenance_req_revision",get_maintenance_class_activation,
+get_mcp_server_status,查询 MCP 服务与协议版本,True,,,查询 MCP 服务与协议版本。,,get_mcp_server_status,
+get_mfg_operation_comments,查询生产准备备注,True,,,查询生产准备备注。,"mfg_order_id, resource_id, workflow_step_id",get_mfg_operation_comments,
+get_mfgline,查询单个产线,True,中,R013,查询单个产线。key 用产线名称或 InstanceID。查工单用 get_mfgorder。,key,get_mfgline,
+get_mfgline_by_odata_key,兼容键 · 查询单个产线,False,高,R013,兼容键 · 查询单个产线。保留 OData 括号键。新调用优先 get_mfgline。,key,get_mfgline,
+get_mfglines_count,统计产线总数,True,,,统计产线总数。,,get_mfglines_count,
+get_mfgorder,查询单个工单的建模属性和明细,True,中,R012 | R032,查询单个工单的建模属性和明细。key 为 InstanceID。用 summary 看工单属性，materials 看用料。全单生产证据用 get_mfgorder_production_summary。,key,get_mfgorder,
+get_mfgorder_by_odata_key,兼容键 · 查询单个工单的建模属性和明细,False,高,R012,兼容键 · 查询单个工单的建模属性和明细。保留 OData 括号键。新调用优先 get_mfgorder。,key,get_mfgorder,
+get_mfgorder_completion_readiness,检查工单收尾条件,True,中,R115,检查工单收尾条件。只检查前置条件。查看生产量用 get_mfgorder_production_summary。,mfgorder_name,get_mfgorder_completion_readiness,
+get_mfgorder_details,兼容明细 · 查询单个工单的建模属性和明细,False,高,R032 | R091,"兼容明细 · 查询单个工单的建模属性和明细。旧名默认 summary。新调用请用 get_mfgorder(key, view='summary') 或原关联视图。",key,get_mfgorder,
+get_mfgorder_execution,查询工单前后置过程执行状态,True,中,R090,查询工单前后置过程执行状态。用 mfgorder_name。过程执行查此工具，逐项任务用 get_mfgorder_tasks，不能据此推算产量。,mfgorder_name,get_mfgorder_execution,
+get_mfgorder_production_summary,查询全工单生产数量与完成证据,True,中,R089 | R129,查询全工单生产数量与完成证据。按 mfgorder_name 查全单。良品和不良报工台账用 get_production_reports，工序分布用 get_mfgorder_progress。,mfgorder_name,get_mfgorder_production_summary,
+get_mfgorder_progress,查询工单在制容器与工序分布,True,中,R089,查询工单在制容器与工序分布。用 mfgorder_name 查询当前页容器走到哪一步。全单生产数量用 get_mfgorder_production_summary。,mfgorder_name,get_mfgorder_progress,
+get_mfgorder_task_history,追溯工单已执行任务,True,中,R091,"追溯工单已执行任务。查工单任务历史与证据。原始字段用 get_mfgorder(key, view=""executed_tasks"")。",mfgorder_name,get_mfgorder_task_history,
+get_mfgorder_task_plan,查询工单任务提交计划,True,,,查询工单任务提交计划。,plan_id,get_mfgorder_task_plan,
+get_mfgorder_tasks,列出工单任务和阻塞条件,True,中,R090,列出工单任务和阻塞条件。查前后置任务列表和执行次数。既有结果记录用 get_mfgorder_task_history。,mfgorder_name,get_mfgorder_tasks,
+get_mfgorders_count,统计工单总数,True,,,统计工单总数。,,get_mfgorders_count,
+get_moveout_diagnostics,诊断容器出站条件,True,,,诊断容器出站条件。,container_name,get_moveout_diagnostics,
+get_ncr_escalation_options,查询 NCR 升级选项,True,,,查询 NCR 升级选项。,organization_name,get_ncr_escalation_options,
+get_nonconformance_report,查询单个不符合报告,True,,,查询单个不符合报告。,,get_nonconformance_report,
+get_numbering_rule,查询单个容器编号规则,True,中,,查询单个容器编号规则。key 用规则名称或 InstanceID。开工前核对自动编号规则可传 include_details=true。,key,get_numbering_rule,
+get_numbering_rules_count,统计容器编号规则总数,True,,,统计容器编号规则总数。,,get_numbering_rules_count,
+get_operation,查询单个工序,True,中,R008 | R029,查询单个工序。用 InstanceID。看属性选 summary，排程选 scheduling，禁止事务选 disallowed_transactions。,key,get_operation,
+get_operation_by_odata_key,兼容键 · 查询单个工序,False,高,R008,兼容键 · 查询单个工序。保留 OData 括号键。新调用优先 get_operation。,key,get_operation,
+get_operation_details,兼容明细 · 查询单个工序,False,高,R029,"兼容明细 · 查询单个工序。旧名默认 summary。新调用请用 get_operation(key, view='summary') 或原关联视图。",key,get_operation,
+get_operation_maintenance_contract,查询工序原生维护契约,True,,,查询工序原生维护契约。查 OperationMaint 原生操作。普通属性修改用 update_operation。,operation,get_operation_maintenance_contract,
+get_operations_count,统计工序总数,True,,,统计工序总数。,,get_operations_count,
+get_page_role_permissions,查询页面角色权限,True,,,查询页面角色权限。,"page_id, page_name, role_id, role_name",get_page_role_permissions,
+get_product,查询单个产品,True,中,R010 | R031,查询单个产品。用 InstanceID。看实际工艺和 BOM 引用选 summary，属性子表选 attributes。,key,get_product,
+get_product_by_odata_key,兼容键 · 查询单个产品,False,高,R010,兼容键 · 查询单个产品。保留 OData 括号键。新调用优先 get_product。,key,get_product,
+get_product_details,兼容明细 · 查询单个产品,False,高,R031,"兼容明细 · 查询单个产品。旧名默认 summary。新调用请用 get_product(key, view='summary') 或原关联视图。",key,get_product,
+get_product_material_requirements,查询产品标准用料需求,True,中,R127,查询产品标准用料需求。查产品定义。容器现场投料需求用 get_component_requirement。,,get_product_material_requirements,
+get_product_process,查询产品实际工艺路线,True,,,查询产品实际工艺路线。,product_id,get_product_process,
+get_production_activity,查询生产活动,True,,,查询生产活动。,"container_name, container_instance_id",get_production_activity,
+get_production_event_label_context,查询生产事件标签上下文,True,,,查询生产事件标签上下文。,"object_name, object_id, organization_name, container_instance_id",get_production_event_label_context,
+get_production_labor_submission,查询人工工时提交状态,True,,,查询人工工时提交状态。,record_id,get_production_labor_submission,
+get_production_reports,查询本应用良品和不良品台账,True,中,R129,查询本应用良品和不良品台账。按报工记录查询。MES 原生生产口径用 get_mfgorder_production_summary。,mfgorder_name,get_production_reports,
+get_production_worktime,查询人工工时及进出站历时,True,,,查询人工工时及进出站历时。,mfgorder_name,get_production_worktime,
+get_products_count,统计产品总数,True,,,统计产品总数。,,get_products_count,
+get_producttype,查询单个产品类型,True,中,R014,查询单个产品类型。key 用产品类型名称或 InstanceID。具体产品用 get_product。,key,get_producttype,
+get_producttype_by_odata_key,兼容键 · 查询单个产品类型,False,高,R014,兼容键 · 查询单个产品类型。保留 OData 括号键。新调用优先 get_producttype。,key,get_producttype,
+get_producttypes_count,统计产品类型总数,True,,,统计产品类型总数。,,get_producttypes_count,
+get_quality_api_inventory,查看质量接口核查快照,True,,,查看质量接口核查快照。,,get_quality_api_inventory,
+get_quality_approval_context,查询质量审批上下文,True,,,查询质量审批上下文。,"name, organization_name",get_quality_approval_context,
+get_quality_approval_history,查询质量审批历史,True,中,R126,查询质量审批历史。查审批过程。业务对象通用历史用 get_quality_history。,"name, organization_name, approval_sheet_id",get_quality_approval_history,
+get_quality_approval_template,查询质量审批模板,True,,,查询质量审批模板。,name,get_quality_approval_template,
+get_quality_closure_options,查询质量关闭选项,True,,,查询质量关闭选项。,,get_quality_closure_options,
+get_quality_event_closure_context,查询质量事件关闭上下文,True,,,查询质量事件关闭上下文。,"event_name, organization_name",get_quality_event_closure_context,
+get_quality_event_data_context,查询质量事件数据上下文,True,,,查询质量事件数据上下文。,"event_name, organization_name",get_quality_event_data_context,
+get_quality_event_extension_context,查询质量事件扩展上下文,True,,,查询质量事件扩展上下文。,"event_name, organization_name, action",get_quality_event_extension_context,
+get_quality_event_log_context,查询质量事件日志上下文,True,,,查询质量事件日志上下文。,"event_name, organization_name",get_quality_event_log_context,
+get_quality_event_triage_context,查询质量事件分流上下文,True,,,查询质量事件分流上下文。,"event_name, organization_name",get_quality_event_triage_context,
+get_quality_event_update_context,查询质量事件修改上下文,True,,,查询质量事件修改上下文。,"event_name, organization_name",get_quality_event_update_context,
+get_quality_history,查询质量业务历史,True,中,R126,查询质量业务历史。审批过程用 get_quality_approval_history。,"kind, name",get_quality_history,
+get_quality_object_details,查询质量业务对象详情,True,,,查询质量业务对象详情。,,get_quality_object_details,
+get_quality_process_object_context,查询质量流程对象上下文,True,,,查询质量流程对象上下文。,"action, event_name, event_id, organization_name, activity_id",get_quality_process_object_context,
+get_quality_reference_details,查询质量参考配置详情,True,中,R067 | R068 | R069 | R070 | R071 | R072 | R073 | R074,查询质量参考配置详情。按 kind 和目标身份定位。查询业务事件用 get_quality_object_details。,kind,get_quality_reference_details,
+get_quality_transaction_candidates,查询质量事务可选值,True,,,查询质量事务可选值。查提交前可选值。查已经尝试的事务历史用 find_quality_execution_candidates。,service,get_quality_transaction_candidates,
+get_quality_transaction_plan,查询质量事务计划,True,,,查询质量事务计划。,plan_id,get_quality_transaction_plan,
+get_quantity_loss_scope,检查损失扣量影响范围,True,,,检查损失扣量影响范围。,container_name,get_quantity_loss_scope,
+get_query_service_schema,查询服务输入契约,True,,,查询服务输入契约。,service_name,get_query_service_schema,
+get_remote_start_context,查询远程开工条件,True,,,查询远程开工条件。,"container_id, container_name",get_remote_start_context,
+get_resource_change_plan,查询设备或业务流程计划,True,,,查询设备或业务流程计划。,plan_id,get_resource_change_plan,
+get_resource_collection_history,查询设备采集历史,True,,,查询设备采集历史。,resource_name,get_resource_collection_history,
+get_resource_details,查询设备主数据,True,中,R092,查询设备主数据。用 name 或 instance_id 查建模属性。运行状态、吞吐累计与保养激活用 get_resource_operational_state。,,get_resource_details,
+get_resource_group_details,查询资源组详情和引用,True,,,查询资源组详情和引用。,,get_resource_group_details,
+get_resource_history,查询设备历史,True,,,查询设备历史。,resource_name,get_resource_history,
+get_resource_operational_state,查询设备运行状态和累计吞吐,True,中,R092,查询设备运行状态和累计吞吐。用 resource_name 查当前状态。建模配置用 get_resource_details，历史变化用 get_resource_history。,resource_name,get_resource_operational_state,
+get_resource_part_request,查询设备备件申请,True,,,查询设备备件申请。,"resource_name, resource_instance_id, request_order_id",get_resource_part_request,
+get_resource_throughput_history,查询设备吞吐历史,True,,,查询设备吞吐历史。,resource_name,get_resource_throughput_history,
+get_rpt_control_limits,查询 RPT 控制限,True,,,查询 RPT 控制限。,"factory_name, factory_id",get_rpt_control_limits,
+get_sampling_lot_details,查询抽样批明细,True,,,查询抽样批明细。,,get_sampling_lot_details,
+get_sampling_lot_history,查询抽样批事务历史,True,,,查询抽样批事务历史。,lot_name,get_sampling_lot_history,
+get_sampling_lot_maintenance_history,查询抽样批维护历史,True,,,查询抽样批维护历史。,lot_name,get_sampling_lot_maintenance_history,
+get_sampling_lot_readiness,检查抽样批处置条件,True,,,检查抽样批处置条件。,lot_name,get_sampling_lot_readiness,
+get_sampling_lot_scrap_readiness,检查抽样批报废条件,True,,,检查抽样批报废条件。,lot_name,get_sampling_lot_scrap_readiness,
+get_sampling_reference_definition,查询抽样参考定义,True,,,查询抽样参考定义。,"reference_kind, name",get_sampling_reference_definition,
+get_shopfloor_transaction_context,查询现场事务契约和准备条件,True,中,R095,查询现场事务契约和准备条件。按 service 核对字段与候选。此步骤不生成计划、不执行事务。,service,get_shopfloor_transaction_context,
+get_spc_annotation_context,查询 SPC 注释上下文,True,,,查询 SPC 注释上下文。,"container_name, data_point_history_id, spc_chart_name",get_spc_annotation_context,
+get_spc_native_readiness,检查原生 SPC 依赖,True,,,检查原生 SPC 依赖。,,get_spc_native_readiness,
+get_spc_parameter_trend,查询 SPC 参数趋势,True,,,查询 SPC 参数趋势。,history_ids,get_spc_parameter_trend,
+get_spc_test_chart_display,查询 SPC 测试图显示配置,True,,,查询 SPC 测试图显示配置。,,get_spc_test_chart_display,
+get_spc_violation_context,查询 SPC 违例上下文,True,,,查询 SPC 违例上下文。,"container_name, data_point_history_id, spc_chart_name",get_spc_violation_context,
+get_spec,查询单个工艺规范,True,中,R009 | R030,查询单个工艺规范。用 list_specs 返回的 InstanceID。看属性用 summary，电子签名选 signatures，计时器选 timers。,key,get_spec,
+get_spec_by_odata_key,兼容键 · 查询单个工艺规范,False,高,R009,兼容键 · 查询单个工艺规范。保留 OData 括号键。新调用优先 get_spec。,key,get_spec,
+get_spec_details,兼容明细 · 查询单个工艺规范,False,高,R030,"兼容明细 · 查询单个工艺规范。旧名默认 summary。新调用请用 get_spec(key, view='summary') 或原关联视图。",key,get_spec,
+get_spec_documents,查询工艺规范关联文档,True,,,查询工艺规范关联文档。,spec_id,get_spec_documents,
+get_spec_maintenance_contract,查询工艺规范原生维护契约,True,,,查询工艺规范原生维护契约。查 SpecMaint 原生操作。普通属性修改用 update_spec。,operation,get_spec_maintenance_contract,
+get_spec_resource_context,查询规范允许的设备范围,True,,,查询规范允许的设备范围。,,get_spec_resource_context,
+get_spec_revision_plan,查询既有规范升版计划,True,中,R123,查询既有规范升版计划。按计划查询。新建计划用 prepare_spec_revision。,"plan_id, plan_digest",get_spec_revision_plan,
+get_spec_transaction_requirements,查询规范事务要求,True,,,查询规范事务要求。,"spec_name, spec_revision",get_spec_transaction_requirements,
+get_spec_usage,反查工艺规范引用,True,,,反查工艺规范引用。,"spec_name, spec_revision",get_spec_usage,
+get_specs_count,统计工艺规范总数,True,,,统计工艺规范总数。,,get_specs_count,
+get_transaction_reversal_context,查询事务冲销条件,True,,,查询事务冲销条件。,"object_kind, object_id, object_name",get_transaction_reversal_context,
+get_uom,查询单个计量单位,True,中,,查询单个计量单位。key 用单位名称或 InstanceID。引用检查传 include_usage=true，换算用 get_uom_conversion。,key,get_uom,
+get_uom_conversion,查询单位换算关系,True,,,查询单位换算关系。,"from_uom, to_uom",get_uom_conversion,
+get_workflow,查询单个工作流,True,中,R011 | R085,查询单个工作流。使用 list_workflows 返回的 InstanceID。展开步骤、分支和子流程用 get_workflow_structure。,key,get_workflow,
+get_workflow_by_odata_key,兼容键 · 查询单个工作流,False,高,R011,兼容键 · 查询单个工作流。保留 OData 括号键。新调用优先 get_workflow。,key,get_workflow,
+get_workflow_import_plan,查询工作流计划及执行日志,True,,,查询工作流计划及执行日志。,plan_id,get_workflow_import_plan,
+get_workflow_step,查询单个工作流步骤,True,,,查询单个工作流步骤。,"workflow_id, step_name",get_workflow_step,
+get_workflow_structure,展开工作流路径和子流程,True,中,R085,展开工作流路径和子流程。查步骤、分支、返工路径或嵌套流程用此工具。只查根属性用 get_workflow。,workflow_id,get_workflow_structure,
+get_workflows_count,统计工作流总数,True,,,统计工作流总数。,,get_workflows_count,
+hold_container,直接挂起单个容器,True,中,R087 | R112,直接挂起单个容器。工单或产品版本挂起用 prepare_object_hold，批量容器用 prepare_container_batch。,"container_name, reason_name",hold_container,
+import_workflows_from_excel,兼容预览 · 预览 Excel 工作流导入,False,高,R001,兼容预览 · 预览 Excel 工作流导入。仅生成预览计划，不导入工作流。新调用请用 preview_workflow_import。,"file_path, mapping_json",preview_workflow_import,
+inspect_quality_transaction,检查质量事务执行证据,True,中,R125,检查质量事务执行证据。读取已有计划的执行证据，不提交新事务。,"plan_id, plan_digest",inspect_quality_transaction,
+inspect_spc_modeling_test,核查 SPC 测试建模结果,True,,,核查 SPC 测试建模结果。,"plan_id, plan_digest",inspect_spc_modeling_test,
+issue_components,提交组件投料或纠正计划,True,,,提交组件投料或纠正计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",issue_components,
+list_approval_date_delegations,列出审批日期委托,True,,,列出审批日期委托。,assigned_employee_id,list_approval_date_delegations,
+list_catalog_items,列出通用建模对象,True,中,R033 | R034,列出通用建模对象。按 entity 查询集合。单个对象用 get_catalog_item，计数用 count_catalog_items。,entity,list_catalog_items,
+list_container_levels,列出容器层级,True,,,列出容器层级。,,list_container_levels,
+list_data_collections,列出采集定义,True,,,列出采集定义。,,list_data_collections,
+list_export_import_queue,列出导入导出队列,True,,,列出导入导出队列。,"task_type, status",list_export_import_queue,
+list_factory_hierarchy,查询工厂层级树,True,,,查询工厂层级树。,,list_factory_hierarchy,
+list_factory_modeling_objects,列出工厂建模对象,True,中,R033 | R034,列出工厂建模对象。普通工厂建模含 ResStatusCodeGroups 和 ResStatusReasonGroups。原生维护另查 get_catalog_contract。,entity,list_factory_modeling_objects,
+list_mfglines,列出产线,True,,,列出产线。,,list_mfglines,
+list_mfgorders,列出生产工单,True,,,列出生产工单。集合用于查找工单身份。按数量或日期筛选用 execute_camstar_read_plan 的 orders 数据集。,,list_mfgorders,
+list_nonconformance_reports,列出不符合报告,True,,,列出不符合报告。,,list_nonconformance_reports,
+list_numbering_rules,列出容器编号规则,True,,,列出容器编号规则。,,list_numbering_rules,
+list_operations,列出工序,True,,,列出工序。,,list_operations,
+list_production_reasons,列出生产原因代码,True,中,R063 | R064 | R065 | R066,列出生产原因代码。按 kind 和 filter_expr 筛选。质量配置名称检索用 list_quality_references。scrap 与 loss_reason 分属不同实体。,kind,list_production_reasons,
+list_products,列出产品,True,,,列出产品。,,list_products,
+list_producttypes,列出产品类型,True,,,列出产品类型。,,list_producttypes,
+list_quality_objects,列出质量业务对象,True,,,列出质量业务对象。,,list_quality_objects,
+list_quality_references,列出质量参考配置,True,中,R063 | R064 | R065 | R066,列出质量参考配置。按 kind 和 name_contains 检索。生产原因表达式过滤用 list_production_reasons。,kind,list_quality_references,
+list_query_services,列出查询服务,True,,,列出查询服务。,,list_query_services,
+list_resource_groups,列出资源组,True,,,列出资源组。,,list_resource_groups,
+list_resources,列出设备资源,True,,,列出设备资源。,,list_resources,
+list_specs,列出工艺规范,True,,,列出工艺规范。,,list_specs,
+list_uoms,列出计量单位,True,,,列出计量单位。,,list_uoms,
+list_workflow_steps,列出工作流步骤,True,,,列出工作流步骤。,workflow_id,list_workflow_steps,
+list_workflows,列出工作流,True,,,列出工作流。,,list_workflows,
+load_tool_group,查询分组工具名称,True,中,R094,查询分组工具名称。仅内置 Agent 在下一轮加载。外部客户端仍按 tools/list 发现工具，include_writes 不授予写权限。,group,load_tool_group,
+parse_excel_schema,解析 Excel 表结构,True,,,解析 Excel 表结构。,file_path,parse_excel_schema,
+patch_mfgline,已禁用 · 修改产线（集合 PATCH）,False,高,R002,已禁用 · 修改产线（集合 PATCH）。此入口始终拒绝。普通字段修改用 update_mfgline，不得自动转发创建或升版请求。,body_json,,
+patch_mfgorder,已禁用 · 修改生产工单（集合 PATCH）,False,高,R003,已禁用 · 修改生产工单（集合 PATCH）。此入口始终拒绝。普通字段修改用 update_mfgorder，不得自动转发创建或升版请求。,body_json,,
+patch_product,已禁用 · 修改产品（集合 PATCH）,False,高,R004,已禁用 · 修改产品（集合 PATCH）。此入口始终拒绝。普通字段修改用 update_product，不得自动转发创建或升版请求。,body_json,,
+patch_producttype,已禁用 · 修改产品类型（集合 PATCH）,False,高,R005,已禁用 · 修改产品类型（集合 PATCH）。此入口始终拒绝。普通字段修改用 update_producttype，不得自动转发创建或升版请求。,body_json,,
+patch_spec,已禁用 · 修改工艺规范（集合 PATCH）,False,高,R006,已禁用 · 修改工艺规范（集合 PATCH）。此入口始终拒绝。普通字段修改用 update_spec，不得自动转发创建或升版请求。,body_json,,
+patch_workflow,已禁用 · 修改工作流（集合 PATCH）,False,高,R007,已禁用 · 修改工作流（集合 PATCH）。此入口始终拒绝。普通字段修改用 update_workflow，不得自动转发创建或升版请求。,body_json,,
+perform_catalog_maintenance_event,执行原生维护事件,True,中,,执行原生维护事件。按服务和事件核对副作用。已有专用事务时使用专用工具，不用事件替代失败写入。,entity,perform_catalog_maintenance_event,
+perform_operation_maintenance_advanced_event,执行工序高级维护事件,True,中,R103,执行工序高级维护事件。先核对 OperationMaint 高级事件上下文与副作用，普通事件用 perform_operation_maintenance_event。,,perform_operation_maintenance_advanced_event,
+perform_operation_maintenance_event,执行工序原生维护事件,True,中,R103,执行工序原生维护事件。须明确事件名称。查询契约用 get_operation_maintenance_contract。,event_name,perform_operation_maintenance_event,
+perform_spec_maintenance_advanced_event,执行工艺规范高级维护事件,True,中,R106,执行工艺规范高级维护事件。先核对 SpecMaint 高级事件上下文与副作用，普通事件用 perform_spec_maintenance_event。,,perform_spec_maintenance_advanced_event,
+perform_spec_maintenance_event,执行工艺规范原生维护事件,True,中,R106,执行工艺规范原生维护事件。须明确事件名称。查询契约用 get_spec_maintenance_contract。,event_name,perform_spec_maintenance_event,
+prepare_activity_checklist,准备流程活动首次分配检查表,True,中,,准备流程活动首次分配检查表。仅准备，不提交该事务。,"activity_name, activity_id, parent_id, template_name, template_revision, template_id",prepare_activity_checklist,execute_resource_change
+prepare_batch_start,准备单个生产批次开工,True,中,,准备单个生产批次开工。按主配方创建 Batch，普通容器开工用 container_start。仅准备，不提交该事务。核对计划及授权后用 execute_production_station_transition。,"container_name, mfgorder_name, product_name, product_revision, master_recipe_name, master_recipe_revision, level_name, uom_name, owner_name, start_reason_name, qty",prepare_batch_start,execute_production_station_transition
+prepare_bom_change,准备物料清单维护或升版,True,中,,准备物料清单维护或升版。仅准备，不提交该事务。核对计划及授权后用 execute_bom_change。,"action, name, revision, changes",prepare_bom_change,execute_bom_change
+prepare_bulk_component_issue,准备模式 2 单来源投料,True,中,R097 | R128,准备模式 2 单来源投料。仅检查意图用 preview_bulk_component_issue。仅准备，不提交该事务。,"container_name, source_container_name, product_name, product_revision, qty",prepare_bulk_component_issue,issue_components
+prepare_business_process_move,准备变更包流程移站,True,中,,准备变更包流程移站。仅准备，不提交该事务。,"action, package_name, package_id, workflow_id, workflow_revision, from_step_id, to_step_id, path_id",prepare_business_process_move,execute_resource_change
+prepare_capa,准备CAPA 创建或更新,True,中,,准备CAPA 创建或更新。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"action, capa_name, organization_name",prepare_capa,execute_quality_transaction
+prepare_capa_approval_revision,准备审批拒绝或取消后的 CAPA 修订,True,中,,准备审批拒绝或取消后的 CAPA 修订。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"name, organization_name, approval_sheet_id, previous_cycle_gmt, comments",prepare_capa_approval_revision,execute_quality_transaction
+prepare_capa_closure,准备CAPA 关闭,True,中,,准备CAPA 关闭。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"capa_name, organization_name, quality_resolution_code_name, close_description",prepare_capa_closure,execute_quality_transaction
+prepare_change_package,准备变更包创建或内容维护,True,中,,准备变更包创建或内容维护。仅准备，不提交该事务。,"action, package_name, owner_id, workflow_id, workflow_revision, step_id, comments",prepare_change_package,execute_resource_change
+prepare_change_package_approval,准备变更包审批路由或撤销,True,中,,准备变更包审批路由或撤销。仅准备，不提交该事务。,"action, package_name, package_id, workflow_id, workflow_revision, step_id, path_id, to_step_id, target_system_id, approval_sheet_id, comments",prepare_change_package_approval,execute_resource_change
+prepare_change_package_deployment,准备变更包部署或错误重处理,True,中,,准备变更包部署或错误重处理。仅准备，不提交该事务。,"action, package_name, package_id, comments",prepare_change_package_deployment,execute_resource_change
+prepare_change_package_status,准备单个变更包状态修改,True,中,,准备单个变更包状态修改。仅准备，不提交该事务。,"action, package_name, package_id, workflow_id, workflow_revision, step_id, comments",prepare_change_package_status,execute_resource_change
+prepare_change_package_status_batch,准备多个变更包状态修改,True,中,,准备多个变更包状态修改。仅准备，不提交该事务。,"action, packages, workflow_id, workflow_revision, step_id, comments",prepare_change_package_status_batch,execute_resource_change
+prepare_component_correction,准备按原凭证退料或替换,True,中,,准备按原凭证退料或替换。仅准备，不提交该事务。核对计划及授权后用 issue_components。,"action, container_name, product_name, product_revision, issue_actual_history_id, qty, removal_reason",prepare_component_correction,issue_components
+prepare_component_issue,准备模式 1、3、4、5 投料,True,中,R096 | R128,准备模式 1、3、4、5 投料。模式 2 单来源投料用 prepare_bulk_component_issue。仅准备，不提交该事务。核对计划及授权后用 issue_components。,"container_name, product_name, product_revision, qty",prepare_component_issue,issue_components
+prepare_container_association,准备容器装箱计划,True,中,R099,准备容器装箱计划。仅准备，不提交该事务。核对计划及授权后用 execute_container_association。,"parent_container_name, child_container_names",prepare_container_association,execute_container_association
+prepare_container_auxiliary_action,准备容器辅助操作,True,中,,准备容器辅助操作。仅准备，不提交该事务。,"action, container_name",prepare_container_auxiliary_action,execute_production_station_transition
+prepare_container_batch,准备多容器批量操作,True,中,R112 | R113,准备多容器批量操作。对独立容器逐项操作，生产批次开工用 prepare_batch_start。仅准备，不提交该事务。核对计划及授权后用 execute_production_station_transition。,"action, containers",prepare_container_batch,execute_production_station_transition
+prepare_container_combination,准备容器合批计划,True,中,R101,准备容器合批计划。仅准备，不提交该事务。核对计划及授权后用 execute_container_combination。,"target_container_name, source_container_name, qty, qty2",prepare_container_combination,execute_container_combination
+prepare_container_disassociation,准备容器拆箱计划,True,中,R100,准备容器拆箱计划。仅准备，不提交该事务。核对计划及授权后用 execute_container_disassociation。,"parent_container_name, child_container_names",prepare_container_disassociation,execute_container_disassociation
+prepare_container_inspection,准备单容器检验,True,中,,准备单容器检验。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"container_name, sample_test_name, sample_test_revision",prepare_container_inspection,execute_quality_transaction
+prepare_container_quantity_loss,准备单容器损失扣量,True,中,R119,准备单容器损失扣量。涉及多个关联容器时先查 get_quantity_loss_scope。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"container_name, loss_reason_name, close_when_zero, adjust_throughput",prepare_container_quantity_loss,execute_quality_transaction
+prepare_container_relocation,准备整容器生产或库存转移,True,中,,准备整容器生产或库存转移。仅准备，不提交该事务。核对计划及授权后用 execute_production_station_transition。,"action, container_name, container_instance_id, factory_name, location_name",prepare_container_relocation,execute_production_station_transition
+prepare_container_serialization,准备容器序列化操作,True,中,,准备容器序列化操作。仅准备，不提交该事务。核对计划及授权后用 execute_production_station_transition。,"container_name, container_instance_id, child_level_name, child_names",prepare_container_serialization,execute_production_station_transition
+prepare_container_slitting,准备单目标同产品分切,True,中,,准备单目标同产品分切。仅准备，不提交该事务。核对计划及授权后用 execute_production_station_transition。,"container_name, container_instance_id, to_container_name, expected_qty",prepare_container_slitting,execute_production_station_transition
+prepare_container_split,准备容器拆批计划,True,中,R098,准备容器拆批计划。仅准备，不提交该事务。核对计划及授权后用 execute_container_split。,"container_name, new_container_name, qty, qty2",prepare_container_split,execute_container_split
+prepare_container_start_extension,准备单元、组或物料容器开工,True,中,R120,准备单元、组或物料容器开工。仅准备，不提交该事务。核对计划及授权后用 execute_production_station_transition。,"action, container_name, mfgorder_name, product_name, product_revision, level_name, uom_name, owner_name, start_reason_name, qty",prepare_container_start_extension,execute_production_station_transition
+prepare_container_throughput,准备容器本次加工量,True,中,,准备容器本次加工量。仅准备，不提交该事务。核对计划及授权后用 execute_container_throughput。,"container_name, qty",prepare_container_throughput,execute_container_throughput
+prepare_current_sampling_status_update,准备当前抽样状态更新,True,中,,准备当前抽样状态更新。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"product_name, product_revision, status_instance_ids",prepare_current_sampling_status_update,execute_quality_transaction
+prepare_data_collection_binding,准备规范版本绑定采集定义,True,中,,准备规范版本绑定采集定义。仅准备，不提交该事务。,"spec_name, spec_revision, kind, definition_name, definition_revision",prepare_data_collection_binding,execute_data_collection_change
+prepare_data_collection_definition,准备采集定义和参数维护,True,中,R081 | R082 | R083,准备采集定义和参数维护。按 kind 选择 user 或 point，查询用 get_data_collection_details。仅准备，不提交该事务。核对计划及授权后用 execute_data_collection_change。,"kind, action, name, revision, changes",prepare_data_collection_definition,execute_data_collection_change
+prepare_electronics_transaction,准备电子制造事务,True,中,R095,准备电子制造事务。先以 service 查 get_shopfloor_transaction_context 的 plan_fields。仅准备，不提交该事务。,"service, fields",prepare_electronics_transaction,execute_production_station_transition
+prepare_export_import_control,准备导入导出队列操作,True,中,,准备导入导出队列操作。仅准备，不提交该事务。,"action, task_name, task_type, header_id, expected_update_gmt, comments",prepare_export_import_control,execute_resource_change
+prepare_hv_component,准备HV 单槽投料或移除,True,中,,准备HV 单槽投料或移除。仅准备，不提交该事务。核对计划及授权后用 execute_production_station_transition。,"action, container_name, container_instance_id",prepare_hv_component,execute_production_station_transition
+prepare_inspection_definition,准备检验定义维护,True,中,,准备检验定义维护。仅准备，不提交该事务。,"definition_kind, action, name, revision, changes",prepare_inspection_definition,execute_quality_transaction
+prepare_inspection_quality_event,准备失败检验关联质量事件,True,中,,准备失败检验关联质量事件。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"inspection_plan_id, inspection_plan_digest, organization_name, classification_name, subclassification_name, priority_level_name, brief_description, reporter_name, initiator_name, reported_date",prepare_inspection_quality_event,execute_quality_transaction
+prepare_inventory_empty,准备清空载具或物料容器并关闭,True,中,,准备清空载具或物料容器并关闭。仅准备，不提交该事务。核对计划及授权后用 execute_production_station_transition。,"action, container_name, container_instance_id, loss_reason_name",prepare_inventory_empty,execute_production_station_transition
+prepare_lot_inspection,准备抽样批检验,True,中,,准备抽样批检验。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"lot_name, container_name, sample_test_name, sample_test_revision",prepare_lot_inspection,execute_quality_transaction
+prepare_mfg_operation_comment,准备追加生产准备备注,True,中,,准备追加生产准备备注。仅准备，不提交该事务。,"mfg_order_name, mfg_order_id, resource_name, resource_id, workflow_step_id, container_id, comments",prepare_mfg_operation_comment,execute_resource_change
+prepare_mfgorder_task_result,准备工单任务结果,True,中,,准备工单任务结果。仅准备，不提交该事务。核对计划及授权后用 execute_mfgorder_task_result。,"mfgorder_name, phase, procedure_id, task_list_id, task_id, pass_result",prepare_mfgorder_task_result,execute_mfgorder_task_result
+prepare_model_transfer,准备建模对象导出或单位导入,True,中,,准备建模对象导出或单位导入。仅准备，不提交该事务。,"action, task_name, object_type, object_name, object_id, comments",prepare_model_transfer,execute_resource_change
+prepare_ncr_escalation,准备NCR 升级,True,中,,准备NCR 升级。仅准备，不提交该事务。,"report_name, organization_name, classification_name, subclassification_name, priority_name",prepare_ncr_escalation,execute_quality_transaction
+prepare_nonconformance_report,准备NCR 报告操作,True,中,,准备NCR 报告操作。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"action, report_name",prepare_nonconformance_report,execute_quality_transaction
+prepare_object_hold,准备工单或产品版本挂起及解除,True,中,R087,准备工单或产品版本挂起及解除。单容器用 hold_container 或 release_container。仅准备，不提交该事务。,"action, target, object_name, object_id, reason_name, comments",prepare_object_hold,execute_quality_transaction
+prepare_part_lifecycle,准备零件生命周期操作,True,中,,准备零件生命周期操作。仅准备，不提交该事务。,"action, part_name, material_name, material_revision, quantity",prepare_part_lifecycle,execute_resource_change
+prepare_product_bom_binding,准备产品版本绑定物料清单,True,中,,准备产品版本绑定物料清单。仅准备，不提交该事务。,"product_name, product_revision",prepare_product_bom_binding,execute_bom_change
+prepare_product_sampling_plan,准备产品版本绑定抽样方案,True,中,,准备产品版本绑定抽样方案。仅准备，不提交该事务。,"product_name, product_revision, sampling_plan_name, sampling_plan_revision",prepare_product_sampling_plan,execute_quality_transaction
+prepare_production_activity,准备生产活动操作,True,中,,准备生产活动操作。仅准备，不提交该事务。,"action, container_name, container_instance_id, activity_step_id, activity_status_id",prepare_production_activity,execute_production_station_transition
+prepare_production_event_labels,准备批量生产事件标签,True,中,,准备批量生产事件标签。仅准备，不提交该事务。,"events, organization_name, label_definition, label_revision, print_queue, comments",prepare_production_event_labels,execute_quality_transaction
+prepare_production_labor_submission,准备人工工时提交计划,True,中,,准备人工工时提交计划。仅准备，不提交该事务。核对计划及授权后用 execute_production_labor_submission。,"record_id, definition_name, definition_revision, minutes_uom_name",prepare_production_labor_submission,execute_production_labor_submission
+prepare_production_reject,准备生产不良登记或报废,True,中,,准备生产不良登记或报废。仅准备，不提交该事务。核对计划及授权后用 execute_production_reject。,"container_name, reject_qty, disposition, reason_name",prepare_production_reject,execute_production_reject
+prepare_production_station_transition,准备分步生产流转,True,中,R121,准备分步生产流转。仅准备流转，普通标准移站直接执行用 container_move。仅准备，不提交该事务。核对计划及授权后用 execute_production_station_transition。,"container_name, action",prepare_production_station_transition,execute_production_station_transition
+prepare_quality_approval_action,准备审批表路由或取消,True,中,,准备审批表路由或取消。单个审批条目签批用 prepare_quality_approval_decision。仅准备，不提交该事务。,"action, name, organization_name, approval_sheet_id, comments",prepare_quality_approval_action,execute_quality_transaction
+prepare_quality_approval_assignment,准备首次分配并路由审批表,True,中,,准备首次分配并路由审批表。仅准备，不提交该事务。,"name, organization_name, template_name, quality_resolution_code_name, close_description, comments",prepare_quality_approval_assignment,execute_quality_transaction
+prepare_quality_approval_decision,准备当前审批人签批,True,中,,准备当前审批人签批。仅准备，不提交该事务。,"action, name, organization_name, approval_sheet_id, approval_entry_id, approval_decision_id, comments",prepare_quality_approval_decision,execute_quality_transaction
+prepare_quality_approval_delegation,准备单条审批委托,True,中,,准备单条审批委托。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"name, organization_name, approval_sheet_id, approval_entry_id, approval_cycle_gmt, target_employee_name, delegation_reason_name, comments",prepare_quality_approval_delegation,execute_quality_transaction
+prepare_quality_approval_delegation_batch,准备批量审批委托,True,中,,准备批量审批委托。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"entries, organization_name, target_employee_name, delegation_reason_name, comments",prepare_quality_approval_delegation_batch,execute_quality_transaction
+prepare_quality_event_checklist_assignment,准备质量事件分配检查表,True,中,,准备质量事件分配检查表。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"event_name, organization_name, template_name, template_revision, comments",prepare_quality_event_checklist_assignment,execute_quality_transaction
+prepare_quality_event_closure,准备关闭基础质量事件,True,中,,准备关闭基础质量事件。仅准备，不提交该事务。,"event_name, organization_name, quality_resolution_code_name, close_description",prepare_quality_event_closure,execute_quality_transaction
+prepare_quality_event_creation,准备创建质量事件,True,中,,准备创建质量事件。已有草稿正式提交用 prepare_quality_event_submission。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"organization_name, classification_name, subclassification_name, priority_level_name, brief_description, reporter_name, initiator_name, occurrence_date, reported_date",prepare_quality_event_creation,execute_quality_transaction
+prepare_quality_event_data_update,准备修改事件数据,True,中,,准备修改事件数据。仅准备，不提交该事务。,"event_name, organization_name, changes, comments",prepare_quality_event_data_update,execute_quality_transaction
+prepare_quality_event_draft_deletion,准备删除未提交的质量事件草稿,True,中,,准备删除未提交的质量事件草稿。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"event_name, organization_name, event_instance_id, comments",prepare_quality_event_draft_deletion,execute_quality_transaction
+prepare_quality_event_draft_update,准备修改未提交的质量事件草稿,True,中,R124,准备修改未提交的质量事件草稿。正式提交用 prepare_quality_event_submission。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"event_name, organization_name, changes, comments",prepare_quality_event_draft_update,execute_quality_transaction
+prepare_quality_event_extension,准备扩展活动事件明细,True,中,,准备扩展活动事件明细。仅准备，不提交该事务。,"event_name, organization_name, action, comments",prepare_quality_event_extension,execute_quality_transaction
+prepare_quality_event_log_append,准备追加质量事件处理日志,True,中,,准备追加质量事件处理日志。仅准备，不提交该事务。,"event_name, organization_name, log_text, comments",prepare_quality_event_log_append,execute_quality_transaction
+prepare_quality_event_open,准备打开质量事件,True,中,,准备打开质量事件。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"event_name, organization_name",prepare_quality_event_open,execute_quality_transaction
+prepare_quality_event_reassignment,准备更换质量事件责任人,True,中,,准备更换质量事件责任人。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"event_name, organization_name, owner_name, role_name",prepare_quality_event_reassignment,execute_quality_transaction
+prepare_quality_event_submission,准备正式提交已有质量事件草稿,True,中,,准备正式提交已有质量事件草稿。沿用原 ID，不同时改资料。仅编辑用 prepare_quality_event_draft_update。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"event_name, organization_name, comments",prepare_quality_event_submission,execute_quality_transaction
+prepare_quality_event_triage,准备质量事件分流,True,中,,准备质量事件分流。仅准备，不提交该事务。,"event_name, organization_name",prepare_quality_event_triage,execute_quality_transaction
+prepare_quality_event_update,准备修改正式质量事件文字,True,中,R124,准备修改正式质量事件文字。未提交草稿用 prepare_quality_event_draft_update。仅准备，不提交该事务。,"event_name, organization_name",prepare_quality_event_update,execute_quality_transaction
+prepare_quality_lifecycle_action,准备质量事件生命周期操作,True,中,,准备质量事件生命周期操作。仅准备，不提交该事务。,"action, object_name, object_id, organization_name, comments",prepare_quality_lifecycle_action,execute_quality_transaction
+prepare_quality_ncr_closure,准备关闭不符合报告,True,中,,准备关闭不符合报告。仅准备，不提交该事务。,"report_name, resolution_code_name",prepare_quality_ncr_closure,execute_quality_transaction
+prepare_quality_process_object,准备质量流程活动操作,True,中,,准备质量流程活动操作。仅准备，不提交该事务。,"action, event_name, event_id, organization_name, activity_id, activity_name, expected_stage, comments",prepare_quality_process_object,execute_quality_transaction
+prepare_recipe_execution,准备配方指令或配料,True,中,,准备配方指令或配料。instruction 对应配方指令，dispense 对应配料。仅准备，不提交该事务。,"action, batch_name, batch_id, container_name, container_instance_id, master_recipe_id, recipe_list_id, task_id, spec_id, comments",prepare_recipe_execution,execute_production_station_transition
+prepare_related_container_quantity_loss,准备关联容器损失扣量,True,中,,准备关联容器损失扣量。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"container_name, loss_reason_name, close_when_zero, adjust_throughput, disassociate_when_closed, generate_rollups",prepare_related_container_quantity_loss,execute_quality_transaction
+prepare_resource_activation,准备单台设备保养要求启停,True,中,,准备单台设备保养要求启停。仅准备，不提交该事务。核对计划及授权后用 execute_resource_change。,"resource_name, maintenance_req_name, maintenance_req_revision, activated",prepare_resource_activation,execute_resource_change
+prepare_resource_change,准备设备主数据新建或修改,True,中,R084 | R110 | R111,准备设备主数据新建或修改。运行状态或设备设置用 prepare_resource_setup。仅准备，不提交该事务。核对计划及授权后用 execute_resource_change。,"action, resource_name, changes",prepare_resource_change,execute_resource_change
+prepare_resource_class_activation,准备整类保养要求启停,True,中,,准备整类保养要求启停。仅准备，不提交该事务。,"maintenance_class_name, maintenance_class_id, maintenance_req_name, maintenance_req_revision, activated, resource_ids",prepare_resource_class_activation,execute_resource_change
+prepare_resource_collection,准备设备采集,True,中,,准备设备采集。采集目标为设备。容器采集用 preview_container_data_collection。仅准备，不提交该事务。核对计划及授权后用 execute_resource_change。,"resource_name, definition_name, definition_revision, values",prepare_resource_collection,execute_resource_change
+prepare_resource_hv_setup,准备设备 HV 上料,True,中,,准备设备 HV 上料。仅准备，不提交该事务。,"resource_name, resource_instance_id, device_id, mc_id, slot, sub_slot, component_id, component_name, lot_no, product_name, product_revision",prepare_resource_hv_setup,execute_resource_change
+prepare_resource_log_entry,准备追加设备日志,True,中,,准备追加设备日志。仅准备，不提交该事务。,"resource_name, resource_instance_id, operator_log_name, operator_log_id, entry_type_name, entry",prepare_resource_log_entry,execute_resource_change
+prepare_resource_maintenance_completion,准备登记已完成的设备保养,True,中,,准备登记已完成的设备保养。仅准备，不提交该事务。,"resource_name, maintenance_req_name, maintenance_req_revision",prepare_resource_maintenance_completion,execute_resource_change
+prepare_resource_part_request,准备设备备件申请,True,中,,准备设备备件申请。仅准备，不提交该事务。,"action, resource_name, resource_instance_id",prepare_resource_part_request,execute_resource_change
+prepare_resource_repair,准备设备维修工单操作,True,中,,准备设备维修工单操作。仅准备，不提交该事务。,"action, resource_name",prepare_resource_repair,execute_resource_change
+prepare_resource_setup,准备设备设置或可用性变更,True,中,,准备设备设置或可用性变更。仅准备，不提交该事务。核对计划及授权后用 execute_resource_change。,"resource_name, availability",prepare_resource_setup,execute_resource_change
+prepare_resource_throughput,准备设备吞吐登记,True,中,,准备设备吞吐登记。容器加工量用 prepare_container_throughput。仅准备，不提交该事务。核对计划及授权后用 execute_resource_change。,"resource_name, quantity, unit_name",prepare_resource_throughput,execute_resource_change
+prepare_rpt_control_limits_update,准备RPT 控制限更新,True,中,,准备RPT 控制限更新。仅准备，不提交该事务。,"factory_name, factory_id, product_id, workflow_id, step_id, queue_id, limit_id, month, comments",prepare_rpt_control_limits_update,execute_resource_change
+prepare_sampling_lot_completion,准备按批结果选择整批处置,True,高,R078 | R079,准备按批结果选择整批处置。已通过的批可能生成 OK 计划。只要求返工或报废时分别用 prepare_sampling_lot_rework 或 prepare_sampling_lot_scrap。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,lot_name,prepare_sampling_lot_completion,execute_quality_transaction
+prepare_sampling_lot_create,准备创建抽样批,True,中,,准备创建抽样批。仅准备，不提交该事务。,"lot_name, product_name, product_revision, quantity, uom_name",prepare_sampling_lot_create,execute_quality_transaction
+prepare_sampling_lot_rework,准备明确的抽样批返工,True,中,R078,准备明确的抽样批返工。按 lot_name 和 rework_reason_name 明确返工，报废用 prepare_sampling_lot_scrap。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"lot_name, rework_reason_name",prepare_sampling_lot_rework,execute_quality_transaction
+prepare_sampling_lot_scrap,准备明确的抽样批报废,True,中,R079,准备明确的抽样批报废。按 lot_name 和 loss_reason_name 明确报废，返工用 prepare_sampling_lot_rework。仅准备，不提交该事务。,"lot_name, loss_reason_name",prepare_sampling_lot_scrap,execute_quality_transaction
+prepare_sampling_lot_update,准备修改抽样批,True,中,,准备修改抽样批。仅准备，不提交该事务。,lot_name,prepare_sampling_lot_update,execute_quality_transaction
+prepare_sampling_reference_definition,准备抽样参考定义维护,True,中,,准备抽样参考定义维护。仅准备，不提交该事务。,"reference_kind, action, name, changes",prepare_sampling_reference_definition,execute_quality_transaction
+prepare_signalr_broadcast,准备SignalR 广播,True,中,,准备SignalR 广播。仅准备，不提交该事务。,"configuration_id, configuration_name, group_name, message, comments",prepare_signalr_broadcast,execute_resource_change
+prepare_spc_annotation,准备添加 SPC 注释,True,中,,准备添加 SPC 注释。仅准备，不提交该事务。,"container_name, data_point_history_id, spc_chart_name, annotation",prepare_spc_annotation,execute_quality_transaction
+prepare_spc_modeling_test,准备SPC 测试建模,True,中,,准备SPC 测试建模。仅准备，不提交该事务。核对计划及授权后用 execute_spc_modeling_test。,prefix,prepare_spc_modeling_test,execute_spc_modeling_test
+prepare_spc_violation,准备登记 SPC 违例,True,中,,准备登记 SPC 违例。仅准备，不提交该事务。,"container_name, data_point_history_id, spc_chart_name, violation_name, reported_result",prepare_spc_violation,execute_quality_transaction
+prepare_spec_revision,准备规范升版或切换当前版本,True,中,R123,准备规范升版或切换当前版本。仅准备，不提交该事务。核对计划及授权后用 execute_spec_revision。,"action, spec_name, source_revision, target_revision",prepare_spec_revision,execute_spec_revision
+prepare_workflow_route_change,准备工作流路径增量变更,True,中,R108 | R109,准备工作流路径增量变更。分支、子流程和返工路径增量用此工具，避免清空重建。仅准备，不提交该事务。核对计划及授权后用 execute_workflow_import_plan。,"workflow_id, name, revision, changes",prepare_workflow_route_change,execute_workflow_import_plan
+preview_bulk_component_issue,预览模式 2 单来源投料,True,中,R097,预览模式 2 单来源投料。需要可提交计划时用 prepare_bulk_component_issue。,"container_name, source_container_name, product_name, product_revision, qty",preview_bulk_component_issue,
+preview_component_distribution,预览组件分配,True,,,预览组件分配。,"source_container_name, product_name, product_revision, destinations",preview_component_distribution,
+preview_component_issue,预览单条投料意图,True,中,R096,预览单条投料意图。不生成提交计划。正式计划按模式选 prepare_component_issue 或 prepare_bulk_component_issue。,"container_name, product_name, product_revision, qty, issue_control",preview_component_issue,
+preview_container_associate,预览容器装箱,True,中,R099,预览容器装箱。只预览意图。可提交计划用 prepare_container_association。,"parent_container_name, child_container_names",preview_container_associate,
+preview_container_combine,预览容器合批,True,中,R101,预览容器合批。只预览意图。可提交计划用 prepare_container_combination。,"target_container_name, source_container_name, qty",preview_container_combine,
+preview_container_data_collection,预检容器采集并生成候选计划,True,,,预检容器采集并生成候选计划。预检通过才生成计划。执行需另用 collect_container_data。,"container_name, values",preview_container_data_collection,
+preview_container_disassociate,预览容器拆箱,True,中,R100,预览容器拆箱。只预览意图。可提交计划用 prepare_container_disassociation。,"parent_container_name, child_container_names",preview_container_disassociate,
+preview_container_split,预览容器拆批,True,中,R098,预览容器拆批。只预览意图。可提交计划用 prepare_container_split。,"container_name, new_container_name, qty",preview_container_split,
+preview_mfgorder_task_result,预览工单任务结果,True,,,预览工单任务结果。,"mfgorder_name, phase, procedure_id, task_list_id, task_id, pass_result",preview_mfgorder_task_result,
+preview_sampling_table_lookup,预览抽样表查值,True,,,预览抽样表查值。,"inspection_level_name, aql_level_name, lot_quantity",preview_sampling_table_lookup,
+preview_workflow_copy,预览从已有版本复制工作流,True,中,R130,预览从已有版本复制工作流。从已有路线生成计划，Excel 来源用 preview_workflow_import。,"source_name, source_revision, target_name, target_revision",preview_workflow_copy,
+preview_workflow_import,预览 Excel 工作流导入,True,中,R001 | R130,预览 Excel 工作流导入。生成计划，不写入工作流。确认后另用 execute_workflow_import_plan。,"file_path, mapping_json",preview_workflow_import,
+rebuild_workflow_route,清空并重建整条工作流路线,True,高,R108,清空并重建整条工作流路线。仅用于明确要求全量替换的场景。单步修改用 update_workflow_step，增量用 prepare_workflow_route_change。,"workflow_id, workflow_name, workflow_revision, route_json",rebuild_workflow_route,
+reconcile_bom_change,核对物料清单变更执行证据,True,中,,核对物料清单变更执行证据。针对已尝试的操作核验，不重新提交原事务。,"plan_id, plan_digest",reconcile_bom_change,
+reconcile_collection_submission,核对采集提交执行证据,True,中,,核对采集提交执行证据。针对已尝试的操作核验，不重新提交原事务。,"plan_id, txn_id",reconcile_collection_submission,
+reconcile_component_issue,核对投料执行证据,True,中,,核对投料执行证据。针对已尝试的操作核验，不重新提交原事务。,"plan_id, plan_digest",reconcile_component_issue,
+reconcile_container_transfer_plan,核对拆合批或装拆箱执行证据,True,中,,核对拆合批或装拆箱执行证据。针对已尝试的操作核验，不重新提交原事务。,plan_id,reconcile_container_transfer_plan,
+reconcile_data_collection_change,核对采集配置变更执行证据,True,中,,核对采集配置变更执行证据。针对已尝试的操作核验，不重新提交原事务。,"plan_id, plan_digest",reconcile_data_collection_change,
+reconcile_quality_execution,核对质量事务执行证据,True,中,,核对质量事务执行证据。针对已尝试的操作核验，不重新提交原事务。,"plan_id, plan_digest",reconcile_quality_execution,
+reconcile_resource_change,核对设备或业务流程变更执行证据,True,中,,核对设备或业务流程变更执行证据。针对已尝试的操作核验，不重新提交原事务。,"plan_id, plan_digest",reconcile_resource_change,
+reconcile_spec_revision,核对规范升版执行证据,True,中,,核对规范升版执行证据。针对已尝试的操作核验，不重新提交原事务。,"plan_id, plan_digest",reconcile_spec_revision,
+reconcile_transaction_batch,核对跨业务批量事务执行证据,True,中,,核对跨业务批量事务执行证据。针对已尝试的操作核验，不重新提交原事务。,plans,reconcile_transaction_batch,
+reconcile_workflow_import_plan,核对工作流计划执行证据,True,中,,核对工作流计划执行证据。针对已尝试的操作核验，不重新提交原事务。,plan_id,reconcile_workflow_import_plan,
+record_mfgorder_completion,保存本应用工单收尾记录,True,高,R115,保存本应用工单收尾记录。仅在 MES 已完成生产后记账，不关闭 MES 工单，不修改原生状态或日期。,"completion_key, mfgorder_name",record_mfgorder_completion,
+record_production_labor,登记本应用人工工时,True,中,R088,登记本应用人工工时。仅记本地工时，提交 MES 需另走 prepare_production_labor_submission。,"entry_key, mfgorder_name, employee_name, start_time, end_time, actual_minutes",record_production_labor,
+record_production_report,保存本应用良品和不良品台账,True,中,R114,保存本应用良品和不良品台账。核实原生事务后记账，不重新提交吞吐或扣量。,"report_key, good_qty, reject_qty, disposition, throughput_plan_id, throughput_plan_digest",record_production_report,
+recover_collection_submission_attempt,处理采集提交执行中断,True,中,,处理采集提交执行中断。仅处理 in_flight 尝试，转为 unknown 不代表事务失败，禁止重发。,"plan_id, plan_digest, evidence_reference, review_note",recover_collection_submission_attempt,
+recover_component_issue_attempt,处理投料执行中断,True,中,,处理投料执行中断。仅处理 in_flight 尝试，转为 unknown 不代表事务失败，禁止重发。,"plan_id, plan_digest, evidence_reference, review_note",recover_component_issue_attempt,
+recover_container_throughput_attempt,处理吞吐执行中断,True,中,,处理吞吐执行中断。仅处理 in_flight 尝试，转为 unknown 不代表事务失败，禁止重发。,"plan_id, plan_digest, evidence_reference, review_note",recover_container_throughput_attempt,
+recover_container_transfer_attempt,处理拆合批或装拆箱执行中断,True,中,,处理拆合批或装拆箱执行中断。仅处理 in_flight 尝试，转为 unknown 不代表事务失败，禁止重发。,"plan_id, plan_digest, evidence_reference, review_note",recover_container_transfer_attempt,
+recover_mfgorder_task_attempt,处理工单任务执行中断,True,中,,处理工单任务执行中断。仅处理 in_flight 尝试，转为 unknown 不代表事务失败，禁止重发。,"plan_id, plan_digest, evidence_reference, review_note",recover_mfgorder_task_attempt,
+release_container,直接解冻单个容器,True,中,R113,直接解冻单个容器。工单或产品版本解除挂起用 prepare_object_hold，批量容器用 prepare_container_batch。,"container_name, reason_name",release_container,
+request_catalog_selection_values,查询通用建模字段候选值,True,中,R039 | R040 | R075 | R076 | R077,查询通用建模字段候选值。按 entity 及表单上下文查询。优先使用已提供的对象专用候选工具。,entity,request_catalog_selection_values,
+request_container_level_selection_values,查询容器层级字段候选值,True,,,查询容器层级字段候选值。,,request_container_level_selection_values,
+request_container_start_selection_values,查询容器开工候选值,True,,,查询容器开工候选值。,selection_values_expression,request_container_start_selection_values,
+request_factory_modeling_selection_values,查询工厂建模候选值,True,中,R039 | R040,查询工厂建模候选值。普通工厂建模含 ResStatusCodeGroups 和 ResStatusReasonGroups。原生维护另查 get_catalog_contract。,entity,request_factory_modeling_selection_values,
+request_mfgline_selection_values,查询产线字段候选值,True,,,查询产线字段候选值。,,request_mfgline_selection_values,
+request_mfgorder_selection_values,查询生产工单字段候选值,True,,,查询生产工单字段候选值。,,request_mfgorder_selection_values,
+request_operation_maintenance_selection_values,查询工序原生维护表单候选值,True,中,R104,查询工序原生维护表单候选值。仅适用于 OperationMaint 表单。,,request_operation_maintenance_selection_values,
+request_operation_selection_values,查询工序字段候选值,True,中,R104,查询工序字段候选值。普通工序字段候选。原生维护表单用 request_operation_maintenance_selection_values。,,request_operation_selection_values,
+request_product_selection_values,查询产品字段候选值,True,中,R075,查询产品字段候选值。用 selection_values_expression 查产品字段，产品类型字段用 request_producttype_selection_values。,,request_product_selection_values,
+request_producttype_selection_values,查询产品类型字段候选值,True,中,R077,查询产品类型字段候选值。仅查 ProductType 字段，产品实例字段用 request_product_selection_values。,,request_producttype_selection_values,
+request_query_selection_values,查询 Inquiry 字段候选值,True,,,查询 Inquiry 字段候选值。,"cdo_name, selection_values_expression",request_query_selection_values,
+request_selection_values,查询工艺规范候选值,True,中,R107,查询工艺规范候选值。仅适用于 Spec 建模字段。原生 SpecMaint 表单用 request_spec_maintenance_selection_values。,,request_selection_values,
+request_spec_maintenance_selection_values,查询工艺规范原生维护表单候选值,True,中,R107,查询工艺规范原生维护表单候选值。仅适用于 SpecMaint 表单。,,request_spec_maintenance_selection_values,
+request_workflow_selection_values,查询工作流字段候选值,True,中,R076,查询工作流字段候选值。用 selection_values_expression 查工作流字段，步骤列表用 list_workflow_steps。,,request_workflow_selection_values,
+resolve_collection_submission_outcome,登记采集提交人工结论,True,中,,登记采集提交人工结论。仅对 unknown 按最终证据结案，不重新执行。,"plan_id, plan_digest, conclusion, evidence_reference, review_note",resolve_collection_submission_outcome,
+resolve_component_issue_outcome,登记投料人工结论,True,中,,登记投料人工结论。仅对 unknown 按最终证据结案，不重新执行。,"plan_id, plan_digest, conclusion, evidence_reference, review_note",resolve_component_issue_outcome,
+resolve_container_transfer_outcome,登记拆合批或装拆箱人工结论,True,中,,登记拆合批或装拆箱人工结论。仅对 unknown 按最终证据结案，不重新执行。,"plan_id, plan_digest, conclusion, evidence_reference, review_note",resolve_container_transfer_outcome,
+resolve_mfgorder_task_outcome,登记工单任务人工结论,True,中,,登记工单任务人工结论。仅对 unknown 按最终证据结案，不重新执行。,"plan_id, plan_digest, conclusion, evidence_reference, review_note",resolve_mfgorder_task_outcome,
+review_bom_change,人工审计物料清单变更异常,True,中,,人工审计物料清单变更异常。只处理本地记录，先核对原尝试及最终证据，不能重放原计划。,"plan_id, plan_digest, action, evidence_reference, review_note",review_bom_change,
+review_container_throughput,人工审计容器吞吐异常,True,中,,人工审计容器吞吐异常。只处理本地记录，先核对原尝试及最终证据，不能重放原计划。,"plan_id, plan_digest, conclusion, evidence_reference, review_note",review_container_throughput,
+review_data_collection_change,人工审计采集配置变更异常,True,中,,人工审计采集配置变更异常。只处理本地记录，先核对原尝试及最终证据，不能重放原计划。,"plan_id, plan_digest, action, evidence_reference, review_note",review_data_collection_change,
+review_quality_transaction,人工审计质量事务异常,True,中,,人工审计质量事务异常。处理本地审计状态。只看现有证据用 inspect_quality_transaction。,"plan_id, plan_digest, action, evidence_reference, review_note",review_quality_transaction,
+review_resource_change,人工审计设备或业务流程变更异常,True,中,,人工审计设备或业务流程变更异常。只处理本地记录，先核对原尝试及最终证据，不能重放原计划。,"plan_id, plan_digest, action, evidence_reference, review_note",review_resource_change,
+review_spec_revision,人工审计规范升版异常,True,中,,人工审计规范升版异常。只处理本地记录，先核对原尝试及最终证据，不能重放原计划。,"plan_id, plan_digest, conclusion, evidence_reference, review_note",review_spec_revision,
+revise_catalog_item,升版或切换当前版本,True,中,R083,升版或切换当前版本。create_revision 创建版本，set_current 切换已有版本。先核对 entity 支持的动作。,"entity, action, name, revision, instance_id, expected_revision",revise_catalog_item,
+rework,执行容器返工,True,,,执行容器返工。,"container_name, rework_reason_name",rework,
+run_camstar_read_template,运行预定义只读模板,True,,,运行预定义只读模板。,"template, parameters",run_camstar_read_template,
+search_camstar_read_tools,搜索只读工具,True,中,R117,搜索只读工具。按关键词找只读候选。完整业务能力用 get_capabilities。,query,search_camstar_read_tools,
+stage_modeling_file,暂存建模文件,True,中,R116,暂存建模文件。仅上传暂存，创建文档用 create_document_with_file。,"filename, content_base64",stage_modeling_file,
+update_catalog_item,修改通用建模对象,True,中,R043 | R044 | R082,修改通用建模对象。用 instance_id 和 expected_name 锁定同一目标，只提交变更字段。升版用 revise_catalog_item。,"entity, instance_id, expected_name, fields",update_catalog_item,
+update_catalog_maintenance,修改原生维护对象,True,中,,修改原生维护对象。仅用于维护服务字段或变更包语义。普通建模字段优先查 update_catalog_item 的适用范围。,"entity, instance_id, expected_name, fields",update_catalog_maintenance,
+update_container_level,修改容器层级,True,高,,修改容器层级。用 16 位层级 ID，至少给一个变更字段。显式参数与 body_json 请勿重复指定同一字段。,key,update_container_level,
+update_factory_hierarchy_node,修改工厂层级节点,True,中,R111,修改工厂层级节点。用于层级关系。设备主数据计划用 prepare_resource_change。,"instance_id, expected_name",update_factory_hierarchy_node,
+update_factory_modeling_object,修改工厂建模对象,True,中,R043 | R044,修改工厂建模对象。普通工厂建模含 ResStatusCodeGroups 和 ResStatusReasonGroups。原生维护另查 get_catalog_contract。,"entity, instance_id, expected_name, fields",update_factory_modeling_object,
+update_mfgline,修改产线,True,高,R002 | R020,修改产线。key 用目标 InstanceID，至少给一个变更字段。显式参数和 body_json 避免重复，重名时 JSON 优先。,key,update_mfgline,
+update_mfgline_by_odata_key,兼容键 · 修改产线,False,高,R020,兼容键 · 修改产线。保留 OData 括号键。新调用优先 update_mfgline。不要换键重发结果未知的写入。除 key 外至少给一个变更字段，避免与 body_json 重复。,key,update_mfgline,
+update_mfgorder,修改生产工单,True,高,R003 | R019,修改生产工单。key 用目标 InstanceID，至少给一个变更字段。显式参数和 body_json 避免重复，重名时 JSON 优先。,key,update_mfgorder,
+update_mfgorder_by_odata_key,兼容键 · 修改生产工单,False,高,R019,兼容键 · 修改生产工单。保留 OData 括号键。新调用优先 update_mfgorder。不要换键重发结果未知的写入。除 key 外至少给一个变更字段，避免与 body_json 重复。,key,update_mfgorder,
+update_operation,修改工序,True,高,R015 | R102,修改工序。key 用目标 InstanceID，至少给一个变更字段。显式参数和 body_json 避免重复，重名时 JSON 优先。,key,update_operation,
+update_operation_by_odata_key,兼容键 · 修改工序,False,高,R015,兼容键 · 修改工序。保留 OData 括号键。新调用优先 update_operation。不要换键重发结果未知的写入。除 key 外至少给一个变更字段，避免与 body_json 重复。,key,update_operation,
+update_operation_maintenance,修改工序原生维护字段,True,中,R102,修改工序原生维护字段。用于 OperationMaint 或变更包。普通字段用 update_operation，结果未知不得换入口重写。,"instance_id, expected_name, fields",update_operation_maintenance,
+update_product,修改产品,True,高,R004 | R017,修改产品。key 用目标 InstanceID，至少给一个变更字段。显式参数和 body_json 避免重复，重名时 JSON 优先。,key,update_product,
+update_product_by_odata_key,兼容键 · 修改产品,False,高,R017,兼容键 · 修改产品。保留 OData 括号键。新调用优先 update_product。不要换键重发结果未知的写入。除 key 外至少给一个变更字段，避免与 body_json 重复。,key,update_product,
+update_producttype,修改产品类型,True,高,R005 | R021,修改产品类型。key 用目标 InstanceID，至少给一个变更字段。显式参数和 body_json 避免重复，重名时 JSON 优先。,key,update_producttype,
+update_producttype_by_odata_key,兼容键 · 修改产品类型,False,高,R021,兼容键 · 修改产品类型。保留 OData 括号键。新调用优先 update_producttype。不要换键重发结果未知的写入。除 key 外至少给一个变更字段，避免与 body_json 重复。,key,update_producttype,
+update_spc_test_chart_display,修改 SPC 测试图显示配置,True,,,修改 SPC 测试图显示配置。,before_digest,update_spc_test_chart_display,
+update_spec,修改工艺规范,True,高,R006 | R016 | R105,修改工艺规范。key 用目标 InstanceID，至少给一个变更字段。显式参数和 body_json 避免重复，重名时 JSON 优先。,key,update_spec,
+update_spec_by_odata_key,兼容键 · 修改工艺规范,False,高,R016,兼容键 · 修改工艺规范。保留 OData 括号键。新调用优先 update_spec。不要换键重发结果未知的写入。除 key 外至少给一个变更字段，避免与 body_json 重复。,key,update_spec,
+update_spec_maintenance,修改工艺规范原生维护字段,True,中,R105,修改工艺规范原生维护字段。用于 SpecMaint 或变更包。普通字段用 update_spec，结果未知不得换入口重写。,"instance_id, expected_name, expected_revision, fields",update_spec_maintenance,
+update_uom,修改计量单位,True,高,,修改计量单位。key 用目标 InstanceID，expected_name 用原名，至少提供一个变更字段。,"key, expected_name",update_uom,
+update_workflow,修改工作流,True,高,R007 | R018,修改工作流。key 用目标 InstanceID，至少给一个变更字段。显式参数和 body_json 避免重复，重名时 JSON 优先。,key,update_workflow,
+update_workflow_by_odata_key,兼容键 · 修改工作流,False,高,R018,兼容键 · 修改工作流。保留 OData 括号键。新调用优先 update_workflow。不要换键重发结果未知的写入。除 key 外至少给一个变更字段，避免与 body_json 重复。,key,update_workflow,
+update_workflow_step,修改单个工作流步骤,True,中,R109,修改单个工作流步骤。涉及多项路径增量时先用 prepare_workflow_route_change。,"workflow_id, step_name",update_workflow_step,
+validate_collection_values,校验普通采集值,True,,,校验普通采集值。,values,validate_collection_values,
+validate_grouped_collection_values,校验分组采集值,True,,,校验分组采集值。,values,validate_grouped_collection_values,
+validate_quality_event_creation,校验质量事件创建条件,True,,,校验质量事件创建条件。,"event_name, organization_name, classification_name, subclassification_name, priority_level_name, brief_description, reporter_name, occurrence_date, reported_date",validate_quality_event_creation,
+verify_collection_submission,核实采集提交并登记本地结果,True,中,,核实采集提交并登记本地结果。仅比较候选事务用 reconcile_collection_submission。,"plan_id, plan_digest",verify_collection_submission,
+verify_document_upload,预检上传或核实文档内容,True,中,,预检上传或核实文档内容。preflight 查契约，verify 比对已上传文件。均不重传。,filename,verify_document_upload,
+verify_production_labor_submission,核实人工工时是否已落账,True,中,,核实人工工时是否已落账。按 record_id 核验已有尝试，成功才更新本地记录，不重新提交工时。,record_id,verify_production_labor_submission,
+verify_production_transaction,核实现场事务并保存证据,True,中,,核实现场事务并保存证据。按原 plan_id 和 plan_digest 验证已尝试的事务。可能保存本地核实状态，不重发。,"plan_id, plan_digest",verify_production_transaction,

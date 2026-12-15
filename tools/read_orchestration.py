@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from tools import mcp
 from tools.modeling_details import raw_json
 from core import read_catalog as catalog, read_plan
-from core.mcp_directory import http_profile, listed_in_profile
+from core.mcp_directory import external_definition, http_profile, listed_in_profile
 
 
 class OrderDatesParameters(BaseModel):
@@ -80,7 +80,7 @@ async def get_camstar_read_metadata(kind: Literal['overview', 'dataset', 'entity
             policy = TOOL_POLICIES.get(name)
             matches = [t for t in await mcp.list_tools() if t.name == name]
             if not matches and not listed_in_profile(name, http_profile.get()):
-                legacy = await mcp.get_tool(name)
+                legacy = external_definition(await mcp.get_tool(name))
                 if legacy is not None:
                     matches.append(legacy)
             if not policy or policy.effect != 'read' or len(matches) != 1:

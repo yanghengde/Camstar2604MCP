@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 from core.tool_catalog import TOOL_POLICIES, DISABLED_MODELING_PATCH_TOOLS
-from core.mcp_directory import http_profile, listed_in_profile
+from core.mcp_directory import external_definition, http_profile, listed_in_profile
 from tools import mcp
 from core.capability_freshness import catalog_freshness
 
@@ -95,7 +95,7 @@ async def load_tool_group(
     group: Literal["quality", "collection", "material", "resource", "workflow", "spec", "operation", "product", "mfgorder", "container", "reference", "query", "excel"],
     include_writes: bool = False,
 ) -> str:
-    """Load a tool group on the NEXT model round when needed tools are missing.
+    """List a tool group. Only the built-in Agent loads it on the next model round.
 
     workflow=routes/steps; spec=specifications; operation=operations;
     product=products; mfgorder=orders; container=execution/status/history;
@@ -380,7 +380,7 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         tool = registered.get(tool_name)
         if tool is None and not listed_in_profile(tool_name, http_profile.get()):
             # Exact legacy lookups stay available even when discovery omits them.
-            tool = await mcp.get_tool(tool_name)
+            tool = external_definition(await mcp.get_tool(tool_name))
         if not policy or not tool:
             return json.dumps({'error': '未找到已注册且列入目录的工具'}, ensure_ascii=False)
         result['tool'] = {'name': tool_name, 'group': policy.group, 'effect': policy.effect,
@@ -402,7 +402,8 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
                              'tools': [e if group else {k: v for k, v in e.items() if k != 'description'}
                                        for e in entries if e['group'] == key]}
                             for key, label in labels.items() if not group or key == group]
-        result['next'] = '使用 tool_name 查询完整参数；执行前通过 load_tool_group 加载对应定义。'
+        result['next'] = ('使用 tool_name 查完整参数，按 tools/list 可见的工具名调用。'
+                          if http_profile.get() else '使用 tool_name 查询完整参数；执行前通过 load_tool_group 加载对应定义。')
     return json.dumps(result, ensure_ascii=False)
 
 

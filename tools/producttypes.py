@@ -115,7 +115,7 @@ async def update_producttype(
     body_json: Optional[str] = None,
 ) -> str:
     """Update explicit fields of an existing ProductTypes object using JSON PUT.
-    Only key is required; prefer the InstanceID returned by a read tool.
+    Provide key and at least one change. Prefer the InstanceID returned by a read tool.
     Omitted fields are preserved. Supply only user-requested changes; do not
     echo a GET snapshot, read-only fields, or root UseRor. body_json accepts
     a JSON object with write fields (case normalized to the bundled schema).
@@ -151,7 +151,7 @@ async def update_producttype_by_odata_key(
     body_json: Optional[str] = None,
 ) -> str:
     """Update explicit fields of an existing ProductTypes object using JSON PUT.
-    Only key is required; prefer the InstanceID returned by a read tool.
+    Provide key and at least one change. Prefer the InstanceID returned by a read tool.
     Omitted fields are preserved. Supply only user-requested changes; do not
     echo a GET snapshot, read-only fields, or root UseRor. body_json accepts
     a JSON object with write fields (case normalized to the bundled schema).

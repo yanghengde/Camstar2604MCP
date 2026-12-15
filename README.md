@@ -164,6 +164,14 @@ MCP_ALLOWED_ORIGINS=
 
 目录只影响发现，不提供权限隔离。已知旧名仍可直接通过 `tools/call` 调用。OData 保留原键和请求路径，禁用 PATCH 仍返回原错误，Excel 兼容名只生成预览计划。新调用优先选择普通键工具及 `preview_workflow_import`。写入结果未知时先回读，禁止换键重发。内置 Agent 和独立 stdio 的注册表保持原样。
 
+#### 通过工具定义选择操作
+
+外部 HTTP 的 `tools/list` 提供中文显示名 `title`。描述首行说明业务用途，易混入口还给出选择条件或相关工具。客户端仍使用原始 `name` 和 `inputSchema` 调用。可在 [外部工具说明表](docs/mcp-optimization/07-external-tool-definitions.csv) 按名称、中文标题和准备计划对应的执行入口检索。
+
+例如查询工单在制容器所在工序用 `get_mfgorder_progress`，全单生产数量和完成证据用 `get_mfgorder_production_summary`，本应用的良品、不良品报工台账用 `get_production_reports`。三者均使用 `mfgorder_name`。查询工单建模属性则用 `get_mfgorder` 并传 `key`。
+
+准备计划不代表已提交。执行前先核对实际计划、授权、确认及签名条件。执行结果未知时按原计划核验，避免重新提交。
+
 #### 单对象查询与明细视图
 
 用查询返回的 InstanceID 作为 `key`。省略 `view` 或显式传 `raw` 时沿用主工具的根对象返回。原先调用 `get_spec_details(key)` 的客户端改用 `get_spec(key, view="summary")` 即可保持同样的明细结构。其他三个对象同理，旧名称仍可直接调用。
