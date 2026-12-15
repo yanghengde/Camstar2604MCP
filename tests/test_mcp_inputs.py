@@ -45,7 +45,7 @@ def test_contracts_from_wire(server):
                 json_fields += 1
                 kinds = {v["type"] for v in p[k]["anyOf"]}
                 assert {"string", *JSON_TYPES[k]} <= kinds
-        assert (keys, json_fields, pages) == (28, 40, 18)
+        assert (keys, json_fields, pages) == (28, 41, 18)
         for name in ENTITIES:
             validator = Draft202012Validator(tools[name])
             assert not validator.is_valid({})

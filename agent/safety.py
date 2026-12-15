@@ -476,4 +476,11 @@ def plan_preview(calls):
                 lines.append(confirmation_summary(args.get("plan_id"), args.get("plan_digest")))
             except (ValueError, TypeError, KeyError):
                 lines.append("无法读取有效导入计划，请先重新预览。")
+        if function.get("name") == "execute_excel_import_plan":
+            try:
+                from tools.universal_excel_import import confirmation_summary as excel_confirmation_summary
+                args = json.loads(arguments)
+                lines.append(excel_confirmation_summary(args.get("plan_id"), args.get("plan_digest")))
+            except (ValueError, TypeError, KeyError):
+                lines.append("无法读取有效通用导入计划，请先重新预览。")
     return "待执行工具与参数：\n" + "\n".join(lines)

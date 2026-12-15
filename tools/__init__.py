@@ -39,6 +39,7 @@ from tools import queries               # Query API 查询
 from tools import mfglines             # MfgLine 实体
 from tools import producttypes         # ProductType 实体
 from tools import excel_importer       # Excel 导入工具
+from tools import universal_excel_import  # 通用 Excel 智能识别与导入工具
 from tools import modeling_details, container_inquiry, tool_discovery
 from tools import container_genealogy, container_trace, process_context, import_plans, order_progress
 from tools import modeling_workspace
@@ -156,7 +157,7 @@ def get_tool_func(name: str):
                    container_start, container_moves, container_quality,
                    numbering_rules, uoms,
                    container_levels, queries,
-                   mfglines, producttypes, excel_importer, system_info, factory_modeling, catalog_modeling]:
+                   mfglines, producttypes, excel_importer, universal_excel_import, system_info, factory_modeling, catalog_modeling]:
         func = getattr(module, name, None)
         if callable(func):
             return func

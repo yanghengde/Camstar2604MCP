@@ -27,7 +27,7 @@ def test_wire_contract_and_native_payload(server, monkeypatch):
     monkeypatch.setattr(operations, "request", send)
     with server("standard") as client:
         schemas = {t["name"]: t["outputSchema"] for t in rpc(client, "tools/list")["tools"]}
-        assert len(schemas) == 421
+        assert len(schemas) == 426
         assert schemas.keys() <= TOOL_POLICIES.keys()
         assert all("mcp" in schema["required"] for schema in schemas.values())
         for name, args in [("get_mcp_server_status", {}), ("list_operations", dict(offset=2, limit=1))]:
@@ -51,7 +51,7 @@ def test_wire_contract_and_native_payload(server, monkeypatch):
     for profile in ("legacy", "full"):
         with server(profile) as client:
             tools = rpc(client, "tools/list")["tools"]
-            assert len(tools) == 453
+            assert len(tools) == 458
             assert all("mcp" not in t["outputSchema"].get("properties", {}) for t in tools)
             result = invoke(client, "list_operations")
             assert result["structuredContent"] == {"result": text}

@@ -98,7 +98,7 @@ TITLES = {
     'issue_components': '提交物料投料', 'execute_mfgorder_task_result': '提交工单任务结果',
     'execute_container_disassociation': '拆箱', 'execute_container_association': '装箱',
     'execute_container_split': '拆分容器数量', 'execute_container_combination': '合并容器数量',
-    'execute_workflow_import_plan': '导入工艺路线', 'container_start': '创建生产容器',
+    'execute_workflow_import_plan': '导入工艺路线', 'execute_excel_import_plan': '批量导入建模数据', 'container_start': '创建生产容器',
     'container_move_in': '进站', 'container_move_out': '出站', 'container_move': '移动到下一站',
 }
 OBJECTS = {'spec': '工艺', 'workflow': '工艺路线', 'product': '产品', 'mfgorder': '工单',
@@ -229,7 +229,7 @@ def business_preview(calls, technical):
             if effects:
                 block['business_effects'] = effects
         lines.extend(fields(block))
-    if not blocks or any((c.get('function') or {}).get('name') == 'execute_workflow_import_plan' for c in calls):
+    if not blocks or any((c.get('function') or {}).get('name') in {'execute_workflow_import_plan', 'execute_excel_import_plan'} for c in calls):
         # Import plans already provide a human-readable route and deletion list.
         lines.extend(line for line in technical.splitlines()
                      if line and not re.match(r'\d+\. ', line)
