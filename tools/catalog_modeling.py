@@ -24,6 +24,7 @@ from tools import catalog_members as members
 from tools import catalog_image_revision as image_revision
 from tools import change_management as change
 from tools import equipment_status_catalog as equipment_status
+from tools import electronics_catalog as es
 from tools import facility_catalog as facility
 from tools import quality_catalog as quality_modeling
 from tools import query_report_catalog as query_report
@@ -55,7 +56,7 @@ ApprovalCatalog = Literal['ApprovalSheetTemplates', 'ApprovalDecisionLists']
 OrderCatalog = Literal['SalesOrders', 'Customers', 'Vendors', 'OrderTypes', 'Owners']
 IdentityCatalog = Literal['SetupAccesses', 'Employees', 'EmployeeGroups', 'Roles', 'RolePermissionses',
                           'ESigRequirements', 'ESigRoleGroups', 'ESigMeanings', 'ShopFloorSettingses']
-ListedCatalogEntity = (MaterialEntity | ProductionDefinition | ProductionReference | WorkInstructionEntity
+ListedCatalogEntity = (es.Entity | MaterialEntity | ProductionDefinition | ProductionReference | WorkInstructionEntity
                   | MaintenanceConfiguration | EquipmentCatalog | ShippingCatalog | RoutingCatalog
                   | QualityConfiguration | OrderCatalog | RepairCatalog | business.BusinessCatalog | ApprovalCatalog
                   | quality_modeling.CodeGroup | quality_modeling.ProcessTemplate | change.Configuration
@@ -69,7 +70,7 @@ DeletableCatalogEntity = (
     | site_policy.ExistingPolicies | site_policy.Reasons | site_policy.ExistingQualityReasons
 )
 WritableCatalogEntity = DeletableCatalogEntity | site_policy.DefectCatalog
-MaintenanceEntity = MaterialEntity | Literal['Products', 'ProductTypes', 'BOMs', 'Workflows']
+MaintenanceEntity = es.Entity | MaterialEntity | Literal['Products', 'ProductTypes', 'BOMs', 'Workflows']
 CatalogEntity = (MaintenanceEntity | WritableCatalogEntity | quality_modeling.BaseTemplate | spc.Control
                  | equipment_status.AssignmentService | training_status.RecordService)
 DetailEntity = ExtendedEntity | IdentityCatalog | quality_modeling.BaseTemplate | site_policy.Reasons | site_policy.DefectCatalog
@@ -81,7 +82,7 @@ CountableEntity = (
     BrowsableEntity | Literal['ReleaseReasons', 'ContainerAutoHoldReqs'] | quality_modeling.Dictionary | spc.Chart
     | site_policy.Reasons | site_policy.ExistingQualityReasons | FormQueryEntity | site_policy.DefectReasons
 )
-RevisionEntity = Literal['Products', 'ResourceMaterialParts', 'ERPBOMs', 'ResourceBOMs', 'Workflows', 'Documents',
+RevisionEntity = Literal['ES_BOMs', 'ES_ProductionBOMs', 'ES_NPIJobs', 'Products', 'ResourceMaterialParts', 'ERPBOMs', 'ResourceBOMs', 'Workflows', 'Documents',
                          'ProcessTimers', 'MasterRecipes', 'Recipes', 'RecipeLists', 'TrainingRequirements',
                          'ElectronicProcedures', 'TaskLists', 'MfgOrderProcedures', 'MfgOrderTaskLists',
                          'Setups', 'DateReqs', 'RecurringDateReqs', 'ThruputReqs', 'PrinterLabelDefinitions',
@@ -90,6 +91,7 @@ RevisionEntity = Literal['Products', 'ResourceMaterialParts', 'ERPBOMs', 'Resour
                          business.BusinessRevision, change.Revisioned]
 CatalogOperation = Literal['list', 'get', 'count', 'selection_values', 'create', 'update', 'delete', 'revise']
 EntityService = {
+    **es.SERVICES,
     **business.SERVICES,
     **change.SERVICES,
     **spc.SERVICES, 'SPCControls': 'SPCControlMaint',
@@ -151,7 +153,7 @@ APPROVAL_DETAIL_FIELDS = {
 }
 PROCESS_CONFIGURATION = business.SERVICES.keys() | change.SERVICES.keys()
 PROCESS_COLLECTIONS = business.COLLECTIONS | change.COLLECTIONS
-CHECKED_DEFINITIONS = (catalog_changes.UPDATABLE | PROCESS_CONFIGURATION | APPROVAL_COLLECTIONS.keys() | quality_modeling.SERVICES.keys()
+CHECKED_DEFINITIONS = (es.SERVICES.keys() | catalog_changes.UPDATABLE | PROCESS_CONFIGURATION | APPROVAL_COLLECTIONS.keys() | quality_modeling.SERVICES.keys()
                        | spc.SERVICES.keys() | site_policy.SERVICES.keys() | equipment_status.SERVICES.keys()
                        | training_status.SERVICES.keys() | query_report.SERVICES.keys() | facility.SERVICES.keys())
 SCOPED_COLLECTION_READS = business.PROCESS_COLLECTION_READS | {'ReportTemplates'}
@@ -186,6 +188,9 @@ def identity_selection(entity, maintenance):
 def _selection_scope(entity, maintenance, operation):
     if operation != 'selection_values':
         return {}
+    if entity in es.SERVICES and maintenance:
+        return {'selection_enabled': True, 'selection_scope': {
+            'selection_values_expression': 'ObjectToChange', 'fields': {}}}
     if entity in context_choices.FIELDS:
         return context_choices.scope(entity)
     if identity_selection(entity, maintenance):
@@ -361,6 +366,7 @@ PROCESS_OVERRIDE_REFERENCES = {
     'trainingReqGroup': 'TrainingReqGroups',
 }
 DELTA_COLLECTIONS = {
+    **es.COLLECTIONS,
     **{entity: tuple(fields) for entity, fields in
        (PROCESS_COLLECTIONS | APPROVAL_COLLECTIONS | quality_modeling.COLLECTIONS | spc.COLLECTIONS
         | site_policy.COLLECTIONS).items()},
@@ -788,6 +794,8 @@ def _body(entity, fields, contract, *, require_fields=False, password_secret=Non
     if require_fields and not fields and password_secret is None:
         raise ValueError('请提供明确的实体字段。')
     native._check_credentials(fields)
+    if entity in es.SERVICES:
+        es.public(fields, reject=True)
     if entity == 'Documents' and any(key.casefold() == 'uploadfile' for key in fields):
         raise ValueError('文件上传需要已核实的部署文件服务。此入口维护文档记录。')
     schema = native.request_body_schema(op, schemas, method, path)
@@ -862,6 +870,9 @@ def _body(entity, fields, contract, *, require_fields=False, password_secret=Non
         _validate_query_report_definition(entity, payload, method, schema, schemas)
     elif entity in facility.SERVICES and not path.endswith('/RequestSelectionValues'):
         _validate_facility_definition(entity, payload, method, schema, schemas)
+    if entity in es.SERVICES and not path.endswith('/RequestSelectionValues'):
+        for collection in collections:
+            _validate_catalog_detail_rows(collection, payload, method, schema, schemas)
     if require_fields and method in ('POST', 'PATCH'):
         present = supplied(payload)
         if entity == definitions.PORTAL and definitions.MAP in present:
@@ -2063,7 +2074,7 @@ async def _find(entity, name, revision=None):
     if revision is not None:
         filters.append("Revision eq '" + revision.replace("'", "''") + "'")
     params = {'$top': 2, '$filter': ' and '.join(filters)}
-    if entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites') or entity in write_checks.WRITE_BASE:
+    if entity in IDENTITY_ENTITIES or entity in es.CONNECTORS or entity in ('SPCConnections', 'Sites') or entity in write_checks.WRITE_BASE:
         params['$select'] = ','.join(IDENTITY_FIELDS)
         if revision is not None:
             params['$select'] += ',Revision'
@@ -2072,7 +2083,7 @@ async def _find(entity, name, revision=None):
     except (ValueError, OSError, TypeError, KeyError) as exc:
         if entity in write_checks.GUARDED:
             raise write_checks.read_failure(entity, exc) from None
-        if entity in ('SPCConnections', 'Sites'):
+        if entity in es.CONNECTORS or entity in ('SPCConnections', 'Sites'):
             raise ValueError(f'未能核实 {entity} 目录中的同名对象。') from None
         raise
     rows = result.get('value')
@@ -2123,6 +2134,11 @@ async def _read_update_record(ctx, entity, ref):
         if not result['complete']:
             raise ValueError('目录详情不完整。')
         return result['data']
+    if entity in es.CONNECTORS:
+        try:
+            return es.public(await ctx.resolve(entity, ref, revisioned=False))
+        except ValueError:
+            raise ValueError('无法核实连接器身份。') from None
     if entity == 'Sites':
         return await _read_site(ref)
     if entity in TYPED_CATALOG_ROWS:
@@ -2284,7 +2300,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
         if not isinstance(response, str):
             response = '❌'
     result = {'entity': entity, 'instance_id': instance_id, 'route': path, 'mes_response': response}
-    if (entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites')
+    if (entity in es.SERVICES or entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites')
             or entity in PROJECTED or entity in write_checks.GUARDED):
         result.pop('mes_response')
     if password_secret is not None:
@@ -2409,10 +2425,10 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
     except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
         result['readback_error'] = str(exc)
         result['readback_required'] = True
-    if (entity in PROJECTED or entity in write_checks.GUARDED) and result.get('readback_required'):
+    if (entity in es.SERVICES or entity in PROJECTED or entity in write_checks.GUARDED) and result.get('readback_required'):
         result['submission_state'] = 'unknown'
         result['readback_error'] = '未完整核实写入结果，请按目标身份复核，不要自动重发。'
-    return raw_json(result)
+    return raw_json(es.public(result) if entity in es.CONNECTORS else result)
 
 
 def _readback_matches(key, actual, requested):
@@ -2447,11 +2463,13 @@ async def list_catalog_items(
         # Collection GET can return empty member arrays even for non-empty groups.
         if entity in IDENTITY_ENTITIES or entity in ('ContDefectReasonGroups', 'ReworkReasonGroups'):
             return await _list_configuration(entity, 'rows', name, offset, limit, select=IDENTITY_FIELDS)
-        if entity in ('SPCConnections', 'Sites'):
+        if entity in es.CONNECTORS or entity in ('SPCConnections', 'Sites'):
             page = await _list_configuration(entity, 'rows', name, offset, limit, select=IDENTITY_FIELDS)
             result = json.loads(page)
             if result.get('warnings') and 'rows' not in result:
                 result['warnings'] = [f'未能读取 {entity} 目录。']
+            if entity in es.CONNECTORS:
+                result['rows'] = [{k: row[k] for k in IDENTITY_FIELDS if k in row} for row in result.get('rows', [])]
             return raw_json(result)
         if entity in query_report.QUERY_TYPES or entity in facility.NOTIFICATION_TYPES:
             if type(offset) is not int or type(limit) is not int or not 1 <= limit <= 100 or offset < 0:
@@ -2590,6 +2608,8 @@ async def get_catalog_item(
                 else await _read_update_record(ctx, entity, ref))
         if fields:
             data = await _expand_catalog_details(ctx, entity, data, fields, collection_read=collection_read)
+            if entity in es.CONNECTORS:
+                data = es.public(data)
         return raw_json({'entity': entity, 'data': data, 'complete': not _has_next_link(data)})
     except (ValueError, TypeError) as exc:
         issue = catalog_reads.problem(entity, 'get', exc)
@@ -2931,6 +2951,15 @@ async def get_catalog_contract(
                              'write_enabled': False, 'scope': scope, 'support_note': note})
         if maintenance:
             contract = await native.get_contract(_native_service(entity), operation, keyed, key_format, schema_name)
+            if entity in es.SERVICES:
+                info = json.loads(contract)
+                if 'error' in info:
+                    return contract
+                if operation in native.EVENT_OPERATIONS:
+                    info['allowed_events'] = ['Load' if keyed else 'New']
+                elif operation == 'update':
+                    info['allowed_actions'] = ['changePackageToAssign', 'changePackagesToRemove']
+                return raw_json({**info, **_selection_scope(entity, True, operation)})
             if choices:
                 return raw_json({**json.loads(contract), 'concrete_entities': choices})
             if entity == 'SPCControls':
@@ -3156,6 +3185,11 @@ async def request_catalog_selection_values(
 ) -> str:
     """V4 安全服务仅允许空表单 MaintenanceLevel 或 Factory。RolePermissionsMaint 需明确 objectToChange 和 permissionType。RolePermissionses 和 SPCControls 普通表单须传 name 查询 ObjectToChange。其他管理目录、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。UserConstants 的 DataType、VariableUsage，Computations 的 ResultDataType、RoundingRule 和 PortalMessageCategories 的 CategoryNotificationMap.NotificationTypes 使用普通空表单，返回整数枚举。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。按服务名查询须 maintenance=true。保养关联、培训、角色、委托、在制消息和班次使用 get_catalog_contract 返回的 selection_scope，父对象仅允许指定类型的 parentDataObject.instanceId，不保证按父对象过滤。基类维护服务按 allowed_expressions 选一个字段，使用空表单，不执行变更包操作。其他服务仅支持 ObjectToChange 和空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
+        if entity in es.SERVICES:
+            if not selection_values_expression or not selection_values_expression.isidentifier() or es.sensitive(selection_values_expression):
+                raise ValueError('须提供单个非敏感候选字段。')
+            if maintenance and (selection_values_expression != 'ObjectToChange' or fields not in (None, {})):
+                raise ValueError('电子套件维护候选仅接受 ObjectToChange 和空表单。')
         if entity in restricted_reads.GROUPS:
             return await restricted_reads.query(entity, selection_values_expression, fields, maintenance,
                                                 concrete_entity, choice_offset)
@@ -3217,8 +3251,10 @@ async def request_catalog_selection_values(
                 raise ValueError('站点选择值使用普通目录契约。')
             if concrete_entity is not None and fields is None:
                 fields = {}
-            raw = await native.invoke(_native_service(entity), 'selection_values', fields,
+            raw = await native.invoke(_native_service(entity), 'selection_values', {} if entity in es.SERVICES else fields,
                                       selection_values_expression=selection_values_expression)
+            if entity in es.CONNECTORS:
+                return raw_json(es.public(_query_result(raw, entity)))
             if raw.startswith('❌'):
                 issue = catalog_reads.problem(entity, 'selection_values', raw, True)
                 if issue:
@@ -3230,6 +3266,10 @@ async def request_catalog_selection_values(
             raise ValueError('请选择 ' + existing[entity] + '。')
         contract = await _contract(entity, 'selection_values')
         method, path, op, schemas = contract
+        if entity in es.SERVICES:
+            schema = native.request_body_schema(op, schemas, method, path)
+            if selection_values_expression.casefold() not in {k.casefold() for k in schema.get('properties', {})}:
+                raise ValueError('现场契约未声明该候选字段。')
         if form_query:
             schema = native.request_body_schema(op, schemas, method, path)
             if expression.casefold() not in {k.casefold() for k in schema.get('properties', {})}:
@@ -3255,6 +3295,8 @@ async def request_catalog_selection_values(
             issue = catalog_reads.problem(entity, 'selection_values', raw)
             if issue:
                 return raw_json(issue)
+        if entity in es.CONNECTORS:
+            return raw_json(es.public(_query_result(raw, entity)))
         if projected:
             return raw_json(catalog_reads.selection_result(_query_result(raw, entity), expression))
         return _check_form_selection(raw, entity, expression) if form_query else raw
@@ -3624,6 +3666,8 @@ async def update_catalog_maintenance(
         if entity not in {item for group in get_args(MaintenanceEntity) for item in get_args(group)}:
             raise ValueError('该实体未开放原生 PUT。')
         _check_specialized_actions(entity, fields)
+        if entity in es.SERVICES:
+            es.check_package(fields)
         return await native.update(_native_service(entity), instance_id, expected_name, fields, key_format,
                                    expected_revision)
     except (ValueError, KeyError, TypeError) as exc:
@@ -3703,6 +3747,14 @@ async def perform_catalog_maintenance_event(
                                        instance_id is not None, key_format, args=args, concrete_entity=concrete_entity)
         if entity not in {item for group in get_args(MaintenanceEntity) for item in get_args(group)}:
             raise ValueError('该实体未开放原生事件。')
+        if entity in es.SERVICES:
+            if event_name != ('Load' if instance_id is not None else 'New') or any(
+                v is not None for v in (fields, parameters, second_event_name, second_parameters,
+                                        before_event_data, after_event_data, context, concrete_entity)
+            ):
+                raise ValueError('电子套件仅支持集合 New 或实例 Load，不接受附加事件和参数。')
+            if instance_id is None and (expected_name is not None or expected_revision is not None):
+                raise ValueError('New 不接受已有目标。')
         service = _native_service(entity)
         for context in (fields, before_event_data, after_event_data):
             if context is not None:

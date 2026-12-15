@@ -132,6 +132,13 @@ def test_streamable_http_auth_initialize_list_and_call(monkeypatch):
         from tools.catalog_dispatch import BASES
         from tools.catalog_deletion import ENABLED as DELETABLE, guarded
         from scripts.audit_modeling_p3 import choices
+        from tools.electronics_catalog import SERVICES as electronics
+        for tool in ('list_catalog_items', 'get_catalog_item', 'create_catalog_item', 'update_catalog_item',
+                     'delete_catalog_item', 'count_catalog_items', 'request_catalog_selection_values',
+                     'get_catalog_contract', 'update_catalog_maintenance', 'perform_catalog_maintenance_event'):
+            assert electronics.keys() <= choices(listed_tools[tool]['properties']['entity'])
+        assert {'ES_BOMs', 'ES_ProductionBOMs', 'ES_NPIJobs'} <= choices(
+            listed_tools['revise_catalog_item']['properties']['entity'])
         for tool in ('list_catalog_items', 'get_catalog_item', 'create_catalog_item', 'update_catalog_item',
                      'revise_catalog_item', 'delete_catalog_item', 'count_catalog_items', 'request_catalog_selection_values'):
             allowed = choices(listed_tools[tool]['properties']['entity'])

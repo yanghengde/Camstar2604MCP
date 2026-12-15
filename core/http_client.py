@@ -105,14 +105,18 @@ async def request(method: str, path: str, body: dict | None = None,
         client = get_client()
         # Never retry a mutation or an arbitrary Query event automatically.
         attempts = 2 if method.upper() == "GET" or retry_read_only else 1
-        deadline = time.monotonic() + CAMSTAR_TIMEOUT
+        # Large ES maintenance Swagger documents can take over a minute to generate.
+        options = {}
+        if method.upper() == "GET" and re.fullmatch(r"/swagger/ES_\w+Maint/swagger\.json", path):
+            options["timeout"] = max(CAMSTAR_TIMEOUT, 150)
+        deadline = time.monotonic() + options.get("timeout", CAMSTAR_TIMEOUT)
         for attempt in range(attempts):
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise asyncio.TimeoutError()
             try:
                 resp = await asyncio.wait_for(client.request(
-                    method, url, headers=headers, json=body, params=params), timeout=remaining)
+                    method, url, headers=headers, json=body, params=params, **options), timeout=remaining)
                 if resp.status_code not in {429, 502, 503, 504} or attempt + 1 == attempts:
                     break
             except (httpx.ConnectError, httpx.RemoteProtocolError):

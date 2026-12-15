@@ -86,7 +86,10 @@ def test_coverage_and_discovery():
     assert len(rows) == 299
     assert {r['目标实体'] for r in rows if r['复制替代入口']} == checks.COPYABLE
     assert {r['实体'] for r in audit.load_rows('modeling-p3-6-copy.csv')} == checks.COPYABLE
-    assert {r['目标实体'] for r in rows if r['版本入口'] == 'revise_catalog_item'} == set(get_args(c.RevisionEntity))
+    legacy = {r['目标实体'] for r in rows if r['版本入口'] == 'revise_catalog_item'}
+    electronics = {r['entity'] for r in audit.load_rows('es-01-routes.csv') if r['operation'] == 'revise'}
+    assert electronics == {'ES_BOMs', 'ES_ProductionBOMs', 'ES_NPIJobs'}
+    assert legacy | electronics == set(get_args(c.RevisionEntity))
     tools = [{'function': {'name': n}} for n in ['get_catalog_item', 'create_catalog_item']]
     for prompt, expected in [('复制职业到新名称', True), ('预览职业复制字段', False)]:
         selected = select_tools(tools, [{'role': 'user', 'content': prompt}])

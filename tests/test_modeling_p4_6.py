@@ -15,8 +15,11 @@ REF = dict(name='P46', revision='B', instanceId=ID, useROR=False)
 def test_scope():
     rows = audit.audit.load_rows('modeling-p4-6-binding.csv')
     assert len(rows) == len({r['维护服务'] for r in rows}) == 299
-    assert {r['维护服务'] for r in rows if r['事件入口'] == '已有事件工具'} == set(audit.SERVICES)
-    assert len(audit.SERVICES) == 14
+    legacy = {r['维护服务'] for r in rows if r['事件入口'] == '已有事件工具'}
+    electronics = {r['group'] for r in audit.audit.load_rows('es-01-routes.csv')
+                   if r['operation'] == 'perform_event'}
+    assert len(legacy) == 14 and len(electronics) == 13
+    assert legacy | electronics == set(audit.SERVICES)
     for row in rows:
         supported = row['目标类型'] in ('RevisionedObjectRef', 'NamedObjectRef')
         assert int(row['通过的键与事件组合数']) == (4 if supported else 0)

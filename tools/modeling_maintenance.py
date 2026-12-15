@@ -7,6 +7,7 @@ from typing import Literal
 from core.http_client import request
 from core.modeling_payload import normalize_modeling_payload
 from tools.modeling_details import raw_json
+from tools import electronics_catalog as es
 from tools.process_context import ReadContext
 
 
@@ -242,6 +243,13 @@ async def invoke(service, operation, payload, instance_id=None, expected_name=No
             key_format = 'odata' if instance_id is not None else 'path'
         method, template = _route(service, operation, instance_id, key_format)
         op, schema, schemas = await _contract(service, method, template)
+        if service.entity in es.SERVICES:
+            if operation in EVENT_OPERATIONS:
+                event = (payload.get('event') or payload.get('firstEvent') or {}).get('eventName')
+                if event not in op.get('declared_context_events', []):
+                    raise ValueError('现场维护契约未声明该事件。')
+            if not service.revisioned and expected_revision is not None:
+                raise ValueError('该实体无版本参数。')
         body = None
         if payload is not None:
             _check_credentials(payload)
@@ -303,7 +311,8 @@ async def invoke(service, operation, payload, instance_id=None, expected_name=No
             result['note'] = 'Load 可能伴随维护审计记录。按请求标识核对服务日志和事务，不能据回执判定只读或自动重发。'
     try:
         response = await request(method, path, body=body, params=params, response_formatter=raw_json, **options)
-        result['mes_response'] = response
+        if service.entity not in es.CONNECTORS:
+            result['mes_response'] = response
         if _acknowledged(response, method):
             result['submission_state'] = 'acknowledged'
             if keyed_event:
@@ -317,7 +326,7 @@ async def invoke(service, operation, payload, instance_id=None, expected_name=No
                     result['package_after'] = await package_counts(instance_id)
     except (OSError, ValueError, KeyError, TypeError):
         result.update(submission_state='unknown', readback_error='未能确认提交回执或原目标回读。')
-    return raw_json(result)
+    return raw_json(es.public(result) if service.entity in es.CONNECTORS else result)
 
 
 async def get_contract(service, operation, keyed, key_format, schema_name):
