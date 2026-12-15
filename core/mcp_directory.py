@@ -5,7 +5,7 @@ from contextvars import ContextVar
 from fastmcp.server.middleware import Middleware
 
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS, TOOL_POLICIES
-from core.mcp_discovery import BOOTSTRAP, GROUPS, OPTIONS, discovery_options, options
+from core.mcp_discovery import BOOTSTRAP, CALL_HINTS, GROUPS, OPTIONS, discovery_options, options
 from core.tool_descriptions import CHOICE_HINTS, PLAN_EXECUTORS, TITLES
 from core.mcp_inputs import normalize_arguments, standard_definition, strict_inputs
 from core.mcp_results import exception_result, output_schema, project
@@ -94,6 +94,7 @@ def external_definition(tool):
     output = tool.output_schema
     profile = http_profile.get()
     if (profile == "standard" or profile.startswith("compact")) and name not in STANDARD_EXCLUSIONS:
+        hint += CALL_HINTS.get(name, "")
         schema, hint = standard_definition(name, schema, hint)
         output = output_schema(output)
         if name == "get_capabilities":

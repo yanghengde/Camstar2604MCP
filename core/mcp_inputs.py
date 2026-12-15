@@ -63,6 +63,8 @@ def standard_definition(name, schema, description):
     props = dict(schema["properties"])
     result = {**schema, "properties": props}
     for field, explanation in (
+        ("maintenance_class_name", "仅保养类名称，去掉后面的编号标签及实例 ID。"),
+        ("maintenance_class_id", "仅保养类的实例 ID，与名称分开。"),
         ("instance_id", "目标对象的实例 ID。"),
         ("expected_name", "用于核对原对象的名称，不是新名称。"),
         ("expected_revision", "用于核对原对象的版本。"),

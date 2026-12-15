@@ -197,7 +197,7 @@ MCP_ALLOWED_ORIGINS=
 }
 ```
 
-### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-06）
+### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-07）
 
 | Profile | 暴露工具数 | 说明 |
 | --- | --- | --- |
@@ -209,6 +209,8 @@ MCP_ALLOWED_ORIGINS=
 **按需发现（MCP-06）**　保留默认配置也能使用。调用 `get_capabilities({"brief":true})` 看分组，再用 `get_capabilities({"query":"工单在制品在哪些工序分布","limit":3})` 搜索，最后用 `get_capabilities({"tool_name":"get_mfgorder_progress"})` 核对参数和限制。搜索默认只读，传 `include_writes=true` 可查看写操作。发现工具不会提交业务请求、授予权限或动态改变客户端工具列表。
 
 需要精简首屏时，在服务端设置 `MCP_TOOL_PROFILE`，重启后让客户端重新读取 `tools/list`。详见 [接入方式与 90 个业务场景评测](docs/mcp-optimization/12-discovery-evaluation.md)。
+
+**外部模型实测（MCP-07）**　使用配置的 DeepSeek 模型执行工具发现、参数生成、隔离调用、结果解读和故障恢复。详见 [三轮对照、评分口径与复现命令](docs/mcp-optimization/14-external-model-evaluation.md) 和 [逐项调用证据](docs/mcp-optimization/13-external-model-results.csv)。离线测试可以回放已保存的记录，重新运行外部模型会产生 API 费用。
 
 - **工具发现与边界说明（MCP-03）**：`tools/list` 提供中文显示名 `title`，首行给出业务用途与易混工具边界，快照见 [外部工具说明表](docs/mcp-optimization/07-external-tool-definitions.csv)。
 - **标准输入契约（MCP-04）**：支持 `instance_id` / 按名定位（版本对象支持 `name + revision` 或 `use_ror: true`）、结构化对象/数组入参及统一 `offset / limit` 分页，详见 [标准输入清单](docs/mcp-optimization/08-standard-input-contracts.csv)。

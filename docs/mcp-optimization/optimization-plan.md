@@ -4,6 +4,10 @@
 
 **453 个外部工具中，标准目录已收敛 32 个名称，当前展示 421 个工具。** 只有 Excel 预览兼容函数确认直接转发。6 个 PATCH 已经禁用，21 个 OData 名称属于键路径兼容。不要按 130 条对照关系删除 130 个工具。
 
+## MCP-07 真实外部模型调用评测
+
+[评测报告](14-external-model-evaluation.md) 对比同一模型的三轮 90 例执行，另对 6 个原业务函数模拟 MES 传输。通过 [逐项记录](13-external-model-results.csv) 核对首次参数、调用终态和结果判断。后续优先复测第 50 例的超时核验答复和第 71 例的名称与编号分离。离线回放入口为 `tests/test_mcp_external.py`。
+
 ## MCP-06 外部工具发现与选择
 
 默认 standard 保持 421 个入口。compact 支持按业务组预先展示，其他能力通过 get_capabilities 按意图搜索和精确查询。参见 [90 个场景](10-selection-scenarios.csv)、[逐项排名](11-selection-results.csv) 和 [评测方法与接入说明](12-discovery-evaluation.md)。运行 `python -m scripts.evaluate_mcp_discovery` 刷新排名，使用 `tests/test_mcp_discovery.py` 对照鉴权后的 HTTP 行为。

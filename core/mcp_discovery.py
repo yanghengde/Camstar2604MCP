@@ -20,7 +20,7 @@ GROUPS = {
 BOOTSTRAP = frozenset({"get_capabilities", "search_camstar_read_tools", "load_tool_group", "get_mcp_server_status"})
 OPTIONS = {
     "brief": {"type": "boolean", "description": "true 仅返回分组计数或简短候选。"},
-    "query": {"type": "string", "minLength": 1, "maxLength": 200, "description": "按业务意图搜索，可与 group 组合。"},
+    "query": {"type": "string", "minLength": 1, "maxLength": 200, "description": "保留原任务的对象和动作（预览、准备、执行、核验），省略具体编号和结果格式，可与 group 组合。"},
     "include_writes": {"type": "boolean", "default": False, "description": "候选包含写操作，不授权执行。"},
     "offset": {"type": "integer", "minimum": 0, "description": "候选从 0 起跳过的数量。"},
     "limit": {"type": "integer", "minimum": 1, "maximum": 10, "default": 5},
@@ -84,6 +84,8 @@ ALIASES = {
     "get_workflow_structure": "子工作流 分支路径",
     "get_workflow_step": "步骤定义 单步详情 指定步骤",
     "get_container_collection_requirements": "待采集 采集要求",
+    "prepare_spec_revision": "规范升版 创建新版 版本升级",
+    "request_container_level_selection_values": "层级选择表达式 字段候选值",
     "get_moveout_diagnostics": "不能出站 出站失败",
 }
 ACTIONS = {"列出": "list", "列表": "list", "总数": "count", "统计": "count", "多少": "count",
@@ -95,6 +97,30 @@ BOUNDARIES = {
     "inspect_quality_transaction": "结果未知时查现场记录和有限历史，不解锁或重放。",
     "reconcile_quality_execution": "按已支持的核对规则比对尝试记录，可传候选事务 ID。",
     "get_workflow_step": "已知步骤名查单步定义。展开分支或子流程用 get_workflow_structure。",
+}
+
+# Short selection and argument cues for clients which bind tools dynamically.
+# Preserve all original descriptions and the legacy/full profiles.
+CALL_HINTS = {
+    "get_mfgorder_execution": "查前后置过程时默认深度即可，明确要求层数才传 info_depth。",
+    "get_resource_details": "只查档案传 name 或 instance_id，明确需要保养信息才加 include_maintenance。",
+    "get_resource_group_details": "查组详情优先默认视图，明确反查使用方才选 where_used。",
+    "get_container_genealogy": "按容器名递归，未指定深度或预算时省略 max_depth、max_nodes、max_pages。",
+    "get_container_level_schema": "查字段定义。已知表达式要候选值用 request_container_level_selection_values。",
+    "request_container_level_selection_values": "已有表达式直接传 selection_values_expression 查候选。",
+    "get_spc_native_readiness": "只检查图表依赖传 spc_chart_name，无需展开配置明细。",
+    "get_maintenance_class_activation": "保养类名称与 ID 分开传，maintenance_class_name 不拼接编号。",
+    "preview_container_combine": "仅试算数量时省略 verify_service，只有明确要求现场核实时才开启。",
+    "prepare_spec_revision": "规范从旧版本创建新版用 action=create，提供规范名及源、目标版本。",
+    "prepare_quality_event_draft_update": "只改未提交草稿，修改项放在 changes 中。",
+    "prepare_quality_event_update": "正式事件文字修改直接传对应项，未给出的 comments 留空，不代拟备注。",
+    "get_production_labor_submission": "询问工时是否已提交到现场时用此入口，分别看提交响应与核实状态。未核实不等于已落账。",
+    "verify_production_labor_submission": "会登记核实结果，属于写操作。只问是否提交用 get_production_labor_submission，不能自动追加核验。",
+    "get_sampling_lot_scrap_readiness": "只查处置条件，不产生计划。明确要求准备报废时用 prepare_sampling_lot_scrap。",
+    "prepare_sampling_lot_scrap": "已指定抽样批和损失原因、明确要求准备报废时用此入口，包含处置前检查。",
+    "get_quality_transaction_plan": "只需计划 ID 查看本地快照。已有摘要并要检查提交的现场执行证据用 inspect_quality_transaction。",
+    "inspect_quality_transaction": "已有计划 ID 与摘要，检查提交情况和现场执行证据时用此入口。证据不足不可认定成功。",
+    "get_component_requirement": "仅查需求时传容器名和需求对象名，明确要退料余额才启用 include_return_balance。",
 }
 
 
@@ -208,5 +234,5 @@ def summary(registered, group, query="", include_writes=False, limit=5, offset=0
     return {**base, "tools": rows, "offset": offset, "limit": limit, "total": len(names),
             "returned_count": len(rows), "has_more": end < len(names),
             "next_offset": end if end < len(names) else None, "complete": offset == 0 and end == len(names),
-            "next": "用 tool_name 单独查完整输入与限制。客户端须支持按名称调用，发现不授予写权限。"}
+            "next": "用 tool_name 查完整定义。已绑定时按原动作选专用工具，仅传必要和明确指定的参数，不猜可选值。满足需求且结果完整即停止。发现不授予写权限。"}
 
