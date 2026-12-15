@@ -146,12 +146,23 @@ ENABLE_MCP_HTTP=False
 ```dotenv
 ENABLE_MCP_HTTP=True
 MCP_HTTP_PATH=/mcp
+MCP_TOOL_PROFILE=standard
 MCP_API_KEY=replace-with-a-long-random-secret
 MCP_ALLOWED_HOSTS=localhost:*,127.0.0.1:*,[::1]:*
 MCP_ALLOWED_ORIGINS=
 ```
 
 启用后未配置 `MCP_API_KEY` 会拒绝启动。`MCP_API_KEY` 用于客户端访问本服务，与用于访问 MES 的 `CAMSTAR_USERNAME` / `CAMSTAR_PASSWORD` 分开配置。
+
+外部 HTTP 目录由服务端的 `MCP_TOOL_PROFILE` 控制。修改配置后重启服务，并让客户端重新获取 `tools/list`。
+
+| 配置 | 外部目录行为 |
+|---|---|
+| `standard`（默认） | 按 [MCP-01 迁移清单](docs/mcp-optimization/04-tool-migration.csv) 隐藏 21 个 OData 兼容名、6 个禁用 PATCH 和 1 个 Excel 预览别名。MCP-02 基线显示 425 个工具 |
+| `legacy` | 恢复历史完整目录，适用于必须先发现旧名称才能调用的客户端 |
+| `full` | 展示全部已注册工具，供集成核对。当前与 legacy 同为 453 个 |
+
+目录只影响发现，不提供权限隔离。已知旧名仍可直接通过 `tools/call` 调用。OData 保留原键和请求路径，禁用 PATCH 仍返回原错误，Excel 兼容名只生成预览计划。新调用优先选择普通键工具及 `preview_workflow_import`。写入结果未知时先回读，禁止换键重发。内置 Agent 和独立 stdio 的注册表保持原样。
 
 客户端连接参数如下，外层配置格式按客户端要求填写：
 

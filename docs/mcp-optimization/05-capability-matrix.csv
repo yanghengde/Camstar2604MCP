@@ -1,0 +1,454 @@
+﻿domain,object_hint,action,tool,effect,primary_after_migration,selector_sizes,usage_excerpt,relations
+collection,collection_submission,reconcile,reconcile_collection_submission,read,reconcile_collection_submission,,只读核对采集计划与用户明确提供的候选16位事务ID,
+collection,collection_submission,verify,verify_collection_submission,update,verify_collection_submission,,须确认：不写MES，按新计划唯一Comments标记、容器、工序、CollectData事务类型、定义版本ID及全部点/样本/值核实历史,
+collection,collection_submission_attempt,recover,recover_collection_submission_attempt,update,recover_collection_submission_attempt,,经运维确认取得本机尝试锁，将有记录且无本地执行者的in_flight转unknown，审计保存且保留容器占用,
+collection,collection_submission_outcome,resolve,resolve_collection_submission_outcome,update,resolve_collection_submission_outcome,conclusion=2,仅人工核对服务端最终事务/审计证据并确认后，保存unknown采集计划的人工结论、解除此计划占用,
+collection,collection_submission_plan,get,get_collection_submission_plan,read,get_collection_submission_plan,,查询采集计划及持久化执行结果；unknown/in_flight 不能重试，历史空页不是失败证明,
+collection,collection_values,validate,validate_collection_values,read,validate_collection_values,,只读校验 UserDataCollectionDef 的采集值（点名到值的对象）,
+collection,container_collection_history,get,get_container_collection_history,read,get_container_collection_history,,只读容器 DataPointHistory/Detail 采集历史，支持已知16位txn_id和parameter_name精确筛选,R122
+collection,container_collection_requirements,get,get_container_collection_requirements,read,get_container_collection_requirements,definition_kind=3,只读容器当前 Spec 的 TxnMap 采集关联,
+collection,container_data,collect,collect_container_data,update,collect_container_data,,确认后执行普通/分组单次采集计划：重新预览工序/版本/值/约束并原子领取，POST不重试,
+collection,container_data_collection,preview,preview_container_data_collection,read,preview_container_data_collection,,只预览采集，不执行事务,
+collection,data_collection,details,get_data_collection_details,read,get_data_collection_details,kind=3 | view=2,只读采集定义,R080
+collection,data_collection_binding,prepare,prepare_data_collection_binding,read,prepare_data_collection_binding,kind=2 | action=2,准备明确Spec版本与明确采集定义版本的CollectData事务关联/解绑计划,
+collection,data_collection_change,execute,execute_data_collection_change,update,execute_data_collection_change,,确认后单次执行采集定义/参数/组/工序关联维护计划；重读前值、版本、冻结与缺省状态，比对不可变摘要后原子领取,
+collection,data_collection_change,reconcile,reconcile_data_collection_change,update,reconcile_data_collection_change,,只读核实采集配置维护：原HTTP成功且含明确对象确认、目标请求字段和已知未修改配置回读一致才保存verified_applied,
+collection,data_collection_change,review,review_data_collection_change,update,review_data_collection_change,action=2 | conclusion=3,须确认的本地维护审计,
+collection,data_collection_change_plan,get,get_data_collection_change_plan,read,get_data_collection_change_plan,,读取采集配置维护计划、不可变请求、原结果与核实状态；未知/已用计划永不重放,
+collection,data_collection_definition,prepare,prepare_data_collection_definition,read,prepare_data_collection_definition,kind=2 | action=4,准备采集定义/参数维护计划，不写MES,R081 | R082 | R083
+collection,data_collections,list,list_data_collections,read,list_data_collections,kind=3,只读列出采集定义的名称、版本、状态,
+collection,grouped_collection_history,get,get_grouped_collection_history,read,get_grouped_collection_history,,只读分组采集样本历史，经Sample→Point→Group→CollectDataPointsHistory→HistoryMainline关联，含组/点/样本标识、原值、限值和事务ID,R122
+collection,grouped_collection_values,validate,validate_grouped_collection_values,read,validate_grouped_collection_values,,只读分组采样校验：values={组名:{点名:[样本值]}}，须提供全部组和点，组内等样本数并满足组/点最少采样数,
+container,batch_start,prepare,prepare_batch_start,read,prepare_batch_start,,准备单个显式命名的原生 BatchStart 生产批次，指定主配方和产品固定版本、工单、层级、单位、所有者和开工原因,
+container,container,container_move,container_move,update,container_move,,Move a Container through its standard workflow path,R121
+container,container,container_move_in,container_move_in,update,container_move_in,,Move a Container into processing at its current workflow step,
+container,container,container_move_out,container_move_out,update,container_move_out,,Move a Container out of processing and onward through its workflow,
+container,container,container_start,container_start,create,container_start,,Start a Container (serial number) against a manufacturing order,R120
+container,container,details,get_container_details,read,get_container_details,view=2,Read Container through fixed Query inquiries,
+container,container_associate,preview,preview_container_associate,read,preview_container_associate,,装箱/父子关联预览，明确1..10个子容器；verify_service=true增加execute=false服务回显核对，不执行,R099
+container,container_association,execute,execute_container_association,update,execute_container_association,,确认后执行单次装箱计划，重读身份/关系/层级/服务回显，跨拆箱合批锁定涉及容器,
+container,container_association,prepare,prepare_container_association,read,prepare_container_association,engine=2,准备明确装箱计划,R099
+container,container_auxiliary_action,prepare,prepare_container_auxiliary_action,read,prepare_container_auxiliary_action,action=12,update_comments 传原备注 expected_value（无备注传空串）和新备注 new_value,
+container,container_auxiliary_history,get,get_container_auxiliary_history,read,get_container_auxiliary_history,kind=6,current_attribute 按 attribute_name 读取一项非表达式字符串属性当前值,
+container,container_batch,prepare,prepare_container_batch,read,prepare_container_batch,action=7 | engine=2,准备 2 至 8 个独立容器的一次批量冻结、解冻、关闭、重开、发运、改名或非标准移站,R112 | R113
+container,container_combination,execute,execute_container_combination,update,execute_container_combination,,确认后执行单次窄范围数量合批计划；重新核对数量/版本/单位/关系，锁定源和目标，POST不重试,
+container,container_combination,prepare,prepare_container_combination,read,prepare_container_combination,,生成单来源合批计划，明确Qty和Qty2、不换算；仅Active、无父子关系、相同明确产品版本/层级/单位/工序,R101
+container,container_combine,preview,preview_container_combine,read,preview_container_combine,,单来源数量合批预览,R101
+container,container_disassociate,preview,preview_container_disassociate,read,preview_container_disassociate,,拆箱/解除父子关系预览，仅明确1..10个直属子容器，disassociateAll固定false；verify_service=true增加execute=false服务回显核对，不执行或隐式全部拆箱,R100
+container,container_disassociation,execute,execute_container_disassociation,update,execute_container_disassociation,,确认后执行单次明确拆箱；重新核对状态、关系及回显，原子领取并锁定所有涉及容器，不重试,
+container,container_disassociation,prepare,prepare_container_disassociation,read,prepare_container_disassociation,engine=2,生成1小时有效的单次拆箱计划,R100
+container,container_genealogy,get,get_container_genealogy,read,get_container_genealogy,,"Traverse explicit parent/child and split/combine container relationships, retaining rework evidence per node",R086
+container,container_history,get,get_container_history,read,get_container_history,history_source=3,"Read history newest first; start_row=1-based, limit=1..100",
+container,container_quantity,change,change_container_quantity,update,change_container_quantity,change_qty_type=6,POST Shopfloor /api/ChangeQty with one ChangeQtyDetails entry,R119
+container,container_relocation,prepare,prepare_container_relocation,read,prepare_container_relocation,action=3,准备独立容器全量转移,
+container,container_serialization,prepare,prepare_container_serialization,read,prepare_container_serialization,variant=3,准备 Serialize 或主、次数量序列化，全量创建 1 至 20 个显式命名子容器，每个一单位，须逐项确认及回读,
+container,container_slitting,prepare,prepare_container_slitting,read,prepare_container_slitting,,准备单目标同产品分切,
+container,container_split,execute,execute_container_split,update,execute_container_split,,确认后执行单次数量拆批，重查来源/名称/双数量，原子领取并锁来源及新名,
+container,container_split,prepare,prepare_container_split,read,prepare_container_split,,单目标数量拆批计划：明确双数量/新名称，固定扣减来源、不自动编号；无父子关系Active来源，明确单位/版本，名称不存在，execute=false回显,R098
+container,container_split,preview,preview_container_split,read,preview_container_split,,拆批数量意图预览，不执行,R098
+container,container_start,selection_values,request_container_start_selection_values,read,request_container_start_selection_values,,Resolve context-sensitive Start reference values without creating data,
+container,container_start_extension,prepare,prepare_container_start_extension,read,prepare_container_start_extension,action=3 | engine=3,静态准备显式命名的单元、组或物料容器开工,R120
+container,container_task,execute,execute_container_task,update,execute_container_task,,确认后执行已进站容器当前步骤的常规任务,
+container,container_throughput,execute,execute_container_throughput,update,execute_container_throughput,,执行同一吞吐计划：重读身份/数量/工序/历史基线，原子领取并单次POST,R114
+container,container_throughput,prepare,prepare_container_throughput,read,prepare_container_throughput,service=2,只读准备一小时单次吞吐计划；qty是本次加工量，不是良品/不良品/余额,
+container,container_throughput,review,review_container_throughput,update,review_container_throughput,conclusion=2,人工核实最终原生事务后审计unknown吞吐计划；不提交、不重试、不回滚,
+container,container_throughput_attempt,recover,recover_container_throughput_attempt,update,recover_container_throughput_attempt,,中断恢复只将in_flight改为unknown，保留容器占用且禁止重放,
+container,container_throughput_history,get,get_container_throughput_history,read,get_container_throughput_history,,只读实际ThruputHistory主记录及事务/工序/单位/冲销标志，offset>=0、limit=1..100,
+container,container_throughput_plan,get,get_container_throughput_plan,read,get_container_throughput_plan,,读取原计划、单次请求响应及回读证据；unknown/in_flight不是失败或可重试,
+container,container_trace,get,get_container_trace,read,get_container_trace,,"Read one-hop parent/child, split, combine and rework genealogy with original evidence IDs",R086
+container,container_transfer_attempt,recover,recover_container_transfer_attempt,update,recover_container_transfer_attempt,,经运维确认将无本地执行者的in_flight转为unknown，记录恢复审计，保留所有占用,
+container,container_transfer_outcome,resolve,resolve_container_transfer_outcome,update,resolve_container_transfer_outcome,conclusion=2,仅在人工核对服务端事务/审计证据并明确确认后，记录人工结论、解除unknown计划占用,
+container,container_transfer_plan,get,get_container_transfer_plan,read,get_container_transfer_plan,,查看容器拆箱/合批计划与执行结果；unknown/in_flight不能重试,
+container,container_transfer_plan,reconcile,reconcile_container_transfer_plan,read,reconcile_container_transfer_plan,,只读重查已尝试的装箱/拆箱/合批/拆批计划，比较父关系或双数量及单位；拆批按明确新名称定位，身份仅为当前发现,
+container,electronics_transaction,prepare,prepare_electronics_transaction,read,prepare_electronics_transaction,service=23,按 ES-03/04 固定字段准备开工、投料、换料、收料、测试绑定、地址、指令、流转或质量交易,R095
+container,moveout_diagnostics,get,get_moveout_diagnostics,read,get_moveout_diagnostics,,只读核对真实容器ID、当前状态、AllowMove、工序吞吐层级及MoveOut原生静态证据,
+container,production_activity,get,get_production_activity,read,get_production_activity,,按原容器名称和 ID 读取当前独立容器的生产活动步骤、状态与加工结束标志，不执行事务,
+container,production_activity,prepare,prepare_production_activity,read,prepare_production_activity,action=5,按 get_production_activity 的原步骤和状态实例 ID 准备开始、结束加工或完成当前活动,
+container,production_labor_submission,execute,execute_production_labor_submission,update,execute_production_labor_submission,,将原人工工时计划单次提交MES CollectData，单位为明确分钟；同原采集计划共享不可重放保护,R088
+container,production_labor_submission,get,get_production_labor_submission,read,get_production_labor_submission,,查询人工工时对应的原生CollectData分钟记录提交；本地记录和MES落账状态明确分开,
+container,production_labor_submission,prepare,prepare_production_labor_submission,read,prepare_production_labor_submission,,将已有人工工时准备为MES CollectData分钟记录；不猜TaskTime单位，不执行电子作业任务,
+container,production_labor_submission,verify,verify_production_labor_submission,update,verify_production_labor_submission,,只读核对人工工时的原生CollectData唯一事务和全部七点，成功才记MES已落账；不重复累计人时,
+container,production_reject,execute,execute_production_reject,update,execute_production_reject,,仅执行原ContainerDefect或Defect不良登记计划；扣量计划须使用原质量执行工具,
+container,production_reject,prepare,prepare_production_reject,read,prepare_production_reject,disposition=2 | variant=2,报工时明确选择不良处置：record默认登记原生ContainerDefect，显式 variant=Defect 须通过原因候选与预览并保留在制数量；scrap复用LossDetails扣量,
+container,production_station_transition,execute,execute_production_station_transition,update,execute_production_station_transition,,执行已确认的电子套件交易、生产活动、批量改名、组、单元、物料容器开工、分切、批量冻结、解冻、关闭、非标准移站、物料容器或载具清空、HV 发料或移除、容器转移、返工转移、库存转移、序列化、单个生产批次开工、容器重开、改名、属性维护或准备好的 MoveIn、MoveStd、Close 或 MoveNonStd 计,
+container,production_station_transition,prepare,prepare_production_station_transition,read,prepare_production_station_transition,action=5 | engine=2,明确准备分步生产流程：enter原生MoveIn；exit/complete原生MoveStd，绝非MoveOut失败后的自动替代,R121
+container,production_transaction,verify,verify_production_transaction,update,verify_production_transaction,,只读核实批量容器事务及已尝试的 Thruput、ContainerDefect、MoveIn、MoveStd、Close 或 MoveNonStd,
+container,recipe_execution,prepare,prepare_recipe_execution,read,prepare_recipe_execution,action=2,准备加工中批次的单项配方指令或首次无追踪全量发料,
+excel,excel_schema,parse,parse_excel_schema,read,parse_excel_schema,,"Parse an Excel file's structure (sheets, columns, and sample rows) to help mapping columns to MES entity fields",
+excel,workflow_import,preview,import_workflows_from_excel,update,preview_workflow_import,,Compatibility entry: prepare an immutable preview; does not write business data,R001
+excel,workflow_import,preview,preview_workflow_import,read,preview_workflow_import,,"Read ALL mapped Excel rows (max 200) and validate exact Specs, duplicates and conflicts",R001 | R130
+excel,workflow_import_plan,execute,execute_workflow_import_plan,update,execute_workflow_import_plan,,"Execute a previewed Workflow import, copy or advanced route change",
+excel,workflow_import_plan,get,get_workflow_import_plan,read,get_workflow_import_plan,,Read a persisted import plan and execution journal by exact plan ID,
+excel,workflow_import_plan,reconcile,reconcile_workflow_import_plan,read,reconcile_workflow_import_plan,,Read-only comparison of a saved import plan against current Workflow routes,
+material,bom,details,get_bom_details,read,get_bom_details,,按 ID、名称+版本或显式 use_ror 读取 BOM 及 MaterialList,
+material,bom_change,execute,execute_bom_change,update,execute_bom_change,,确认后执行不可变BOM/产品关联计划,
+material,bom_change,prepare,prepare_bom_change,read,prepare_bom_change,action=4,准备标准 BOM 创建、明细维护、升版或整份删除计划,
+material,bom_change,reconcile,reconcile_bom_change,update,reconcile_bom_change,,回读BOM/产品关联并保存本地核实结果，不写MES,
+material,bom_change,review,review_bom_change,update,review_bom_change,action=2 | conclusion=3,人工审计BOM维护异常，不写MES,
+material,bom_change_plan,get,get_bom_change_plan,read,get_bom_change_plan,,分页读取BOM计划明细（limit=1..50）、原响应和最近5次审计摘要；不发送MES请求,
+material,bom_versions,compare,compare_bom_versions,read,compare_bom_versions,,比较两份明确版本的 BOM 物料清单，按唯一明细 Name 匹配，保留数量/单位/工序差异,
+material,bulk_component_issue,prepare,prepare_bulk_component_issue,read,prepare_bulk_component_issue,,准备模式2单来源扣减投料计划，支持明确允许的固定版本替代料,R097 | R128
+material,bulk_component_issue,preview,preview_bulk_component_issue,read,preview_bulk_component_issue,,模式2单来源预览,R097
+material,catalog,selection_values,request_catalog_selection_values,read,request_catalog_selection_values,entity=405,V4 安全服务仅允许空表单 MaintenanceLevel 或 Factory,R039 | R040 | R075 | R076 | R077
+material,catalog_contract,get,get_catalog_contract,read,get_catalog_contract,entity=436 | operation=10 | key_format=2 | native_scope=6,受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要,R047 | R048 | R049 | R050 | R051 | R052 | R053 | R054 | R055 | R056 | R057 | R058 | R059 | R060 | R061 | R062
+material,catalog_item,create,create_catalog_item,create,create_catalog_item,entity=275,受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要,R041 | R042 | R081
+material,catalog_item,delete,delete_catalog_item,delete,delete_catalog_item,entity=281,受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要,R045 | R046 | R084
+material,catalog_item,get,get_catalog_item,read,get_catalog_item,entity=260 | view=5,details 和受限基类 deletion_impact 可用 concrete_entity 指定具体类型,R035 | R036 | R067 | R068 | R069 | R070 | R071 | R072 | R073 | R074 | R080
+material,catalog_item,revise,revise_catalog_item,update,revise_catalog_item,entity=50 | action=2,typed_base=true 仅支持单一当前版空 ERPBOM 的基类升版，不切换 ROR,R083
+material,catalog_item,update,update_catalog_item,update,update_catalog_item,entity=275 | history_view_path=2,HistoryViews 可选 history_view_path=HistoryViewTxn，须给 original_ui_fields 原顺序，fields 仅含 histViewHistMainlineDtl.uiFields 的重排,R043 | R044 | R082
+material,catalog_items,count,count_catalog_items,read,count_catalog_items,entity=284,可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型,R037 | R038
+material,catalog_items,list,list_catalog_items,read,list_catalog_items,entity=239,可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型,R033 | R034
+material,catalog_maintenance,update,update_catalog_maintenance,update,update_catalog_maintenance,entity=319 | key_format=2 | native_scope=1,受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要,
+material,catalog_maintenance_event,perform,perform_catalog_maintenance_event,update,perform_catalog_maintenance_event,entity=319 | key_format=3 | native_scope=4,受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要,
+material,component_correction,prepare,prepare_component_correction,read,prepare_component_correction,action=2,按原凭证准备模式1–5单笔退料或替换，限单单位,
+material,component_distribution,preview,preview_component_distribution,read,preview_component_distribution,,核对模式2一源多目标的首次完整需求和合计余额,
+material,component_issue,prepare,prepare_component_issue,read,prepare_component_issue,variant=3,R2 和 BatchDispense 限单单位模式5，批次配料须指定批名和ID，不扣批次库存,R096 | R128
+material,component_issue,preview,preview_component_issue,read,preview_component_issue,issue_control=5,仅预览单条投料意图，不执行、不生成可提交payload,R096
+material,component_issue,reconcile,reconcile_component_issue,update,reconcile_component_issue,,按唯一标记核实投料、分配、退料或替换的原生历史,
+material,component_issue_attempt,recover,recover_component_issue_attempt,update,recover_component_issue_attempt,,经运维确认取得同机进程锁，将有尝试记录且无本地执行者的in_flight转unknown，保留占用及审计,
+material,component_issue_difference_reasons,get,get_component_issue_difference_reasons,read,get_component_issue_difference_reasons,,只读查询模式3/4/5部分投料或补投的差异原因,
+material,component_issue_history,get,get_component_issue_history,read,get_component_issue_history,,固定只读投料实际历史查询，按 ToContainerId 定位直接接收容器，返回原始证据ID/来源/数量,
+material,component_issue_outcome,resolve,resolve_component_issue_outcome,update,resolve_component_issue_outcome,conclusion=2,人工核对最终服务端事务/审计后保存unknown投料计划的人工结论，仅解除本计划占用，原计划不重用,
+material,component_issue_plan,get,get_component_issue_plan,read,get_component_issue_plan,,本地查询投料计划、原请求和持久化结果,
+material,component_requirement,get,get_component_requirement,read,get_component_requirement,,只读查询单条物料需求,R127
+material,components,issue,issue_components,update,issue_components,,单次执行已保存的投料、分配或物料退换计划,
+material,hv_component,prepare,prepare_hv_component,read,prepare_hv_component,action=2,准备单槽 HV 发料或全量移除,
+material,inventory_empty,prepare,prepare_inventory_empty,read,prepare_inventory_empty,action=2,准备全量损失并关闭单一容器,
+material,product_bom_binding,prepare,prepare_product_bom_binding,read,prepare_product_bom_binding,action=2,只读准备明确产品版本与固定BOM版本的关联/换绑/解绑,
+material,product_material_requirements,get,get_product_material_requirements,read,get_product_material_requirements,,读取产品标准 BOM；可附工单实际物料清单，单独展示不猜覆盖规则,R127
+mfgorder,mfgorder,create,create_mfgorder,create,create_mfgorder,,Create a new MfgOrder,
+mfgorder,mfgorder,delete,delete_mfgorder,delete,delete_mfgorder,,Delete a MfgOrder by key,R026
+mfgorder,mfgorder,delete,delete_mfgorder_by_odata_key,delete,delete_mfgorder,,Delete a MfgOrder using OData key syntax,R026
+mfgorder,mfgorder,details,get_mfgorder_details,read,get_mfgorder,view=4,"Read MfgOrder actual Product/Qty/OrderStatus refs, materials, attributes or executed tasks",R032 | R091
+mfgorder,mfgorder,get,get_mfgorder,read,get_mfgorder,,Get a single MfgOrder by its key (instanceID or name),R012 | R032
+mfgorder,mfgorder,get,get_mfgorder_by_odata_key,read,get_mfgorder,,Get a single MfgOrder using OData key syntax,R012
+mfgorder,mfgorder,patch,patch_mfgorder,update,无自动替代,,Disabled compatibility entry: collection PATCH is not ordinary update,R003
+mfgorder,mfgorder,selection_values,request_mfgorder_selection_values,read,request_mfgorder_selection_values,,ObjectToChange 超长时仅返回候选身份，按 next_offset 传 choice_offset 读取后续页,
+mfgorder,mfgorder,update,update_mfgorder,update,update_mfgorder,,Update explicit fields of an existing MfgOrders object using JSON PUT,R003 | R019
+mfgorder,mfgorder,update,update_mfgorder_by_odata_key,update,update_mfgorder,,Update explicit fields of an existing MfgOrders object using JSON PUT,R019
+mfgorder,mfgorder_completion,record,record_mfgorder_completion,create,record_mfgorder_completion,,在MES实际生产完成且原后置过程完成后，保存本应用不可变整单收尾记录,R115
+mfgorder,mfgorder_completion_readiness,get,get_mfgorder_completion_readiness,read,get_mfgorder_completion_readiness,,只读整单收尾核查：MES生产完成日期、后置过程、未完成在制和本应用未核实提交,R115
+mfgorder,mfgorder_execution,get,get_mfgorder_execution,read,get_mfgorder_execution,,"Read MfgOrderInquiry procedure/task execution status, NOT inferred production counts",R090
+mfgorder,mfgorder_production_summary,get,get_mfgorder_production_summary,read,get_mfgorder_production_summary,,全工单只读生产证据：计划/开工量、MES生产完成时间、容器完工标志及按工序/单位分组的原始吞吐量,R089 | R129
+mfgorder,mfgorder_progress,get,get_mfgorder_progress,read,get_mfgorder_progress,,"Read actual order-linked Containers, current workflow/step/status and optional latest 3 direct history rows each",R089
+mfgorder,mfgorder_readiness,check,check_mfgorder_readiness,read,check_mfgorder_readiness,collection_kind=3,只读工单开工配置检查：工艺、资源、BOM/工单物料、静态采集映射,
+mfgorder,mfgorder_task_attempt,recover,recover_mfgorder_task_attempt,update,recover_mfgorder_task_attempt,,运维明确确认后，取得本机尝试互斥，将遗留in_flight转unknown并记录审计,
+mfgorder,mfgorder_task_history,get,get_mfgorder_task_history,read,get_mfgorder_task_history,,只读读取明确工单MfgOrderExecutedTask/TaskList当前执行记录，最多200条/60秒,R091
+mfgorder,mfgorder_task_outcome,resolve,resolve_mfgorder_task_outcome,update,resolve_mfgorder_task_outcome,conclusion=2,仅经人工核对服务端最终事务/审计证据并明确确认，记录unknown计划人工结论，释放该计划占用,
+mfgorder,mfgorder_task_plan,get,get_mfgorder_task_plan,read,get_mfgorder_task_plan,,读取工单任务计划、摘要及持久化尝试结果,
+mfgorder,mfgorder_task_result,execute,execute_mfgorder_task_result,update,execute_mfgorder_task_result,,明确确认后重读任务/服务回显/历史基线，原子领取并单次提交,
+mfgorder,mfgorder_task_result,prepare,prepare_mfgorder_task_result,read,prepare_mfgorder_task_result,phase=2,准备1小时单次通过/失败任务计划；复用窄范围校验和execute=false回显，读取完整执行记录基线,
+mfgorder,mfgorder_task_result,preview,preview_mfgorder_task_result,read,preview_mfgorder_task_result,phase=2,只读预览明确工单/前后过程/列表/任务的通过或失败结果,
+mfgorder,mfgorder_tasks,get,get_mfgorder_tasks,read,get_mfgorder_tasks,,只读查询明确工单前/后过程、任务列表、双层执行模式、前置列表与任务状态/次数,R090
+mfgorder,mfgorders,count,get_mfgorders_count,read,get_mfgorders_count,,Get the total count of MfgOrders,
+mfgorder,mfgorders,list,list_mfgorders,read,list_mfgorders,,List MfgOrders with optional OData querying,
+mfgorder,production_labor,record,record_production_labor,create,record_production_labor,,保存本应用人工实报工时，不写MES TaskTime,R088
+mfgorder,production_report,record,record_production_report,create,record_production_report,disposition=3,保存本应用不可变良品/不良品报工台账，源于调用方明确声明，不伪称MES质量判定,R114
+mfgorder,production_reports,get,get_production_reports,read,get_production_reports,,查询本应用报工台账，按实际工序与单位分别统计良品、不良、登记/报废数量,R129
+mfgorder,production_worktime,get,get_production_worktime,read,get_production_worktime,,分别统计人工实报（本应用台账）与MES进出站历时,
+operation,operation,create,create_operation,create,create_operation,,Create a new Operation,
+operation,operation,delete,delete_operation,delete,delete_operation,,Delete an Operation by key,R022
+operation,operation,delete,delete_operation_by_odata_key,delete,delete_operation,,Delete an Operation using OData key syntax,R022
+operation,operation,details,get_operation_details,read,get_operation,view=3,"Read Operation WorkCenter/DispatchRule/reason-group refs, DisallowedTxns or SchedulingDetail",R029
+operation,operation,get,get_operation,read,get_operation,,Get a single Operation by its key (instanceID or name),R008 | R029
+operation,operation,get,get_operation_by_odata_key,read,get_operation,,Get a single Operation using OData key syntax,R008
+operation,operation,selection_values,request_operation_selection_values,read,request_operation_selection_values,,ObjectToChange 超长时仅返回候选身份，按 next_offset 传 choice_offset 读取后续页,R104
+operation,operation,update,update_operation,update,update_operation,,Update explicit fields of an existing Operations object using JSON PUT,R015 | R102
+operation,operation,update,update_operation_by_odata_key,update,update_operation,,Update explicit fields of an existing Operations object using JSON PUT,R015
+operation,operation_maintenance,selection_values,request_operation_maintenance_selection_values,read,request_operation_maintenance_selection_values,,查询 OperationMaint 维护表单的选择值，可传已核实的选择值表达式和部分表单字段,R104
+operation,operation_maintenance,update,update_operation_maintenance,update,update_operation_maintenance,key_format=2,使用原生 OperationMaint PUT 维护指定工序,R102
+operation,operation_maintenance_advanced_event,perform,perform_operation_maintenance_advanced_event,update,perform_operation_maintenance_advanced_event,key_format=3,指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange,R103
+operation,operation_maintenance_contract,get,get_operation_maintenance_contract,read,get_operation_maintenance_contract,operation=4 | key_format=2,查看现场 OperationMaint 路由及其 JSON 请求契约,
+operation,operation_maintenance_event,perform,perform_operation_maintenance_event,update,perform_operation_maintenance_event,key_format=3,指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange,R103
+operation,operations,count,get_operations_count,read,get_operations_count,,Get the total count of Operations,
+operation,operations,list,list_operations,read,list_operations,,List Operations with optional OData querying,
+product,product,create,create_product,create,create_product,,Create a new Product,
+product,product,delete,delete_product,delete,delete_product,,Delete a Product by key,R024
+product,product,delete,delete_product_by_odata_key,delete,delete_product,,Delete a Product using OData key syntax,R024
+product,product,details,get_product_details,read,get_product,view=2,Read Product actual Workflow/BOM/BillOfProcess refs or Attributes,R031
+product,product,get,get_product,read,get_product,,Get a single Product by its key (instanceID or name:revision),R010 | R031
+product,product,get,get_product_by_odata_key,read,get_product,,Get a single Product using OData key syntax,R010
+product,product,patch,patch_product,update,无自动替代,,Disabled compatibility entry: collection PATCH is not ordinary update,R004
+product,product,selection_values,request_product_selection_values,read,request_product_selection_values,,ObjectToChange 超长时仅返回候选身份，按 next_offset 传 choice_offset 读取后续页,R075
+product,product,update,update_product,update,update_product,,Update explicit fields of an existing Products object using JSON PUT,R004 | R017
+product,product,update,update_product_by_odata_key,update,update_product,,Compatibility entry for the OData key form of update_product.,R017
+product,product_process,get,get_product_process,read,get_product_process,,Read actual Product -> Workflow (including subworkflows) -> Step -> Spec -> Operation chain,
+product,products,count,get_products_count,read,get_products_count,,Get the total count of Products,
+product,products,list,list_products,read,list_products,,List Products with optional OData querying,
+quality,approval_date_delegations,list,list_approval_date_delegations,read,list_approval_date_delegations,,按原分配员工ID分页读取原生日期委托配置，返回委托ID、员工、起止GMT、原因、应用范围及转委托标志,
+quality,capa,prepare,prepare_capa,read,prepare_capa,action=2,只准备CreateCAPA/UpdateCAPA计划，类别固定5(CAPA)，明确组织，创建还需简述,
+quality,capa_approval_revision,prepare,prepare_capa_approval_revision,read,prepare_capa_approval_revision,,准备唯一审批表拒绝/取消后的CAPA简述/说明修订,
+quality,capa_closure,prepare,prepare_capa_closure,read,prepare_capa_closure,,仅准备类别5 CAPA的CloseQualityObject关闭计划,
+quality,checklist,execute,execute_checklist,update,execute_checklist,,确认后首次提交独立检查表，排除质量事件,
+quality,component,component_defect,component_defect,update,component_defect,,确认后登记一条组件缺陷,
+quality,container,container_defect,container_defect,update,container_defect,,Record a defect against a Container,
+quality,container,hold,hold_container,update,hold_container,,POST Shopfloor /api/Hold: place a Container on hold,R087 | R112
+quality,container,release,release_container,update,release_container,,"POST Shopfloor /api/Release: release a Container hold, NOT release a manufacturing order",R113
+quality,container,rework,rework,update,rework,,Send a Container to rework using the original Camstar Rework service,
+quality,container_inspection,prepare,prepare_container_inspection,read,prepare_container_inspection,,准备单容器CollectSamplingData，固定版本及当前任务，计数/显式不重叠counted_groups或测量samples逐样本完整点值,
+quality,container_inspection_history,get,get_container_inspection_history,read,get_container_inspection_history,,固定SQL只读容器CollectSamplingDataHistory及HistoryMainline关联的当前页历史汇总，包括测试/计划ID、累计样本/拒收数、MES状态、事务ID及评论,
+quality,container_inspection_tasks,get,get_container_inspection_tasks,read,get_container_inspection_tasks,,只读容器当前ContainerSampleData检验任务及固定测试版本/说明，显示MES要求样本数、已采/拒收数、阈值和本页剩余数,
+quality,container_quality_context,get,get_container_quality_context,read,get_container_quality_context,,只读容器冻结计数、质量控制/抽检标志及ContainerSampleData的必采数、已采数、拒收数和计划/测试ID,
+quality,container_quantity_loss,prepare,prepare_container_quantity_loss,read,prepare_container_quantity_loss,,只准备单个基础Container的ChangeQty/LossDetails数量损失或全量报废计划，不写MES,R119
+quality,current_sampling_status,get,get_current_sampling_status,read,get_current_sampling_status,,只读固定产品版本的SamplingCurrentStatus当前页，含真实状态ID、计划/测试/工序/设备/供应商引用、当前频率及独立采样计数器和检验水平,
+quality,current_sampling_status_update,prepare,prepare_current_sampling_status_update,read,prepare_current_sampling_status_update,,准备CurrentSamplingStatusUpdate，不写MES,
+quality,inspection_definition,prepare,prepare_inspection_definition,read,prepare_inspection_definition,definition_kind=3 | action=3,准备检验点SampleDataPoint、测试SampleTest或抽样计划SamplingPlan的创建/更新/升版，不写MES,
+quality,inspection_quality_event,prepare,prepare_inspection_quality_event,read,prepare_inspection_quality_event,,已核实失败检验的独立关联质量事件计划,
+quality,inspection_result_history,get,get_inspection_result_history,read,get_inspection_result_history,,只读逐样本/逐点检验历史,
+quality,inspection_test_definition,get,get_inspection_test_definition,read,get_inspection_test_definition,,只读固定版本SampleTest及最多20个SampleDataPoint完整定义：类型、单位、上下限、作业说明、拒收原因和扣量/事件配置,
+quality,lot_inspection,prepare,prepare_lot_inspection,read,prepare_lot_inspection,,准备CollectLotSamplingData批采样，明确批、已进站成员、固定测试版本；多任务需任务ID,
+quality,ncr_escalation,prepare,prepare_ncr_escalation,read,prepare_ncr_escalation,,准备NCREscalate将既有Open NCR升级为质量事件，不写MES,
+quality,ncr_escalation_options,get,get_ncr_escalation_options,read,get_ncr_escalation_options,,只读指定组织完整EventClassificationSpecMaps（最多100条），显示允许分类/子分类组合、映射ID及组织电子签名设置,
+quality,nonconformance_report,get,get_nonconformance_report,read,get_nonconformance_report,,读取明确NCR当前记录与完整失败码,
+quality,nonconformance_report,prepare,prepare_nonconformance_report,read,prepare_nonconformance_report,action=5,NCR 单张 print_label、reprint_label 须提供原报告名和 report_id、容器名及 ID、label_definition、label_revision、print_queue、print_reason,
+quality,nonconformance_reports,list,list_nonconformance_reports,read,list_nonconformance_reports,,只读有界NCR不合格报告列表，可按明确容器和原始NCRStatus码筛选,
+quality,object_hold,prepare,prepare_object_hold,read,prepare_object_hold,action=2 | target=2,准备单工单或固定产品版本的挂起/解除,R087
+quality,product_sampling_plan,prepare,prepare_product_sampling_plan,read,prepare_product_sampling_plan,,准备固定产品版本关联固定SamplingPlan版本，仅PUT直接SamplingPlan引用，保留其他产品配置,
+quality,production_event_label_context,get,get_production_event_label_context,read,get_production_event_label_context,,只读核对生产事件唯一首印、原模板、版本、队列和标签内容摘要,
+quality,production_event_labels,prepare,prepare_production_event_labels,read,prepare_production_event_labels,,准备同组织同责任人 2 至 8 个生产事件批量首印，每个事件一张,
+quality,quality_api_inventory,get,get_quality_api_inventory,read,get_quality_api_inventory,,读取2026-10-26现场质量API核查与MCP覆盖清单,
+quality,quality_approval_action,prepare,prepare_quality_approval_action,read,prepare_quality_approval_action,action=3 | object_kind=2,准备直接质量审批表级路由/取消，固定原对象、审批表ID和完整周期/条目,
+quality,quality_approval_assignment,prepare,prepare_quality_approval_assignment,read,prepare_quality_approval_assignment,object_kind=2,准备首次挂接并立即路由完成审批（AssignApprovalSheet），不是单独挂表,
+quality,quality_approval_context,get,get_quality_approval_context,read,get_quality_approval_context,object_kind=2,只读质量Event/CAPA直接审批上下文：明确对象/组织，最多20表、单表100条/总200条、单列表50个决策；完整重读防变化,
+quality,quality_approval_decision,prepare,prepare_quality_approval_decision,read,prepare_quality_approval_decision,action=2 | object_kind=2,准备原指定审批人对当前Routed条目的SignApproval批准/拒绝请求；明确原表/条目/允许决策ID和非空说明，固定周期、层级和决策原码10/20,
+quality,quality_approval_delegation,prepare,prepare_quality_approval_delegation,read,prepare_quality_approval_delegation,object_kind=2,准备当前指定审批人本人将一个已路由质量审批条目转派给明确新人员的原生DelegateTask计划,
+quality,quality_approval_delegation_batch,prepare,prepare_quality_approval_delegation_batch,read,prepare_quality_approval_delegation_batch,,准备一次原生 DelegateTasks 批量转派,
+quality,quality_approval_history,get,get_quality_approval_history,read,get_quality_approval_history,object_kind=2,只读直接Event/CAPA审批周期及路由/签批/取消历史,R126
+quality,quality_approval_template,get,get_quality_approval_template,read,get_quality_approval_template,,只读现有必审模板、完整审批条目及Approve10/Reject20决策，最多100条目/50决策，双重重读,
+quality,quality_closure_options,get,get_quality_closure_options,read,get_quality_closure_options,,实时只读CloseQualityObject的ResolutionAction候选及原码,
+quality,quality_event_checklist_assignment,prepare,prepare_quality_event_checklist_assignment,read,prepare_quality_event_checklist_assignment,,准备给已分流的独立 Active 事件首次挂接指定版本检查表,
+quality,quality_event_closure,prepare,prepare_quality_event_closure,read,prepare_quality_event_closure,,准备基础Event原生CloseQualityObject关闭计划，不写MES,
+quality,quality_event_closure_context,get,get_quality_event_closure_context,read,get_quality_event_closure_context,,只读基础Event关闭前置诊断，需明确事件/组织，可绑定原ID,
+quality,quality_event_creation,prepare,prepare_quality_event_creation,read,prepare_quality_event_creation,,准备基础Event实际创建计划，仅使用原生自动编号，不接受指定名称以避免并发覆盖同名草稿,
+quality,quality_event_creation,validate,validate_quality_event_creation,read,validate_quality_event_creation,,只读核验基础Event创建资料及组织配置,
+quality,quality_event_data_context,get,get_quality_event_data_context,read,get_quality_event_data_context,,只读已有标准EventData扩展资料及受限维护条件,
+quality,quality_event_data_update,prepare,prepare_quality_event_data_update,read,prepare_quality_event_data_update,,准备已有标准EventData维护,
+quality,quality_event_draft_deletion,prepare,prepare_quality_event_draft_deletion,read,prepare_quality_event_draft_deletion,,准备将指定原ID的独立、未提交 Pending 事件逻辑标记为 Deleted,
+quality,quality_event_draft_update,prepare,prepare_quality_event_draft_update,read,prepare_quality_event_draft_update,,准备已有Pending2 Category1未提交草稿的资料保存，不正式提交,R124
+quality,quality_event_extension,prepare,prepare_quality_event_extension,read,prepare_quality_event_extension,action=6,准备活动事件首条明细,
+quality,quality_event_extension_context,get,get_quality_event_extension_context,read,get_quality_event_extension_context,action=6,读取受限事件明细的原始 ID、目标清单及原生 Load 上下文,
+quality,quality_event_log_append,prepare,prepare_quality_event_log_append,read,prepare_quality_event_log_append,,准备追加一条处理日志（最多4000 UTF-16字符），完整保留旧日志,
+quality,quality_event_log_context,get,get_quality_event_log_context,read,get_quality_event_log_context,,只读已提交Active基础Event的完整处理日志及固定Load契约,
+quality,quality_event_open,prepare,prepare_quality_event_open,read,prepare_quality_event_open,,准备原生OpenQualityObject，将Closed基础Event请求开启为Active；已提交/已分流，无事件数据/批次/NCR联动、流程、检查表、审批或签名,
+quality,quality_event_reassignment,prepare,prepare_quality_event_reassignment,read,prepare_quality_event_reassignment,,准备Active基础Event原生ChangeOwner重新分派；明确新责任人及角色，原账号有ChangeOwner动作4并为原责任人且有角色,
+quality,quality_event_submission,prepare,prepare_quality_event_submission,read,prepare_quality_event_submission,,准备已有Pending2未提交基础Event的正式提交，固定原ID，原生UpdateEvent Submit=true，不创建同名替代草稿或直接改状态,
+quality,quality_event_triage,prepare,prepare_quality_event_triage,read,prepare_quality_event_triage,,准备原生TriageQualityObject首次分流确认计划，不写MES,
+quality,quality_event_triage_context,get,get_quality_event_triage_context,read,get_quality_event_triage_context,,只读核对基础Event首次分流前置和原生非执行回显：已提交Active、未分流/冻结，无流程/检查表/审批表，已有责任人/角色/优先级,
+quality,quality_event_update,prepare,prepare_quality_event_update,read,prepare_quality_event_update,,准备原生UpdateEvent文字更新：仅简述/说明/发现区域，至少一项明确变化,R124
+quality,quality_event_update_context,get,get_quality_event_update_context,read,get_quality_event_update_context,purpose=5,只读检查基础Event文字更新前置，核对当前UpdateEvent/PerformEvent契约并调用固定Load事件读取原明细,
+quality,quality_execution,reconcile,reconcile_quality_execution,read,reconcile_quality_execution,,只读核对已尝试的质量计划,
+quality,quality_execution_candidates,find,find_quality_execution_candidates,read,find_quality_execution_candidates,,只读查已尝试的质量计划候选历史，包括新版本SPC注释/明确报告违例,
+quality,quality_history,get,get_quality_history,read,get_quality_history,kind=2,固定NCRHistoryInquiry/QualityObjectHistoryInquiry只读历史，start_row从1起、limit=1..100,R126
+quality,quality_lifecycle_action,prepare,prepare_quality_lifecycle_action,read,prepare_quality_lifecycle_action,action=10,准备已分流事件的类别变更 category、首次流程分配 process、决策问答记录 decision、内部法规报告 report， 生产事件补印 reprint_production_label 先 get_production_event_label_context，传原模板、版本、队列、容器 ID、l,
+quality,quality_ncr_closure,prepare,prepare_quality_ncr_closure,read,prepare_quality_ncr_closure,,准备正式NCRCloseQuality质量侧收尾，不写MES,
+quality,quality_object,details,get_quality_object_details,read,get_quality_object_details,,固定Query/QualityObjectInquiry读取质量事件/CAR/CAPA等详情,
+quality,quality_objects,list,list_quality_objects,read,list_quality_objects,,只读QualityObject视图有界列表，返回真实Id/Type/Category/Status和组织/责任人等,
+quality,quality_process_object,prepare,prepare_quality_process_object,read,prepare_quality_process_object,action=14,准备质量事件叶活动重开、指定、路由至现受派人、完成或作废,
+quality,quality_process_object_context,get,get_quality_process_object_context,read,get_quality_process_object_context,action=15,核对质量事件流程活动层级、阶段和指定动作权限,
+quality,quality_reference,details,get_quality_reference_details,read,get_quality_reference_details,kind=28 | view=2,spc_control 原生查询传 native_query=true 与 instance_id，仅核实身份,R067 | R068 | R069 | R070 | R071 | R072 | R073 | R074
+quality,quality_references,list,list_quality_references,read,list_quality_references,kind=28,spc_control 需 native_query=true 执行原生身份查询，权限或持久化拒绝不作空列表,R063 | R064 | R065 | R066
+quality,quality_transaction,execute,execute_quality_transaction,update,execute_quality_transaction,,按风险策略单次执行质量、检验、定义维护、抽样基础表、产品关联或建批/批维护计划,R125
+quality,quality_transaction,inspect,inspect_quality_transaction,read,inspect_quality_transaction,,只读未知质量计划对应的记录/配置/检验任务/抽样批及有限历史作为证据,R125
+quality,quality_transaction,review,review_quality_transaction,update,review_quality_transaction,action=4 | conclusion=3,须确认的本地质量事务审计,
+quality,quality_transaction_candidates,get,get_quality_transaction_candidates,read,get_quality_transaction_candidates,service=5,只读查询质量事务原生候选，最多100项,
+quality,quality_transaction_plan,get,get_quality_transaction_plan,read,get_quality_transaction_plan,,只读质量事务计划、请求快照、执行响应和本地审计终态；ready有效1小时，已用/未知计划不能重放,
+quality,quantity_loss_scope,get,get_quantity_loss_scope,read,get_quantity_loss_scope,,只读核查真实容器类型、完整父子层级、单位及载具成员,
+quality,related_container_quantity_loss,prepare,prepare_related_container_quantity_loss,read,prepare_related_container_quantity_loss,,准备最多8个相关基础容器的单次ChangeQty计划，要求同产品、单位和步骤,
+quality,sampling_lot,details,get_sampling_lot_details,read,get_sampling_lot_details,,只读SamplingLot（MfgLot派生类型8587）详情、成员容器及LotSampleData两个独立分页,
+quality,sampling_lot_completion,prepare,prepare_sampling_lot_completion,read,prepare_sampling_lot_completion,failure_action=3,根据MES批通过状态准备整批处置,R078 | R079
+quality,sampling_lot_create,prepare,prepare_sampling_lot_create,read,prepare_sampling_lot_create,,只准备CreateSamplingLot，不写MES,
+quality,sampling_lot_history,get,get_sampling_lot_history,read,get_sampling_lot_history,,固定SQL只读该抽样批的采样历史汇总及来源成员容器,
+quality,sampling_lot_maintenance_history,get,get_sampling_lot_maintenance_history,read,get_sampling_lot_maintenance_history,,只读UpdateSamplingLotHistory维护历史当前页,
+quality,sampling_lot_readiness,get,get_sampling_lot_readiness,read,get_sampling_lot_readiness,,读取完整有界抽样批、最多50个成员和50个任务，分别展示MES完成/通过标志及OK执行前置阻塞,
+quality,sampling_lot_rework,prepare,prepare_sampling_lot_rework,read,prepare_sampling_lot_rework,,准备单次ExecuteSamplingLot结果2整批返工,R078
+quality,sampling_lot_scrap,prepare,prepare_sampling_lot_scrap,read,prepare_sampling_lot_scrap,,准备一次原生ExecuteSamplingLot结果3整批报废,R079
+quality,sampling_lot_scrap_readiness,get,get_sampling_lot_scrap_readiness,read,get_sampling_lot_scrap_readiness,,只读完整抽样批报废前置，不创建计划,
+quality,sampling_lot_update,prepare,prepare_sampling_lot_update,read,prepare_sampling_lot_update,,准备UpdateSamplingLot数量/采样频率调整，不写MES,
+quality,sampling_plan_configuration,check,check_sampling_plan_configuration,read,check_sampling_plan_configuration,,只读检查明确名称/版本的检验计划：完整1..50条明细、测试/计量点缺项及状态、数值限、AQL/检验水平表和代码关联，列出现有提交工具不支持的全检/副作用等配置,
+quality,sampling_reference_definition,get,get_sampling_reference_definition,read,get_sampling_reference_definition,reference_kind=2,只读AQL等级或检验水平完整有界表，最多50行；按名称和可选ID确认，含冻结、明细ID及ChangeCount,
+quality,sampling_reference_definition,prepare,prepare_sampling_reference_definition,read,prepare_sampling_reference_definition,reference_kind=2 | action=2,准备命名AQL等级/检验水平的创建或更新计划，不写MES,
+quality,sampling_table_lookup,preview,preview_sampling_table_lookup,read,preview_sampling_table_lookup,,只读配置查表预览：明确正整数批量落入唯一检验水平闭区间，按原样代码精确匹配唯一AQL行，返回字面样本量及接收/拒收阈值,
+quality,spc_annotation,prepare,prepare_spc_annotation,read,prepare_spc_annotation,,准备原生AddSPCAnnotation注释计划，不写MES,
+quality,spc_annotation_context,get,get_spc_annotation_context,read,get_spc_annotation_context,,只读核对原始数值采集历史点的容器、父历史/事务链、固定采集定义版本、完整SPC组成员及该点所有图的最多100条注释历史,
+quality,spc_attributes,analyze,analyze_spc_attributes,read,analyze_spc_attributes,chart_type=4 | count_kind=2 | rule=1,本地只读p/np/c/u计数控制图,
+quality,spc_history,analyze,analyze_spc_history,read,analyze_spc_history,chart_type=2,从MES原始DataPointHistoryDetail持久ID读回数值并本地判异,
+quality,spc_modeling_test,execute,execute_spc_modeling_test,create,execute_spc_modeling_test,,用户授权后单次创建已审阅的六个SPC测试根对象；只新增固定测试名称,
+quality,spc_modeling_test,inspect,inspect_spc_modeling_test,read,inspect_spc_modeling_test,,只读核对原测试计划及六个建模对象，不补建、不更新、不解除unknown，不作提交成功归因,
+quality,spc_modeling_test,prepare,prepare_spc_modeling_test,read,prepare_spc_modeling_test,,只读准备六个独立SPC测试建模对象，前缀CDX-C6-MODEL-；不写MES,
+quality,spc_native_readiness,get,get_spc_native_readiness,read,get_spc_native_readiness,,只读检查当前部署可见SPC图、图类型、规则、查询、连接和持久采集点是否存在,
+quality,spc_parameter_trend,get,get_spc_parameter_trend,read,get_spc_parameter_trend,scope_kind=2,只读MES某个数值参数的原始历史走势，无需基线、控制限或SPC引擎,
+quality,spc_series,analyze,analyze_spc_series,read,analyze_spc_series,chart_type=2,本地只读SPC计算与判异：i_mr单值/移动极差，xbar_r固定2..10件合理子组,
+quality,spc_test_chart_display,get,get_spc_test_chart_display,read,get_spc_test_chart_display,,只读核对原CDX-C6-20261112-CHART的显示配置、原四笔9/10/11/14历史和现场显示选项,
+quality,spc_test_chart_display,update,update_spc_test_chart_display,update,update_spc_test_chart_display,,用户授权后修正固定原C6测试图为Inline SPC、Run Time Display(2)、运行时显示及不保存图片,
+quality,spc_violation,prepare,prepare_spc_violation,read,prepare_spc_violation,,准备原生RecordSPCViolation单点登记计划,
+quality,spc_violation_context,get,get_spc_violation_context,read,get_spc_violation_context,,只读原始直接数值采集点、SPC图/固定定义/组、当前完整规则成员和最多100条原点违例历史,
+query,adhoc_query,execute,execute_adhoc_query,read,execute_adhoc_query,,Execute one read-only ad hoc SELECT through the Query API,R093
+query,advanced_query,execute,execute_advanced_query,read,execute_advanced_query,,Execute a system Advanced Query configured in Designer,
+query,camstar_read_metadata,get,get_camstar_read_metadata,read,get_camstar_read_metadata,kind=4,共享只读契约目录：overview列出数据集/审核工具/模板/业务口径，无MES调用； dataset读取已审核物理表的现场列名/类型；entity读指定Modeling实体现场Swagger； tool返回指定已注册只读工具真实参数,R118
+query,camstar_read_plan,execute,execute_camstar_read_plan,read,execute_camstar_read_plan,,一次执行受控只读JSON计划，零内部模型回合，复用现有工具,
+query,camstar_read_template,run,run_camstar_read_template,read,run_camstar_read_template,template=1,一次调用已验证的只读模板，不需要编写SQL或多轮探索,
+query,camstar_read_tools,search,search_camstar_read_tools,read,search_camstar_read_tools,,搜索已注册只读工具，跨业务组发现工具和真实参数，无MES请求,R117
+query,query,selection_values,request_query_selection_values,read,request_query_selection_values,,Request valid values for a field in an Inquiry CDO without executing it,
+query,query_inquiry,execute,execute_query_inquiry,read,execute_query_inquiry,,Execute a standard Inquiry CDO,
+query,query_inquiry_event,execute,execute_query_inquiry_event,update,execute_query_inquiry_event,,Execute a named custom event on an Inquiry-derived CDO,
+query,query_service_schema,get,get_query_service_schema,read,get_query_service_schema,,"Summarize paths, methods, parameters, and request fields for one Query CDO",
+query,query_services,list,list_query_services,read,list_query_services,,List Query CDOs and special Query endpoints exposed by this server,
+query,user_query,execute,execute_user_query,read,execute_user_query,,Execute a User Query created through the Modeling UserQueries entity,R093
+reference,container_level,create,create_container_level,create,create_container_level,,创建明确名称的ContainerLevel,
+reference,container_level,delete,delete_container_level,delete,delete_container_level,,明确删除现有层级；这是全局建模对象，不是移除某个容器的层级,
+reference,container_level,get,get_container_level,read,get_container_level,,Get one Container Level by name or instance ID,
+reference,container_level,selection_values,request_container_level_selection_values,read,request_container_level_selection_values,,按原生契约读取层级字段选择值（编号规则/父子层级/UI等）；不保存配置,
+reference,container_level,update,update_container_level,update,update_container_level,,按实际16位层级ID更新明确字段并自动回读,
+reference,container_level_schema,get,get_container_level_schema,read,get_container_level_schema,,本地读取已归档ContainerLevel完整字段契约,
+reference,container_levels,count,get_container_levels_count,read,get_container_levels_count,,"Count Container Levels, optionally using an OData filter.",
+reference,container_levels,list,list_container_levels,read,list_container_levels,,List Container Levels,
+reference,mfgline,create,create_mfgline,create,create_mfgline,,Create a new MfgLine,
+reference,mfgline,delete,delete_mfgline,delete,delete_mfgline,,Delete a MfgLine by key,R027
+reference,mfgline,delete,delete_mfgline_by_odata_key,delete,delete_mfgline,,Delete a MfgLine using OData key syntax,R027
+reference,mfgline,get,get_mfgline,read,get_mfgline,,Get a single MfgLine by its key (instanceID or name),R013
+reference,mfgline,get,get_mfgline_by_odata_key,read,get_mfgline,,Get a single MfgLine using OData key syntax,R013
+reference,mfgline,patch,patch_mfgline,update,无自动替代,,Disabled compatibility entry: collection PATCH is not ordinary update,R002
+reference,mfgline,selection_values,request_mfgline_selection_values,read,request_mfgline_selection_values,,Request selection (dropdown / LOV) values for a MfgLine entity,
+reference,mfgline,update,update_mfgline,update,update_mfgline,,Update explicit fields of an existing MfgLines object using JSON PUT,R002 | R020
+reference,mfgline,update,update_mfgline_by_odata_key,update,update_mfgline,,Update explicit fields of an existing MfgLines object using JSON PUT,R020
+reference,mfglines,count,get_mfglines_count,read,get_mfglines_count,,Get the total count of MfgLines,
+reference,mfglines,list,list_mfglines,read,list_mfglines,,List MfgLines with optional OData querying,
+reference,numbering_rule,get,get_numbering_rule,read,get_numbering_rule,,Get one Container numbering rule by name or instance ID,
+reference,numbering_rules,count,get_numbering_rules_count,read,get_numbering_rules_count,,"Count Container numbering rules, optionally using an OData filter.",
+reference,numbering_rules,list,list_numbering_rules,read,list_numbering_rules,,List Container numbering rules,
+reference,production_reasons,list,list_production_reasons,read,list_production_reasons,kind=17,Read verified Modeling reason entities,R063 | R064 | R065 | R066
+reference,producttype,create,create_producttype,create,create_producttype,,Create a new ProductType,
+reference,producttype,delete,delete_producttype,delete,delete_producttype,,Delete a ProductType by key,R028
+reference,producttype,delete,delete_producttype_by_odata_key,delete,delete_producttype,,Delete a ProductType using OData key syntax,R028
+reference,producttype,get,get_producttype,read,get_producttype,,Get a single ProductType by its key (instanceID or name),R014
+reference,producttype,get,get_producttype_by_odata_key,read,get_producttype,,Get a single ProductType using OData key syntax,R014
+reference,producttype,patch,patch_producttype,update,无自动替代,,Disabled compatibility entry: collection PATCH is not ordinary update,R005
+reference,producttype,selection_values,request_producttype_selection_values,read,request_producttype_selection_values,,Request selection (dropdown / LOV) values for a ProductType entity,R077
+reference,producttype,update,update_producttype,update,update_producttype,,Update explicit fields of an existing ProductTypes object using JSON PUT,R005 | R021
+reference,producttype,update,update_producttype_by_odata_key,update,update_producttype,,Update explicit fields of an existing ProductTypes object using JSON PUT,R021
+reference,producttypes,count,get_producttypes_count,read,get_producttypes_count,,Get the total count of ProductTypes,
+reference,producttypes,list,list_producttypes,read,list_producttypes,,List ProductTypes with optional OData querying,
+reference,uom,create,create_uom,create,create_uom,,创建明确名称的计量单位，可附描述/备注,
+reference,uom,delete,delete_uom,delete,delete_uom,,删除明确的 UOM 实例,
+reference,uom,get,get_uom,read,get_uom,usage_scope=2,按名称或 InstanceID 查询单位,
+reference,uom,update,update_uom,update,update_uom,,按实际ID更新UOM名称/描述/备注；expected_name核对原名,
+reference,uom_conversion,get,get_uom_conversion,read,get_uom_conversion,,查询明确方向的 MES 单位换算配置，返回原生系数、精度和舍入规则,
+reference,uoms,list,list_uoms,read,list_uoms,,分页查询计量单位 UOM；用于创建采集点/检验指标/工单前选择真实单位,
+resource,activity_checklist,prepare,prepare_activity_checklist,read,prepare_activity_checklist,,为已路由给当前员工的流程 Activity 首次分配固定版本检查表，最多20条,
+resource,business_process_move,prepare,prepare_business_process_move,read,prepare_business_process_move,action=4,准备当前责任人名下变更包在同一业务流程内向相邻步骤流转,
+resource,change_package,prepare,prepare_change_package,read,prepare_change_package,action=5,创建变更包、更新空包 ECO/ECN 或维护直接成员,
+resource,change_package_approval,prepare,prepare_change_package_approval,read,prepare_change_package_approval,action=2,变更包首次审批路由或撤销,
+resource,change_package_context,get,get_change_package_context,read,get_change_package_context,decision_source=2,按唯一包名只读核对变更包身份、责任人、流程版本、步骤、ECO/ECN 和最多 20 个受支持直接成员,
+resource,change_package_deployment,get,get_change_package_deployment,read,get_change_package_deployment,,只读核对本地变更包、部署、目标交付明细及激活记录,
+resource,change_package_deployment,prepare,prepare_change_package_deployment,read,prepare_change_package_deployment,action=3,先 get_change_package_deployment,
+resource,change_package_status,prepare,prepare_change_package_status,read,prepare_change_package_status,action=3,准备当前责任人名下空变更包的状态变更,
+resource,change_package_status_batch,prepare,prepare_change_package_status_batch,read,prepare_change_package_status_batch,action=3,批量重开、关闭或作废 2 至 10 个同责任人、同流程版本和步骤的空变更包,
+resource,employee_training_records,get,get_employee_training_records,read,get_employee_training_records,,按明确员工和固定培训要求版本读取持久培训记录，最多100条,
+resource,export_import_control,prepare,prepare_export_import_control,read,prepare_export_import_control,action=3 | task_type=2,先 get_export_import_progress 核对唯一任务，传原 LastUpdateDateGMT、整数头 ID 及原因,
+resource,export_import_progress,get,get_export_import_progress,read,get_export_import_progress,task_type=3,只读核对本地导出、导入或导入集任务进度、队列、明细和日志计数,
+resource,export_import_queue,list,list_export_import_queue,read,list_export_import_queue,task_type=3 | status=4,按类型和状态查看本地任务及排队、持锁数量,
+resource,factory_hierarchy,list,list_factory_hierarchy,read,list_factory_hierarchy,,查询 Opcenter 原生工厂层级树（Enterprise -> Factory -> Area[1] -> Cell[2] -> Equipment[3]）,
+resource,factory_hierarchy_node,create,create_factory_hierarchy_node,create,create_factory_hierarchy_node,level=3,创建 Opcenter 原生工厂层级节点（Area[1] 必填 factory_name 直接挂 Factory；Cell[2] 挂 Area[1]、Equipment[3] 挂 Cell[2]，不写 factory 字段）,R110
+resource,factory_hierarchy_node,update,update_factory_hierarchy_node,update,update_factory_hierarchy_node,level=3,将已有节点或设备挂载/调整到 Factory Hierarchy（Area[1] 写 Factory 并清空 ParentResource；Cell[2]/Equipment[3] 校验上级并显式置 factory=null）,R111
+resource,factory_modeling,selection_values,request_factory_modeling_selection_values,read,request_factory_modeling_selection_values,entity=16,查询 Modeling 原生选择值,R039 | R040
+resource,factory_modeling_contract,get,get_factory_modeling_contract,read,get_factory_modeling_contract,entity=16 | operation=5,查询实体操作的 Swagger 路径及请求字段,R047 | R048 | R049 | R050 | R051 | R052 | R053 | R054 | R055 | R056 | R057 | R058 | R059 | R060 | R061 | R062
+resource,factory_modeling_object,create,create_factory_modeling_object,create,create_factory_modeling_object,entity=16,按 Swagger 契约新建工厂建模主数据,R041 | R042
+resource,factory_modeling_object,delete,delete_factory_modeling_object,delete,delete_factory_modeling_object,entity=16,删除指定的工厂建模主数据,R045 | R046
+resource,factory_modeling_object,get,get_factory_modeling_object,read,get_factory_modeling_object,entity=16 | view=4,只读工厂建模详情,R035 | R036
+resource,factory_modeling_object,update,update_factory_modeling_object,update,update_factory_modeling_object,entity=16,按实际 InstanceID 和当前名称核对目标后更新主数据,R043 | R044
+resource,factory_modeling_objects,count,count_factory_modeling_objects,read,count_factory_modeling_objects,entity=16,通过 Modeling 的 $count 读取实体总数,R037 | R038
+resource,factory_modeling_objects,list,list_factory_modeling_objects,read,list_factory_modeling_objects,entity=16,查询工厂、企业、工作中心、组织、位置、日历、班次及资源分类等 Modeling 主数据,R033 | R034
+resource,inline_spc_context,get,get_inline_spc_context,read,get_inline_spc_context,,按采集定义版本 ID 和容器查询 InlineSPCTxn 图组各图的自动处置风险，不执行引擎,
+resource,maintenance_class_activation,get,get_maintenance_class_activation,read,get_maintenance_class_activation,maintenance_req_kind=3,只读核对维护类指定版本保养要求及全部成员，限 1 至 50 台独立设备,
+resource,mfg_operation_comment,prepare,prepare_mfg_operation_comment,read,prepare_mfg_operation_comment,,为当前工单、设备和流程步骤追加生产准备备注,
+resource,mfg_operation_comments,get,get_mfg_operation_comments,read,get_mfg_operation_comments,,按工单、设备和流程步骤 ID 查询最近 1 至 50 条生产准备备注及 latest_history_id,
+resource,model_transfer,prepare,prepare_model_transfer,read,prepare_model_transfer,action=2 | object_type=4,准备单个建模对象的本地异步导出或从已完成的单项导入集新增 UOM,
+resource,page_role_permissions,get,get_page_role_permissions,read,get_page_role_permissions,,只读核对门户页面直接权限、模式及 AssignPermissions 角色候选，不修改角色,
+resource,part_lifecycle,prepare,prepare_part_lifecycle,read,prepare_part_lifecycle,action=3,准备 Shopfloor 零件创建、设置或部分报废,
+resource,remote_start_context,get,get_remote_start_context,read,get_remote_start_context,,只读核对本地容器的原工厂、当前工厂、开工历史及 RemoteStart 回显，不调用跨站开工,
+resource,resource,details,get_resource_details,read,get_resource_details,view=2,按名称或 InstanceID 读取设备,R092
+resource,resource_activation,prepare,prepare_resource_activation,read,prepare_resource_activation,maintenance_req_kind=3,为一个独立设备准备明确版本保养要求的直接启用或停用计划,
+resource,resource_change,execute,execute_resource_change,update,execute_resource_change,,确认后单次执行生产准备备注、变更包首次审批路由或撤销、创建、更新、内容管理、单包或批量变更包状态维护、业务流程移站、流程活动检查表、资源主数据、激活、设置、吞吐、采集、保养完成、整类维护启停、HV 上料、维修、备件申请或零件生命周期计划,
+resource,resource_change,prepare,prepare_resource_change,read,prepare_resource_change,action=2,只读准备设备主数据新建/修改,R084 | R110 | R111
+resource,resource_change,reconcile,reconcile_resource_change,update,reconcile_resource_change,,只读核实资源或业务流程计划并记录本地终态,
+resource,resource_change,review,review_resource_change,update,review_resource_change,action=2 | conclusion=3,资源异常的本地人工审计，不写MES,
+resource,resource_change_plan,get,get_resource_change_plan,read,get_resource_change_plan,,读取设备资源或业务流程的不可变计划、原响应、核实结果及最近五次审计摘要,
+resource,resource_class_activation,prepare,prepare_resource_class_activation,read,prepare_resource_class_activation,maintenance_req_kind=3,准备整类保养要求启停,
+resource,resource_collection,prepare,prepare_resource_collection,read,prepare_resource_collection,collection_kind=2,准备CollectResourceData设备采集，不需要容器,
+resource,resource_collection_history,get,get_resource_collection_history,read,get_resource_collection_history,,分页读取设备普通UserDataCollection采集点实际历史值、类型、定义/点ID、限值和事务ID,
+resource,resource_group,details,get_resource_group_details,read,get_resource_group_details,view=2,按精确名称或 InstanceID 读取单个资源组配置，返回原生字段和直接关联,
+resource,resource_groups,list,list_resource_groups,read,list_resource_groups,,分页读取 Modeling 资源组，name 可按精确名称筛选，使用 next_offset 继续读取,
+resource,resource_history,get,get_resource_history,read,get_resource_history,,分页只读设备直接原生事务历史，保留事务ID、类型及本地/GMT原时间,
+resource,resource_hv_setup,prepare,prepare_resource_hv_setup,read,prepare_resource_hv_setup,,为启用 HV 追溯的独立设备准备首次单槽组件上料,
+resource,resource_log_entry,prepare,prepare_resource_log_entry,read,prepare_resource_log_entry,,向已绑定独立设备的操作日志追加一条纯文本记录,
+resource,resource_maintenance_completion,prepare,prepare_resource_maintenance_completion,read,prepare_resource_maintenance_completion,maintenance_req_kind=3,为已经实际完成的简单保养准备 CompleteMaintenance 计划,
+resource,resource_operational_state,get,get_resource_operational_state,read,get_resource_operational_state,,只读核对设备持久身份、ProductionStatus、主副吞吐累计/单位及维护要求激活关系；保留null原值，不把Up当作全部生产就绪或维护完成,R092
+resource,resource_part_request,get,get_resource_part_request,read,get_resource_part_request,,按明确设备名、设备ID及备件申请单ID回读单行物料申请的状态、物料ID、申请和分配数,
+resource,resource_part_request,prepare,prepare_resource_part_request,read,prepare_resource_part_request,action=8,准备独立设备单行备件申请,
+resource,resource_repair,prepare,prepare_resource_repair,read,prepare_resource_repair,action=8,准备独立设备维修开单、派工、接单、计时、完工、阶段推进或取消,
+resource,resource_setup,prepare,prepare_resource_setup,read,prepare_resource_setup,,准备设备设置/可用性变更，availability=1Up/2Down；明确Setup/产品版本、运行批号及状态/原因可选，省略时保留已核实当前Setup/产品/Run,
+resource,resource_throughput,prepare,prepare_resource_throughput,read,prepare_resource_throughput,,准备独立设备ResourceThruput本次数量，不代替容器报工/移动或工单完工,
+resource,resource_throughput_history,get,get_resource_throughput_history,read,get_resource_throughput_history,,分页读取设备原生吞吐明细，含每次主副数量/单位ID、产品/Setup/Run、事务ID和GMT原时间,
+resource,resources,list,list_resources,read,list_resources,,分页读取设备资源配置；name 为可选精确名称,
+resource,rpt_control_limits,get,get_rpt_control_limits,read,get_rpt_control_limits,,查询工厂剩余加工时间 RPT 控制限及全厂周、月、季待处理队列,
+resource,rpt_control_limits_update,prepare,prepare_rpt_control_limits_update,read,prepare_rpt_control_limits_update,engine=2,先 get_rpt_control_limits,
+resource,signalr_broadcast,prepare,prepare_signalr_broadcast,read,prepare_signalr_broadcast,,准备向部署端允许的 SignalR 配置及指定组发送单条普通消息,
+resource,spec_resource_context,get,get_spec_resource_context,read,get_spec_resource_context,,读取 Spec 配置的资源组及嵌套组候选；无 ID 时必须明确名称/版本，不自动猜 ROR,
+resource,transaction_reversal_context,get,get_transaction_reversal_context,read,get_transaction_reversal_context,object_kind=2,只读核对容器或设备最后可冲销事务和全部关联主历史，不执行冲销,
+spec,document_file,download,download_document_file,read,download_document_file,,认证下载 MES 文档,
+spec,document_upload,verify,verify_document_upload,read,verify_document_upload,view=2,只读,
+spec,document_with_file,create,create_document_with_file,create,create_document_with_file,,通过正式 CreateDocuments multipart 上传单个文件并创建同名文档,R116
+spec,modeling_file,stage,stage_modeling_file,create,stage_modeling_file,,仅暂存到 /api/Upload，不创建文档,R116
+spec,spec,create,create_spec,create,create_spec,,Create a new Spec,
+spec,spec,delete,delete_spec,delete,delete_spec,,Delete a Spec by key,R023
+spec,spec,delete,delete_spec_by_odata_key,delete,delete_spec,,Delete a Spec using OData key syntax,R023
+spec,spec,details,get_spec_details,read,get_spec,view=5,"Read Spec refs (Operation, ResourceGroup, Setup, ElectronicProcedure) or configuration navigation",R030
+spec,spec,get,get_spec,read,get_spec,,Get a single Spec using the InstanceID returned by list_specs,R009 | R030
+spec,spec,get,get_spec_by_odata_key,read,get_spec,,Get a single Spec using OData key syntax,R009
+spec,spec,patch,patch_spec,update,无自动替代,,Disabled compatibility entry: collection PATCH is not ordinary update,R006
+spec,spec,selection_values,request_selection_values,read,request_selection_values,,ObjectToChange 超长时仅返回候选身份，按 next_offset 传 choice_offset 读取后续页,R107
+spec,spec,update,update_spec,update,update_spec,,Update explicit fields of an existing Specs object using JSON PUT,R006 | R016 | R105
+spec,spec,update,update_spec_by_odata_key,update,update_spec,,Update explicit fields of an existing Specs object using JSON PUT,R016
+spec,spec_documents,get,get_spec_documents,read,get_spec_documents,,只读Spec→DocumentSet→DocumentEntries→Document元数据，明确Spec ID，按真实文档引用核对版本/UseROR,
+spec,spec_maintenance,selection_values,request_spec_maintenance_selection_values,read,request_spec_maintenance_selection_values,,查询 SpecMaint 维护表单的选择值，可传已核实的选择值表达式和部分表单字段,R107
+spec,spec_maintenance,update,update_spec_maintenance,update,update_spec_maintenance,key_format=2,使用原生 SpecMaint PUT 维护指定 Spec 版本,R105
+spec,spec_maintenance_advanced_event,perform,perform_spec_maintenance_advanced_event,update,perform_spec_maintenance_advanced_event,key_format=3,指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange,R106
+spec,spec_maintenance_contract,get,get_spec_maintenance_contract,read,get_spec_maintenance_contract,operation=4 | key_format=2,查看现场 SpecMaint 路由及其 JSON 请求契约,
+spec,spec_maintenance_event,perform,perform_spec_maintenance_event,update,perform_spec_maintenance_event,key_format=3,指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange,R106
+spec,spec_revision,execute,execute_spec_revision,update,execute_spec_revision,,经应用确认后执行同一不可变升版计划,
+spec,spec_revision,prepare,prepare_spec_revision,read,prepare_spec_revision,action=2,只读准备 Spec 升版计划,R123
+spec,spec_revision,reconcile,reconcile_spec_revision,read,reconcile_spec_revision,,回读源版本、目标配置和唯一 ROR,
+spec,spec_revision,review,review_spec_revision,update,review_spec_revision,conclusion=2,根据已明确的最终 MES 审计证据结案未知结果,
+spec,spec_revision_plan,get,get_spec_revision_plan,read,get_spec_revision_plan,,读取升版计划、原提交回执、回读核实及人工审计,R123
+spec,spec_transaction_requirements,get,get_spec_transaction_requirements,read,get_spec_transaction_requirements,collection_kind=4,读取明确 Spec 版本及事务的静态采集、签名、标签和起止计时配置，并解析 Operation、Setup、电子过程；可选资源成员和作业指导书,
+spec,spec_usage,get,get_spec_usage,read,get_spec_usage,,按明确 Spec 版本反查可见 Workflow 步骤、上层 Workflow 和产品,
+spec,specs,count,get_specs_count,read,get_specs_count,,Get the total count of Specs,
+spec,specs,list,list_specs,read,list_specs,,List Specs with optional OData querying,
+system,capabilities,get,get_capabilities,read,get_capabilities,,查询本系统真实能力目录,R094 | R117 | R118
+system,mcp_server_status,get,get_mcp_server_status,read,get_mcp_server_status,,Return MCP protocol/runtime information without contacting Camstar.,
+system,shopfloor_transaction_context,get,get_shopfloor_transaction_context,read,get_shopfloor_transaction_context,,按 Shopfloor 服务名查询 CDO 子类和 MCP 调用链,R095
+system,tool_group,load,load_tool_group,read,load_tool_group,group=13,Load a tool group on the NEXT model round when needed tools are missing,R094
+system,transaction_batch,reconcile,reconcile_transaction_batch,update,reconcile_transaction_batch,,跨业务批量核对明确的原计划和摘要,
+workflow,modeling_integrity,check,check_modeling_integrity,read,check_modeling_integrity,,Read-only Product or Workflow integrity inspection,
+workflow,modeling_versions,compare,compare_modeling_versions,read,compare_modeling_versions,,"Compare Products, Workflows or Specs without writes",
+workflow,spec_step_to_workflow,add,add_spec_step_to_workflow,update,add_spec_step_to_workflow,,Add a step associated with a Spec to an existing Workflow,
+workflow,workflow,create,create_workflow,create,create_workflow,,Create a new Workflow,
+workflow,workflow,delete,delete_workflow,delete,delete_workflow,,Delete a Workflow by key,R025
+workflow,workflow,delete,delete_workflow_by_odata_key,delete,delete_workflow,,Delete a Workflow using OData key syntax,R025
+workflow,workflow,get,get_workflow,read,get_workflow,,Get a single Workflow using the InstanceID returned by list_workflows,R011 | R085
+workflow,workflow,get,get_workflow_by_odata_key,read,get_workflow,,Get a single Workflow using OData key syntax,R011
+workflow,workflow,patch,patch_workflow,update,无自动替代,,Disabled compatibility entry: collection PATCH is not ordinary update,R007
+workflow,workflow,selection_values,request_workflow_selection_values,read,request_workflow_selection_values,,ObjectToChange 超长时仅返回候选身份，按 next_offset 传 choice_offset 读取后续页,R076
+workflow,workflow,update,update_workflow,update,update_workflow,,Update explicit fields of an existing Workflows object using JSON PUT,R007 | R018
+workflow,workflow,update,update_workflow_by_odata_key,update,update_workflow,,Update explicit fields of an existing Workflows object using JSON PUT,R018
+workflow,workflow_copy,preview,preview_workflow_copy,read,preview_workflow_copy,,Preview a new linear Workflow route from an existing revision,R130
+workflow,workflow_route,rebuild,rebuild_workflow_route,update,rebuild_workflow_route,,"Rebuild an entire workflow route from scratch: clear ALL existing steps, then add new steps in order and connect them sequentially",R108
+workflow,workflow_route_change,prepare,prepare_workflow_route_change,read,prepare_workflow_route_change,,预览现有 Workflow 的子流程、分支、返工、路径选择器、Gates 和调度配置增量,R108 | R109
+workflow,workflow_step,get,get_workflow_step,read,get_workflow_step,,"Read a named Step's actual Spec, Operation and outgoing paths in a Workflow",
+workflow,workflow_step,update,update_workflow_step,update,update_workflow_step,,Update properties of an existing step within a Workflow,R109
+workflow,workflow_steps,connect,connect_workflow_steps,update,connect_workflow_steps,,Connect two steps within a Workflow by creating a MovePath,
+workflow,workflow_steps,delete,delete_workflow_steps,delete,delete_workflow_steps,,Delete one or more steps from a Workflow by name,
+workflow,workflow_steps,list,list_workflow_steps,read,list_workflow_steps,,"Read all returned Steps, actual Spec/Operation refs and default route order",
+workflow,workflow_structure,get,get_workflow_structure,read,get_workflow_structure,,"Read Workflow Steps, Gates, path selectors/conditions, rework paths/selectors and scheduling",R085
+workflow,workflows,count,get_workflows_count,read,get_workflows_count,,Get the total count of Workflows,
+workflow,workflows,list,list_workflows,read,list_workflows,,List Workflows with optional OData querying,

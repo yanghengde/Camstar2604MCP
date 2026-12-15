@@ -45,8 +45,10 @@ CAMSTAR_PASSWORD = os.getenv("CAMSTAR_PASSWORD", "Cam1star")
 CAMSTAR_TIMEOUT = int(os.getenv("CAMSTAR_TIMEOUT", "30"))
 CAMSTAR_TRUST_ENV = os.getenv("CAMSTAR_TRUST_ENV", "True").lower() in ("true", "1", "yes")
 
-# Maximum response characters before we trim to key fields only
+# Maximum response characters before we trim list/collection responses to key fields only
 MAX_RESPONSE_LENGTH = int(os.getenv("MAX_RESPONSE_LENGTH", "4000"))
+# Maximum response characters for a single-object response before falling back to key-field trimming
+MAX_SINGLE_OBJECT_LENGTH = int(os.getenv("MAX_SINGLE_OBJECT_LENGTH", "32000"))
 
 # ---------------------------------------------------------------------------
 # LLM 大模型配置（兼容 OpenAI 协议的任意模型）
@@ -99,6 +101,7 @@ ENABLE_MCP_HTTP = os.getenv("ENABLE_MCP_HTTP", "False").lower() in (
     "1",
     "yes",
 )
+MCP_TOOL_PROFILE = os.getenv("MCP_TOOL_PROFILE", "standard")
 MCP_HTTP_PATH = os.getenv("MCP_HTTP_PATH", "/mcp").strip() or "/mcp"
 if not MCP_HTTP_PATH.startswith("/"):
     MCP_HTTP_PATH = f"/{MCP_HTTP_PATH}"

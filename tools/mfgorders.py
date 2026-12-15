@@ -313,9 +313,9 @@ async def list_mfgorders(
 @mcp.tool
 async def get_mfgorder(key: str) -> str:
     """
-    Get a single MfgOrder by its key (instanceID or name).
+    Get a single MfgOrder's root attributes and top-level references by its key (prefer InstanceID).
     GET /api/MfgOrders/{key}
-    Returns the full MfgOrderEntity object.
+    Returns all root MfgOrderEntity properties. To expand MaterialList, Attributes, or executed tasks, use get_mfgorder_details(key, view=...).
     """
     return await request("GET", f"/api/MfgOrders/{key}")
 

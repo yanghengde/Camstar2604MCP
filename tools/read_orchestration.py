@@ -73,9 +73,14 @@ async def get_camstar_read_metadata(kind: Literal['overview', 'dataset', 'entity
         elif kind == 'entity':
             result = await catalog.entity_metadata(name, refresh)
         else:
+            from core.mcp_directory import http_profile, listed_in_profile
             from core.tool_catalog import TOOL_POLICIES
             policy = TOOL_POLICIES.get(name)
             matches = [t for t in await mcp.list_tools() if t.name == name]
+            if not matches and not listed_in_profile(name, http_profile.get()):
+                legacy = await mcp.get_tool(name)
+                if legacy is not None:
+                    matches.append(legacy)
             if not policy or policy.effect != 'read' or len(matches) != 1:
                 raise ValueError('未找到明确注册的只读工具。')
             tool = matches[0]

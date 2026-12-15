@@ -95,7 +95,7 @@ async def _details(entity: str, key: str, view: str, offset: int, limit: int) ->
 
 @mcp.tool
 async def get_spec_details(key: str, view: Literal["summary", "transactions", "labels", "signatures", "timers"] = "summary", offset: int = 0, limit: int = 50) -> str:
-    """Read Spec refs (Operation, ResourceGroup, Setup, ElectronicProcedure) or configuration navigation. key=InstanceID. Select one view; no field whitelist trimming. Check complete/pages. Null does not prove no configuration."""
+    """Read full Spec attributes and refs (view=summary) or expanded configuration sub-tables (transactions=TxnMap, labels=LabelTxnMap, signatures=ESigTxnMap, timers=StartTimerTxnMap/EndTimerTxnMap). key=InstanceID. No field whitelist trimming. Check complete/pages. Null does not prove no configuration."""
     return await _details("Specs", key, view, offset, limit)
 
 

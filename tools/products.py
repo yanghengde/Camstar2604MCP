@@ -51,9 +51,9 @@ async def list_products(
 @mcp.tool
 async def get_product(key: str) -> str:
     """
-    Get a single Product by its key (instanceID or name:revision).
+    Get a single Product's root attributes and top-level references by its key (prefer InstanceID).
     GET /api/Products/{key}
-    Returns the full ProductEntity object.
+    Returns all root ProductEntity properties. To expand Attributes or check pagination completeness, use get_product_details(key, view=...).
     """
     return await request("GET", f"/api/Products/{key}")
 

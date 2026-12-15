@@ -1,0 +1,280 @@
+﻿tool,priority,ambiguity,recommendation,relations,source
+change_container_quantity,中,涉及 1 条场景对照，见 R119,损失处置与普通数量调整不同。保留并写明适用条件,R119,tools/production_basics.py#L83
+container_move,中,涉及 1 条场景对照，见 R121,站点流转计划与直接移动。保留并写明适用条件,R121,tools/container_moves.py#L279
+container_start,中,涉及 1 条场景对照，见 R120,扩展计划与普通开批执行。保留并写明适用条件,R120,tools/container_start.py#L70
+count_catalog_items,中,entity 枚举 284 项 | 涉及 2 条场景对照，见 R037 | R038,按具体对象和动作标注优先入口及不支持分支 | 双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R037 | R038,tools/catalog_modeling.py#L3094
+count_factory_modeling_objects,中,涉及 2 条场景对照，见 R037 | R038,双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R037 | R038,tools/factory_modeling.py#L199
+create_catalog_item,中,entity 枚举 275 项 | 涉及 3 条场景对照，见 R041 | R042 | R081,按具体对象和动作标注优先入口及不支持分支 | 双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R041 | R042 | R081,tools/catalog_modeling.py#L3348
+create_document_with_file,中,涉及 1 条场景对照，见 R116 | Agent 默认隐藏但 HTTP 仍可发现,暂存上传与文档创建不能互换。保留并写明适用条件 | 单独核对文件上传权限与发布范围,R116,tools/document_files.py#L317
+create_factory_hierarchy_node,中,涉及 1 条场景对照，见 R110,带父子关系和层级的节点与设备主数据计划。保留并写明适用条件,R110,tools/factory_modeling.py#L520
+create_factory_modeling_object,中,涉及 2 条场景对照，见 R041 | R042,双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R041 | R042,tools/factory_modeling.py#L328
+delete_catalog_item,中,entity 枚举 281 项 | 涉及 3 条场景对照，见 R045 | R046 | R084,按具体对象和动作标注优先入口及不支持分支 | 双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R045 | R046 | R084,tools/catalog_modeling.py#L3550
+delete_container_level,高,key 类型未体现在参数名,写明可用身份和版本，按查询结果锁定对象,,tools/container_levels.py#L325
+delete_factory_modeling_object,中,涉及 2 条场景对照，见 R045 | R046,双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R045 | R046,tools/factory_modeling.py#L342
+delete_mfgline,高,key 类型未体现在参数名 | 涉及 1 条场景对照，见 R027,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-mfglines-swagger.json 双键路径。参数集合相同。仅收敛目录，写入实现待验证,R027,tools/mfglines.py#L189
+delete_mfgline_by_odata_key,高,DELETE MfgLines Swagger/modeling-mfglines-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象,R027,tools/mfglines.py#L198
+delete_mfgorder,高,key 类型未体现在参数名 | 涉及 1 条场景对照，见 R026,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-mfgorders-swagger.json 双键路径。参数集合相同。仅收敛目录，写入实现待验证,R026,tools/mfgorders.py#L541
+delete_mfgorder_by_odata_key,高,DELETE MfgOrders Swagger/modeling-mfgorders-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象,R026,tools/mfgorders.py#L550
+delete_operation,高,key 类型未体现在参数名 | 涉及 1 条场景对照，见 R022,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-operations-swagger.json 双键路径。参数集合相同。仅收敛目录，写入实现待验证,R022,tools/operations.py#L177
+delete_operation_by_odata_key,高,DELETE Operations Swagger/modeling-operations-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象,R022,tools/operations.py#L186
+delete_product,高,key 类型未体现在参数名 | 涉及 1 条场景对照，见 R024,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-product-swagger.json 双键路径。参数集合相同。仅收敛目录，写入实现待验证,R024,tools/products.py#L173
+delete_product_by_odata_key,高,DELETE Products Swagger/modeling-product-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象,R024,tools/products.py#L182
+delete_producttype,高,key 类型未体现在参数名 | 涉及 1 条场景对照，见 R028,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-producttypes-swagger.json 双键路径。参数集合相同。仅收敛目录，写入实现待验证,R028,tools/producttypes.py#L189
+delete_producttype_by_odata_key,高,DELETE ProductTypes Swagger/modeling-producttypes-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象,R028,tools/producttypes.py#L198
+delete_spec,高,key 类型未体现在参数名 | 涉及 1 条场景对照，见 R023,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-specs-swagger.json 双键路径。参数集合相同。仅收敛目录，写入实现待验证,R023,tools/specs.py#L202
+delete_spec_by_odata_key,高,DELETE Specs Swagger/modeling-specs-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象,R023,tools/specs.py#L211
+delete_uom,高,key 类型未体现在参数名,写明可用身份和版本，按查询结果锁定对象,,tools/uoms.py#L271
+delete_workflow,高,key 类型未体现在参数名 | 涉及 1 条场景对照，见 R025,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-workflows-swagger.json 双键路径。参数集合相同。仅收敛目录，写入实现待验证,R025,tools/workflows.py#L191
+delete_workflow_by_odata_key,高,DELETE Workflows Swagger/modeling-workflows-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象,R025,tools/workflows.py#L200
+execute_adhoc_query,中,execute 名称与只读策略易混淆 | 涉及 1 条场景对照，见 R093,写明只读查询范围及权限 | 临时查询与已定义用户查询。保留两者，按用途消歧,R093,tools/queries.py#L465
+execute_advanced_query,中,execute 名称与只读策略易混淆,写明只读查询范围及权限,,tools/queries.py#L428
+execute_camstar_read_plan,中,execute 名称与只读策略易混淆,写明只读查询范围及权限,,tools/read_orchestration.py#L92
+execute_container_throughput,中,涉及 1 条场景对照，见 R114,本应用报工台账与原生吞吐执行。保留并写明适用条件,R114,tools/production_reporting.py#L499
+execute_production_labor_submission,中,涉及 1 条场景对照，见 R088,本地工时台账与现场采集提交。保留两者，按用途消歧,R088,tools/production_labor.py#L133
+execute_quality_transaction,中,涉及 1 条场景对照，见 R125,执行计划与检查执行结果。保留并写明适用条件,R125,tools/quality_plans.py#L669
+execute_query_inquiry,中,execute 名称与只读策略易混淆,写明只读查询范围及权限,,tools/queries.py#L293
+execute_user_query,中,execute 名称与只读策略易混淆 | 涉及 1 条场景对照，见 R093,写明只读查询范围及权限 | 临时查询与已定义用户查询。保留两者，按用途消歧,R093,tools/queries.py#L447
+get_camstar_read_metadata,中,涉及 1 条场景对照，见 R118,只读编排资格与通用输入契约。保留并写明适用条件,R118,tools/read_orchestration.py#L54
+get_capabilities,中,涉及 3 条场景对照，见 R094 | R117 | R118,内置 Agent 下一轮加载与能力发现，外部不应依赖加载副作用。保留两者，按用途消歧,R094 | R117 | R118,tools/tool_discovery.py#L110
+get_catalog_contract,中,entity 枚举 436 项 | 涉及 16 条场景对照，见 R047 | R048 | R049 | R050 | R051 | R052 | R053 | R054 | R055 | R056 | R057 | R058 | R059 | R060 | R061 | R062,按具体对象和动作标注优先入口及不支持分支 | 双方均显式枚举该对象。普通建模契约与原生维护契约范围不同。普通工厂建模优先专用工具，保留原生契约,R047 | R048 | R049 | R050 | R051 | R052 | R053 | R054 | R055 | R056 | R057 | R058 | R059 | R060 | R061 | R062,tools/catalog_modeling.py#L2688
+get_catalog_item,中,entity 枚举 260 项 | 涉及 11 条场景对照，见 R035 | R036 | R067 | R068 | R069 | R070 | R071 | R072 | R073 | R074 | R080,按具体对象和动作标注优先入口及不支持分支 | 双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R035 | R036 | R067 | R068 | R069 | R070 | R071 | R072 | R073 | R074 | R080,tools/catalog_modeling.py#L2496
+get_component_requirement,中,涉及 1 条场景对照，见 R127,产品用料定义与现场组件需求。保留并写明适用条件,R127,tools/component_issue.py#L115
+get_container_collection_history,中,涉及 1 条场景对照，见 R122,普通与分组采集历史。保留并写明适用条件,R122,tools/collection_history.py#L13
+get_container_genealogy,中,涉及 1 条场景对照，见 R086,多层关系与单跳证据。保留两者，按用途消歧,R086,tools/container_genealogy.py#L50
+get_container_level,中,key 类型未体现在参数名,写明可用身份和版本，按查询结果锁定对象,,tools/container_levels.py#L63
+get_container_trace,中,涉及 1 条场景对照，见 R086,多层关系与单跳证据。保留两者，按用途消歧,R086,tools/container_trace.py#L34
+get_data_collection_details,中,涉及 1 条场景对照，见 R080,基础定义与采集点展开、变更影响。保留两者，按用途消歧,R080,tools/data_collection.py#L104
+get_factory_modeling_contract,中,涉及 16 条场景对照，见 R047 | R048 | R049 | R050 | R051 | R052 | R053 | R054 | R055 | R056 | R057 | R058 | R059 | R060 | R061 | R062,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同。普通工厂建模优先专用工具，保留原生契约,R047 | R048 | R049 | R050 | R051 | R052 | R053 | R054 | R055 | R056 | R057 | R058 | R059 | R060 | R061 | R062,tools/factory_modeling.py#L178
+get_factory_modeling_object,中,涉及 2 条场景对照，见 R035 | R036,双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R035 | R036,tools/factory_modeling.py#L143
+get_grouped_collection_history,中,涉及 1 条场景对照，见 R122,普通与分组采集历史。保留并写明适用条件,R122,tools/collection_group_history.py#L42
+get_mfgline,中,key 类型未体现在参数名 | 涉及 1 条场景对照，见 R013,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-mfglines-swagger.json 双键路径。参数集合相同。默认推荐普通键，旧键保留适配,R013,tools/mfglines.py#L51
+get_mfgline_by_odata_key,高,GET MfgLines Swagger/modeling-mfglines-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,默认推荐普通键，旧键保留适配。用同一 InstanceID 核对名称转义、引号、版本和响应 | 写明可用身份和版本，按查询结果锁定对象,R013,tools/mfglines.py#L61
+get_mfgorder,中,key 类型未体现在参数名 | 涉及 2 条场景对照，见 R012 | R032,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-mfgorders-swagger.json 双键路径。参数集合相同。默认推荐普通键，旧键保留适配,R012 | R032,tools/mfgorders.py#L313
+get_mfgorder_by_odata_key,高,GET MfgOrders Swagger/modeling-mfgorders-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,默认推荐普通键，旧键保留适配。用同一 InstanceID 核对名称转义、引号、版本和响应 | 写明可用身份和版本，按查询结果锁定对象,R012,tools/mfgorders.py#L323
+get_mfgorder_completion_readiness,中,涉及 1 条场景对照，见 R115,应用收尾记录与前置检查，均不关闭 MES 工单。保留并写明适用条件,R115,tools/production_records.py#L462
+get_mfgorder_details,高,"view=attributes,executed_tasks,materials,summary 同一对象 GET，details 包装完整性、分页与关联展开 | key 类型未体现在参数名",先扩展主入口 view，再保留旧适配。保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值 | 写明可用身份和版本，按查询结果锁定对象,R032 | R091,tools/modeling_details.py#L114
+get_mfgorder_execution,中,涉及 1 条场景对照，见 R090,Inquiry 执行信息与任务清单。保留两者，按用途消歧,R090,tools/container_inquiry.py#L167
+get_mfgorder_production_summary,中,涉及 2 条场景对照，见 R089 | R129,当前页工序分布与全单产量。保留两者，按用途消歧,R089 | R129,tools/production_reporting.py#L604
+get_mfgorder_progress,中,涉及 1 条场景对照，见 R089,当前页工序分布与全单产量。保留两者，按用途消歧,R089,tools/order_progress.py#L48
+get_mfgorder_task_history,中,涉及 1 条场景对照，见 R091,任务历史组合与原始已执行记录。保留两者，按用途消歧,R091,tools/mfgorder_task_history.py#L15
+get_mfgorder_tasks,中,涉及 1 条场景对照，见 R090,Inquiry 执行信息与任务清单。保留两者，按用途消歧,R090,tools/mfgorder_tasks.py#L175
+get_numbering_rule,中,key 类型未体现在参数名,写明可用身份和版本，按查询结果锁定对象,,tools/numbering_rules.py#L51
+get_operation,中,key 类型未体现在参数名 | 涉及 2 条场景对照，见 R008 | R029,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-operations-swagger.json 双键路径。参数集合相同。默认推荐普通键，旧键保留适配,R008 | R029,tools/operations.py#L50
+get_operation_by_odata_key,高,GET Operations Swagger/modeling-operations-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,默认推荐普通键，旧键保留适配。用同一 InstanceID 核对名称转义、引号、版本和响应 | 写明可用身份和版本，按查询结果锁定对象,R008,tools/operations.py#L60
+get_operation_details,高,"view=disallowed_transactions,scheduling,summary 同一对象 GET，details 包装完整性、分页与关联展开 | key 类型未体现在参数名",先扩展主入口 view，再保留旧适配。保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值 | 写明可用身份和版本，按查询结果锁定对象,R029,tools/modeling_details.py#L108
+get_product,中,key 类型未体现在参数名 | 涉及 2 条场景对照，见 R010 | R031,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-product-swagger.json 双键路径。参数集合相同。默认推荐普通键，旧键保留适配,R010 | R031,tools/products.py#L51
+get_product_by_odata_key,高,GET Products Swagger/modeling-product-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,默认推荐普通键，旧键保留适配。用同一 InstanceID 核对名称转义、引号、版本和响应 | 写明可用身份和版本，按查询结果锁定对象,R010,tools/products.py#L61
+get_product_details,高,"view=attributes,summary 同一对象 GET，details 包装完整性、分页与关联展开 | key 类型未体现在参数名",先扩展主入口 view，再保留旧适配。保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值 | 写明可用身份和版本，按查询结果锁定对象,R031,tools/modeling_details.py#L102
+get_product_material_requirements,中,涉及 1 条场景对照，见 R127,产品用料定义与现场组件需求。保留并写明适用条件,R127,tools/boms.py#L62
+get_production_reports,中,涉及 1 条场景对照，见 R129,本应用报工与原生全单生产量。保留并写明适用条件,R129,tools/production_records.py#L615
+get_producttype,中,key 类型未体现在参数名 | 涉及 1 条场景对照，见 R014,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-producttypes-swagger.json 双键路径。参数集合相同。默认推荐普通键，旧键保留适配,R014,tools/producttypes.py#L51
+get_producttype_by_odata_key,高,GET ProductTypes Swagger/modeling-producttypes-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,默认推荐普通键，旧键保留适配。用同一 InstanceID 核对名称转义、引号、版本和响应 | 写明可用身份和版本，按查询结果锁定对象,R014,tools/producttypes.py#L61
+get_quality_approval_history,中,涉及 1 条场景对照，见 R126,质量历史与审批历史。保留并写明适用条件,R126,tools/quality_approval_history.py#L154
+get_quality_history,中,涉及 1 条场景对照，见 R126,质量历史与审批历史。保留并写明适用条件,R126,tools/quality.py#L419
+get_quality_reference_details,中,涉及 8 条场景对照，见 R067 | R068 | R069 | R070 | R071 | R072 | R073 | R074,实体枚举与专用映射交集。优先专用视图，保留 Catalog,R067 | R068 | R069 | R070 | R071 | R072 | R073 | R074,tools/quality.py#L290
+get_resource_details,中,涉及 1 条场景对照，见 R092,设备建模定义与运行状态。保留两者，按用途消歧,R092,tools/resources.py#L103
+get_resource_operational_state,中,涉及 1 条场景对照，见 R092,设备建模定义与运行状态。保留两者，按用途消歧,R092,tools/resource_operations.py#L884
+get_shopfloor_transaction_context,中,涉及 1 条场景对照，见 R095,契约查询与准备计划。保留两者，按用途消歧,R095,tools/tool_discovery.py#L404
+get_spec,中,key 类型未体现在参数名 | 涉及 2 条场景对照，见 R009 | R030,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-specs-swagger.json 双键路径。参数集合相同。默认推荐普通键，旧键保留适配,R009 | R030,tools/specs.py#L51
+get_spec_by_odata_key,高,GET Specs Swagger/modeling-specs-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,默认推荐普通键，旧键保留适配。用同一 InstanceID 核对名称转义、引号、版本和响应 | 写明可用身份和版本，按查询结果锁定对象,R009,tools/specs.py#L62
+get_spec_details,高,"view=labels,signatures,summary,timers,transactions 同一对象 GET，details 包装完整性、分页与关联展开 | key 类型未体现在参数名",先扩展主入口 view，再保留旧适配。保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值 | 写明可用身份和版本，按查询结果锁定对象,R030,tools/modeling_details.py#L96
+get_spec_revision_plan,中,涉及 1 条场景对照，见 R123,读取已有升版计划与新建计划。保留并写明适用条件,R123,tools/spec_versions.py#L288
+get_uom,中,key 类型未体现在参数名,写明可用身份和版本，按查询结果锁定对象,,tools/uoms.py#L190
+get_workflow,中,key 类型未体现在参数名 | 涉及 2 条场景对照，见 R011 | R085,写明可用身份和版本，按查询结果锁定对象 | Swagger/modeling-workflows-swagger.json 双键路径。参数集合相同。默认推荐普通键，旧键保留适配,R011 | R085,tools/workflows.py#L52
+get_workflow_by_odata_key,高,GET Workflows Swagger/modeling-workflows-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名,默认推荐普通键，旧键保留适配。用同一 InstanceID 核对名称转义、引号、版本和响应 | 写明可用身份和版本，按查询结果锁定对象,R011,tools/workflows.py#L63
+get_workflow_structure,中,涉及 1 条场景对照，见 R085,递归步骤路径与根对象读取。保留两者，按用途消歧,R085,tools/process_context.py#L182
+hold_container,中,涉及 2 条场景对照，见 R087 | R112,工单或产品版本计划与容器直接挂起。保留两者，按用途消歧,R087 | R112,tools/production_basics.py#L64
+import_workflows_from_excel,高,file_path + mapping_json 兼容函数直接返回预览函数。策略为 update，主入口为 read。,兼容转发，标准目录只列预览。比对计划内容及过期行为，确认不执行导入，实际提交用 execute_workflow_import_plan,R001,tools/excel_importer.py#L91
+inspect_quality_transaction,中,涉及 1 条场景对照，见 R125,执行计划与检查执行结果。保留并写明适用条件,R125,tools/quality_plans.py#L783
+list_catalog_items,中,entity 枚举 239 项 | 涉及 2 条场景对照，见 R033 | R034,按具体对象和动作标注优先入口及不支持分支 | 双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R033 | R034,tools/catalog_modeling.py#L2449
+list_factory_modeling_objects,中,涉及 2 条场景对照，见 R033 | R034,双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R033 | R034,tools/factory_modeling.py#L131
+list_production_reasons,中,涉及 4 条场景对照，见 R063 | R064 | R065 | R066,同一实体。生产支持 filter_expr，质量支持 name_contains 与完整性检查。简单名称查询优先质量，保留生产过滤,R063 | R064 | R065 | R066,tools/production_basics.py#L24
+list_quality_references,中,涉及 4 条场景对照，见 R063 | R064 | R065 | R066,同一实体。生产支持 filter_expr，质量支持 name_contains 与完整性检查。简单名称查询优先质量，保留生产过滤,R063 | R064 | R065 | R066,tools/quality.py#L267
+load_tool_group,中,返回 loaded 易被外部客户端解读为目录变更 | 涉及 1 条场景对照，见 R094,仅内置 Agent 处理下一轮加载，外部按 tools/list 发现 | 内置 Agent 下一轮加载与能力发现，外部不应依赖加载副作用。保留两者，按用途消歧,R094,tools/tool_discovery.py#L92
+patch_mfgline,高,仅普通字段修改 函数固定返回禁用说明,退出标准目录，禁止自动转发。创建、升版须另选对应契约。保留原错误提示并检查历史客户端,R002,tools/mfglines.py#L180
+patch_mfgorder,高,仅普通字段修改 函数固定返回禁用说明,退出标准目录，禁止自动转发。创建、升版须另选对应契约。保留原错误提示并检查历史客户端,R003,tools/mfgorders.py#L532
+patch_product,高,仅普通字段修改 函数固定返回禁用说明,退出标准目录，禁止自动转发。创建、升版须另选对应契约。保留原错误提示并检查历史客户端,R004,tools/products.py#L164
+patch_producttype,高,仅普通字段修改 函数固定返回禁用说明,退出标准目录，禁止自动转发。创建、升版须另选对应契约。保留原错误提示并检查历史客户端,R005,tools/producttypes.py#L180
+patch_spec,高,仅普通字段修改 函数固定返回禁用说明,退出标准目录，禁止自动转发。创建、升版须另选对应契约。保留原错误提示并检查历史客户端,R006,tools/specs.py#L193
+patch_workflow,高,仅普通字段修改 函数固定返回禁用说明,退出标准目录，禁止自动转发。创建、升版须另选对应契约。保留原错误提示并检查历史客户端,R007,tools/workflows.py#L180
+perform_catalog_maintenance_event,中,entity 枚举 319 项,按具体对象和动作标注优先入口及不支持分支,,tools/catalog_modeling.py#L3711
+perform_operation_maintenance_advanced_event,中,涉及 1 条场景对照，见 R103,高级事件与普通事件上下文。保留原生能力，普通请求优先基础入口,R103,tools/operation_maintenance.py#L46
+perform_operation_maintenance_event,中,涉及 1 条场景对照，见 R103,高级事件与普通事件上下文。保留原生能力，普通请求优先基础入口,R103,tools/operation_maintenance.py#L37
+perform_spec_maintenance_advanced_event,中,涉及 1 条场景对照，见 R106,高级事件与普通事件上下文。保留原生能力，普通请求优先基础入口,R106,tools/spec_maintenance.py#L50
+perform_spec_maintenance_event,中,涉及 1 条场景对照，见 R106,高级事件与普通事件上下文。保留原生能力，普通请求优先基础入口,R106,tools/spec_maintenance.py#L38
+prepare_activity_checklist,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L467
+prepare_batch_start,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/shopfloor_relocation.py#L272
+prepare_bom_change,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/bom_modeling.py#L398
+prepare_bulk_component_issue,中,计划准备与实际执行需区分 | 涉及 2 条场景对照，见 R097 | R128,描述准备产物、提交工具及确认条件 | 批量预览与计划。保留两者，按用途消歧,R097 | R128,tools/component_issue_plans.py#L544
+prepare_business_process_move,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L714
+prepare_capa,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_plans.py#L399
+prepare_capa_approval_revision,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_capa_approval_revision.py#L187
+prepare_capa_closure,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_plans.py#L409
+prepare_change_package,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L509
+prepare_change_package_approval,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L696
+prepare_change_package_deployment,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L681
+prepare_change_package_status,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L706
+prepare_change_package_status_batch,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L532
+prepare_component_correction,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/component_corrections.py#L304
+prepare_component_issue,中,计划准备与实际执行需区分 | 涉及 2 条场景对照，见 R096 | R128,描述准备产物、提交工具及确认条件 | 只读预览与可执行计划。保留两者，按用途消歧,R096 | R128,tools/component_issue_plans.py#L484
+prepare_container_association,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R099,描述准备产物、提交工具及确认条件 | 关系预览与计划。保留两者，按用途消歧,R099,tools/container_transfer_plans.py#L388
+prepare_container_auxiliary_action,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/container_auxiliary.py#L604
+prepare_container_batch,中,计划准备与实际执行需区分 | 涉及 2 条场景对照，见 R112 | R113,描述准备产物、提交工具及确认条件 | 2 至 8 个对象的计划与单容器直接挂起。保留并写明适用条件,R112 | R113,tools/container_batch.py#L260
+prepare_container_combination,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R101,描述准备产物、提交工具及确认条件 | 合并预览与计划。保留两者，按用途消歧,R101,tools/container_transfer_plans.py#L415
+prepare_container_disassociation,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R100,描述准备产物、提交工具及确认条件 | 解除关系预览与计划。保留两者，按用途消歧,R100,tools/container_transfer_plans.py#L446
+prepare_container_inspection,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_inspection.py#L418
+prepare_container_quantity_loss,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R119,描述准备产物、提交工具及确认条件 | 损失处置与普通数量调整不同。保留并写明适用条件,R119,tools/quality_quantity_loss.py#L298
+prepare_container_relocation,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/shopfloor_relocation.py#L251
+prepare_container_serialization,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/shopfloor_relocation.py#L262
+prepare_container_slitting,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/container_extensions.py#L196
+prepare_container_split,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R098,描述准备产物、提交工具及确认条件 | 试算与可提交计划。保留两者，按用途消歧,R098,tools/container_transfer_plans.py#L369
+prepare_container_start_extension,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R120,描述准备产物、提交工具及确认条件 | 扩展计划与普通开批执行。保留并写明适用条件,R120,tools/container_extensions.py#L178
+prepare_container_throughput,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/production_reporting.py#L382
+prepare_current_sampling_status_update,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_current_sampling.py#L270
+prepare_data_collection_binding,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/collection_modeling.py#L334
+prepare_data_collection_definition,中,计划准备与实际执行需区分 | 涉及 3 条场景对照，见 R081 | R082 | R083,描述准备产物、提交工具及确认条件 | 直接定义与计划执行边界。保留两者，按用途消歧,R081 | R082 | R083,tools/collection_modeling.py#L373
+prepare_electronics_transaction,中,多服务参数不同 | 计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R095,先核对服务字段和计划类型 | 描述准备产物、提交工具及确认条件 | 契约查询与准备计划。保留两者，按用途消歧,R095,tools/electronics_transactions.py#L200
+prepare_export_import_control,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L636
+prepare_hv_component,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/shopfloor_inventory.py#L153
+prepare_inspection_definition,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_definitions.py#L285
+prepare_inspection_quality_event,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_inspection_event.py#L263
+prepare_inventory_empty,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/shopfloor_inventory.py#L143
+prepare_lot_inspection,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_lot_execution.py#L133
+prepare_mfg_operation_comment,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L733
+prepare_mfgorder_task_result,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/mfgorder_task_plans.py#L78
+prepare_model_transfer,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L604
+prepare_ncr_escalation,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_ncr_escalation.py#L175
+prepare_nonconformance_report,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_plans.py#L368
+prepare_object_hold,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R087,描述准备产物、提交工具及确认条件 | 工单或产品版本计划与容器直接挂起。保留两者，按用途消歧,R087,tools/object_hold.py#L111
+prepare_part_lifecycle,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L764
+prepare_product_bom_binding,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/bom_modeling.py#L413
+prepare_product_sampling_plan,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_definitions.py#L315
+prepare_production_activity,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/production_activity.py#L158
+prepare_production_event_labels,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/production_event_labels.py#L110
+prepare_production_labor_submission,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/production_labor.py#L93
+prepare_production_reject,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/production_records.py#L233
+prepare_production_station_transition,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R121,描述准备产物、提交工具及确认条件 | 站点流转计划与直接移动。保留并写明适用条件,R121,tools/production_station.py#L100
+prepare_quality_approval_action,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_approval_actions.py#L128
+prepare_quality_approval_assignment,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_approval_assignment.py#L208
+prepare_quality_approval_decision,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_approval_decisions.py#L196
+prepare_quality_approval_delegation,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_approval_delegation.py#L396
+prepare_quality_approval_delegation_batch,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_approval_delegation.py#L414
+prepare_quality_event_checklist_assignment,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_event_actions.py#L189
+prepare_quality_event_closure,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_event_close_plan.py#L177
+prepare_quality_event_creation,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_event_lifecycle.py#L304
+prepare_quality_event_data_update,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_event_data.py#L393
+prepare_quality_event_draft_deletion,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_event_actions.py#L197
+prepare_quality_event_draft_update,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R124,描述准备产物、提交工具及确认条件 | 正式事件与草稿阶段。保留并写明适用条件,R124,tools/quality_event_drafts.py#L178
+prepare_quality_event_extension,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_event_extensions.py#L346
+prepare_quality_event_log_append,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_event_logs.py#L278
+prepare_quality_event_open,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_event_lifecycle.py#L287
+prepare_quality_event_reassignment,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_event_lifecycle.py#L294
+prepare_quality_event_submission,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_event_submission.py#L140
+prepare_quality_event_triage,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_event_triage.py#L294
+prepare_quality_event_update,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R124,描述准备产物、提交工具及确认条件 | 正式事件与草稿阶段。保留并写明适用条件,R124,tools/quality_event_update.py#L334
+prepare_quality_lifecycle_action,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_lifecycle_extensions.py#L392
+prepare_quality_ncr_closure,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_ncr_closure.py#L146
+prepare_quality_process_object,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_process_objects.py#L356
+prepare_recipe_execution,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/recipe_execution.py#L201
+prepare_related_container_quantity_loss,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quantity_loss_complex.py#L263
+prepare_resource_activation,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L860
+prepare_resource_change,中,计划准备与实际执行需区分 | 涉及 3 条场景对照，见 R084 | R110 | R111,描述准备产物、提交工具及确认条件 | 删除和设备新建修改用途不同，不可互换。保留两者，按用途消歧,R084 | R110 | R111,tools/resource_operations.py#L818
+prepare_resource_class_activation,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L838
+prepare_resource_collection,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L878
+prepare_resource_hv_setup,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L848
+prepare_resource_log_entry,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L742
+prepare_resource_maintenance_completion,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L457
+prepare_resource_part_request,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L774
+prepare_resource_repair,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L796
+prepare_resource_setup,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L866
+prepare_resource_throughput,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L872
+prepare_rpt_control_limits_update,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L558
+prepare_sampling_lot_completion,高,传返工或报废时仍可能生成 OK 计划 | 计划准备与实际执行需区分 | 涉及 2 条场景对照，见 R078 | R079,明确条件分支，提交前展示真实处置类型 | 描述准备产物、提交工具及确认条件 | 失败超阈值后委派专用计划。已通过时仍可生成 OK 计划。明确要求该处置时用专用入口，条件式完成保留,R078 | R079,tools/quality_lot_execution.py#L236
+prepare_sampling_lot_create,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_lots.py#L114
+prepare_sampling_lot_rework,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R078,描述准备产物、提交工具及确认条件 | 失败超阈值后委派专用计划。已通过时仍可生成 OK 计划。明确要求该处置时用专用入口，条件式完成保留,R078,tools/quality_lot_rework.py#L372
+prepare_sampling_lot_scrap,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R079,描述准备产物、提交工具及确认条件 | 失败超阈值后委派专用计划。已通过时仍可生成 OK 计划。明确要求该处置时用专用入口，条件式完成保留,R079,tools/quality_lot_scrap.py#L222
+prepare_sampling_lot_update,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_lot_maintenance.py#L166
+prepare_sampling_reference_definition,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_sampling_references.py#L269
+prepare_signalr_broadcast,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/resource_operations.py#L615
+prepare_spc_annotation,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_spc_annotations.py#L361
+prepare_spc_modeling_test,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/spc_modeling_test.py#L158
+prepare_spc_violation,中,计划准备与实际执行需区分,描述准备产物、提交工具及确认条件,,tools/quality_spc_violations.py#L314
+prepare_spec_revision,中,计划准备与实际执行需区分 | 涉及 1 条场景对照，见 R123,描述准备产物、提交工具及确认条件 | 读取已有升版计划与新建计划。保留并写明适用条件,R123,tools/spec_versions.py#L260
+prepare_workflow_route_change,中,计划准备与实际执行需区分 | 涉及 2 条场景对照，见 R108 | R109,描述准备产物、提交工具及确认条件 | 全量清空重建与增量计划。普通编辑不得推荐重建。保留并写明适用条件,R108 | R109,tools/workflow_route_edit.py#L208
+preview_bulk_component_issue,中,涉及 1 条场景对照，见 R097,批量预览与计划。保留两者，按用途消歧,R097,tools/component_issue_bulk.py#L303
+preview_component_issue,中,涉及 1 条场景对照，见 R096,只读预览与可执行计划。保留两者，按用途消歧,R096,tools/component_issue.py#L169
+preview_container_associate,中,涉及 1 条场景对照，见 R099,关系预览与计划。保留两者，按用途消歧,R099,tools/container_transfers.py#L323
+preview_container_combine,中,涉及 1 条场景对照，见 R101,合并预览与计划。保留两者，按用途消歧,R101,tools/container_transfers.py#L206
+preview_container_disassociate,中,涉及 1 条场景对照，见 R100,解除关系预览与计划。保留两者，按用途消歧,R100,tools/container_transfers.py#L329
+preview_container_split,中,涉及 1 条场景对照，见 R098,试算与可提交计划。保留两者，按用途消歧,R098,tools/container_transfers.py#L175
+preview_workflow_copy,中,涉及 1 条场景对照，见 R130,Excel 行来源与已有流程副本。保留并写明适用条件,R130,tools/modeling_workspace.py#L144
+preview_workflow_import,中,涉及 2 条场景对照，见 R001 | R130,兼容函数直接返回预览函数。策略为 update，主入口为 read。。兼容转发，标准目录只列预览,R001 | R130,tools/import_plans.py#L127
+rebuild_workflow_route,高,涉及 1 条场景对照，见 R108,全量清空重建与增量计划。普通编辑不得推荐重建。保留并写明适用条件,R108,tools/workflows.py#L373
+reconcile_bom_change,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/bom_modeling.py#L505
+reconcile_collection_submission,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/collection_reconciliation.py#L30
+reconcile_component_issue,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/component_issue_plans.py#L725
+reconcile_container_transfer_plan,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/container_transfer_reconciliation.py#L51
+reconcile_data_collection_change,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/collection_modeling.py#L523
+reconcile_quality_execution,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/quality_history.py#L358
+reconcile_resource_change,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/resource_execution.py#L192
+reconcile_spec_revision,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/spec_versions.py#L388
+reconcile_transaction_batch,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/production_verification.py#L217
+reconcile_workflow_import_plan,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/import_plans.py#L261
+record_mfgorder_completion,高,容易误认为关闭 MES 工单 | 涉及 1 条场景对照，见 R115,首句声明只写本应用收尾记录 | 应用收尾记录与前置检查，均不关闭 MES 工单。保留并写明适用条件,R115,tools/production_records.py#L528
+record_production_labor,中,涉及 1 条场景对照，见 R088,本地工时台账与现场采集提交。保留两者，按用途消歧,R088,tools/production_records.py#L403
+record_production_report,中,涉及 1 条场景对照，见 R114,本应用报工台账与原生吞吐执行。保留并写明适用条件,R114,tools/production_records.py#L349
+recover_collection_submission_attempt,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/collection_recovery.py#L77
+recover_component_issue_attempt,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/component_issue_plans.py#L712
+recover_container_throughput_attempt,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/production_reporting.py#L472
+recover_container_transfer_attempt,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/container_transfer_plans.py#L62
+recover_mfgorder_task_attempt,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/mfgorder_task_recovery.py#L66
+release_container,中,涉及 1 条场景对照，见 R113,2 至 8 个对象的计划与单容器直接解冻。保留并写明适用条件,R113,tools/production_basics.py#L74
+request_catalog_selection_values,中,entity 枚举 405 项 | 涉及 5 条场景对照，见 R039 | R040 | R075 | R076 | R077,按具体对象和动作标注优先入口及不支持分支 | 双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R039 | R040 | R075 | R076 | R077,tools/catalog_modeling.py#L3202
+request_factory_modeling_selection_values,中,涉及 2 条场景对照，见 R039 | R040,双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R039 | R040,tools/factory_modeling.py#L209
+request_operation_maintenance_selection_values,中,涉及 1 条场景对照，见 R104,原生维护候选与建模候选。保留原生能力，普通请求优先基础入口,R104,tools/operation_maintenance.py#L19
+request_operation_selection_values,中,涉及 1 条场景对照，见 R104,原生维护候选与建模候选。保留原生能力，普通请求优先基础入口,R104,tools/operations.py#L204
+request_product_selection_values,中,涉及 1 条场景对照，见 R075,候选接口存在专用入口及实体枚举。常规候选优先专用，其他上下文保留,R075,tools/products.py#L201
+request_producttype_selection_values,中,涉及 1 条场景对照，见 R077,候选接口存在专用入口及实体枚举。常规候选优先专用，其他上下文保留,R077,tools/producttypes.py#L217
+request_selection_values,中,名称未体现 Spec | 涉及 1 条场景对照，见 R107,描述首句标明仅查 Spec 候选 | 原生维护候选与建模候选。保留原生能力，普通请求优先基础入口,R107,tools/specs.py#L230
+request_spec_maintenance_selection_values,中,涉及 1 条场景对照，见 R107,原生维护候选与建模候选。保留原生能力，普通请求优先基础入口,R107,tools/spec_maintenance.py#L19
+request_workflow_selection_values,中,涉及 1 条场景对照，见 R076,候选接口存在专用入口及实体枚举。常规候选优先专用，其他上下文保留,R076,tools/workflows.py#L218
+resolve_collection_submission_outcome,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/collection_recovery.py#L83
+resolve_component_issue_outcome,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/component_issue_plans.py#L718
+resolve_container_transfer_outcome,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/container_transfer_plans.py#L100
+resolve_mfgorder_task_outcome,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/mfgorder_task_recovery.py#L72
+review_bom_change,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/bom_modeling.py#L551
+review_container_throughput,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/production_reporting.py#L578
+review_data_collection_change,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/collection_modeling.py#L500
+review_quality_transaction,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/quality_plans.py#L931
+review_resource_change,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/resource_execution.py#L218
+review_spec_revision,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/spec_versions.py#L415
+revise_catalog_item,中,entity 枚举 50 项 | 涉及 1 条场景对照，见 R083,按具体对象和动作标注优先入口及不支持分支 | 核对基类和具体类型是否支持相同升版动作。保留两者，按用途消歧,R083,tools/catalog_modeling.py#L3591
+search_camstar_read_tools,中,涉及 1 条场景对照，见 R117,全域能力与只读编排候选范围。保留并写明适用条件,R117,tools/read_orchestration.py#L19
+stage_modeling_file,中,涉及 1 条场景对照，见 R116 | Agent 默认隐藏但 HTTP 仍可发现,暂存上传与文档创建不能互换。保留并写明适用条件 | 单独核对文件上传权限与发布范围,R116,tools/document_files.py#L311
+update_catalog_item,中,entity 枚举 275 项 | 涉及 3 条场景对照，见 R043 | R044 | R082,按具体对象和动作标注优先入口及不支持分支 | 双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R043 | R044 | R082,tools/catalog_modeling.py#L3429
+update_catalog_maintenance,中,entity 枚举 319 项,按具体对象和动作标注优先入口及不支持分支,,tools/catalog_modeling.py#L3664
+update_container_level,高,key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖,写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突,,tools/container_levels.py#L230
+update_factory_hierarchy_node,中,涉及 1 条场景对照，见 R111,层级关系和设备属性的变更边界。保留并写明适用条件,R111,tools/factory_modeling.py#L591
+update_factory_modeling_object,中,涉及 2 条场景对照，见 R043 | R044,双方均显式枚举该对象。需验证分支限制和返回格式。按对象核验，保留通用入口其他分支,R043 | R044,tools/factory_modeling.py#L334
+update_mfgline,高,key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖 | 涉及 2 条场景对照，见 R002 | R020,写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突 | 函数固定返回禁用说明。退出标准目录，禁止自动转发,R002 | R020,tools/mfglines.py#L108
+update_mfgline_by_odata_key,高,PUT MfgLines Swagger/modeling-mfglines-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突,R020,tools/mfglines.py#L144
+update_mfgorder,高,key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖 | 涉及 2 条场景对照，见 R003 | R019,写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突 | 函数固定返回禁用说明。退出标准目录，禁止自动转发,R003 | R019,tools/mfgorders.py#L394
+update_mfgorder_by_odata_key,高,"PUT MfgOrders Swagger/modeling-mfgorders-swagger.json 双键路径。普通入口另有 post_production_procedure, pre_production_procedure | key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖",仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突,R019,tools/mfgorders.py#L468
+update_operation,高,key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖 | 涉及 2 条场景对照，见 R015 | R102,写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突 | Swagger/modeling-operations-swagger.json 双键路径。参数集合相同。仅收敛目录，写入实现待验证,R015 | R102,tools/operations.py#L107
+update_operation_by_odata_key,高,PUT Operations Swagger/modeling-operations-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突,R015,tools/operations.py#L142
+update_operation_maintenance,中,涉及 1 条场景对照，见 R102,原生变更包与普通字段更新。保留原生能力，普通请求优先基础入口,R102,tools/operation_maintenance.py#L29
+update_product,高,key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖 | 涉及 2 条场景对照，见 R004 | R017,写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突 | 函数固定返回禁用说明。退出标准目录，禁止自动转发,R004 | R017,tools/products.py#L110
+update_product_by_odata_key,高,PUT Products Swagger/modeling-product-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突,R017,tools/products.py#L133
+update_producttype,高,key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖 | 涉及 2 条场景对照，见 R005 | R021,写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突 | 函数固定返回禁用说明。退出标准目录，禁止自动转发,R005 | R021,tools/producttypes.py#L108
+update_producttype_by_odata_key,高,PUT ProductTypes Swagger/modeling-producttypes-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突,R021,tools/producttypes.py#L144
+update_spec,高,key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖 | 涉及 3 条场景对照，见 R006 | R016 | R105,写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突 | 函数固定返回禁用说明。退出标准目录，禁止自动转发,R006 | R016 | R105,tools/specs.py#L111
+update_spec_by_odata_key,高,PUT Specs Swagger/modeling-specs-swagger.json 双键路径。普通入口另有 electronic_procedure | key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突,R016,tools/specs.py#L155
+update_spec_maintenance,中,涉及 1 条场景对照，见 R105,原生变更包与普通字段更新。保留原生能力，普通请求优先基础入口,R105,tools/spec_maintenance.py#L29
+update_uom,高,key 类型未体现在参数名,写明可用身份和版本，按查询结果锁定对象,,tools/uoms.py#L237
+update_workflow,高,key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖 | 涉及 2 条场景对照，见 R007 | R018,写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突 | 函数固定返回禁用说明。退出标准目录，禁止自动转发,R007 | R018,tools/workflows.py#L110
+update_workflow_by_odata_key,高,PUT Workflows Swagger/modeling-workflows-swagger.json 双键路径。参数集合相同 | key 类型未体现在参数名 | 显式字段与 JSON 同名可能覆盖,仅收敛目录，写入实现待验证。核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发 | 写明可用身份和版本，按查询结果锁定对象 | 补充至少一个变更字段，大小写归一后拒绝冲突,R018,tools/workflows.py#L145
+update_workflow_step,中,涉及 1 条场景对照，见 R109,单步修改与多项增量预览。保留并写明适用条件,R109,tools/workflows.py#L515
+verify_collection_submission,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/collection_verification.py#L74
+verify_document_upload,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/document_files.py#L266
+verify_production_labor_submission,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/production_labor.py#L148
+verify_production_transaction,中,核验、恢复和裁决的副作用可能不同,标明是否更新本地记录，未知结果不重发,,tools/production_verification.py#L179

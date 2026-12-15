@@ -51,10 +51,11 @@ async def list_specs(
 @mcp.tool
 async def get_spec(key: str) -> str:
     """
-    Get a single Spec using the InstanceID returned by list_specs.
+    Get a single Spec's root scalar attributes and top-level references using the InstanceID returned by list_specs.
     Prefer InstanceID; name:revision is not supported by every server.
     GET /api/Specs/{key}
-    Returns the full SpecEntity object.
+    Returns all root SpecEntity properties (without expanding sub-table navigation lists).
+    To inspect expanded configuration lists (TxnMap, LabelTxnMap, ESigTxnMap, StartTimerTxnMap, EndTimerTxnMap), use get_spec_details(key, view=...).
     """
     return await request("GET", f"/api/Specs/{key}")
 

@@ -50,9 +50,9 @@ async def list_operations(
 @mcp.tool
 async def get_operation(key: str) -> str:
     """
-    Get a single Operation by its key (instanceID or name).
+    Get a single Operation's root attributes and top-level references by its key (prefer InstanceID).
     GET /api/Operations/{key}
-    Returns the full OperationEntity object.
+    Returns all root OperationEntity properties. To expand DisallowedTxns or SchedulingDetail, use get_operation_details(key, view=...).
     """
     return await request("GET", f"/api/Operations/{key}")
 

@@ -6,6 +6,8 @@ import hmac
 import json
 from typing import Any, Awaitable, Callable
 
+from core.mcp_directory import directory_profile, http_profile
+
 
 class BearerTokenMiddleware:
     """Small ASGI middleware that protects every request to the mounted MCP app.
@@ -13,8 +15,9 @@ class BearerTokenMiddleware:
     A pure ASGI implementation is used so streaming responses are not buffered.
     """
 
-    def __init__(self, app: Any, token: str):
+    def __init__(self, app: Any, token: str, profile: str = "standard"):
         self.app = app
+        self.profile = directory_profile(profile)
         self._expected = f"Bearer {token}".encode("utf-8")
 
     async def __call__(
@@ -48,4 +51,8 @@ class BearerTokenMiddleware:
             await send({"type": "http.response.body", "body": body})
             return
 
-        await self.app(scope, receive, send)
+        token = http_profile.set(self.profile)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            http_profile.reset(token)

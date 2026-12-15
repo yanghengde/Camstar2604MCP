@@ -1,0 +1,131 @@
+﻿id,class,tool,counterpart,scope,evidence,decision,acceptance,source,counterpart_source
+R001,D1,import_workflows_from_excel,preview_workflow_import,file_path + mapping_json,兼容函数直接返回预览函数。策略为 update，主入口为 read。,兼容转发，标准目录只列预览,比对计划内容及过期行为，确认不执行导入，实际提交用 execute_workflow_import_plan,tools/excel_importer.py#L91,tools/import_plans.py#L127
+R002,D7,patch_mfgline,update_mfgline,仅普通字段修改,函数固定返回禁用说明,退出标准目录，禁止自动转发,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,tools/mfglines.py#L180,tools/mfglines.py#L108
+R003,D7,patch_mfgorder,update_mfgorder,仅普通字段修改,函数固定返回禁用说明,退出标准目录，禁止自动转发,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,tools/mfgorders.py#L532,tools/mfgorders.py#L394
+R004,D7,patch_product,update_product,仅普通字段修改,函数固定返回禁用说明,退出标准目录，禁止自动转发,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,tools/products.py#L164,tools/products.py#L110
+R005,D7,patch_producttype,update_producttype,仅普通字段修改,函数固定返回禁用说明,退出标准目录，禁止自动转发,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,tools/producttypes.py#L180,tools/producttypes.py#L108
+R006,D7,patch_spec,update_spec,仅普通字段修改,函数固定返回禁用说明,退出标准目录，禁止自动转发,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,tools/specs.py#L193,tools/specs.py#L111
+R007,D7,patch_workflow,update_workflow,仅普通字段修改,函数固定返回禁用说明,退出标准目录，禁止自动转发,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,tools/workflows.py#L180,tools/workflows.py#L110
+R008,D2,get_operation_by_odata_key,get_operation,GET Operations,Swagger/modeling-operations-swagger.json 双键路径。参数集合相同,默认推荐普通键，旧键保留适配,用同一 InstanceID 核对名称转义、引号、版本和响应,tools/operations.py#L60,tools/operations.py#L50
+R009,D2,get_spec_by_odata_key,get_spec,GET Specs,Swagger/modeling-specs-swagger.json 双键路径。参数集合相同,默认推荐普通键，旧键保留适配,用同一 InstanceID 核对名称转义、引号、版本和响应,tools/specs.py#L62,tools/specs.py#L51
+R010,D2,get_product_by_odata_key,get_product,GET Products,Swagger/modeling-product-swagger.json 双键路径。参数集合相同,默认推荐普通键，旧键保留适配,用同一 InstanceID 核对名称转义、引号、版本和响应,tools/products.py#L61,tools/products.py#L51
+R011,D2,get_workflow_by_odata_key,get_workflow,GET Workflows,Swagger/modeling-workflows-swagger.json 双键路径。参数集合相同,默认推荐普通键，旧键保留适配,用同一 InstanceID 核对名称转义、引号、版本和响应,tools/workflows.py#L63,tools/workflows.py#L52
+R012,D2,get_mfgorder_by_odata_key,get_mfgorder,GET MfgOrders,Swagger/modeling-mfgorders-swagger.json 双键路径。参数集合相同,默认推荐普通键，旧键保留适配,用同一 InstanceID 核对名称转义、引号、版本和响应,tools/mfgorders.py#L323,tools/mfgorders.py#L313
+R013,D2,get_mfgline_by_odata_key,get_mfgline,GET MfgLines,Swagger/modeling-mfglines-swagger.json 双键路径。参数集合相同,默认推荐普通键，旧键保留适配,用同一 InstanceID 核对名称转义、引号、版本和响应,tools/mfglines.py#L61,tools/mfglines.py#L51
+R014,D2,get_producttype_by_odata_key,get_producttype,GET ProductTypes,Swagger/modeling-producttypes-swagger.json 双键路径。参数集合相同,默认推荐普通键，旧键保留适配,用同一 InstanceID 核对名称转义、引号、版本和响应,tools/producttypes.py#L61,tools/producttypes.py#L51
+R015,D2,update_operation_by_odata_key,update_operation,PUT Operations,Swagger/modeling-operations-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/operations.py#L142,tools/operations.py#L107
+R016,D2,update_spec_by_odata_key,update_spec,PUT Specs,Swagger/modeling-specs-swagger.json 双键路径。普通入口另有 electronic_procedure,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/specs.py#L155,tools/specs.py#L111
+R017,D2,update_product_by_odata_key,update_product,PUT Products,Swagger/modeling-product-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/products.py#L133,tools/products.py#L110
+R018,D2,update_workflow_by_odata_key,update_workflow,PUT Workflows,Swagger/modeling-workflows-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/workflows.py#L145,tools/workflows.py#L110
+R019,D2,update_mfgorder_by_odata_key,update_mfgorder,PUT MfgOrders,"Swagger/modeling-mfgorders-swagger.json 双键路径。普通入口另有 post_production_procedure, pre_production_procedure",仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/mfgorders.py#L468,tools/mfgorders.py#L394
+R020,D2,update_mfgline_by_odata_key,update_mfgline,PUT MfgLines,Swagger/modeling-mfglines-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/mfglines.py#L144,tools/mfglines.py#L108
+R021,D2,update_producttype_by_odata_key,update_producttype,PUT ProductTypes,Swagger/modeling-producttypes-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/producttypes.py#L144,tools/producttypes.py#L108
+R022,D2,delete_operation_by_odata_key,delete_operation,DELETE Operations,Swagger/modeling-operations-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/operations.py#L186,tools/operations.py#L177
+R023,D2,delete_spec_by_odata_key,delete_spec,DELETE Specs,Swagger/modeling-specs-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/specs.py#L211,tools/specs.py#L202
+R024,D2,delete_product_by_odata_key,delete_product,DELETE Products,Swagger/modeling-product-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/products.py#L182,tools/products.py#L173
+R025,D2,delete_workflow_by_odata_key,delete_workflow,DELETE Workflows,Swagger/modeling-workflows-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/workflows.py#L200,tools/workflows.py#L191
+R026,D2,delete_mfgorder_by_odata_key,delete_mfgorder,DELETE MfgOrders,Swagger/modeling-mfgorders-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/mfgorders.py#L550,tools/mfgorders.py#L541
+R027,D2,delete_mfgline_by_odata_key,delete_mfgline,DELETE MfgLines,Swagger/modeling-mfglines-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/mfglines.py#L198,tools/mfglines.py#L189
+R028,D2,delete_producttype_by_odata_key,delete_producttype,DELETE ProductTypes,Swagger/modeling-producttypes-swagger.json 双键路径。参数集合相同,仅收敛目录，写入实现待验证,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,tools/producttypes.py#L198,tools/producttypes.py#L189
+R029,D3,get_operation_details,get_operation,"view=disallowed_transactions,scheduling,summary",同一对象 GET，details 包装完整性、分页与关联展开,先扩展主入口 view，再保留旧适配,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,tools/modeling_details.py#L108,tools/operations.py#L50
+R030,D3,get_spec_details,get_spec,"view=labels,signatures,summary,timers,transactions",同一对象 GET，details 包装完整性、分页与关联展开,先扩展主入口 view，再保留旧适配,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,tools/modeling_details.py#L96,tools/specs.py#L51
+R031,D3,get_product_details,get_product,"view=attributes,summary",同一对象 GET，details 包装完整性、分页与关联展开,先扩展主入口 view，再保留旧适配,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,tools/modeling_details.py#L102,tools/products.py#L51
+R032,D3,get_mfgorder_details,get_mfgorder,"view=attributes,executed_tasks,materials,summary",同一对象 GET，details 包装完整性、分页与关联展开,先扩展主入口 view，再保留旧适配,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,tools/modeling_details.py#L114,tools/mfgorders.py#L313
+R033,D4,list_catalog_items,list_factory_modeling_objects,entity=ResStatusCodeGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,比较 name、分页、select 与 rows,tools/catalog_modeling.py#L2449,tools/factory_modeling.py#L131
+R034,D4,list_catalog_items,list_factory_modeling_objects,entity=ResStatusReasonGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,比较 name、分页、select 与 rows,tools/catalog_modeling.py#L2449,tools/factory_modeling.py#L131
+R035,D4,get_catalog_item,get_factory_modeling_object,entity=ResStatusCodeGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,比较身份定位、反查、关联与完整性,tools/catalog_modeling.py#L2496,tools/factory_modeling.py#L143
+R036,D4,get_catalog_item,get_factory_modeling_object,entity=ResStatusReasonGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,比较身份定位、反查、关联与完整性,tools/catalog_modeling.py#L2496,tools/factory_modeling.py#L143
+R037,D4,count_catalog_items,count_factory_modeling_objects,entity=ResStatusCodeGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,比较过滤条件与计数来源,tools/catalog_modeling.py#L3094,tools/factory_modeling.py#L199
+R038,D4,count_catalog_items,count_factory_modeling_objects,entity=ResStatusReasonGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,比较过滤条件与计数来源,tools/catalog_modeling.py#L3094,tools/factory_modeling.py#L199
+R039,D4,request_catalog_selection_values,request_factory_modeling_selection_values,entity=ResStatusCodeGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,比较候选上下文、表达式及翻页,tools/catalog_modeling.py#L3202,tools/factory_modeling.py#L209
+R040,D4,request_catalog_selection_values,request_factory_modeling_selection_values,entity=ResStatusReasonGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,比较候选上下文、表达式及翻页,tools/catalog_modeling.py#L3202,tools/factory_modeling.py#L209
+R041,D4,create_catalog_item,create_factory_modeling_object,entity=ResStatusCodeGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写,tools/catalog_modeling.py#L3348,tools/factory_modeling.py#L328
+R042,D4,create_catalog_item,create_factory_modeling_object,entity=ResStatusReasonGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写,tools/catalog_modeling.py#L3348,tools/factory_modeling.py#L328
+R043,D4,update_catalog_item,update_factory_modeling_object,entity=ResStatusCodeGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写,tools/catalog_modeling.py#L3429,tools/factory_modeling.py#L334
+R044,D4,update_catalog_item,update_factory_modeling_object,entity=ResStatusReasonGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写,tools/catalog_modeling.py#L3429,tools/factory_modeling.py#L334
+R045,D4,delete_catalog_item,delete_factory_modeling_object,entity=ResStatusCodeGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写,tools/catalog_modeling.py#L3550,tools/factory_modeling.py#L342
+R046,D4,delete_catalog_item,delete_factory_modeling_object,entity=ResStatusReasonGroups,双方均显式枚举该对象。需验证分支限制和返回格式,按对象核验，保留通用入口其他分支,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写,tools/catalog_modeling.py#L3550,tools/factory_modeling.py#L342
+R047,D6,get_catalog_contract,get_factory_modeling_contract,entity=Enterprises,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R048,D6,get_catalog_contract,get_factory_modeling_contract,entity=Factories,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R049,D6,get_catalog_contract,get_factory_modeling_contract,entity=MfgCalendars,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R050,D6,get_catalog_contract,get_factory_modeling_contract,entity=Organizations,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R051,D6,get_catalog_contract,get_factory_modeling_contract,entity=PhysicalLocations,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R052,D6,get_catalog_contract,get_factory_modeling_contract,entity=ResStatusCodeGroups,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R053,D6,get_catalog_contract,get_factory_modeling_contract,entity=ResStatusReasonGroups,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R054,D6,get_catalog_contract,get_factory_modeling_contract,entity=ResourceFamilies,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R055,D6,get_catalog_contract,get_factory_modeling_contract,entity=ResourceGroups,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R056,D6,get_catalog_contract,get_factory_modeling_contract,entity=ResourceLayouts,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R057,D6,get_catalog_contract,get_factory_modeling_contract,entity=ResourceStatusCodes,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R058,D6,get_catalog_contract,get_factory_modeling_contract,entity=ResourceStatusModels,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R059,D6,get_catalog_contract,get_factory_modeling_contract,entity=ResourceStatusReasons,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R060,D6,get_catalog_contract,get_factory_modeling_contract,entity=ResourceTypes,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R061,D6,get_catalog_contract,get_factory_modeling_contract,entity=Shifts,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R062,D6,get_catalog_contract,get_factory_modeling_contract,entity=WorkCenters,双方均显式枚举该对象。普通建模契约与原生维护契约范围不同,普通工厂建模优先专用工具，保留原生契约,按服务区分字段约束、原生事件与变更包,tools/catalog_modeling.py#L2688,tools/factory_modeling.py#L178
+R063,D5,list_production_reasons,list_quality_references,ContainerDefectReasons | container_defect → defect_reason,同一实体。生产支持 filter_expr，质量支持 name_contains 与完整性检查,简单名称查询优先质量，保留生产过滤,核对过滤、排序、字段、top/skip 与 limit/offset，不把列表当可用性证明,tools/production_basics.py#L24,tools/quality.py#L267
+R064,D5,list_production_reasons,list_quality_references,HoldReasons | hold → hold_reason,同一实体。生产支持 filter_expr，质量支持 name_contains 与完整性检查,简单名称查询优先质量，保留生产过滤,核对过滤、排序、字段、top/skip 与 limit/offset，不把列表当可用性证明,tools/production_basics.py#L24,tools/quality.py#L267
+R065,D5,list_production_reasons,list_quality_references,ReleaseReasons | release → release_reason,同一实体。生产支持 filter_expr，质量支持 name_contains 与完整性检查,简单名称查询优先质量，保留生产过滤,核对过滤、排序、字段、top/skip 与 limit/offset，不把列表当可用性证明,tools/production_basics.py#L24,tools/quality.py#L267
+R066,D5,list_production_reasons,list_quality_references,ReworkReasons | rework → rework_reason,同一实体。生产支持 filter_expr，质量支持 name_contains 与完整性检查,简单名称查询优先质量，保留生产过滤,核对过滤、排序、字段、top/skip 与 limit/offset，不把列表当可用性证明,tools/production_basics.py#L24,tools/quality.py#L267
+R067,D4,get_catalog_item,get_quality_reference_details,AQLLevels / kind=aql_level,实体枚举与专用映射交集,优先专用视图，保留 Catalog,验证版本、扩展、原生模式与分页,tools/catalog_modeling.py#L2496,tools/quality.py#L290
+R068,D4,get_catalog_item,get_quality_reference_details,ContainerDefectReasons / kind=defect_reason,实体枚举与专用映射交集,优先专用视图，保留 Catalog,验证版本、扩展、原生模式与分页,tools/catalog_modeling.py#L2496,tools/quality.py#L290
+R069,D4,get_catalog_item,get_quality_reference_details,InspectionLevels / kind=inspection_level,实体枚举与专用映射交集,优先专用视图，保留 Catalog,验证版本、扩展、原生模式与分页,tools/catalog_modeling.py#L2496,tools/quality.py#L290
+R070,D4,get_catalog_item,get_quality_reference_details,ReleaseReasons / kind=release_reason,实体枚举与专用映射交集,优先专用视图，保留 Catalog,验证版本、扩展、原生模式与分页,tools/catalog_modeling.py#L2496,tools/quality.py#L290
+R071,D4,get_catalog_item,get_quality_reference_details,ReworkReasons / kind=rework_reason,实体枚举与专用映射交集,优先专用视图，保留 Catalog,验证版本、扩展、原生模式与分页,tools/catalog_modeling.py#L2496,tools/quality.py#L290
+R072,D4,get_catalog_item,get_quality_reference_details,SampleDataPoints / kind=sample_data_point,实体枚举与专用映射交集,优先专用视图，保留 Catalog,验证版本、扩展、原生模式与分页,tools/catalog_modeling.py#L2496,tools/quality.py#L290
+R073,D4,get_catalog_item,get_quality_reference_details,SampleTests / kind=sample_test,实体枚举与专用映射交集,优先专用视图，保留 Catalog,验证版本、扩展、原生模式与分页,tools/catalog_modeling.py#L2496,tools/quality.py#L290
+R074,D4,get_catalog_item,get_quality_reference_details,SamplingPlans / kind=sampling_plan,实体枚举与专用映射交集,优先专用视图，保留 Catalog,验证版本、扩展、原生模式与分页,tools/catalog_modeling.py#L2496,tools/quality.py#L290
+R075,D4,request_catalog_selection_values,request_product_selection_values,Products,候选接口存在专用入口及实体枚举,常规候选优先专用，其他上下文保留,对照表达式、身份翻页、维护服务与请求体,tools/catalog_modeling.py#L3202,tools/products.py#L201
+R076,D4,request_catalog_selection_values,request_workflow_selection_values,Workflows,候选接口存在专用入口及实体枚举,常规候选优先专用，其他上下文保留,对照表达式、身份翻页、维护服务与请求体,tools/catalog_modeling.py#L3202,tools/workflows.py#L218
+R077,D4,request_catalog_selection_values,request_producttype_selection_values,ProductTypes,候选接口存在专用入口及实体枚举,常规候选优先专用，其他上下文保留,对照表达式、身份翻页、维护服务与请求体,tools/catalog_modeling.py#L3202,tools/producttypes.py#L217
+R078,D5,prepare_sampling_lot_completion,prepare_sampling_lot_rework,failure_action=rework,失败超阈值后委派专用计划。已通过时仍可生成 OK 计划,明确要求该处置时用专用入口，条件式完成保留,覆盖通过、未完成、超阈值三种批状态，断言计划类型,tools/quality_lot_execution.py#L236,tools/quality_lot_rework.py#L372
+R079,D5,prepare_sampling_lot_completion,prepare_sampling_lot_scrap,failure_action=scrap,失败超阈值后委派专用计划。已通过时仍可生成 OK 计划,明确要求该处置时用专用入口，条件式完成保留,覆盖通过、未完成、超阈值三种批状态，断言计划类型,tools/quality_lot_execution.py#L236,tools/quality_lot_scrap.py#L222
+R080,D6,get_catalog_item,get_data_collection_details,DataCollectionDefs,基础定义与采集点展开、变更影响,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/catalog_modeling.py#L2496,tools/data_collection.py#L104
+R081,D6,create_catalog_item,prepare_data_collection_definition,DataCollectionDefs,直接定义与计划执行边界,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/catalog_modeling.py#L3348,tools/collection_modeling.py#L373
+R082,D6,update_catalog_item,prepare_data_collection_definition,DataCollectionDefs,变更字段与计划审批边界,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/catalog_modeling.py#L3429,tools/collection_modeling.py#L373
+R083,D6,revise_catalog_item,prepare_data_collection_definition,DataCollectionDefs,核对基类和具体类型是否支持相同升版动作,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/catalog_modeling.py#L3591,tools/collection_modeling.py#L373
+R084,D6,delete_catalog_item,prepare_resource_change,Resources,删除和设备新建修改用途不同，不可互换,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/catalog_modeling.py#L3550,tools/resource_operations.py#L818
+R085,D6,get_workflow_structure,get_workflow,Workflow,递归步骤路径与根对象读取,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/process_context.py#L182,tools/workflows.py#L52
+R086,D6,get_container_genealogy,get_container_trace,Container,多层关系与单跳证据,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/container_genealogy.py#L50,tools/container_trace.py#L34
+R087,D6,prepare_object_hold,hold_container,hold,工单或产品版本计划与容器直接挂起,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/object_hold.py#L111,tools/production_basics.py#L64
+R088,D6,record_production_labor,execute_production_labor_submission,labor,本地工时台账与现场采集提交,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/production_records.py#L403,tools/production_labor.py#L133
+R089,D6,get_mfgorder_progress,get_mfgorder_production_summary,MfgOrder,当前页工序分布与全单产量,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/order_progress.py#L48,tools/production_reporting.py#L604
+R090,D6,get_mfgorder_execution,get_mfgorder_tasks,MfgOrder,Inquiry 执行信息与任务清单,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/container_inquiry.py#L167,tools/mfgorder_tasks.py#L175
+R091,D6,get_mfgorder_task_history,get_mfgorder_details,executed_tasks,任务历史组合与原始已执行记录,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/mfgorder_task_history.py#L15,tools/modeling_details.py#L114
+R092,D6,get_resource_details,get_resource_operational_state,Resources,设备建模定义与运行状态,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/resources.py#L103,tools/resource_operations.py#L884
+R093,D6,execute_adhoc_query,execute_user_query,query,临时查询与已定义用户查询,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/queries.py#L465,tools/queries.py#L447
+R094,D6,load_tool_group,get_capabilities,discovery,内置 Agent 下一轮加载与能力发现，外部不应依赖加载副作用,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/tool_discovery.py#L92,tools/tool_discovery.py#L110
+R095,D6,get_shopfloor_transaction_context,prepare_electronics_transaction,ES,契约查询与准备计划,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/tool_discovery.py#L404,tools/electronics_transactions.py#L200
+R096,D6,preview_component_issue,prepare_component_issue,issue,只读预览与可执行计划,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/component_issue.py#L169,tools/component_issue_plans.py#L484
+R097,D6,preview_bulk_component_issue,prepare_bulk_component_issue,bulk issue,批量预览与计划,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/component_issue_bulk.py#L303,tools/component_issue_plans.py#L544
+R098,D6,preview_container_split,prepare_container_split,split,试算与可提交计划,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/container_transfers.py#L175,tools/container_transfer_plans.py#L369
+R099,D6,preview_container_associate,prepare_container_association,associate,关系预览与计划,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/container_transfers.py#L323,tools/container_transfer_plans.py#L388
+R100,D6,preview_container_disassociate,prepare_container_disassociation,disassociate,解除关系预览与计划,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/container_transfers.py#L329,tools/container_transfer_plans.py#L446
+R101,D6,preview_container_combine,prepare_container_combination,combine,合并预览与计划,保留两者，按用途消歧,分别验证目标、范围、返回证据与是否生成计划,tools/container_transfers.py#L206,tools/container_transfer_plans.py#L415
+R102,D5,update_operation_maintenance,update_operation,operation,原生变更包与普通字段更新,保留原生能力，普通请求优先基础入口,核对权限、事件名、上下文、签名及持久化效果,tools/operation_maintenance.py#L29,tools/operations.py#L107
+R103,D5,perform_operation_maintenance_advanced_event,perform_operation_maintenance_event,operation,高级事件与普通事件上下文,保留原生能力，普通请求优先基础入口,核对权限、事件名、上下文、签名及持久化效果,tools/operation_maintenance.py#L46,tools/operation_maintenance.py#L37
+R104,D5,request_operation_maintenance_selection_values,request_operation_selection_values,operation,原生维护候选与建模候选,保留原生能力，普通请求优先基础入口,核对权限、事件名、上下文、签名及持久化效果,tools/operation_maintenance.py#L19,tools/operations.py#L204
+R105,D5,update_spec_maintenance,update_spec,spec,原生变更包与普通字段更新,保留原生能力，普通请求优先基础入口,核对权限、事件名、上下文、签名及持久化效果,tools/spec_maintenance.py#L29,tools/specs.py#L111
+R106,D5,perform_spec_maintenance_advanced_event,perform_spec_maintenance_event,spec,高级事件与普通事件上下文,保留原生能力，普通请求优先基础入口,核对权限、事件名、上下文、签名及持久化效果,tools/spec_maintenance.py#L50,tools/spec_maintenance.py#L38
+R107,D5,request_spec_maintenance_selection_values,request_selection_values,spec,原生维护候选与建模候选,保留原生能力，普通请求优先基础入口,核对权限、事件名、上下文、签名及持久化效果,tools/spec_maintenance.py#L19,tools/specs.py#L230
+R108,D6,rebuild_workflow_route,prepare_workflow_route_change,Workflow,全量清空重建与增量计划。普通编辑不得推荐重建,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/workflows.py#L373,tools/workflow_route_edit.py#L208
+R109,D6,update_workflow_step,prepare_workflow_route_change,Workflow,单步修改与多项增量预览,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/workflows.py#L515,tools/workflow_route_edit.py#L208
+R110,D6,create_factory_hierarchy_node,prepare_resource_change,Equipment,带父子关系和层级的节点与设备主数据计划,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/factory_modeling.py#L520,tools/resource_operations.py#L818
+R111,D6,update_factory_hierarchy_node,prepare_resource_change,Equipment,层级关系和设备属性的变更边界,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/factory_modeling.py#L591,tools/resource_operations.py#L818
+R112,D6,prepare_container_batch,hold_container,action=hold,2 至 8 个对象的计划与单容器直接挂起,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/container_batch.py#L260,tools/production_basics.py#L64
+R113,D6,prepare_container_batch,release_container,action=release,2 至 8 个对象的计划与单容器直接解冻,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/container_batch.py#L260,tools/production_basics.py#L74
+R114,D6,record_production_report,execute_container_throughput,production,本应用报工台账与原生吞吐执行,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/production_records.py#L349,tools/production_reporting.py#L499
+R115,D6,record_mfgorder_completion,get_mfgorder_completion_readiness,completion,应用收尾记录与前置检查，均不关闭 MES 工单,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/production_records.py#L528,tools/production_records.py#L462
+R116,D6,stage_modeling_file,create_document_with_file,document,暂存上传与文档创建不能互换,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/document_files.py#L311,tools/document_files.py#L317
+R117,D6,get_capabilities,search_camstar_read_tools,discovery,全域能力与只读编排候选范围,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/tool_discovery.py#L110,tools/read_orchestration.py#L19
+R118,D6,get_camstar_read_metadata,get_capabilities,metadata,只读编排资格与通用输入契约,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/read_orchestration.py#L54,tools/tool_discovery.py#L110
+R119,D6,prepare_container_quantity_loss,change_container_quantity,quantity,损失处置与普通数量调整不同,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/quality_quantity_loss.py#L298,tools/production_basics.py#L83
+R120,D6,prepare_container_start_extension,container_start,start,扩展计划与普通开批执行,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/container_extensions.py#L178,tools/container_start.py#L70
+R121,D6,prepare_production_station_transition,container_move,move,站点流转计划与直接移动,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/production_station.py#L100,tools/container_moves.py#L279
+R122,D6,get_container_collection_history,get_grouped_collection_history,collection,普通与分组采集历史,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/collection_history.py#L13,tools/collection_group_history.py#L42
+R123,D6,get_spec_revision_plan,prepare_spec_revision,revision,读取已有升版计划与新建计划,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/spec_versions.py#L288,tools/spec_versions.py#L260
+R124,D6,prepare_quality_event_update,prepare_quality_event_draft_update,quality,正式事件与草稿阶段,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/quality_event_update.py#L334,tools/quality_event_drafts.py#L178
+R125,D6,execute_quality_transaction,inspect_quality_transaction,quality,执行计划与检查执行结果,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/quality_plans.py#L669,tools/quality_plans.py#L783
+R126,D6,get_quality_history,get_quality_approval_history,quality,质量历史与审批历史,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/quality.py#L419,tools/quality_approval_history.py#L154
+R127,D6,get_product_material_requirements,get_component_requirement,material,产品用料定义与现场组件需求,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/boms.py#L62,tools/component_issue.py#L115
+R128,D6,prepare_component_issue,prepare_bulk_component_issue,material,单项与批量发料预备,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/component_issue_plans.py#L484,tools/component_issue_plans.py#L544
+R129,D6,get_production_reports,get_mfgorder_production_summary,production,本应用报工与原生全单生产量,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/production_records.py#L615,tools/production_reporting.py#L604
+R130,D6,preview_workflow_import,preview_workflow_copy,Workflow,Excel 行来源与已有流程副本,保留并写明适用条件,用两条对照意图验证对象、前置状态和副作用,tools/import_plans.py#L127,tools/modeling_workspace.py#L144

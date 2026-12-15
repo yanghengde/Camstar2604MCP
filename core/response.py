@@ -5,7 +5,7 @@
 """
 
 import json
-from config import MAX_RESPONSE_LENGTH
+from config import MAX_RESPONSE_LENGTH, MAX_SINGLE_OBJECT_LENGTH
 
 # Fields we consider "key" (lowercase for case-insensitive match)
 KEY_FIELDS = {
@@ -56,11 +56,22 @@ def extract_key_fields(obj):
     return obj
 
 
+def _omit_nulls(value):
+    """Recursively omit None fields from dicts while keeping booleans, zeros, and empty lists."""
+    if isinstance(value, dict):
+        return {k: _omit_nulls(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list):
+        return [_omit_nulls(item) for item in value]
+    return value
+
+
 def smart_response(data) -> str:
     """
     Return the JSON string of *data*.
-    If it exceeds MAX_RESPONSE_LENGTH, re-serialize with only key fields
-    and attach a note that the response was truncated.
+    For OData collection lists exceeding MAX_RESPONSE_LENGTH, re-serialize with
+    only key fields and attach a note that the response was truncated.
+    For single objects exceeding MAX_RESPONSE_LENGTH, preserve all attributes via
+    compact JSON (and omit nulls if needed) up to MAX_SINGLE_OBJECT_LENGTH.
     """
     is_odata_list = isinstance(data, dict) and isinstance(data.get("value"), list)
     payload = (
@@ -73,6 +84,25 @@ def smart_response(data) -> str:
     if len(full_text) <= MAX_RESPONSE_LENGTH:
         return full_text
 
+    if isinstance(data, dict) and not is_odata_list:
+        single_limit = max(MAX_RESPONSE_LENGTH, MAX_SINGLE_OBJECT_LENGTH)
+        compact_text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        if len(compact_text) <= single_limit:
+            return compact_text
+
+        compacted_text = json.dumps(_omit_nulls(payload), ensure_ascii=False, separators=(",", ":"))
+        if len(compacted_text) <= single_limit:
+            return compacted_text
+
+        trimmed = extract_key_fields(data)
+        trimmed_text = json.dumps(trimmed, ensure_ascii=False, indent=2)
+        return (
+            "⚠️ Single-object response exceeded the maximum size limit and has been trimmed to key fields.\n"
+            "Use the corresponding get_*_details(key) tool with a specific view and pagination (offset/limit) "
+            "to inspect sub-tables.\n\n"
+            + trimmed_text
+        )
+
     trimmed = extract_key_fields(data)
     if is_odata_list and isinstance(trimmed, dict) and "returned_count" not in trimmed:
         trimmed["returned_count"] = len(data["value"])
@@ -80,7 +110,8 @@ def smart_response(data) -> str:
     return (
         "⚠️ Response was too large and has been trimmed to key fields "
         "(instanceID, name, revision, status, description, timestamps, etc.).\n"
-        "Use the corresponding get_*_details(key) or get_*(key) tool for the full object.\n\n"
+        "Use the corresponding get_*_details(key) tool for full attributes and navigation views "
+        "(or get_*(key) when no *_details tool exists).\n\n"
         + trimmed_text
     )
 

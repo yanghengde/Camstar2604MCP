@@ -149,8 +149,12 @@ def session():
         tools = call('tools/list', {})['tools']
         schemas = {t['name']: t['inputSchema']['properties'] for t in tools}
         from agent.llm_client import openai_tools
-        if len(schemas) != len(tools) or set(schemas) != {t['function']['name'] for t in openai_tools}:
-            raise ValueError('MCP 与 Agent 注册目录不一致')
+        from core.mcp_directory import directory_profile, listed_in_profile
+        profile = directory_profile(app.MCP_TOOL_PROFILE)
+        expected = {t['function']['name'] for t in openai_tools
+                    if listed_in_profile(t['function']['name'], profile)}
+        if len(schemas) != len(tools) or set(schemas) != expected:
+            raise ValueError(f'MCP 目录与 Agent 注册表按 {profile} 筛选后的结果不一致')
 
         def invoke(tool, args):
             result = call('tools/call', dict(name=tool, arguments=args))

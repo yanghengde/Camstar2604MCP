@@ -1,0 +1,454 @@
+﻿batch,tool,primary_after_migration,decision,classes,relations,acceptance,state,source
+01 兼容转发,import_workflows_from_excel,preview_workflow_import,兼容转发，标准目录只列预览,D1,R001,比对计划内容及过期行为，确认不执行导入，实际提交用 execute_workflow_import_plan,已实施标准目录隐藏，保留原调用,tools/excel_importer.py#L91
+01 已禁用,patch_mfgline,无自动替代,退出标准目录，禁止自动转发,D7,R002,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,已实施标准目录隐藏，保留原调用,tools/mfglines.py#L180
+01 已禁用,patch_mfgorder,无自动替代,退出标准目录，禁止自动转发,D7,R003,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,已实施标准目录隐藏，保留原调用,tools/mfgorders.py#L532
+01 已禁用,patch_product,无自动替代,退出标准目录，禁止自动转发,D7,R004,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,已实施标准目录隐藏，保留原调用,tools/products.py#L164
+01 已禁用,patch_producttype,无自动替代,退出标准目录，禁止自动转发,D7,R005,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,已实施标准目录隐藏，保留原调用,tools/producttypes.py#L180
+01 已禁用,patch_spec,无自动替代,退出标准目录，禁止自动转发,D7,R006,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,已实施标准目录隐藏，保留原调用,tools/specs.py#L193
+01 已禁用,patch_workflow,无自动替代,退出标准目录，禁止自动转发,D7,R007,创建、升版须另选对应契约。保留原错误提示并检查历史客户端,已实施标准目录隐藏，保留原调用,tools/workflows.py#L180
+02 兼容键,delete_mfgline_by_odata_key,delete_mfgline,仅收敛目录，写入实现待验证,D2,R027,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/mfglines.py#L198
+02 兼容键,delete_mfgorder_by_odata_key,delete_mfgorder,仅收敛目录，写入实现待验证,D2,R026,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/mfgorders.py#L550
+02 兼容键,delete_operation_by_odata_key,delete_operation,仅收敛目录，写入实现待验证,D2,R022,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/operations.py#L186
+02 兼容键,delete_product_by_odata_key,delete_product,仅收敛目录，写入实现待验证,D2,R024,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/products.py#L182
+02 兼容键,delete_producttype_by_odata_key,delete_producttype,仅收敛目录，写入实现待验证,D2,R028,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/producttypes.py#L198
+02 兼容键,delete_spec_by_odata_key,delete_spec,仅收敛目录，写入实现待验证,D2,R023,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/specs.py#L211
+02 兼容键,delete_workflow_by_odata_key,delete_workflow,仅收敛目录，写入实现待验证,D2,R025,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/workflows.py#L200
+02 兼容键,get_mfgline_by_odata_key,get_mfgline,默认推荐普通键，旧键保留适配,D2,R013,用同一 InstanceID 核对名称转义、引号、版本和响应,已实施标准目录隐藏，保留原调用,tools/mfglines.py#L61
+02 兼容键,get_mfgorder_by_odata_key,get_mfgorder,默认推荐普通键，旧键保留适配,D2,R012,用同一 InstanceID 核对名称转义、引号、版本和响应,已实施标准目录隐藏，保留原调用,tools/mfgorders.py#L323
+02 兼容键,get_operation_by_odata_key,get_operation,默认推荐普通键，旧键保留适配,D2,R008,用同一 InstanceID 核对名称转义、引号、版本和响应,已实施标准目录隐藏，保留原调用,tools/operations.py#L60
+02 兼容键,get_product_by_odata_key,get_product,默认推荐普通键，旧键保留适配,D2,R010,用同一 InstanceID 核对名称转义、引号、版本和响应,已实施标准目录隐藏，保留原调用,tools/products.py#L61
+02 兼容键,get_producttype_by_odata_key,get_producttype,默认推荐普通键，旧键保留适配,D2,R014,用同一 InstanceID 核对名称转义、引号、版本和响应,已实施标准目录隐藏，保留原调用,tools/producttypes.py#L61
+02 兼容键,get_spec_by_odata_key,get_spec,默认推荐普通键，旧键保留适配,D2,R009,用同一 InstanceID 核对名称转义、引号、版本和响应,已实施标准目录隐藏，保留原调用,tools/specs.py#L62
+02 兼容键,get_workflow_by_odata_key,get_workflow,默认推荐普通键，旧键保留适配,D2,R011,用同一 InstanceID 核对名称转义、引号、版本和响应,已实施标准目录隐藏，保留原调用,tools/workflows.py#L63
+02 兼容键,update_mfgline_by_odata_key,update_mfgline,仅收敛目录，写入实现待验证,D2,R020,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/mfglines.py#L144
+02 兼容键,update_mfgorder_by_odata_key,update_mfgorder,仅收敛目录，写入实现待验证,D2,R019,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/mfgorders.py#L468
+02 兼容键,update_operation_by_odata_key,update_operation,仅收敛目录，写入实现待验证,D2,R015,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/operations.py#L142
+02 兼容键,update_product_by_odata_key,update_product,仅收敛目录，写入实现待验证,D2,R017,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/products.py#L133
+02 兼容键,update_producttype_by_odata_key,update_producttype,仅收敛目录，写入实现待验证,D2,R021,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/producttypes.py#L144
+02 兼容键,update_spec_by_odata_key,update_spec,仅收敛目录，写入实现待验证,D2,R016,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/specs.py#L155
+02 兼容键,update_workflow_by_odata_key,update_workflow,仅收敛目录，写入实现待验证,D2,R018,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发,已实施标准目录隐藏，保留原调用,tools/workflows.py#L145
+03 视图扩展,get_mfgorder_details,get_mfgorder,先扩展主入口 view，再保留旧适配,D3 | D6,R032 | R091,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,未实施,tools/modeling_details.py#L114
+03 视图扩展,get_operation_details,get_operation,先扩展主入口 view，再保留旧适配,D3,R029,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,未实施,tools/modeling_details.py#L108
+03 视图扩展,get_product_details,get_product,先扩展主入口 view，再保留旧适配,D3,R031,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,未实施,tools/modeling_details.py#L102
+03 视图扩展,get_spec_details,get_spec,先扩展主入口 view，再保留旧适配,D3,R030,保持主入口默认原文和旧明细信封，验证 URL 转义、超页、截断及关联空值,未实施,tools/modeling_details.py#L96
+04 分支复核,change_container_quantity,change_container_quantity,保留，按关联表限定范围,D6,R119,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/production_basics.py#L83
+04 分支复核,container_move,container_move,保留，按关联表限定范围,D6,R121,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/container_moves.py#L279
+04 分支复核,container_start,container_start,保留，按关联表限定范围,D6,R120,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/container_start.py#L70
+04 分支复核,count_catalog_items,count_catalog_items,保留，按关联表限定范围,D4,R037 | R038,比较过滤条件与计数来源。其余按关联编号逐项验证,未实施,tools/catalog_modeling.py#L3094
+04 分支复核,count_factory_modeling_objects,count_factory_modeling_objects,保留，按关联表限定范围,D4,R037 | R038,比较过滤条件与计数来源。其余按关联编号逐项验证,未实施,tools/factory_modeling.py#L199
+04 分支复核,create_catalog_item,create_catalog_item,保留，按关联表限定范围,D4 | D6,R041 | R042 | R081,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写。其余按关联编号逐项验证,未实施,tools/catalog_modeling.py#L3348
+04 分支复核,create_factory_hierarchy_node,create_factory_hierarchy_node,保留，按关联表限定范围,D6,R110,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/factory_modeling.py#L520
+04 分支复核,create_factory_modeling_object,create_factory_modeling_object,保留，按关联表限定范围,D4,R041 | R042,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写。其余按关联编号逐项验证,未实施,tools/factory_modeling.py#L328
+04 分支复核,delete_catalog_item,delete_catalog_item,保留，按关联表限定范围,D4 | D6,R045 | R046 | R084,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写。其余按关联编号逐项验证,未实施,tools/catalog_modeling.py#L3550
+04 分支复核,delete_factory_modeling_object,delete_factory_modeling_object,保留，按关联表限定范围,D4,R045 | R046,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写。其余按关联编号逐项验证,未实施,tools/factory_modeling.py#L342
+04 分支复核,delete_mfgline,delete_mfgline,保留，按关联表限定范围,D2,R027,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发。其余按关联编号逐项验证,未实施,tools/mfglines.py#L189
+04 分支复核,delete_mfgorder,delete_mfgorder,保留，按关联表限定范围,D2,R026,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发。其余按关联编号逐项验证,未实施,tools/mfgorders.py#L541
+04 分支复核,delete_operation,delete_operation,保留，按关联表限定范围,D2,R022,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发。其余按关联编号逐项验证,未实施,tools/operations.py#L177
+04 分支复核,delete_product,delete_product,保留，按关联表限定范围,D2,R024,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发。其余按关联编号逐项验证,未实施,tools/products.py#L173
+04 分支复核,delete_producttype,delete_producttype,保留，按关联表限定范围,D2,R028,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发。其余按关联编号逐项验证,未实施,tools/producttypes.py#L189
+04 分支复核,delete_spec,delete_spec,保留，按关联表限定范围,D2,R023,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发。其余按关联编号逐项验证,未实施,tools/specs.py#L202
+04 分支复核,delete_workflow,delete_workflow,保留，按关联表限定范围,D2,R025,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发。其余按关联编号逐项验证,未实施,tools/workflows.py#L191
+04 分支复核,execute_adhoc_query,execute_adhoc_query,保留，按关联表限定范围,D6,R093,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/queries.py#L465
+04 分支复核,execute_container_throughput,execute_container_throughput,保留，按关联表限定范围,D6,R114,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/production_reporting.py#L499
+04 分支复核,execute_production_labor_submission,execute_production_labor_submission,保留，按关联表限定范围,D6,R088,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/production_labor.py#L133
+04 分支复核,execute_quality_transaction,execute_quality_transaction,保留，按关联表限定范围,D6,R125,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/quality_plans.py#L669
+04 分支复核,execute_user_query,execute_user_query,保留，按关联表限定范围,D6,R093,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/queries.py#L447
+04 分支复核,get_camstar_read_metadata,get_camstar_read_metadata,保留，按关联表限定范围,D6,R118,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/read_orchestration.py#L54
+04 分支复核,get_capabilities,get_capabilities,保留，按关联表限定范围,D6,R094 | R117 | R118,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/tool_discovery.py#L110
+04 分支复核,get_catalog_contract,get_catalog_contract,保留，按关联表限定范围,D6,R047 | R048 | R049 | R050 | R051 | R052 | R053 | R054 | R055 | R056 | R057 | R058 | R059 | R060 | R061 | R062,按服务区分字段约束、原生事件与变更包。其余按关联编号逐项验证,未实施,tools/catalog_modeling.py#L2688
+04 分支复核,get_catalog_item,get_catalog_item,保留，按关联表限定范围,D4 | D6,R035 | R036 | R067 | R068 | R069 | R070 | R071 | R072 | R073 | R074 | R080,比较身份定位、反查、关联与完整性。其余按关联编号逐项验证,未实施,tools/catalog_modeling.py#L2496
+04 分支复核,get_component_requirement,get_component_requirement,保留，按关联表限定范围,D6,R127,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/component_issue.py#L115
+04 分支复核,get_container_collection_history,get_container_collection_history,保留，按关联表限定范围,D6,R122,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/collection_history.py#L13
+04 分支复核,get_container_genealogy,get_container_genealogy,保留，按关联表限定范围,D6,R086,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/container_genealogy.py#L50
+04 分支复核,get_container_trace,get_container_trace,保留，按关联表限定范围,D6,R086,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/container_trace.py#L34
+04 分支复核,get_data_collection_details,get_data_collection_details,保留，按关联表限定范围,D6,R080,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/data_collection.py#L104
+04 分支复核,get_factory_modeling_contract,get_factory_modeling_contract,保留，按关联表限定范围,D6,R047 | R048 | R049 | R050 | R051 | R052 | R053 | R054 | R055 | R056 | R057 | R058 | R059 | R060 | R061 | R062,按服务区分字段约束、原生事件与变更包。其余按关联编号逐项验证,未实施,tools/factory_modeling.py#L178
+04 分支复核,get_factory_modeling_object,get_factory_modeling_object,保留，按关联表限定范围,D4,R035 | R036,比较身份定位、反查、关联与完整性。其余按关联编号逐项验证,未实施,tools/factory_modeling.py#L143
+04 分支复核,get_grouped_collection_history,get_grouped_collection_history,保留，按关联表限定范围,D6,R122,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/collection_group_history.py#L42
+04 分支复核,get_mfgline,get_mfgline,保留，按关联表限定范围,D2,R013,用同一 InstanceID 核对名称转义、引号、版本和响应。其余按关联编号逐项验证,未实施,tools/mfglines.py#L51
+04 分支复核,get_mfgorder,get_mfgorder,保留，按关联表限定范围,D2 | D3,R012 | R032,用同一 InstanceID 核对名称转义、引号、版本和响应。其余按关联编号逐项验证,未实施,tools/mfgorders.py#L313
+04 分支复核,get_mfgorder_completion_readiness,get_mfgorder_completion_readiness,保留，按关联表限定范围,D6,R115,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/production_records.py#L462
+04 分支复核,get_mfgorder_execution,get_mfgorder_execution,保留，按关联表限定范围,D6,R090,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/container_inquiry.py#L167
+04 分支复核,get_mfgorder_production_summary,get_mfgorder_production_summary,保留，按关联表限定范围,D6,R089 | R129,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/production_reporting.py#L604
+04 分支复核,get_mfgorder_progress,get_mfgorder_progress,保留，按关联表限定范围,D6,R089,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/order_progress.py#L48
+04 分支复核,get_mfgorder_task_history,get_mfgorder_task_history,保留，按关联表限定范围,D6,R091,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/mfgorder_task_history.py#L15
+04 分支复核,get_mfgorder_tasks,get_mfgorder_tasks,保留，按关联表限定范围,D6,R090,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/mfgorder_tasks.py#L175
+04 分支复核,get_operation,get_operation,保留，按关联表限定范围,D2 | D3,R008 | R029,用同一 InstanceID 核对名称转义、引号、版本和响应。其余按关联编号逐项验证,未实施,tools/operations.py#L50
+04 分支复核,get_product,get_product,保留，按关联表限定范围,D2 | D3,R010 | R031,用同一 InstanceID 核对名称转义、引号、版本和响应。其余按关联编号逐项验证,未实施,tools/products.py#L51
+04 分支复核,get_product_material_requirements,get_product_material_requirements,保留，按关联表限定范围,D6,R127,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/boms.py#L62
+04 分支复核,get_production_reports,get_production_reports,保留，按关联表限定范围,D6,R129,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/production_records.py#L615
+04 分支复核,get_producttype,get_producttype,保留，按关联表限定范围,D2,R014,用同一 InstanceID 核对名称转义、引号、版本和响应。其余按关联编号逐项验证,未实施,tools/producttypes.py#L51
+04 分支复核,get_quality_approval_history,get_quality_approval_history,保留，按关联表限定范围,D6,R126,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/quality_approval_history.py#L154
+04 分支复核,get_quality_history,get_quality_history,保留，按关联表限定范围,D6,R126,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/quality.py#L419
+04 分支复核,get_quality_reference_details,get_quality_reference_details,保留，按关联表限定范围,D4,R067 | R068 | R069 | R070 | R071 | R072 | R073 | R074,验证版本、扩展、原生模式与分页。其余按关联编号逐项验证,未实施,tools/quality.py#L290
+04 分支复核,get_resource_details,get_resource_details,保留，按关联表限定范围,D6,R092,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/resources.py#L103
+04 分支复核,get_resource_operational_state,get_resource_operational_state,保留，按关联表限定范围,D6,R092,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/resource_operations.py#L884
+04 分支复核,get_shopfloor_transaction_context,get_shopfloor_transaction_context,保留，按关联表限定范围,D6,R095,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/tool_discovery.py#L404
+04 分支复核,get_spec,get_spec,保留，按关联表限定范围,D2 | D3,R009 | R030,用同一 InstanceID 核对名称转义、引号、版本和响应。其余按关联编号逐项验证,未实施,tools/specs.py#L51
+04 分支复核,get_spec_revision_plan,get_spec_revision_plan,保留，按关联表限定范围,D6,R123,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/spec_versions.py#L288
+04 分支复核,get_workflow,get_workflow,保留，按关联表限定范围,D2 | D6,R011 | R085,用同一 InstanceID 核对名称转义、引号、版本和响应。其余按关联编号逐项验证,未实施,tools/workflows.py#L52
+04 分支复核,get_workflow_structure,get_workflow_structure,保留，按关联表限定范围,D6,R085,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/process_context.py#L182
+04 分支复核,hold_container,hold_container,保留，按关联表限定范围,D6,R087 | R112,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/production_basics.py#L64
+04 分支复核,inspect_quality_transaction,inspect_quality_transaction,保留，按关联表限定范围,D6,R125,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/quality_plans.py#L783
+04 分支复核,list_catalog_items,list_catalog_items,保留，按关联表限定范围,D4,R033 | R034,比较 name、分页、select 与 rows。其余按关联编号逐项验证,未实施,tools/catalog_modeling.py#L2449
+04 分支复核,list_factory_modeling_objects,list_factory_modeling_objects,保留，按关联表限定范围,D4,R033 | R034,比较 name、分页、select 与 rows。其余按关联编号逐项验证,未实施,tools/factory_modeling.py#L131
+04 分支复核,list_production_reasons,list_production_reasons,保留，按关联表限定范围,D5,R063 | R064 | R065 | R066,核对过滤、排序、字段、top/skip 与 limit/offset，不把列表当可用性证明。其余按关联编号逐项验证,未实施,tools/production_basics.py#L24
+04 分支复核,list_quality_references,list_quality_references,保留，按关联表限定范围,D5,R063 | R064 | R065 | R066,核对过滤、排序、字段、top/skip 与 limit/offset，不把列表当可用性证明。其余按关联编号逐项验证,未实施,tools/quality.py#L267
+04 分支复核,load_tool_group,load_tool_group,保留，按关联表限定范围,D6,R094,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/tool_discovery.py#L92
+04 分支复核,perform_operation_maintenance_advanced_event,perform_operation_maintenance_advanced_event,保留，按关联表限定范围,D5,R103,核对权限、事件名、上下文、签名及持久化效果。其余按关联编号逐项验证,未实施,tools/operation_maintenance.py#L46
+04 分支复核,perform_operation_maintenance_event,perform_operation_maintenance_event,保留，按关联表限定范围,D5,R103,核对权限、事件名、上下文、签名及持久化效果。其余按关联编号逐项验证,未实施,tools/operation_maintenance.py#L37
+04 分支复核,perform_spec_maintenance_advanced_event,perform_spec_maintenance_advanced_event,保留，按关联表限定范围,D5,R106,核对权限、事件名、上下文、签名及持久化效果。其余按关联编号逐项验证,未实施,tools/spec_maintenance.py#L50
+04 分支复核,perform_spec_maintenance_event,perform_spec_maintenance_event,保留，按关联表限定范围,D5,R106,核对权限、事件名、上下文、签名及持久化效果。其余按关联编号逐项验证,未实施,tools/spec_maintenance.py#L38
+04 分支复核,prepare_bulk_component_issue,prepare_bulk_component_issue,保留，按关联表限定范围,D6,R097 | R128,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/component_issue_plans.py#L544
+04 分支复核,prepare_component_issue,prepare_component_issue,保留，按关联表限定范围,D6,R096 | R128,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/component_issue_plans.py#L484
+04 分支复核,prepare_container_association,prepare_container_association,保留，按关联表限定范围,D6,R099,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/container_transfer_plans.py#L388
+04 分支复核,prepare_container_batch,prepare_container_batch,保留，按关联表限定范围,D6,R112 | R113,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/container_batch.py#L260
+04 分支复核,prepare_container_combination,prepare_container_combination,保留，按关联表限定范围,D6,R101,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/container_transfer_plans.py#L415
+04 分支复核,prepare_container_disassociation,prepare_container_disassociation,保留，按关联表限定范围,D6,R100,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/container_transfer_plans.py#L446
+04 分支复核,prepare_container_quantity_loss,prepare_container_quantity_loss,保留，按关联表限定范围,D6,R119,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/quality_quantity_loss.py#L298
+04 分支复核,prepare_container_split,prepare_container_split,保留，按关联表限定范围,D6,R098,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/container_transfer_plans.py#L369
+04 分支复核,prepare_container_start_extension,prepare_container_start_extension,保留，按关联表限定范围,D6,R120,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/container_extensions.py#L178
+04 分支复核,prepare_data_collection_definition,prepare_data_collection_definition,保留，按关联表限定范围,D6,R081 | R082 | R083,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/collection_modeling.py#L373
+04 分支复核,prepare_electronics_transaction,prepare_electronics_transaction,保留，按关联表限定范围,D6,R095,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/electronics_transactions.py#L200
+04 分支复核,prepare_object_hold,prepare_object_hold,保留，按关联表限定范围,D6,R087,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/object_hold.py#L111
+04 分支复核,prepare_production_station_transition,prepare_production_station_transition,保留，按关联表限定范围,D6,R121,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/production_station.py#L100
+04 分支复核,prepare_quality_event_draft_update,prepare_quality_event_draft_update,保留，按关联表限定范围,D6,R124,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/quality_event_drafts.py#L178
+04 分支复核,prepare_quality_event_update,prepare_quality_event_update,保留，按关联表限定范围,D6,R124,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/quality_event_update.py#L334
+04 分支复核,prepare_resource_change,prepare_resource_change,保留，按关联表限定范围,D6,R084 | R110 | R111,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/resource_operations.py#L818
+04 分支复核,prepare_sampling_lot_completion,prepare_sampling_lot_completion,保留，按关联表限定范围,D5,R078 | R079,覆盖通过、未完成、超阈值三种批状态，断言计划类型。其余按关联编号逐项验证,未实施,tools/quality_lot_execution.py#L236
+04 分支复核,prepare_sampling_lot_rework,prepare_sampling_lot_rework,保留，按关联表限定范围,D5,R078,覆盖通过、未完成、超阈值三种批状态，断言计划类型。其余按关联编号逐项验证,未实施,tools/quality_lot_rework.py#L372
+04 分支复核,prepare_sampling_lot_scrap,prepare_sampling_lot_scrap,保留，按关联表限定范围,D5,R079,覆盖通过、未完成、超阈值三种批状态，断言计划类型。其余按关联编号逐项验证,未实施,tools/quality_lot_scrap.py#L222
+04 分支复核,prepare_spec_revision,prepare_spec_revision,保留，按关联表限定范围,D6,R123,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/spec_versions.py#L260
+04 分支复核,prepare_workflow_route_change,prepare_workflow_route_change,保留，按关联表限定范围,D6,R108 | R109,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/workflow_route_edit.py#L208
+04 分支复核,preview_bulk_component_issue,preview_bulk_component_issue,保留，按关联表限定范围,D6,R097,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/component_issue_bulk.py#L303
+04 分支复核,preview_component_issue,preview_component_issue,保留，按关联表限定范围,D6,R096,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/component_issue.py#L169
+04 分支复核,preview_container_associate,preview_container_associate,保留，按关联表限定范围,D6,R099,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/container_transfers.py#L323
+04 分支复核,preview_container_combine,preview_container_combine,保留，按关联表限定范围,D6,R101,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/container_transfers.py#L206
+04 分支复核,preview_container_disassociate,preview_container_disassociate,保留，按关联表限定范围,D6,R100,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/container_transfers.py#L329
+04 分支复核,preview_container_split,preview_container_split,保留，按关联表限定范围,D6,R098,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/container_transfers.py#L175
+04 分支复核,preview_workflow_copy,preview_workflow_copy,保留，按关联表限定范围,D6,R130,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/modeling_workspace.py#L144
+04 分支复核,preview_workflow_import,preview_workflow_import,保留，按关联表限定范围,D1 | D6,R001 | R130,比对计划内容及过期行为，确认不执行导入，实际提交用 execute_workflow_import_plan。其余按关联编号逐项验证,未实施,tools/import_plans.py#L127
+04 分支复核,rebuild_workflow_route,rebuild_workflow_route,保留，按关联表限定范围,D6,R108,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/workflows.py#L373
+04 分支复核,record_mfgorder_completion,record_mfgorder_completion,保留，按关联表限定范围,D6,R115,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/production_records.py#L528
+04 分支复核,record_production_labor,record_production_labor,保留，按关联表限定范围,D6,R088,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/production_records.py#L403
+04 分支复核,record_production_report,record_production_report,保留，按关联表限定范围,D6,R114,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/production_records.py#L349
+04 分支复核,release_container,release_container,保留，按关联表限定范围,D6,R113,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/production_basics.py#L74
+04 分支复核,request_catalog_selection_values,request_catalog_selection_values,保留，按关联表限定范围,D4,R039 | R040 | R075 | R076 | R077,比较候选上下文、表达式及翻页。其余按关联编号逐项验证,未实施,tools/catalog_modeling.py#L3202
+04 分支复核,request_factory_modeling_selection_values,request_factory_modeling_selection_values,保留，按关联表限定范围,D4,R039 | R040,比较候选上下文、表达式及翻页。其余按关联编号逐项验证,未实施,tools/factory_modeling.py#L209
+04 分支复核,request_operation_maintenance_selection_values,request_operation_maintenance_selection_values,保留，按关联表限定范围,D5,R104,核对权限、事件名、上下文、签名及持久化效果。其余按关联编号逐项验证,未实施,tools/operation_maintenance.py#L19
+04 分支复核,request_operation_selection_values,request_operation_selection_values,保留，按关联表限定范围,D5,R104,核对权限、事件名、上下文、签名及持久化效果。其余按关联编号逐项验证,未实施,tools/operations.py#L204
+04 分支复核,request_product_selection_values,request_product_selection_values,保留，按关联表限定范围,D4,R075,对照表达式、身份翻页、维护服务与请求体。其余按关联编号逐项验证,未实施,tools/products.py#L201
+04 分支复核,request_producttype_selection_values,request_producttype_selection_values,保留，按关联表限定范围,D4,R077,对照表达式、身份翻页、维护服务与请求体。其余按关联编号逐项验证,未实施,tools/producttypes.py#L217
+04 分支复核,request_selection_values,request_selection_values,保留，按关联表限定范围,D5,R107,核对权限、事件名、上下文、签名及持久化效果。其余按关联编号逐项验证,未实施,tools/specs.py#L230
+04 分支复核,request_spec_maintenance_selection_values,request_spec_maintenance_selection_values,保留，按关联表限定范围,D5,R107,核对权限、事件名、上下文、签名及持久化效果。其余按关联编号逐项验证,未实施,tools/spec_maintenance.py#L19
+04 分支复核,request_workflow_selection_values,request_workflow_selection_values,保留，按关联表限定范围,D4,R076,对照表达式、身份翻页、维护服务与请求体。其余按关联编号逐项验证,未实施,tools/workflows.py#L218
+04 分支复核,revise_catalog_item,revise_catalog_item,保留，按关联表限定范围,D6,R083,分别验证目标、范围、返回证据与是否生成计划。其余按关联编号逐项验证,未实施,tools/catalog_modeling.py#L3591
+04 分支复核,search_camstar_read_tools,search_camstar_read_tools,保留，按关联表限定范围,D6,R117,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/read_orchestration.py#L19
+04 分支复核,update_catalog_item,update_catalog_item,保留，按关联表限定范围,D4 | D6,R043 | R044 | R082,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写。其余按关联编号逐项验证,未实施,tools/catalog_modeling.py#L3429
+04 分支复核,update_factory_hierarchy_node,update_factory_hierarchy_node,保留，按关联表限定范围,D6,R111,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/factory_modeling.py#L591
+04 分支复核,update_factory_modeling_object,update_factory_modeling_object,保留，按关联表限定范围,D4,R043 | R044,核实两个入口是否均可写及引用、预检、审批、审计与回读，不做双写。其余按关联编号逐项验证,未实施,tools/factory_modeling.py#L334
+04 分支复核,update_mfgline,update_mfgline,保留，按关联表限定范围,D2 | D7,R002 | R020,创建、升版须另选对应契约。保留原错误提示并检查历史客户端。其余按关联编号逐项验证,未实施,tools/mfglines.py#L108
+04 分支复核,update_mfgorder,update_mfgorder,保留，按关联表限定范围,D2 | D7,R003 | R019,创建、升版须另选对应契约。保留原错误提示并检查历史客户端。其余按关联编号逐项验证,未实施,tools/mfgorders.py#L394
+04 分支复核,update_operation,update_operation,保留，按关联表限定范围,D2 | D5,R015 | R102,核对目标 ID、权限、确认、签名、审计、回执及回读。未知结果不得换键重发。其余按关联编号逐项验证,未实施,tools/operations.py#L107
+04 分支复核,update_operation_maintenance,update_operation_maintenance,保留，按关联表限定范围,D5,R102,核对权限、事件名、上下文、签名及持久化效果。其余按关联编号逐项验证,未实施,tools/operation_maintenance.py#L29
+04 分支复核,update_product,update_product,保留，按关联表限定范围,D2 | D7,R004 | R017,创建、升版须另选对应契约。保留原错误提示并检查历史客户端。其余按关联编号逐项验证,未实施,tools/products.py#L110
+04 分支复核,update_producttype,update_producttype,保留，按关联表限定范围,D2 | D7,R005 | R021,创建、升版须另选对应契约。保留原错误提示并检查历史客户端。其余按关联编号逐项验证,未实施,tools/producttypes.py#L108
+04 分支复核,update_spec,update_spec,保留，按关联表限定范围,D2 | D5 | D7,R006 | R016 | R105,创建、升版须另选对应契约。保留原错误提示并检查历史客户端。其余按关联编号逐项验证,未实施,tools/specs.py#L111
+04 分支复核,update_spec_maintenance,update_spec_maintenance,保留，按关联表限定范围,D5,R105,核对权限、事件名、上下文、签名及持久化效果。其余按关联编号逐项验证,未实施,tools/spec_maintenance.py#L29
+04 分支复核,update_workflow,update_workflow,保留，按关联表限定范围,D2 | D7,R007 | R018,创建、升版须另选对应契约。保留原错误提示并检查历史客户端。其余按关联编号逐项验证,未实施,tools/workflows.py#L110
+04 分支复核,update_workflow_step,update_workflow_step,保留，按关联表限定范围,D6,R109,用两条对照意图验证对象、前置状态和副作用。其余按关联编号逐项验证,未实施,tools/workflows.py#L515
+04 发布复核,create_document_with_file,create_document_with_file,保留独立文件能力，复核外部可见性,D6,R116,验证上传权限、暂存与文档创建边界,未实施,tools/document_files.py#L317
+04 发布复核,stage_modeling_file,stage_modeling_file,保留独立文件能力，复核外部可见性,D6,R116,验证上传权限、暂存与文档创建边界,未实施,tools/document_files.py#L311
+05 保留,add_spec_step_to_workflow,add_spec_step_to_workflow,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/workflows.py#L238
+05 保留,analyze_spc_attributes,analyze_spc_attributes,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_spc_attributes.py#L180
+05 保留,analyze_spc_history,analyze_spc_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_spc_history.py#L268
+05 保留,analyze_spc_series,analyze_spc_series,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_spc.py#L209
+05 保留,check_mfgorder_readiness,check_mfgorder_readiness,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/production_readiness.py#L60
+05 保留,check_modeling_integrity,check_modeling_integrity,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/modeling_workspace.py#L66
+05 保留,check_sampling_plan_configuration,check_sampling_plan_configuration,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_configuration.py#L216
+05 保留,collect_container_data,collect_container_data,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/collection_submission.py#L220
+05 保留,compare_bom_versions,compare_bom_versions,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/boms.py#L122
+05 保留,compare_modeling_versions,compare_modeling_versions,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/modeling_workspace.py#L119
+05 保留,component_defect,component_defect,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/component_defects.py#L96
+05 保留,connect_workflow_steps,connect_workflow_steps,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/workflows.py#L284
+05 保留,container_defect,container_defect,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_quality.py#L120
+05 保留,container_move_in,container_move_in,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_moves.py#L326
+05 保留,container_move_out,container_move_out,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_moves.py#L357
+05 保留,create_container_level,create_container_level,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_levels.py#L283
+05 保留,create_mfgline,create_mfgline,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/mfglines.py#L72
+05 保留,create_mfgorder,create_mfgorder,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/mfgorders.py#L334
+05 保留,create_operation,create_operation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/operations.py#L71
+05 保留,create_product,create_product,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/products.py#L72
+05 保留,create_producttype,create_producttype,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/producttypes.py#L72
+05 保留,create_spec,create_spec,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/specs.py#L73
+05 保留,create_uom,create_uom,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/uoms.py#L208
+05 保留,create_workflow,create_workflow,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/workflows.py#L74
+05 保留,delete_container_level,delete_container_level,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_levels.py#L325
+05 保留,delete_uom,delete_uom,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/uoms.py#L271
+05 保留,delete_workflow_steps,delete_workflow_steps,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/workflows.py#L337
+05 保留,download_document_file,download_document_file,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/document_files.py#L63
+05 保留,execute_advanced_query,execute_advanced_query,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/queries.py#L428
+05 保留,execute_bom_change,execute_bom_change,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/bom_modeling.py#L470
+05 保留,execute_camstar_read_plan,execute_camstar_read_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/read_orchestration.py#L92
+05 保留,execute_checklist,execute_checklist,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/shopfloor_tasks.py#L196
+05 保留,execute_container_association,execute_container_association,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_transfer_plans.py#L487
+05 保留,execute_container_combination,execute_container_combination,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_transfer_plans.py#L481
+05 保留,execute_container_disassociation,execute_container_disassociation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_transfer_plans.py#L475
+05 保留,execute_container_split,execute_container_split,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_transfer_plans.py#L493
+05 保留,execute_container_task,execute_container_task,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/shopfloor_tasks.py#L184
+05 保留,execute_data_collection_change,execute_data_collection_change,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/collection_modeling.py#L417
+05 保留,execute_mfgorder_task_result,execute_mfgorder_task_result,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/mfgorder_task_plans.py#L108
+05 保留,execute_production_reject,execute_production_reject,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/production_records.py#L288
+05 保留,execute_production_station_transition,execute_production_station_transition,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/production_station.py#L156
+05 保留,execute_query_inquiry,execute_query_inquiry,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/queries.py#L293
+05 保留,execute_query_inquiry_event,execute_query_inquiry_event,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/queries.py#L337
+05 保留,execute_resource_change,execute_resource_change,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/resource_execution.py#L131
+05 保留,execute_spc_modeling_test,execute_spc_modeling_test,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/spc_modeling_test.py#L185
+05 保留,execute_spec_revision,execute_spec_revision,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/spec_versions.py#L303
+05 保留,execute_workflow_import_plan,execute_workflow_import_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/import_plans.py#L188
+05 保留,find_quality_execution_candidates,find_quality_execution_candidates,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_history.py#L335
+05 保留,get_bom_change_plan,get_bom_change_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/bom_modeling.py#L445
+05 保留,get_bom_details,get_bom_details,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/boms.py#L49
+05 保留,get_change_package_context,get_change_package_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L475
+05 保留,get_change_package_deployment,get_change_package_deployment,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L671
+05 保留,get_collection_submission_plan,get_collection_submission_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/collection_submission.py#L208
+05 保留,get_component_issue_difference_reasons,get_component_issue_difference_reasons,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/component_issue_reasons.py#L50
+05 保留,get_component_issue_history,get_component_issue_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/component_issue.py#L81
+05 保留,get_component_issue_plan,get_component_issue_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/component_issue_plans.py#L574
+05 保留,get_container_auxiliary_history,get_container_auxiliary_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_auxiliary.py#L238
+05 保留,get_container_collection_requirements,get_container_collection_requirements,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/data_collection.py#L125
+05 保留,get_container_details,get_container_details,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_inquiry.py#L38
+05 保留,get_container_history,get_container_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_inquiry.py#L85
+05 保留,get_container_inspection_history,get_container_inspection_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_inspection.py#L441
+05 保留,get_container_inspection_tasks,get_container_inspection_tasks,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_inspection.py#L233
+05 保留,get_container_level,get_container_level,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_levels.py#L63
+05 保留,get_container_level_schema,get_container_level_schema,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_levels.py#L370
+05 保留,get_container_levels_count,get_container_levels_count,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_levels.py#L402
+05 保留,get_container_quality_context,get_container_quality_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality.py#L442
+05 保留,get_container_throughput_history,get_container_throughput_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/production_reporting.py#L246
+05 保留,get_container_throughput_plan,get_container_throughput_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/production_reporting.py#L566
+05 保留,get_container_transfer_plan,get_container_transfer_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_transfer_plans.py#L464
+05 保留,get_current_sampling_status,get_current_sampling_status,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_current_sampling.py#L73
+05 保留,get_data_collection_change_plan,get_data_collection_change_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/collection_modeling.py#L388
+05 保留,get_employee_training_records,get_employee_training_records,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/catalog_modeling.py#L3130
+05 保留,get_export_import_progress,get_export_import_progress,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L647
+05 保留,get_inline_spc_context,get_inline_spc_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L590
+05 保留,get_inspection_result_history,get_inspection_result_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_history.py#L326
+05 保留,get_inspection_test_definition,get_inspection_test_definition,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_inspection.py#L226
+05 保留,get_maintenance_class_activation,get_maintenance_class_activation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L825
+05 保留,get_mcp_server_status,get_mcp_server_status,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/system_info.py#L11
+05 保留,get_mfg_operation_comments,get_mfg_operation_comments,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L723
+05 保留,get_mfglines_count,get_mfglines_count,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/mfglines.py#L207
+05 保留,get_mfgorder_task_plan,get_mfgorder_task_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/mfgorder_task_plans.py#L97
+05 保留,get_mfgorders_count,get_mfgorders_count,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/mfgorders.py#L559
+05 保留,get_moveout_diagnostics,get_moveout_diagnostics,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_moves.py#L211
+05 保留,get_ncr_escalation_options,get_ncr_escalation_options,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_ncr_escalation.py#L63
+05 保留,get_nonconformance_report,get_nonconformance_report,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality.py#L360
+05 保留,get_numbering_rule,get_numbering_rule,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/numbering_rules.py#L51
+05 保留,get_numbering_rules_count,get_numbering_rules_count,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/numbering_rules.py#L65
+05 保留,get_operation_maintenance_contract,get_operation_maintenance_contract,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/operation_maintenance.py#L10
+05 保留,get_operations_count,get_operations_count,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/operations.py#L195
+05 保留,get_page_role_permissions,get_page_role_permissions,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L597
+05 保留,get_product_process,get_product_process,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/process_context.py#L193
+05 保留,get_production_activity,get_production_activity,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/production_activity.py#L37
+05 保留,get_production_event_label_context,get_production_event_label_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_lifecycle_extensions.py#L374
+05 保留,get_production_labor_submission,get_production_labor_submission,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/production_labor.py#L81
+05 保留,get_production_worktime,get_production_worktime,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/production_records.py#L569
+05 保留,get_products_count,get_products_count,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/products.py#L191
+05 保留,get_producttypes_count,get_producttypes_count,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/producttypes.py#L207
+05 保留,get_quality_api_inventory,get_quality_api_inventory,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality.py#L43
+05 保留,get_quality_approval_context,get_quality_approval_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_approvals.py#L119
+05 保留,get_quality_approval_template,get_quality_approval_template,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_approval_assignment.py#L190
+05 保留,get_quality_closure_options,get_quality_closure_options,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality.py#L238
+05 保留,get_quality_event_closure_context,get_quality_event_closure_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_closure.py#L16
+05 保留,get_quality_event_data_context,get_quality_event_data_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_data.py#L370
+05 保留,get_quality_event_extension_context,get_quality_event_extension_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_extensions.py#L326
+05 保留,get_quality_event_log_context,get_quality_event_log_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_logs.py#L261
+05 保留,get_quality_event_triage_context,get_quality_event_triage_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_triage.py#L280
+05 保留,get_quality_event_update_context,get_quality_event_update_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_update.py#L299
+05 保留,get_quality_object_details,get_quality_object_details,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality.py#L412
+05 保留,get_quality_process_object_context,get_quality_process_object_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_process_objects.py#L333
+05 保留,get_quality_transaction_candidates,get_quality_transaction_candidates,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality.py#L208
+05 保留,get_quality_transaction_plan,get_quality_transaction_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_plans.py#L656
+05 保留,get_quantity_loss_scope,get_quantity_loss_scope,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quantity_loss_complex.py#L248
+05 保留,get_query_service_schema,get_query_service_schema,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/queries.py#L214
+05 保留,get_remote_start_context,get_remote_start_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L583
+05 保留,get_resource_change_plan,get_resource_change_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_execution.py#L117
+05 保留,get_resource_collection_history,get_resource_collection_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L938
+05 保留,get_resource_group_details,get_resource_group_details,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resources.py#L81
+05 保留,get_resource_history,get_resource_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L907
+05 保留,get_resource_part_request,get_resource_part_request,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L750
+05 保留,get_resource_throughput_history,get_resource_throughput_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L922
+05 保留,get_rpt_control_limits,get_rpt_control_limits,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L547
+05 保留,get_sampling_lot_details,get_sampling_lot_details,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_lots.py#L30
+05 保留,get_sampling_lot_history,get_sampling_lot_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_lot_execution.py#L268
+05 保留,get_sampling_lot_maintenance_history,get_sampling_lot_maintenance_history,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_lot_maintenance.py#L175
+05 保留,get_sampling_lot_readiness,get_sampling_lot_readiness,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_lot_execution.py#L188
+05 保留,get_sampling_lot_scrap_readiness,get_sampling_lot_scrap_readiness,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_quantity_loss.py#L311
+05 保留,get_sampling_reference_definition,get_sampling_reference_definition,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_sampling_references.py#L259
+05 保留,get_spc_annotation_context,get_spc_annotation_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_spc_annotations.py#L323
+05 保留,get_spc_native_readiness,get_spc_native_readiness,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_spc_history.py#L323
+05 保留,get_spc_parameter_trend,get_spc_parameter_trend,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_spc_history.py#L189
+05 保留,get_spc_test_chart_display,get_spc_test_chart_display,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/spc_chart_display.py#L74
+05 保留,get_spc_violation_context,get_spc_violation_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_spc_violations.py#L298
+05 保留,get_spec_documents,get_spec_documents,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/spec_documents.py#L24
+05 保留,get_spec_maintenance_contract,get_spec_maintenance_contract,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/spec_maintenance.py#L10
+05 保留,get_spec_resource_context,get_spec_resource_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resources.py#L141
+05 保留,get_spec_transaction_requirements,get_spec_transaction_requirements,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/spec_context.py#L390
+05 保留,get_spec_usage,get_spec_usage,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/spec_context.py#L335
+05 保留,get_specs_count,get_specs_count,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/specs.py#L220
+05 保留,get_transaction_reversal_context,get_transaction_reversal_context,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L576
+05 保留,get_uom,get_uom,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/uoms.py#L190
+05 保留,get_uom_conversion,get_uom_conversion,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/uoms.py#L94
+05 保留,get_workflow_import_plan,get_workflow_import_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/import_plans.py#L346
+05 保留,get_workflow_step,get_workflow_step,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/workflow_steps.py#L141
+05 保留,get_workflows_count,get_workflows_count,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/workflows.py#L209
+05 保留,inspect_spc_modeling_test,inspect_spc_modeling_test,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/spc_modeling_test.py#L265
+05 保留,issue_components,issue_components,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/component_issue_plans.py#L654
+05 保留,list_approval_date_delegations,list_approval_date_delegations,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_approval_delegation.py#L57
+05 保留,list_container_levels,list_container_levels,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_levels.py#L22
+05 保留,list_data_collections,list_data_collections,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/collection_modeling.py#L348
+05 保留,list_export_import_queue,list_export_import_queue,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L623
+05 保留,list_factory_hierarchy,list_factory_hierarchy,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/factory_modeling.py#L390
+05 保留,list_mfglines,list_mfglines,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/mfglines.py#L17
+05 保留,list_mfgorders,list_mfgorders,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/mfgorders.py#L259
+05 保留,list_nonconformance_reports,list_nonconformance_reports,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality.py#L338
+05 保留,list_numbering_rules,list_numbering_rules,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/numbering_rules.py#L16
+05 保留,list_operations,list_operations,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/operations.py#L15
+05 保留,list_products,list_products,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/products.py#L17
+05 保留,list_producttypes,list_producttypes,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/producttypes.py#L17
+05 保留,list_quality_objects,list_quality_objects,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality.py#L377
+05 保留,list_query_services,list_query_services,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/queries.py#L178
+05 保留,list_resource_groups,list_resource_groups,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resources.py#L39
+05 保留,list_resources,list_resources,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resources.py#L33
+05 保留,list_specs,list_specs,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/specs.py#L17
+05 保留,list_uoms,list_uoms,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/uoms.py#L141
+05 保留,list_workflow_steps,list_workflow_steps,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/workflow_steps.py#L127
+05 保留,list_workflows,list_workflows,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/workflows.py#L17
+05 保留,parse_excel_schema,parse_excel_schema,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/excel_importer.py#L64
+05 保留,perform_catalog_maintenance_event,perform_catalog_maintenance_event,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/catalog_modeling.py#L3711
+05 保留,prepare_activity_checklist,prepare_activity_checklist,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L467
+05 保留,prepare_batch_start,prepare_batch_start,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/shopfloor_relocation.py#L272
+05 保留,prepare_bom_change,prepare_bom_change,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/bom_modeling.py#L398
+05 保留,prepare_business_process_move,prepare_business_process_move,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L714
+05 保留,prepare_capa,prepare_capa,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_plans.py#L399
+05 保留,prepare_capa_approval_revision,prepare_capa_approval_revision,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_capa_approval_revision.py#L187
+05 保留,prepare_capa_closure,prepare_capa_closure,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_plans.py#L409
+05 保留,prepare_change_package,prepare_change_package,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L509
+05 保留,prepare_change_package_approval,prepare_change_package_approval,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L696
+05 保留,prepare_change_package_deployment,prepare_change_package_deployment,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L681
+05 保留,prepare_change_package_status,prepare_change_package_status,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L706
+05 保留,prepare_change_package_status_batch,prepare_change_package_status_batch,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L532
+05 保留,prepare_component_correction,prepare_component_correction,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/component_corrections.py#L304
+05 保留,prepare_container_auxiliary_action,prepare_container_auxiliary_action,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_auxiliary.py#L604
+05 保留,prepare_container_inspection,prepare_container_inspection,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_inspection.py#L418
+05 保留,prepare_container_relocation,prepare_container_relocation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/shopfloor_relocation.py#L251
+05 保留,prepare_container_serialization,prepare_container_serialization,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/shopfloor_relocation.py#L262
+05 保留,prepare_container_slitting,prepare_container_slitting,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_extensions.py#L196
+05 保留,prepare_container_throughput,prepare_container_throughput,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/production_reporting.py#L382
+05 保留,prepare_current_sampling_status_update,prepare_current_sampling_status_update,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_current_sampling.py#L270
+05 保留,prepare_data_collection_binding,prepare_data_collection_binding,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/collection_modeling.py#L334
+05 保留,prepare_export_import_control,prepare_export_import_control,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L636
+05 保留,prepare_hv_component,prepare_hv_component,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/shopfloor_inventory.py#L153
+05 保留,prepare_inspection_definition,prepare_inspection_definition,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_definitions.py#L285
+05 保留,prepare_inspection_quality_event,prepare_inspection_quality_event,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_inspection_event.py#L263
+05 保留,prepare_inventory_empty,prepare_inventory_empty,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/shopfloor_inventory.py#L143
+05 保留,prepare_lot_inspection,prepare_lot_inspection,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_lot_execution.py#L133
+05 保留,prepare_mfg_operation_comment,prepare_mfg_operation_comment,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L733
+05 保留,prepare_mfgorder_task_result,prepare_mfgorder_task_result,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/mfgorder_task_plans.py#L78
+05 保留,prepare_model_transfer,prepare_model_transfer,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L604
+05 保留,prepare_ncr_escalation,prepare_ncr_escalation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_ncr_escalation.py#L175
+05 保留,prepare_nonconformance_report,prepare_nonconformance_report,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_plans.py#L368
+05 保留,prepare_part_lifecycle,prepare_part_lifecycle,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L764
+05 保留,prepare_product_bom_binding,prepare_product_bom_binding,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/bom_modeling.py#L413
+05 保留,prepare_product_sampling_plan,prepare_product_sampling_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_definitions.py#L315
+05 保留,prepare_production_activity,prepare_production_activity,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/production_activity.py#L158
+05 保留,prepare_production_event_labels,prepare_production_event_labels,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/production_event_labels.py#L110
+05 保留,prepare_production_labor_submission,prepare_production_labor_submission,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/production_labor.py#L93
+05 保留,prepare_production_reject,prepare_production_reject,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/production_records.py#L233
+05 保留,prepare_quality_approval_action,prepare_quality_approval_action,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_approval_actions.py#L128
+05 保留,prepare_quality_approval_assignment,prepare_quality_approval_assignment,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_approval_assignment.py#L208
+05 保留,prepare_quality_approval_decision,prepare_quality_approval_decision,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_approval_decisions.py#L196
+05 保留,prepare_quality_approval_delegation,prepare_quality_approval_delegation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_approval_delegation.py#L396
+05 保留,prepare_quality_approval_delegation_batch,prepare_quality_approval_delegation_batch,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_approval_delegation.py#L414
+05 保留,prepare_quality_event_checklist_assignment,prepare_quality_event_checklist_assignment,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_actions.py#L189
+05 保留,prepare_quality_event_closure,prepare_quality_event_closure,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_close_plan.py#L177
+05 保留,prepare_quality_event_creation,prepare_quality_event_creation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_lifecycle.py#L304
+05 保留,prepare_quality_event_data_update,prepare_quality_event_data_update,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_data.py#L393
+05 保留,prepare_quality_event_draft_deletion,prepare_quality_event_draft_deletion,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_actions.py#L197
+05 保留,prepare_quality_event_extension,prepare_quality_event_extension,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_extensions.py#L346
+05 保留,prepare_quality_event_log_append,prepare_quality_event_log_append,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_logs.py#L278
+05 保留,prepare_quality_event_open,prepare_quality_event_open,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_lifecycle.py#L287
+05 保留,prepare_quality_event_reassignment,prepare_quality_event_reassignment,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_lifecycle.py#L294
+05 保留,prepare_quality_event_submission,prepare_quality_event_submission,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_submission.py#L140
+05 保留,prepare_quality_event_triage,prepare_quality_event_triage,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_triage.py#L294
+05 保留,prepare_quality_lifecycle_action,prepare_quality_lifecycle_action,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_lifecycle_extensions.py#L392
+05 保留,prepare_quality_ncr_closure,prepare_quality_ncr_closure,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_ncr_closure.py#L146
+05 保留,prepare_quality_process_object,prepare_quality_process_object,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_process_objects.py#L356
+05 保留,prepare_recipe_execution,prepare_recipe_execution,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/recipe_execution.py#L201
+05 保留,prepare_related_container_quantity_loss,prepare_related_container_quantity_loss,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quantity_loss_complex.py#L263
+05 保留,prepare_resource_activation,prepare_resource_activation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L860
+05 保留,prepare_resource_class_activation,prepare_resource_class_activation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L838
+05 保留,prepare_resource_collection,prepare_resource_collection,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L878
+05 保留,prepare_resource_hv_setup,prepare_resource_hv_setup,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L848
+05 保留,prepare_resource_log_entry,prepare_resource_log_entry,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L742
+05 保留,prepare_resource_maintenance_completion,prepare_resource_maintenance_completion,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L457
+05 保留,prepare_resource_part_request,prepare_resource_part_request,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L774
+05 保留,prepare_resource_repair,prepare_resource_repair,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L796
+05 保留,prepare_resource_setup,prepare_resource_setup,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L866
+05 保留,prepare_resource_throughput,prepare_resource_throughput,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L872
+05 保留,prepare_rpt_control_limits_update,prepare_rpt_control_limits_update,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L558
+05 保留,prepare_sampling_lot_create,prepare_sampling_lot_create,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_lots.py#L114
+05 保留,prepare_sampling_lot_update,prepare_sampling_lot_update,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_lot_maintenance.py#L166
+05 保留,prepare_sampling_reference_definition,prepare_sampling_reference_definition,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_sampling_references.py#L269
+05 保留,prepare_signalr_broadcast,prepare_signalr_broadcast,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/resource_operations.py#L615
+05 保留,prepare_spc_annotation,prepare_spc_annotation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_spc_annotations.py#L361
+05 保留,prepare_spc_modeling_test,prepare_spc_modeling_test,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/spc_modeling_test.py#L158
+05 保留,prepare_spc_violation,prepare_spc_violation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_spc_violations.py#L314
+05 保留,preview_component_distribution,preview_component_distribution,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/component_issue_bulk.py#L361
+05 保留,preview_container_data_collection,preview_container_data_collection,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/collection_submission.py#L199
+05 保留,preview_mfgorder_task_result,preview_mfgorder_task_result,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/mfgorder_task_preview.py#L56
+05 保留,preview_sampling_table_lookup,preview_sampling_table_lookup,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_sampling_references.py#L282
+05 保留,reconcile_bom_change,reconcile_bom_change,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/bom_modeling.py#L505
+05 保留,reconcile_collection_submission,reconcile_collection_submission,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/collection_reconciliation.py#L30
+05 保留,reconcile_component_issue,reconcile_component_issue,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/component_issue_plans.py#L725
+05 保留,reconcile_container_transfer_plan,reconcile_container_transfer_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_transfer_reconciliation.py#L51
+05 保留,reconcile_data_collection_change,reconcile_data_collection_change,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/collection_modeling.py#L523
+05 保留,reconcile_quality_execution,reconcile_quality_execution,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_history.py#L358
+05 保留,reconcile_resource_change,reconcile_resource_change,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/resource_execution.py#L192
+05 保留,reconcile_spec_revision,reconcile_spec_revision,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/spec_versions.py#L388
+05 保留,reconcile_transaction_batch,reconcile_transaction_batch,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/production_verification.py#L217
+05 保留,reconcile_workflow_import_plan,reconcile_workflow_import_plan,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/import_plans.py#L261
+05 保留,recover_collection_submission_attempt,recover_collection_submission_attempt,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/collection_recovery.py#L77
+05 保留,recover_component_issue_attempt,recover_component_issue_attempt,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/component_issue_plans.py#L712
+05 保留,recover_container_throughput_attempt,recover_container_throughput_attempt,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/production_reporting.py#L472
+05 保留,recover_container_transfer_attempt,recover_container_transfer_attempt,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_transfer_plans.py#L62
+05 保留,recover_mfgorder_task_attempt,recover_mfgorder_task_attempt,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/mfgorder_task_recovery.py#L66
+05 保留,request_container_level_selection_values,request_container_level_selection_values,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_levels.py#L355
+05 保留,request_container_start_selection_values,request_container_start_selection_values,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/container_start.py#L241
+05 保留,request_mfgline_selection_values,request_mfgline_selection_values,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/mfglines.py#L217
+05 保留,request_mfgorder_selection_values,request_mfgorder_selection_values,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/mfgorders.py#L569
+05 保留,request_query_selection_values,request_query_selection_values,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/queries.py#L376
+05 保留,resolve_collection_submission_outcome,resolve_collection_submission_outcome,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/collection_recovery.py#L83
+05 保留,resolve_component_issue_outcome,resolve_component_issue_outcome,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/component_issue_plans.py#L718
+05 保留,resolve_container_transfer_outcome,resolve_container_transfer_outcome,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_transfer_plans.py#L100
+05 保留,resolve_mfgorder_task_outcome,resolve_mfgorder_task_outcome,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/mfgorder_task_recovery.py#L72
+05 保留,review_bom_change,review_bom_change,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/bom_modeling.py#L551
+05 保留,review_container_throughput,review_container_throughput,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/production_reporting.py#L578
+05 保留,review_data_collection_change,review_data_collection_change,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/collection_modeling.py#L500
+05 保留,review_quality_transaction,review_quality_transaction,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/quality_plans.py#L931
+05 保留,review_resource_change,review_resource_change,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/resource_execution.py#L218
+05 保留,review_spec_revision,review_spec_revision,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/spec_versions.py#L415
+05 保留,rework,rework,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_quality.py#L194
+05 保留,run_camstar_read_template,run_camstar_read_template,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/read_orchestration.py#L110
+05 保留,update_catalog_maintenance,update_catalog_maintenance,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/catalog_modeling.py#L3664
+05 保留,update_container_level,update_container_level,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/container_levels.py#L230
+05 保留,update_spc_test_chart_display,update_spc_test_chart_display,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/spc_chart_display.py#L89
+05 保留,update_uom,update_uom,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/uoms.py#L237
+05 保留,validate_collection_values,validate_collection_values,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/collection_validation.py#L40
+05 保留,validate_grouped_collection_values,validate_grouped_collection_values,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/collection_groups.py#L53
+05 保留,validate_quality_event_creation,validate_quality_event_creation,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/quality_event_creation.py#L42
+05 保留,verify_collection_submission,verify_collection_submission,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/collection_verification.py#L74
+05 保留,verify_document_upload,verify_document_upload,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容,未实施,tools/document_files.py#L266
+05 保留,verify_production_labor_submission,verify_production_labor_submission,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/production_labor.py#L148
+05 保留,verify_production_transaction,verify_production_transaction,保留，当前未识别合并对象,D0,,保持现有参数及返回兼容，确认写入与回读边界,未实施,tools/production_verification.py#L179

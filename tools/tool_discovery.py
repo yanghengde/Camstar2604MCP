@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 from core.tool_catalog import TOOL_POLICIES, DISABLED_MODELING_PATCH_TOOLS
+from core.mcp_directory import http_profile, listed_in_profile
 from tools import mcp
 from core.capability_freshness import catalog_freshness
 
@@ -103,6 +104,7 @@ async def load_tool_group(
     """
     names = [name for name, policy in TOOL_POLICIES.items()
              if policy.group == group and policy.default_visible
+             and listed_in_profile(name, http_profile.get())
              and (policy.effect == "read" or include_writes)]
     return json.dumps({"loaded": bool(names), "group": group,
                        "include_writes": include_writes, "tools": names}, ensure_ascii=False)
@@ -376,6 +378,9 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
     if tool_name:
         policy = TOOL_POLICIES.get(tool_name)
         tool = registered.get(tool_name)
+        if tool is None and not listed_in_profile(tool_name, http_profile.get()):
+            # Exact legacy lookups stay available even when discovery omits them.
+            tool = await mcp.get_tool(tool_name)
         if not policy or not tool:
             return json.dumps({'error': '未找到已注册且列入目录的工具'}, ensure_ascii=False)
         result['tool'] = {'name': tool_name, 'group': policy.group, 'effect': policy.effect,

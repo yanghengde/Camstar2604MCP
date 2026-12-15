@@ -224,7 +224,7 @@ ROUTING_SECTIONS = [
     (('product', 'mfgorder', 'container', 'spec', 'workflow', 'operation'), "product/mfgorder/container/quality/collection/material/resource/reference/query/excel；下一轮会获得该组定义。查询优先只读；"),
     ((), "需要修改时 include_writes=true。工具加载不代表获得业务写入授权。"),
     (('product', 'mfgorder', 'container', 'spec', 'workflow', 'operation'), "产品完整工艺链优先 get_product_process；复杂 Workflow 分支、返工和子流程优先 get_workflow_structure。"),
-    (('product', 'mfgorder', 'container', 'spec', 'workflow', 'operation'), "对象关联详情优先 get_spec_details/get_product_details/get_operation_details/get_mfgorder_details；"),
+    (('product', 'mfgorder', 'container', 'spec', 'workflow', 'operation'), "查询单个对象的完整属性、配置明细或关联子表时优先使用 get_spec_details/get_product_details/get_operation_details/get_mfgorder_details（summary 返回全部非空主属性，其余 view 展开事务/签名/标签/计时/物料等子表）；"),
     (('container', 'query'), "容器状态/历史优先 get_container_details/get_container_history；工单前后置过程原始证据用 get_mfgorder_execution，待办任务及前置阻塞用 get_mfgorder_tasks；pending_task_refs只是当前页未开始候选，不是执行许可。指定任务结果先preview_mfgorder_task_result，再prepare_mfgorder_task_result，展示原请求并确认后才能execute_mfgorder_task_result；不得将execute=false回显说成已提交。get_mfgorder_task_history为当前执行记录，TaskState=0..3与Inquiry State=1..4不同；unknown不自动重试或解锁。"),
     ((), "检查 complete/pages/warnings，不把空字段当作未配置，不把前后置过程进度当成生产完成数量。"),
     (('spec', 'operation', 'product', 'workflow', 'mfgorder', 'reference'), MODELING_UPDATE_RULE),

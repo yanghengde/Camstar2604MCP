@@ -18,6 +18,7 @@ from config import (
     MCP_ALLOWED_ORIGINS,
     MCP_API_KEY,
     MCP_HTTP_PATH,
+    MCP_TOOL_PROFILE,
 )
 from agent.memory import init_memory
 from agent.llm_client import oai_client, openai_tools, register_tools
@@ -128,7 +129,7 @@ def create_app() -> FastAPI:
         app.state.mcp_http_app = mcp_http_app
         app.mount(
             MCP_HTTP_PATH,
-            BearerTokenMiddleware(mcp_http_app, MCP_API_KEY),
+            BearerTokenMiddleware(mcp_http_app, MCP_API_KEY, MCP_TOOL_PROFILE),
             name="mcp",
         )
         print(f"[MCP] Streamable HTTP endpoint: {MCP_HTTP_PATH}/")
