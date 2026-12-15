@@ -25,6 +25,38 @@ def _ref(value):
     return {key: value[key] for key in ("Name", "Revision", "UseROR", "InstanceId") if key in value}
 
 
+_SCHEDULING_FIELD_MAP = (
+    ("SetupTime", "setup_time"),
+    ("DurationPerUnit", "duration_per_unit"),
+    ("TimePerBatch", "time_per_batch"),
+    ("StdBatchSize", "std_batch_size"),
+    ("UnitsPerHour", "units_per_hour"),
+    ("RunRateOption", "run_rate_option"),
+    ("NormalCycleTime", "normal_cycle_time"),
+    ("FastCycleTime", "fast_cycle_time"),
+    ("ForwardCycleTime", "forward_cycle_time"),
+    ("UnscheduledTime", "unscheduled_time"),
+    ("Yield", "yield"),
+    ("ForwardYield", "forward_yield"),
+)
+
+
+def _scheduling_fields(detail):
+    """Extract standard Camstar SchedulingDetail timing/yield metrics without dropping unset status."""
+    if not isinstance(detail, dict):
+        return None
+    out = {}
+    configured = False
+    for raw_key, out_key in _SCHEDULING_FIELD_MAP:
+        if raw_key in detail:
+            val = detail.get(raw_key)
+            out[out_key] = val
+            if val is not None and val != "":
+                configured = True
+    out["configured"] = configured
+    return out
+
+
 def _route(steps: list[dict]) -> tuple[list[str], list[str]]:
     """Follow actual default links; never sort by names or business semantics."""
     warnings = []
@@ -81,7 +113,7 @@ async def _read_steps(workflow_id: str) -> dict:
         warnings.append("接口存在分页，当前步骤列表不完整。")
     path_steps = {}
     if source:
-        raw_paths = await request("GET", path, params={"$expand": "Steps($expand=Paths)"}, response_formatter=_json)
+        raw_paths = await request("GET", path, params={"$expand": "Steps($expand=Paths,SchedulingDetail)"}, response_formatter=_json)
         try:
             expanded = json.loads(raw_paths)
             if not isinstance(expanded, dict) or any(expanded.get(k) != workflow.get(k) for k in ("Name", "Revision")):
@@ -103,10 +135,13 @@ async def _read_steps(workflow_id: str) -> dict:
         steps.append({
             "name": item["Name"], "instance_id": item.get("InstanceID"),
             "step_type": item.get("StepType"), "sequence": item.get("Sequence"),
+            "description": item.get("Description"), "notes": item.get("Notes"),
+            "optional": item.get("Optional"), "on_default_route": item.get("OnDefaultRoute"),
             "is_first_step": item.get("IsFirstStep"), "is_last_step": item.get("IsLastStep"),
             "spec": _ref(item.get("Spec")), "operation": _ref(item.get("Operation")),
             "subworkflow": _ref(item.get("SubWorkflow")),
             "default_path": _ref(item.get("DefaultPath")),
+            "scheduling_detail": _scheduling_fields(path_item.get("SchedulingDetail")),
             "paths": [{"name": p.get("Name"), "is_default": p.get("IsDefaultPath"),
                        "from_step": _ref(p.get("FromStep")), "to_step": _ref(p.get("ToStep"))}
                       for p in paths] if isinstance(paths, list) else None,
@@ -116,21 +151,29 @@ async def _read_steps(workflow_id: str) -> dict:
     if not steps:
         warnings.append("接口返回空 Steps；尚不能单凭此结果确认未配置步骤。")
     return {
-        "workflow": {"name": workflow.get("Name"), "revision": workflow.get("Revision"), "instance_id": workflow_id},
+        "workflow": {
+            "name": workflow.get("Name"),
+            "revision": workflow.get("Revision"),
+            "instance_id": workflow_id,
+            "description": workflow.get("Description"),
+            "total_cycle_time": workflow.get("TotalCycleTime"),
+            "total_yield": workflow.get("TotalYield"),
+            "remaining_process_time_enabled": workflow.get("RemainingProcessTimeEnabled"),
+        },
         "returned_step_count": len(steps), "steps_complete": bool(steps) and not partial,
         "standard_route": order, "standard_route_complete": bool(order) and not warnings,
         "steps": steps, "warnings": warnings,
-        "scope": "读取 Steps、实际 Spec/Operation 引用及普通 Paths；不包含返工路径与条件选择器。顺序以 standard_route 为准，sequence 仅为原始字段。",
+        "scope": "读取 Steps、实际 Spec/Operation 引用、步骤属性/排程工时(SchedulingDetail)及普通 Paths；不包含返工路径与条件选择器（需用 get_workflow_structure）。顺序以 standard_route 为准，sequence 仅为原始字段。",
     }
 
 
 @mcp.tool
 async def list_workflow_steps(workflow_id: str) -> str:
-    """Read all returned Steps, actual Spec/Operation refs and default route order.
+    """Read all returned Steps, actual Spec/Operation refs, step scheduling/cycle-time details and default route order.
 
-    Use for 'Workflow 下有哪些工艺/步骤/Spec，按顺序列出'. workflow_id MUST be
+    Use for 'Workflow 下有哪些工艺/步骤/Spec/工时，按顺序列出'. workflow_id MUST be
     the InstanceID returned by list_workflows, not a guessed Name:Revision.
-    GET /api/Workflows/{id}?$expand=Steps and Steps($expand=Paths).
+    GET /api/Workflows/{id}?$expand=Steps and Steps($expand=Paths,SchedulingDetail).
     Do not infer Spec from Step.Name; use steps[].spec. Check warnings and
     standard_route_complete before claiming complete order. Branch steps remain
     in steps even when absent from standard_route. Read-only; no maintenance/save.
@@ -140,7 +183,7 @@ async def list_workflow_steps(workflow_id: str) -> str:
 
 @mcp.tool
 async def get_workflow_step(workflow_id: str, step_name: str) -> str:
-    """Read a named Step's actual Spec, Operation and outgoing paths in a Workflow.
+    """Read a named Step's actual Spec, Operation, scheduling/cycle-time detail and outgoing paths in a Workflow.
 
     workflow_id is a Workflow InstanceID; step_name is the exact Step name from
     list_workflow_steps, which may differ from the associated Spec name.

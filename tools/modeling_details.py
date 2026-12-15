@@ -6,19 +6,43 @@ from urllib.parse import quote
 from core.http_client import request
 from tools import mcp
 
-SpecView = Literal["summary", "transactions", "labels", "signatures", "timers"]
+SpecView = Literal[
+    "summary", "full", "scheduling", "overrides", "rules", "wip_messages", "documents",
+    "transactions", "labels", "signatures", "timers",
+]
 ProductView = Literal["summary", "attributes"]
-OperationView = Literal["summary", "disallowed_transactions", "scheduling"]
+OperationView = Literal[
+    "summary", "full", "disallowed_transactions", "scheduling", "wip_messages", "documents",
+]
 MfgOrderView = Literal["summary", "materials", "attributes", "executed_tasks"]
 
 VIEWS = {
-    "Specs": {"summary": [], "transactions": ["TxnMap"], "labels": ["LabelTxnMap"],
-              "signatures": ["ESigTxnMap"], "timers": ["StartTimerTxnMap", "EndTimerTxnMap"]},
+    "Specs": {
+        "summary": [],
+        "full": ["SchedulingDetail", "BillOfProcessAssignments", "TxnMap", "WIPMsgDefMgr", "ChangeHistory"],
+        "scheduling": ["SchedulingDetail"],
+        "overrides": ["BillOfProcessAssignments"],
+        "rules": ["BPSpecBizRuleTxnMap", "ContainerAutoHoldReqTxnMap", "AssociateActionTxnMap"],
+        "wip_messages": ["WIPMsgDefMgr"],
+        "documents": ["AttachDocumentDetails", "Params", "TDATxnMap", "TDAList"],
+        "transactions": ["TxnMap"],
+        "labels": ["LabelTxnMap"],
+        "signatures": ["ESigTxnMap"],
+        "timers": ["StartTimerTxnMap", "EndTimerTxnMap"],
+    },
     "Products": {"summary": [], "attributes": ["Attributes"]},
-    "Operations": {"summary": [], "disallowed_transactions": ["DisallowedTxns"],
-                   "scheduling": ["SchedulingDetail"]},
-    "MfgOrders": {"summary": [], "materials": ["MaterialList"], "attributes": ["Attributes"],
-                  "executed_tasks": ["MfgOrderExecutedTask", "MfgOrderExecutedTaskList"]},
+    "Operations": {
+        "summary": [],
+        "full": ["SchedulingDetail", "DisallowedTxns", "WIPMsgDefMgr", "AttachDocumentDetails", "ChangeHistory"],
+        "disallowed_transactions": ["DisallowedTxns"],
+        "scheduling": ["SchedulingDetail"],
+        "wip_messages": ["WIPMsgDefMgr"],
+        "documents": ["AttachDocumentDetails", "ChangeHistory"],
+    },
+    "MfgOrders": {
+        "summary": [], "materials": ["MaterialList"], "attributes": ["Attributes"],
+        "executed_tasks": ["MfgOrderExecutedTask", "MfgOrderExecutedTaskList"],
+    },
 }
 
 
@@ -81,6 +105,11 @@ def read_envelope(raw: str, source: str, offset: int = 0, limit: int = 50,
               "warnings": warnings,
               "data": _compact(data),
               "note": "省略 null 字段；未返回/null 不等于业务上未配置。分页 complete=false 时不得宣称全量。"}
+    if page_fields and any(f.casefold() == "schedulingdetail" for f in page_fields):
+        raw_sched = next((v for k, v in data.items() if k.casefold() == "schedulingdetail"), None)
+        if isinstance(raw_sched, dict):
+            from tools.workflow_steps import _scheduling_fields
+            result["scheduling_summary"] = _scheduling_fields(raw_sched)
     encoded = raw_json(result)
     if len(encoded) > 80000:
         return raw_json({"source": source, "complete": False,
@@ -104,12 +133,27 @@ async def _details(entity: str, key: str, view: str, offset: int, limit: int) ->
     params = {"$expand": ",".join(fields)} if fields else None
     path = f"/api/{entity}/{quote(key.strip(), safe='')}"
     raw = await request("GET", path, params=params, response_formatter=raw_json)
+    # Camstar OData drops root scalar/ref fields on multi-property $expand (e.g. Specs).
+    # Merge the plain root object so callers always get full attributes alongside sub-tables.
+    if len(fields) > 1:
+        try:
+            parsed = json.loads(raw)
+        except (TypeError, ValueError):
+            parsed = None
+        if isinstance(parsed, dict) and "Name" not in parsed and not parsed.get("error") and not parsed.get("ErrorCode"):
+            root_raw = await request("GET", path, params=None, response_formatter=raw_json)
+            try:
+                root_parsed = json.loads(root_raw)
+            except (TypeError, ValueError):
+                root_parsed = None
+            if isinstance(root_parsed, dict) and not root_parsed.get("error") and not root_parsed.get("ErrorCode"):
+                raw = raw_json({**root_parsed, **parsed})
     return read_envelope(raw, f"{entity}/{key}:{view}", offset, limit, fields)
 
 
 @mcp.tool
 async def get_spec_details(key: str, view: SpecView = "summary", offset: int = 0, limit: int = 50) -> str:
-    """Read full Spec attributes and refs (view=summary) or expanded configuration sub-tables (transactions=TxnMap, labels=LabelTxnMap, signatures=ESigTxnMap, timers=StartTimerTxnMap/EndTimerTxnMap). key=InstanceID. No field whitelist trimming. Check complete/pages. Null does not prove no configuration."""
+    """Read Spec attributes and expanded sub-tables. view=full returns main attributes plus SchedulingDetail, BillOfProcessAssignments, TxnMap, WIPMsgDefMgr and ChangeHistory in one call; summary returns main attributes/refs; scheduling/overrides/rules/wip_messages/documents/transactions/labels/signatures/timers expand targeted sub-tables. key=InstanceID. Check complete/pages."""
     return await _details("Specs", key, view, offset, limit)
 
 
@@ -121,7 +165,7 @@ async def get_product_details(key: str, view: ProductView = "summary", offset: i
 
 @mcp.tool
 async def get_operation_details(key: str, view: OperationView = "summary", offset: int = 0, limit: int = 50) -> str:
-    """Read Operation WorkCenter/DispatchRule/reason-group refs, DisallowedTxns or SchedulingDetail. key=InstanceID. Paginated output retains actual fields and reports completeness."""
+    """Read Operation WorkCenter/DispatchRule/reason-group refs and expanded sub-tables. view=full returns main attributes plus SchedulingDetail, DisallowedTxns, WIPMsgDefMgr, AttachDocumentDetails and ChangeHistory; summary/scheduling/disallowed_transactions/wip_messages/documents expand targeted sections. key=InstanceID."""
     return await _details("Operations", key, view, offset, limit)
 
 

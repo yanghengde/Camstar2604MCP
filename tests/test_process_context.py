@@ -222,3 +222,48 @@ def test_invalid_limits_and_request_budget(monkeypatch):
     with pytest.raises(ValueError):
         asyncio.run(module.ReadContext(0).get("Specs", "id"))
     mock.assert_not_called()
+
+
+def test_product_process_expands_three_level_scheduling_and_spec_subtables(monkeypatch):
+    monkeypatch.setattr(module, "_read_steps", AsyncMock(return_value=node()))
+    seen_params = {}
+
+    async def read(method, path, params=None, **kwargs):
+        seen_params[path] = params
+        if path == "/api/Products/p":
+            return json.dumps({"Name": "P", "Workflow": {"InstanceId": "wf", "Name": "wf", "Revision": "A"}})
+        if path == "/api/Workflows/wf":
+            if params:
+                adv = advanced()
+                adv["TotalCycleTime"] = 8.0
+                return json.dumps(adv)
+            return json.dumps({"Name": "wf", "Revision": "A", "InstanceID": "wf"})
+        if path == "/api/Specs/spec":
+            return json.dumps({
+                "Name": "SPEC", "Revision": "A", "InstanceID": "spec",
+                "Operation": {"Name": "OP", "InstanceId": "op"},
+                "SchedulingDetail": {"SetupTime": 1.5, "DurationPerUnit": 0.25, "UnitsPerHour": 4},
+                "TxnMap": [{"TxnName": "MoveStd"}],
+                "BillOfProcessAssignments": [],
+            })
+        if path == "/api/Operations/op":
+            return json.dumps({
+                "Name": "OP", "InstanceID": "op",
+                "SchedulingDetail": {"SetupTime": None, "DurationPerUnit": None},
+            })
+        raise AssertionError(f"Unexpected path {path}")
+
+    monkeypatch.setattr(module, "request", read)
+    r = json.loads(asyncio.run(module.get_product_process("p")))
+    assert r["complete"]
+    assert "SchedulingDetail" in (seen_params["/api/Specs/spec"] or {}).get("$expand", "")
+    assert "TxnMap" in (seen_params["/api/Specs/spec"] or {}).get("$expand", "")
+    assert "BillOfProcessAssignments" in (seen_params["/api/Specs/spec"] or {}).get("$expand", "")
+    assert (seen_params["/api/Operations/op"] or {}).get("$expand") == "SchedulingDetail"
+    step = r["workflows"]["wf"]["steps"][0]
+    assert r["workflows"]["wf"]["workflow"]["total_cycle_time"] == 8.0
+    assert step["scheduling_summary"]["any_configured"] is True
+    assert step["scheduling_summary"]["step"]["setup_time"] == 5
+    assert step["scheduling_summary"]["spec"]["setup_time"] == 1.5
+    assert step["scheduling_summary"]["spec"]["units_per_hour"] == 4
+    assert step["scheduling_summary"]["operation"]["configured"] is False

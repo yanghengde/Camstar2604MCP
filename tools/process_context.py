@@ -5,9 +5,11 @@ from urllib.parse import quote
 from core.http_client import request
 from tools import mcp
 from tools.modeling_details import _compact, _has_next_link, raw_json
-from tools.workflow_steps import _read_steps
+from tools.workflow_steps import _read_steps, _scheduling_fields
 
 ADVANCED_FIELDS = ("PathSelectors", "ReworkPaths", "ReworkPathSelectors", "SchedulingDetail")
+SPEC_PROCESS_EXPAND = "SchedulingDetail,TxnMap,BillOfProcessAssignments,ChangeHistory"
+OPERATION_PROCESS_EXPAND = "SchedulingDetail"
 
 
 class ReadContext:
@@ -29,17 +31,19 @@ class ReadContext:
             raise ValueError(str(data))
         return data
 
-    async def resolve(self, entity, ref, revisioned=True):
+    async def resolve(self, entity, ref, revisioned=True, expand=None):
         if not isinstance(ref, dict) or not ref:
             raise ValueError(f"{entity} 引用未返回，不能推断关联对象。")
-        cache_key = (entity, json.dumps(ref, sort_keys=True))
+        cache_key = (entity, json.dumps(ref, sort_keys=True), expand)
         if cache_key in self.cache:
             return self.cache[cache_key]
         name, revision = ref.get("Name"), ref.get("Revision")
         use_ror = ref.get("UseROR") is True
         instance_id = ref.get("InstanceId") or ref.get("InstanceID")
+        get_params = {"$expand": expand} if expand else None
         if instance_id and not use_ror:
-            data = await self.get(entity, instance_id)
+            resolved_id = instance_id
+            data = await self.get(entity, resolved_id, params=get_params)
         else:
             if not name or (revisioned and not use_ror and not revision):
                 raise ValueError(f"{entity} 缺少可唯一定位的 ID 或名称/版本。")
@@ -51,10 +55,13 @@ class ReadContext:
             rows = found.get("value")
             if not isinstance(rows, list) or len(rows) != 1 or _has_next_link(found):
                 raise ValueError(f"{entity} 引用未唯一匹配：{name} / {revision}。")
-            identifier = rows[0].get("InstanceID")
-            if not identifier:
+            resolved_id = rows[0].get("InstanceID")
+            if not resolved_id:
                 raise ValueError(f"{entity} 匹配结果缺少 InstanceID。")
-            data = await self.get(entity, identifier)
+            data = await self.get(entity, resolved_id, params=get_params)
+        if expand and "," in expand and isinstance(data, dict) and "Name" not in data:
+            root_data = await self.get(entity, resolved_id)
+            data = {**root_data, **data}
         if (name and data.get("Name") != name) or (revisioned and not use_ror and revision and data.get("Revision") != revision):
             raise ValueError(f"{entity} 返回对象与引用名称/版本不一致。")
         if use_ror and data.get("IsRevOfRcd") is not True:
@@ -136,6 +143,17 @@ async def _structure(workflow_id, max_depth, context, include_advanced=True):
                 if not isinstance(node["gates"], list):
                     complete = False
                     warnings.append(f"{identifier} Gates 未返回。")
+                wf_meta = node.get("workflow")
+                if isinstance(wf_meta, dict):
+                    for raw_k, out_k in (
+                        ("Description", "description"),
+                        ("TotalCycleTime", "total_cycle_time"),
+                        ("TotalYield", "total_yield"),
+                        ("RemainingProcessTimeEnabled", "remaining_process_time_enabled"),
+                    ):
+                        if out_k not in wf_meta or wf_meta[out_k] is None:
+                            if raw_k in expanded:
+                                wf_meta[out_k] = expanded.get(raw_k)
                 by_name = {s["Name"]: s for s in children}
                 for step in steps:
                     item = by_name[step["name"]]
@@ -192,7 +210,7 @@ async def get_workflow_structure(workflow_id: str, max_depth: int = 3) -> str:
 
 @mcp.tool
 async def get_product_process(product_id: str, max_depth: int = 3) -> str:
-    """Read actual Product -> Workflow (including subworkflows) -> Step -> Spec -> Operation chain. Product InstanceID required. Resolve exact revisions or explicit UseROR; never infer refs from names. Includes advanced route configuration. Bounded requests and request-local cache; check complete and per-step errors."""
+    """Read actual Product -> Workflow (including subworkflows) -> Step -> Spec -> Operation chain with 3-level scheduling/cycle-time details (Step/Spec/Operation), Spec TxnMap & BOP overrides. Product InstanceID required. Resolve exact revisions or explicit UseROR; never infer refs from names. Includes advanced route configuration. Bounded requests and request-local cache; check complete and per-step errors."""
     if not product_id.strip() or not 0 <= max_depth <= 5:
         return raw_json({"error": "product_id 必填，max_depth 必须为 0..5。", "complete": False})
     context = ReadContext()
@@ -206,11 +224,16 @@ async def get_product_process(product_id: str, max_depth: int = 3) -> str:
             for step in node["steps"]:
                 if step.get("step_type") != 1:
                     continue
+                spec_sched = None
+                op_sched = None
                 try:
-                    spec = await context.resolve("Specs", step.get("spec"))
+                    spec = await context.resolve("Specs", step.get("spec"), expand=SPEC_PROCESS_EXPAND)
+                    spec_sched = _scheduling_fields(spec.get("SchedulingDetail"))
                     result["specs"][spec["InstanceID"]] = _compact(spec)
                     step["resolved_spec_id"] = spec["InstanceID"]
-                    operation = await context.resolve("Operations", spec.get("Operation"), revisioned=False)
+                    operation = await context.resolve("Operations", spec.get("Operation"), revisioned=False,
+                                                      expand=OPERATION_PROCESS_EXPAND)
+                    op_sched = _scheduling_fields(operation.get("SchedulingDetail"))
                     result["operations"][operation["InstanceID"]] = _compact(operation)
                     step["resolved_operation_id"] = operation["InstanceID"]
                     step_op = step.get("operation") or {}
@@ -219,6 +242,16 @@ async def get_product_process(product_id: str, max_depth: int = 3) -> str:
                 except ValueError as exc:
                     step["resolution_error"] = str(exc)
                     result["complete"] = False
+                step_sched = _scheduling_fields((step.get("advanced") or {}).get("SchedulingDetail")) or step.get("scheduling_detail")
+                step["scheduling_summary"] = {
+                    "step": step_sched,
+                    "spec": spec_sched,
+                    "operation": op_sched,
+                    "any_configured": any(
+                        isinstance(layer, dict) and layer.get("configured") is True
+                        for layer in (step_sched, spec_sched, op_sched)
+                    ),
+                }
         return _bounded(result)
     except ValueError as exc:
         return raw_json({"error": str(exc), "complete": False})

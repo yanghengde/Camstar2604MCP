@@ -39,7 +39,7 @@ def test_reads_actual_spec_and_orders_default_route_preserving_branches(monkeypa
     assert result["steps"][0]["spec"]["Name"] == "SPEC-B"
     assert result["steps"][2]["spec"] is None
     assert [c.kwargs["params"] for c in mock.call_args_list] == [
-        {"$expand": "Steps"}, {"$expand": "Steps($expand=Paths)"}]
+        {"$expand": "Steps"}, {"$expand": "Steps($expand=Paths,SchedulingDetail)"}]
     assert all(c.args[0] == "GET" for c in mock.call_args_list)
 
 
@@ -100,3 +100,29 @@ def test_single_step_uses_exact_step_name(monkeypatch):
     monkeypatch.setattr(module, "request", AsyncMock(side_effect=[json.dumps(first), json.dumps(second)]))
     result = json.loads(asyncio.run(module.get_workflow_step("id", "020")))
     assert result["step"]["spec"]["Name"] == "SPEC-B"
+
+
+def test_workflow_steps_expose_scheduling_and_step_attributes(monkeypatch):
+    first, second = responses()
+    first["TotalCycleTime"] = 12.5
+    first["TotalYield"] = 99.2
+    first["RemainingProcessTimeEnabled"] = True
+    first["Steps"][1]["Description"] = "首道压接"
+    first["Steps"][1]["Optional"] = 0
+    first["Steps"][1]["OnDefaultRoute"] = True
+    second["Steps"][0]["SchedulingDetail"] = {
+        "SetupTime": 0.5, "DurationPerUnit": 0.02, "UnitsPerHour": 50,
+        "NormalCycleTime": 1.2, "ForwardCycleTime": 5.0, "Yield": 99.5,
+    }
+    second["Steps"][1]["SchedulingDetail"] = {"SetupTime": None, "DurationPerUnit": None}
+    result, _ = read(monkeypatch, first, second)
+    assert result["workflow"]["total_cycle_time"] == 12.5
+    assert result["workflow"]["total_yield"] == 99.2
+    assert result["workflow"]["remaining_process_time_enabled"] is True
+    by_name = {s["name"]: s for s in result["steps"]}
+    assert by_name["010"]["description"] == "首道压接"
+    assert by_name["010"]["on_default_route"] is True
+    assert by_name["010"]["scheduling_detail"]["configured"] is True
+    assert by_name["010"]["scheduling_detail"]["setup_time"] == 0.5
+    assert by_name["010"]["scheduling_detail"]["units_per_hour"] == 50
+    assert by_name["020"]["scheduling_detail"]["configured"] is False

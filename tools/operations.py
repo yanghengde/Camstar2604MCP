@@ -54,7 +54,8 @@ async def get_operation(
     offset: int = 0, limit: int = 50,
 ) -> str:
     """查询单个工序。使用 InstanceID，返回工作中心、派工规则和原因组引用。
-    省略 view 或 raw 沿用原始根对象返回。summary 返回非空主属性及引用，disallowed_transactions 禁止事务、scheduling 排程配置。
+    省略 view 或 raw 沿用原始根对象返回；view=full 一次返回主属性及排程工时(SchedulingDetail)、禁止事务(DisallowedTxns)、WIP消息(WIPMsgDefMgr)、文档附件与变更历史。
+    summary 仅主属性，scheduling 排程工时，disallowed_transactions 禁止事务，wip_messages WIP消息，documents 文档附件与变更历史。
     非 raw 视图返回 data、complete、pages、missing_fields、warnings。关联列表本地分页从 offset=0 开始，limit=1..200。
     complete=false 时不可视为全量，缺失或 null 不代表未配置。
     """

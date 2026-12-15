@@ -134,10 +134,23 @@ def test_standard_preserves_all_legacy_calls(server, monkeypatch):
 
 # Independent expected navigation names guard both the primary and compatibility paths.
 DETAIL_CASES = [
-    (specs, "spec", "Specs", {"transactions": "TxnMap", "labels": "LabelTxnMap",
-        "signatures": "ESigTxnMap", "timers": "StartTimerTxnMap,EndTimerTxnMap"}),
-    (operations, "operation", "Operations", {"disallowed_transactions": "DisallowedTxns",
-        "scheduling": "SchedulingDetail"}),
+    (specs, "spec", "Specs", {
+        "transactions": "TxnMap", "labels": "LabelTxnMap",
+        "signatures": "ESigTxnMap", "timers": "StartTimerTxnMap,EndTimerTxnMap",
+        "scheduling": "SchedulingDetail",
+        "overrides": "BillOfProcessAssignments",
+        "rules": "BPSpecBizRuleTxnMap,ContainerAutoHoldReqTxnMap,AssociateActionTxnMap",
+        "wip_messages": "WIPMsgDefMgr",
+        "documents": "AttachDocumentDetails,Params,TDATxnMap,TDAList",
+        "full": "SchedulingDetail,BillOfProcessAssignments,TxnMap,WIPMsgDefMgr,ChangeHistory",
+    }),
+    (operations, "operation", "Operations", {
+        "disallowed_transactions": "DisallowedTxns",
+        "scheduling": "SchedulingDetail",
+        "wip_messages": "WIPMsgDefMgr",
+        "documents": "AttachDocumentDetails,ChangeHistory",
+        "full": "SchedulingDetail,DisallowedTxns,WIPMsgDefMgr,AttachDocumentDetails,ChangeHistory",
+    }),
     (products, "product", "Products", {"attributes": "Attributes"}),
     (mfgorders, "mfgorder", "MfgOrders", {"materials": "MaterialList", "attributes": "Attributes",
         "executed_tasks": "MfgOrderExecutedTask,MfgOrderExecutedTaskList"}),
