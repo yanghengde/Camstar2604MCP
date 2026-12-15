@@ -1,4 +1,4 @@
-"""External HTTP discovery only. Never rewrite a tools/call or a write target."""
+"""Profile-aware HTTP discovery and input translation. Never redirect a tool call."""
 
 from contextvars import ContextVar
 
@@ -6,6 +6,7 @@ from fastmcp.server.middleware import Middleware
 
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS
 from core.tool_descriptions import CHOICE_HINTS, PLAN_EXECUTORS, TITLES
+from core.mcp_inputs import normalize_arguments, standard_definition, strict_inputs
 
 
 # None means an internal registry lookup outside the HTTP transport.
@@ -43,7 +44,7 @@ def listed_in_profile(name: str, profile: str | None) -> bool:
 
 
 def external_definition(tool):
-    """Decorate a copy. Registry tools, callable names and input schemas stay intact."""
+    """Decorate a copy without mutating the registry or the Python signature."""
     if tool is None or http_profile.get() is None:
         return tool
     name = tool.name
@@ -79,11 +80,28 @@ def external_definition(tool):
             hint += "使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。"
     else:
         return tool
+    schema = tool.parameters
+    if http_profile.get() == "standard" and name not in STANDARD_EXCLUSIONS:
+        schema, hint = standard_definition(name, schema, hint)
     description = f"{title}。{hint}\n{source}"
-    return tool.model_copy(update={"title": title, "description": description})
+    return tool.model_copy(update={"title": title, "description": description, "parameters": schema})
 
 
 class ExternalDirectory(Middleware):
+    async def on_call_tool(self, context, call_next):
+        msg = context.message
+        if http_profile.get() != "standard" or msg.name in STANDARD_EXCLUSIONS:
+            return await call_next(context)
+        tool = await context.fastmcp_context.fastmcp.get_tool(msg.name)
+        if tool is None:
+            return await call_next(context)
+        args = await normalize_arguments(msg.name, msg.arguments or {}, tool.parameters["properties"])
+        token = strict_inputs.set(True)
+        try:
+            return await call_next(context.copy(message=msg.model_copy(update={"arguments": args})))
+        finally:
+            strict_inputs.reset(token)
+
     async def on_list_tools(self, context, call_next):
         tools = await call_next(context)
         profile = http_profile.get()

@@ -8,6 +8,7 @@ Swagger: /api/Specs
 import json
 from typing import Literal, Optional
 
+from core.mcp_inputs import checked_extra
 from tools import mcp, modeling_details
 from core.http_client import request
 from core.modeling_payload import build_update_payload
@@ -103,7 +104,7 @@ async def create_spec(
     if body_json:
         try:
             extra = json.loads(body_json)
-            payload.update(extra)
+            payload.update(checked_extra(payload, extra))
         except json.JSONDecodeError as e:
             return f"❌ Invalid body_json: {e}"
 

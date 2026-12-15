@@ -8,6 +8,8 @@ import math
 from functools import lru_cache
 from pathlib import Path
 
+from core.mcp_inputs import checked_extra
+
 
 SCHEMAS = {
     "UOMs": ("modeling-uoms-swagger.json", "UOMEntity"),
@@ -114,7 +116,7 @@ def build_update_payload(entity, fields, body_json=None, *, allow_empty=False):
         if not isinstance(extra, dict):
             raise ValueError("Invalid body_json: expected a JSON object.")
         keys = {key.casefold(): key for key in payload}
-        for key, value in extra.items():
+        for key, value in checked_extra(payload, extra).items():
             payload[keys.get(key.casefold(), key)] = value
     if not payload and not allow_empty:
         raise ValueError("未提供变更字段；请提交明确的最小变更。")

@@ -66,7 +66,17 @@ def test_directory_profiles(server, profile):
         listed = {t["name"]: t["inputSchema"] for t in result["tools"]}
         assert len(listed) == len(result["tools"])
         excluded = STANDARD_EXCLUSIONS if profile == "standard" else set()
-        assert listed == {n: schema for n, schema in original.items() if n not in excluded}
+        assert listed.keys() == original.keys() - excluded
+        for name, schema in listed.items():
+            before = original[name]
+            if profile == "standard":
+                assert before["properties"].keys() <= schema["properties"].keys()
+                removed = set(before.get("required", [])) - set(schema.get("required", []))
+                assert removed == ({"key"} if "key" in before.get("required", []) else set())
+                if removed:
+                    assert {"required": ["key"]} in schema["anyOf"]
+            else:
+                assert schema == before
         assert {"stage_modeling_file", "create_document_with_file", "get_operation"} <= listed.keys()
         group = json.loads(call(client, "load_tool_group", group="excel", include_writes=True))
         assert ("import_workflows_from_excel" in group["tools"]) == (profile != "standard")
@@ -152,7 +162,8 @@ def test_standard_detail_views_and_legacy_names(server, monkeypatch):
             names = {t["name"] for g in caps["groups"] for t in g["tools"]}
             assert primary in names and old not in names
             schema = listed[primary]["inputSchema"]
-            assert schema["required"] == ["key"]
+            assert {"required": ["key"]} in schema["anyOf"]
+            assert {"required": ["instance_id"]} in schema["anyOf"]
             view = schema["properties"]["view"]
             assert view["default"] == "raw"
             assert set(view["enum"]) == {"raw", "summary", *expansions}

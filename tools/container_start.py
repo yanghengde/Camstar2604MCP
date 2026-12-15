@@ -10,6 +10,7 @@ tracking, the container name is normally the product serial number.
 import json
 from typing import Optional
 
+from core.mcp_inputs import checked_extra
 from core.http_client import request_shopfloor
 from tools import mcp
 
@@ -175,7 +176,7 @@ async def container_start(
             return f"❌ Invalid body_json: {exc}"
         if not isinstance(extra, dict):
             return "❌ Invalid body_json: expected a JSON object."
-        _merge_case_insensitive(payload, extra, _START_KEYS)
+        _merge_case_insensitive(payload, checked_extra(payload, extra, recursive=True), _START_KEYS)
 
     validation_error = _validate_start_payload(payload)
     if validation_error:
@@ -287,7 +288,7 @@ async def request_container_start_selection_values(
             return f"❌ Invalid body_json: {exc}"
         if not isinstance(extra, dict):
             return "❌ Invalid body_json: expected a JSON object."
-        _merge_case_insensitive(payload, extra, _START_KEYS)
+        _merge_case_insensitive(payload, checked_extra(payload, extra, recursive=True), _START_KEYS)
 
     return await request_shopfloor(
         "POST",

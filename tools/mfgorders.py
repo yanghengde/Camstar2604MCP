@@ -10,6 +10,7 @@ import re
 from functools import lru_cache
 from typing import Literal, Optional
 
+from core.mcp_inputs import checked_extra
 from tools import mcp, modeling_details
 from core.http_client import request
 from core.modeling_payload import _schema as _modeling_schema, build_update_payload
@@ -59,7 +60,7 @@ def _merge_body_json(payload: dict, body_json: Optional[str]) -> Optional[str]:
     if not isinstance(extra, dict):
         return "❌ Invalid body_json: expected a JSON object."
 
-    _merge_case_insensitive(payload, extra)
+    _merge_case_insensitive(payload, checked_extra(payload, extra))
     if "product" in payload:
         payload["product"] = _normalize_revisioned_ref(payload["product"])
     return None

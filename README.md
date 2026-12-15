@@ -172,6 +172,15 @@ MCP_ALLOWED_ORIGINS=
 
 准备计划不代表已提交。执行前先核对实际计划、授权、确认及签名条件。执行结果未知时按原计划核验，避免重新提交。
 
+#### 标准 HTTP 目录的输入规则（MCP-04）
+
+可在 [421 个工具的输入清单](docs/mcp-optimization/08-standard-input-contracts.csv) 查找必填项、定位方式和分页范围。调用时以当前连接的 `tools/list` 返回的 `inputSchema` 为准。
+
+- 已知实例 ID 时，支持 `key` 的工具也可传 `instance_id`（16 位十六进制）。两者同时提供时必须一致。更新工具的 `name` 表示新名称，不能用于定位写入目标。
+- 按名查询示例为 `get_operation({"name":"OP10"})`。版本对象可用 `get_spec({"name":"S1","revision":"A","view":"summary"})`，查当前记录版本时将 `"revision":"A"` 换为 `"use_ror":true`。按名会多一次只读查询，未唯一匹配时请核对列表中的 InstanceID。
+- 复杂参数可按字段定义直接传对象或数组，例如 `"step_names_json":["A","B"]`。旧 JSON 字符串仍可用。显式参数与 `body_json` 指向相同请求字段时请只传一处，异值会拒绝提交。依赖旧覆盖顺序的客户端可暂用 `legacy` 或 `full`。
+- 分页示例为 `list_operations({"offset":20,"limit":10})`，等价于 `{"skip":20,"top":10}`。历史查询的 `start_row` 从 1 开始，对应 `offset + 1`。候选项的 `choice_offset` 等于 `offset`。页大小上限、固定页长和游标以各工具定义为准。
+
 #### 单对象查询与明细视图
 
 用查询返回的 InstanceID 作为 `key`。省略 `view` 或显式传 `raw` 时沿用主工具的根对象返回。原先调用 `get_spec_details(key)` 的客户端改用 `get_spec(key, view="summary")` 即可保持同样的明细结构。其他三个对象同理，旧名称仍可直接调用。

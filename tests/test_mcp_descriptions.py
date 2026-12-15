@@ -8,7 +8,7 @@ from pathlib import Path
 from core.mcp_directory import COMPATIBILITY_TARGETS, STANDARD_EXCLUSIONS
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS, TOOL_POLICIES
 from core.tool_descriptions import CHOICE_HINTS, PLAN_EXECUTORS, TITLES
-from scripts.export_mcp_descriptions import SNAPSHOT, render
+from scripts.export_mcp_descriptions import INPUT_SNAPSHOT, SNAPSHOT, render, render_inputs
 from tests.test_mcp_directory import call, rpc, server
 from tools import mcp
 
@@ -48,7 +48,8 @@ def test_http_definitions_are_isolated_and_consistent(server):
                 assert t["description"].startswith(t["title"] + "。"), n
                 assert t["description"].endswith(originals[n][1]), n
                 assert "Only key is required" not in t["description"]
-                assert t["inputSchema"] == registry[n].parameters
+                if profile != "standard":
+                    assert t["inputSchema"] == registry[n].parameters
             for name, executor in PLAN_EXECUTORS.items():
                 desc = tools[name]["description"]
                 assert "仅准备，不提交该事务" in desc.splitlines()[0]
@@ -64,6 +65,7 @@ def test_http_definitions_are_isolated_and_consistent(server):
             if profile == "full":
                 assert SNAPSHOT.read_text(encoding="utf-8-sig") == render(tools)
             if profile == "standard":
+                assert INPUT_SNAPSHOT.read_text(encoding="utf-8-sig") == render_inputs(tools)
                 for n in ("request_selection_values", "prepare_sampling_lot_completion", "get_operation_details"):
                     exact = json.loads(call(client, "get_capabilities", tool_name=n))["tool"]
                     if n in tools:
@@ -91,7 +93,7 @@ CASES = [
     ("get_resource_details", "主数据", "instance_id", "get_resource_operational_state"),
     ("get_resource_operational_state", "运行状态", "resource_name", "get_resource_history"),
     ("request_selection_values", "工艺规范", "Spec", "request_spec_maintenance_selection_values"),
-    ("update_operation", "工序", "至少给一个变更字段", "JSON 优先"),
+    ("update_operation", "工序", "至少给一个变更字段", "同名异值拒绝"),
     ("update_operation_maintenance", "原生维护", "变更包", "update_operation"),
     ("rebuild_workflow_route", "清空", "全量替换", "prepare_workflow_route_change"),
     ("get_container_trace", "单跳", "拆合批", "get_container_genealogy"),

@@ -376,9 +376,10 @@ async def tool_schemas():
                 schemas[legacy] = tool.parameters
         if primary in schemas:
             schema = schemas[primary]
+            properties = schema['properties']
             schemas[primary] = {
-                **schema, 'required': ['key', 'view'],
-                'not': {'properties': {'view': {'const': 'raw'}}},
+                **schema, 'required': [*schema.get('required', []), 'view'],
+                'properties': {**properties, 'view': {**properties['view'], 'not': {'const': 'raw'}}},
             }
     return schemas
 
@@ -451,6 +452,9 @@ async def run(plan):
             if name in args and (type(args[name]) is not int or not 1 <= args[name] <= (3 if name == 'max_depth' else 100)):
                 raise ValueError('编排中的limit/top<=100，max_depth<=3。')
         async with sem:
+            from core.mcp_inputs import normalize_arguments, strict_inputs
+            if strict_inputs.get() and step.tool not in catalog.DETAIL_TARGETS:
+                args = await normalize_arguments(step.tool, args, schemas[step.tool]['properties'])
             raw = await get_tool_func(step.tool)(**args)
         if isinstance(raw, str):
             try:

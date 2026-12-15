@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 from typing import Optional
 
+from core.mcp_inputs import checked_extra
 from core.http_client import request_shopfloor
 from tools import mcp
 from tools.container_inquiry import get_container_details
@@ -158,7 +159,7 @@ def _merge_body_json(payload: dict, body_json: Optional[str]) -> Optional[str]:
             return "❌ body_json 不可覆盖移动目标；请使用 container_name/container_instance_id。"
         if isinstance(value, dict) and any(k.casefold() not in _REFERENCE_KEYS for k in value):
             return "❌ 引用含不支持字段（包括 Level）；仅使用名称或实际 InstanceID。"
-    _merge_case_insensitive(payload, extra, _MOVE_KEYS)
+    _merge_case_insensitive(payload, checked_extra(payload, extra, recursive=True), _MOVE_KEYS)
     return None
 
 

@@ -7,6 +7,7 @@ Swagger: Shopfloor /api/ContainerDefect and /api/Rework
 import json
 from typing import Optional
 
+from core.mcp_inputs import checked_extra
 from core.http_client import request_shopfloor
 from tools import mcp
 
@@ -83,7 +84,7 @@ def _merge_body_json(payload: dict, body_json: Optional[str]) -> Optional[str]:
         return f"❌ Invalid body_json: {exc}"
     if not isinstance(extra, dict):
         return "❌ Invalid body_json: expected a JSON object."
-    _merge_case_insensitive(payload, extra)
+    _merge_case_insensitive(payload, checked_extra(payload, extra, recursive=True))
     return None
 
 

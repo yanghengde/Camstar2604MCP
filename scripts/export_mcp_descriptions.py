@@ -1,4 +1,4 @@
-"""Refresh the MCP-03 snapshot locally with python -m scripts.export_mcp_descriptions."""
+"""Refresh MCP-03/04 snapshots locally with python -m scripts.export_mcp_descriptions."""
 import asyncio
 import csv
 import io
@@ -10,6 +10,25 @@ from tools import mcp
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/mcp-optimization"
 SNAPSHOT = ROOT / "07-external-tool-definitions.csv"
+INPUT_SNAPSHOT = ROOT / "08-standard-input-contracts.csv"
+
+
+def render_inputs(definitions):
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(["name", "required", "identity_alternatives", "json_inputs", "paging", "limit_max"])
+    for name, tool in sorted(definitions.items()):
+        schema = tool["inputSchema"]
+        props = schema["properties"]
+        alternatives = [" + ".join(option["required"]).replace("use_ror", "use_ror=true")
+                        for option in schema.get("anyOf", []) if "required" in option]
+        fields = [key + " (" + "/".join(v["type"] for v in prop.get("anyOf", [])) + ")"
+                  for key, prop in sorted(props.items()) if key.endswith("_json")]
+        paging = [key for key in ("offset", "limit", "skip", "top", "start_row", "choice_offset",
+                  "container_offset", "sample_offset", "before_header_id", "after_delegation_id") if key in props]
+        writer.writerow([name, ", ".join(schema.get("required", [])), " / ".join(alternatives),
+                         ", ".join(fields), ", ".join(paging), props.get("limit", {}).get("maximum", "")])
+    return output.getvalue()
 
 
 def render(definitions):
@@ -37,6 +56,12 @@ async def export():
         if len(rows) != len(tools) or not all(t.title for t in tools):
             raise ValueError("Check duplicate names or missing MCP titles before exporting.")
         SNAPSHOT.write_text(render(rows), encoding="utf-8-sig", newline="")
+    finally:
+        http_profile.reset(token)
+    token = http_profile.set("standard")
+    try:
+        rows = {t.name: {"inputSchema": t.parameters} for t in await mcp.list_tools()}
+        INPUT_SNAPSHOT.write_text(render_inputs(rows), encoding="utf-8-sig", newline="")
     finally:
         http_profile.reset(token)
 
