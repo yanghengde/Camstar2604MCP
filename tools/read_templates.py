@@ -98,3 +98,281 @@ async def order_dates(parameters):
                          '原生工单日期与实际首箱日期分别保留；日期缺失不解释为未开工。'],
             'evidence': {'steps': {key: {k: value[k] for k in ('status', 'complete', 'source', 'page', 'elapsed_ms') if k in value}
                                   for key, value in result['steps'].items()}}}
+
+
+_CONTAINER_STATUS_LABELS = {
+    1: '活动(1)',
+    2: '已关闭(2)',
+    3: '在途(3)',
+    4: '已发料组件(4)',
+    5: '已删除(5)',
+}
+
+
+def _safe_int(value, default=0):
+    if value in (None, ''):
+        return default
+    return int(value)
+
+
+def _display_optional_gmt(value, zone):
+    if value in (None, ''):
+        return None
+    try:
+        return display_gmt(str(value), zone)
+    except ValueError:
+        return str(value)
+
+
+def _format_status(value):
+    if value in (None, ''):
+        return ''
+    try:
+        code = int(value)
+        return _CONTAINER_STATUS_LABELS.get(code, str(code))
+    except (ValueError, TypeError):
+        return str(value)
+
+
+async def step_execution_history(parameters):
+    """Exact SQL-pushed execution statistics and paginated/staged detail table for a workflow step."""
+    from core import chat_tables, read_catalog as catalog
+
+    allowed = {'step_name', 'workflow_name', 'txn_types', 'start_gmt', 'end_gmt',
+               'include_reversed', 'view', 'timezone', 'preview_limit'}
+    if not isinstance(parameters, dict) or set(parameters) - allowed:
+        raise ValueError('step_execution_history仅接受step_name/workflow_name/txn_types/start_gmt/end_gmt/include_reversed/view/timezone/preview_limit。')
+    step_name = parameters.get('step_name')
+    if not isinstance(step_name, str) or not step_name.strip() or len(step_name) > 100 or '\x00' in step_name:
+        raise ValueError('step_name须为1..100字符的明确工步名称。')
+    step_name = step_name.strip()
+    workflow_name = parameters.get('workflow_name')
+    if workflow_name is not None:
+        if not isinstance(workflow_name, str) or not workflow_name.strip() or len(workflow_name) > 100 or '\x00' in workflow_name:
+            raise ValueError('workflow_name须为1..100字符。')
+        workflow_name = workflow_name.strip()
+    txn_types = parameters.get('txn_types')
+    if txn_types is not None:
+        if (not isinstance(txn_types, list) or not 1 <= len(txn_types) <= 20
+                or any(not isinstance(t, str) or not t.strip() or len(t) > 100 or '\x00' in t for t in txn_types)):
+            raise ValueError('txn_types须为1..20个非空事务类型名。')
+        txn_types = [t.strip() for t in txn_types]
+    start_gmt = parameters.get('start_gmt')
+    end_gmt = parameters.get('end_gmt')
+    for label, bound in (('start_gmt', start_gmt), ('end_gmt', end_gmt)):
+        if bound is not None and (not isinstance(bound, str) or not bound.strip() or len(bound) > 64 or '\x00' in bound):
+            raise ValueError(f'{label}须为明确日期或ISO时间文本。')
+    include_reversed = bool(parameters.get('include_reversed', False))
+    view = parameters.get('view', 'containers')
+    if view not in ('containers', 'transactions'):
+        raise ValueError('view须为containers或transactions。')
+    zone_name = parameters.get('timezone', 'Asia/Shanghai')
+    if not isinstance(zone_name, str) or len(zone_name) > 100:
+        raise ValueError('timezone须为明确IANA时区。')
+    zone = ZoneInfo(zone_name)
+    preview_limit = parameters.get('preview_limit', 20)
+    if type(preview_limit) is not int or not 1 <= preview_limit <= 50:
+        raise ValueError('preview_limit须为1..50整数。')
+
+    step_where = [f"ws.WorkflowStepName={read_plan.literal(step_name)}"]
+    if workflow_name:
+        step_where.append(f"wb.WorkflowName={read_plan.literal(workflow_name)}")
+    matched_steps = await catalog.sql_rows(
+        "SELECT TOP 51 ws.WorkflowStepId, ws.WorkflowStepName, ws.WorkflowId, ws.SpecId, "
+        "wb.WorkflowName, w.WorkflowRevision "
+        "FROM WorkflowStep ws "
+        "LEFT JOIN Workflow w ON w.WorkflowId = ws.WorkflowId "
+        "LEFT JOIN WorkflowBase wb ON wb.WorkflowBaseId = w.WorkflowBaseId "
+        "WHERE " + " AND ".join(step_where) + " ORDER BY wb.WorkflowName ASC, w.WorkflowRevision ASC, ws.WorkflowStepId ASC"
+    )
+    if len(matched_steps) > 50:
+        raise ValueError('同名工步匹配超过50个版本，请指定workflow_name缩小范围。')
+    if not matched_steps:
+        return {
+            'complete': True, 'found': False, 'step_name': step_name, 'workflow_name': workflow_name,
+            'matched_steps': [], 'summary': {'distinct_containers': 0, 'total_txns': 0},
+            'by_txn_type': [], 'view': view, 'total_detail_rows': 0, 'preview_rows': [],
+            'mes_write_performed': False, 'source': 'step_execution_history v1 (SQL aggregate)',
+        }
+
+    step_ids = [r['WorkflowStepId'] for r in matched_steps if r.get('WorkflowStepId')]
+    where_parts = ['h.WorkflowStepId IN (' + ','.join(read_plan.literal(sid) for sid in step_ids) + ')']
+    if not include_reversed:
+        where_parts.append('h.ReversalStatus=1')
+    if txn_types:
+        where_parts.append('h.TxnTypeName IN (' + ','.join(read_plan.literal(t) for t in txn_types) + ')')
+    if start_gmt:
+        where_parts.append(f"h.TxnDateGMT>={read_plan.literal(start_gmt.strip())}")
+    if end_gmt:
+        where_parts.append(f"h.TxnDateGMT<={read_plan.literal(end_gmt.strip())}")
+    where_sql = ' AND '.join(where_parts)
+
+    agg_rows = await catalog.sql_rows(
+        "SELECT COUNT(*) AS total_txns, COUNT(DISTINCT h.ContainerId) AS distinct_containers, "
+        "MIN(h.TxnDateGMT) AS earliest_gmt, MAX(h.TxnDateGMT) AS latest_gmt "
+        f"FROM HistoryMainline h WHERE {where_sql}"
+    )
+    agg = agg_rows[0] if agg_rows else {}
+    total_txns = _safe_int(agg.get('total_txns'))
+    distinct_containers = _safe_int(agg.get('distinct_containers'))
+    earliest_gmt = agg.get('earliest_gmt')
+    latest_gmt = agg.get('latest_gmt')
+
+    txn_breakdown_rows = await catalog.sql_rows(
+        "SELECT TOP 50 h.TxnTypeName, COUNT(*) AS txn_count, COUNT(DISTINCT h.ContainerId) AS distinct_containers "
+        f"FROM HistoryMainline h WHERE {where_sql} "
+        "GROUP BY h.TxnTypeName ORDER BY COUNT(*) DESC, h.TxnTypeName ASC"
+    )
+    by_txn_type = [
+        {
+            'txn_type': row.get('TxnTypeName') or '(未知)',
+            'txn_count': _safe_int(row.get('txn_count')),
+            'distinct_containers': _safe_int(row.get('distinct_containers')),
+        }
+        for row in txn_breakdown_rows
+    ]
+
+    max_rows = chat_tables.MAX_TABLE_ROWS
+    if view == 'containers':
+        raw_details = await catalog.sql_rows(
+            f"SELECT TOP {max_rows + 1} "
+            "h.ContainerId, COALESCE(c.ContainerName, MAX(h.ContainerName)) AS ContainerName, "
+            "mo.MfgOrderName, pb.ProductName, p.ProductRevision, c.Status AS ContainerStatus, "
+            "c.Qty AS CurrentQty, COUNT(*) AS execution_count, "
+            "COUNT(DISTINCT h.TxnTypeName) AS txn_type_count, "
+            "MIN(h.TxnDateGMT) AS first_txn_gmt, MAX(h.TxnDateGMT) AS last_txn_gmt "
+            "FROM HistoryMainline h "
+            "LEFT JOIN Container c ON c.ContainerId = h.ContainerId "
+            "LEFT JOIN MfgOrder mo ON mo.MfgOrderId = c.MfgOrderId "
+            "LEFT JOIN Product p ON p.ProductId = c.ProductId "
+            "LEFT JOIN ProductBase pb ON pb.ProductBaseId = p.ProductBaseId "
+            f"WHERE {where_sql} "
+            "GROUP BY h.ContainerId, c.ContainerName, mo.MfgOrderName, pb.ProductName, p.ProductRevision, c.Status, c.Qty "
+            "ORDER BY MAX(h.TxnDateGMT) DESC, h.ContainerId ASC"
+        )
+        detail_complete = len(raw_details) <= max_rows
+        total_detail_rows = distinct_containers
+        formatted_rows = [
+            {
+                'container_name': r.get('ContainerName') or r.get('ContainerId') or '',
+                'mfg_order': r.get('MfgOrderName') or '',
+                'product': (f"{r['ProductName']}:{r['ProductRevision']}" if r.get('ProductName') and r.get('ProductRevision') else (r.get('ProductName') or '')),
+                'execution_count': _safe_int(r.get('execution_count')),
+                'txn_type_count': _safe_int(r.get('txn_type_count')),
+                'first_txn_time': _display_optional_gmt(r.get('first_txn_gmt'), zone) or '',
+                'last_txn_time': _display_optional_gmt(r.get('last_txn_gmt'), zone) or '',
+                'container_status': _format_status(r.get('ContainerStatus')),
+                'current_qty': r.get('CurrentQty') if r.get('CurrentQty') is not None else '',
+            }
+            for r in raw_details[:max_rows]
+        ]
+        columns = [
+            {'key': 'container_name', 'label': '容器号'},
+            {'key': 'mfg_order', 'label': '工单'},
+            {'key': 'product', 'label': '产品'},
+            {'key': 'execution_count', 'label': '执行次数'},
+            {'key': 'txn_type_count', 'label': '事务种类'},
+            {'key': 'first_txn_time', 'label': '首次执行时间'},
+            {'key': 'last_txn_time', 'label': '末次执行时间'},
+            {'key': 'container_status', 'label': '当前状态'},
+            {'key': 'current_qty', 'label': '当前数量'},
+        ]
+        table_title = f"{step_name} · 执行容器明细"
+    else:
+        raw_details = await catalog.sql_rows(
+            f"SELECT TOP {max_rows + 1} "
+            "h.HistoryMainlineId, h.TxnDateGMT, COALESCE(c.ContainerName, h.ContainerName) AS ContainerName, "
+            "mo.MfgOrderName, h.TxnTypeName, h.StepPass, h.Qty, h.ReversalStatus, h.Comments "
+            "FROM HistoryMainline h "
+            "LEFT JOIN Container c ON c.ContainerId = h.ContainerId "
+            "LEFT JOIN MfgOrder mo ON mo.MfgOrderId = c.MfgOrderId "
+            f"WHERE {where_sql} "
+            "ORDER BY h.TxnDateGMT DESC, h.HistoryMainlineId DESC"
+        )
+        detail_complete = len(raw_details) <= max_rows
+        total_detail_rows = total_txns
+        formatted_rows = [
+            {
+                'txn_time': _display_optional_gmt(r.get('TxnDateGMT'), zone) or '',
+                'container_name': r.get('ContainerName') or '',
+                'mfg_order': r.get('MfgOrderName') or '',
+                'txn_type': r.get('TxnTypeName') or '',
+                'step_pass': r.get('StepPass') if r.get('StepPass') is not None else '',
+                'qty': r.get('Qty') if r.get('Qty') is not None else '',
+                'reversed': '否' if str(r.get('ReversalStatus')) == '1' else f"状态({r.get('ReversalStatus')})",
+                'comments': r.get('Comments') or '',
+            }
+            for r in raw_details[:max_rows]
+        ]
+        columns = [
+            {'key': 'txn_time', 'label': '执行时间'},
+            {'key': 'container_name', 'label': '容器号'},
+            {'key': 'mfg_order', 'label': '工单'},
+            {'key': 'txn_type', 'label': '事务类型'},
+            {'key': 'step_pass', 'label': '工步次序'},
+            {'key': 'qty', 'label': '数量'},
+            {'key': 'reversed', 'label': '已冲销'},
+            {'key': 'comments', 'label': '备注'},
+        ]
+        table_title = f"{step_name} · 历史事务流水"
+
+    wf_summary = ', '.join(
+        f"{s.get('WorkflowName') or '未知路线'}({s.get('WorkflowRevision') or '-'})"
+        for s in matched_steps[:5]
+    ) + (f' 等 {len(matched_steps)} 个工步实例' if len(matched_steps) > 5 else '')
+
+    if formatted_rows:
+        chat_tables.stage({
+            'title': table_title,
+            'subtitle': f"去重容器 {distinct_containers} 个 · 总执行 {total_txns} 次 · 所属路线：{wf_summary}",
+            'note': (
+                f"已完整载入全部 {len(formatted_rows)} 条明细（时区 {zone_name}）；支持搜索、排序、分页和导出 CSV。"
+                if detail_complete
+                else f"总计 {total_detail_rows} 条，表格快照已载入最近 {len(formatted_rows)} 条（时区 {zone_name}）；如需更早数据请按 start_gmt/end_gmt 分段查询。"
+            ),
+            'tool': 'run_camstar_read_template',
+            'complete': detail_complete,
+            'total_rows': total_detail_rows,
+            'columns': columns,
+            'rows': formatted_rows,
+        })
+
+    return {
+        'complete': True,
+        'found': True,
+        'step_name': step_name,
+        'matched_steps': [
+            {
+                'workflow_name': s.get('WorkflowName'),
+                'workflow_revision': s.get('WorkflowRevision'),
+                'step_name': s.get('WorkflowStepName'),
+                'step_id': s.get('WorkflowStepId'),
+            }
+            for s in matched_steps
+        ],
+        'summary': {
+            'distinct_containers': distinct_containers,
+            'total_txns': total_txns,
+            'earliest_gmt': earliest_gmt,
+            'earliest_display': _display_optional_gmt(earliest_gmt, zone),
+            'latest_gmt': latest_gmt,
+            'latest_display': _display_optional_gmt(latest_gmt, zone),
+            'include_reversed': include_reversed,
+            'timezone': zone_name,
+        },
+        'by_txn_type': by_txn_type,
+        'view': view,
+        'total_detail_rows': total_detail_rows,
+        'preview_count': min(preview_limit, len(formatted_rows)),
+        'preview_rows': formatted_rows[:preview_limit],
+        'detail_table_attached': bool(formatted_rows),
+        'detail_table_stored_rows': len(formatted_rows),
+        'detail_table_complete': detail_complete,
+        'mes_write_performed': False,
+        'source': 'step_execution_history v1 (SQL pushdown aggregate + paged table)',
+        'warnings': [
+            '统计基于数据库侧直接聚合（COUNT/COUNT DISTINCT），不受500行明细上限限制；非事务快照，包含已关闭容器。',
+            ('仅统计未冲销记录（ReversalStatus=1）。' if not include_reversed else '包含全部冲销状态记录。'),
+            '完整明细已通过页面交互表格卡片提供分页查看、搜索与 CSV 导出，文字回复只需展示统计摘要与少量示例，无需把全部明细铺成超长文本。',
+        ],
+    }

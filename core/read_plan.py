@@ -26,10 +26,16 @@ class Filter(Strict):
     value: Any
 
 
+DatasetName = Literal[
+    'orders', 'containers', 'current_status', 'history',
+    'products', 'product_bases', 'workflows', 'workflow_bases', 'workflow_steps',
+]
+
+
 class DatasetStep(Strict):
     id: str
     op: Literal['dataset']
-    dataset: Literal['orders', 'containers', 'current_status', 'history', 'products', 'product_bases', 'workflows', 'workflow_bases']
+    dataset: DatasetName
     fields: list[str] = Field(min_length=1, max_length=30)
     filters: list[Filter] = Field(default_factory=list, max_length=8)
     order_by: str | None = None
@@ -37,6 +43,23 @@ class DatasetStep(Strict):
     offset: int = Field(default=0, ge=0, le=10000)
     limit: int = Field(default=100, ge=1, le=200)
     max_pages: int = Field(default=1, ge=1, le=5)
+
+
+class AggregateMetric(Strict):
+    op: Literal['count', 'distinct_count', 'min', 'max', 'sum']
+    field: str | None = None
+
+
+class AggregateStep(Strict):
+    id: str
+    op: Literal['aggregate']
+    dataset: DatasetName
+    filters: list[Filter] = Field(default_factory=list, max_length=8)
+    group_by: list[str] = Field(default_factory=list, max_length=5)
+    metrics: dict[str, AggregateMetric] = Field(min_length=1, max_length=15)
+    order_by: str | None = None
+    descending: bool = True
+    limit: int = Field(default=100, ge=1, le=200)
 
 
 class CallStep(Strict):
@@ -55,7 +78,7 @@ class SelectStep(Strict):
 
 
 class Metric(Strict):
-    op: Literal['count', 'min', 'max', 'sum']
+    op: Literal['count', 'distinct_count', 'min', 'max', 'sum']
     field: str | None = None
     kind: Literal['number', 'utc_timestamp', 'text'] = 'number'
 
@@ -79,7 +102,7 @@ class JoinStep(Strict):
     right_prefix: str = 'related_'
 
 
-Step = Annotated[Union[DatasetStep, CallStep, SelectStep, GroupStep, JoinStep], Field(discriminator='op')]
+Step = Annotated[Union[DatasetStep, AggregateStep, CallStep, SelectStep, GroupStep, JoinStep], Field(discriminator='op')]
 
 
 class ReadPlan(Strict):
@@ -202,20 +225,9 @@ def bracket(value):
     return '[' + value.replace(']', ']]') + ']'
 
 
-async def read_dataset(step, results):
-    meta = await catalog.dataset_metadata(step.dataset)
-    contract = meta['content']; available = contract['columns']
-    fields = list(dict.fromkeys(step.fields))
-    key = contract['key']
-    order = step.order_by or key
-    required = set(fields) | {key, order} | {f.field for f in step.filters}
-    if not required <= available.keys():
-        raise ValueError('字段不在此数据集已验证契约内：' + ','.join(sorted(required - available.keys())))
-    # Keep a deterministic unique tie-breaker and persistent identity in rows.
-    if key not in fields:
-        fields.append(key)
+def _build_where(filters, results):
     where = []
-    for f in step.filters:
+    for f in filters:
         value = resolve(f.value, results)
         column = bracket(f.field)
         if f.operator == 'is_null':
@@ -236,6 +248,22 @@ async def read_dataset(step, results):
             where.append(column + ' IS NULL')
         else:
             where.append(column + '=' + literal(value))
+    return where
+
+
+async def read_dataset(step, results):
+    meta = await catalog.dataset_metadata(step.dataset)
+    contract = meta['content']; available = contract['columns']
+    fields = list(dict.fromkeys(step.fields))
+    key = contract['key']
+    order = step.order_by or key
+    required = set(fields) | {key, order} | {f.field for f in step.filters}
+    if not required <= available.keys():
+        raise ValueError('字段不在此数据集已验证契约内：' + ','.join(sorted(required - available.keys())))
+    # Keep a deterministic unique tie-breaker and persistent identity in rows.
+    if key not in fields:
+        fields.append(key)
+    where = _build_where(step.filters, results)
     base = ('SELECT ' + ','.join(bracket(f) for f in fields) + ' FROM ' +
             bracket(contract['schema']) + '.' + bracket(contract['table']) +
             (' WHERE ' + ' AND '.join(where) if where else '') +
@@ -265,6 +293,69 @@ async def read_dataset(step, results):
             'source': {'dataset': step.dataset, 'table': contract['table'],
                        'schema_digest': meta['schema_digest'], 'metadata_cached': meta['cached']},
             'warnings': ['当前关联、跨请求非事务快照；未默认排除已关闭容器。']}
+
+
+async def aggregate_dataset(step, results):
+    """Push GROUP BY / COUNT / COUNT(DISTINCT) / MIN / MAX / SUM directly to SQL."""
+    meta = await catalog.dataset_metadata(step.dataset)
+    contract = meta['content']; available = contract['columns']
+    group_by = list(dict.fromkeys(step.group_by))
+    required = set(group_by) | {f.field for f in step.filters}
+    for alias, metric in step.metrics.items():
+        if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,39}', alias):
+            raise ValueError('聚合别名须为1..40位字母开头标识符。')
+        if alias in group_by:
+            raise ValueError('聚合别名不能与分组字段同名。')
+        if metric.op == 'count' and metric.field is None:
+            continue
+        if not metric.field:
+            raise ValueError(f'聚合 {alias} ({metric.op}) 必须指定字段。')
+        required.add(metric.field)
+    if not required <= available.keys():
+        raise ValueError('字段不在此数据集已验证契约内：' + ','.join(sorted(required - available.keys())))
+    where = _build_where(step.filters, results)
+    select_parts = [bracket(g) for g in group_by]
+    metric_exprs = {}
+    for alias, metric in step.metrics.items():
+        if metric.op == 'count':
+            expr = 'COUNT(*)' if metric.field is None else f'COUNT({bracket(metric.field)})'
+        elif metric.op == 'distinct_count':
+            expr = f'COUNT(DISTINCT {bracket(metric.field)})'
+        elif metric.op == 'min':
+            expr = f'MIN({bracket(metric.field)})'
+        elif metric.op == 'max':
+            expr = f'MAX({bracket(metric.field)})'
+        else:
+            expr = f'SUM({bracket(metric.field)})'
+        metric_exprs[alias] = expr
+        select_parts.append(f'{expr} AS {bracket(alias)}')
+    sql = (f'SELECT TOP {step.limit + 1} ' + ','.join(select_parts) +
+           ' FROM ' + bracket(contract['schema']) + '.' + bracket(contract['table']) +
+           (' WHERE ' + ' AND '.join(where) if where else ''))
+    if group_by:
+        sql += ' GROUP BY ' + ','.join(bracket(g) for g in group_by)
+        order_col = step.order_by or next(iter(step.metrics))
+        if order_col in metric_exprs:
+            order_expr = metric_exprs[order_col]
+        elif order_col in group_by:
+            order_expr = bracket(order_col)
+        else:
+            raise ValueError('聚合 order_by 须为分组字段或聚合指标别名。')
+        sql += f' ORDER BY {order_expr} ' + ('DESC' if step.descending else 'ASC')
+    values = await catalog.sql_rows(sql)
+    expected_cols = set(group_by) | set(step.metrics)
+    if len(values) > step.limit + 1 or any(set(v) != expected_cols for v in values):
+        raise ValueError('聚合查询返回列与预期不符。')
+    more = len(values) > step.limit
+    collected = values[:step.limit]
+    return {'data': collected, 'complete': not more,
+            'coverage': 'complete' if not more else 'partial',
+            'page': {'offset': 0, 'limit': step.limit, 'pages_read': 1,
+                     'has_more': more, 'next_offset': None},
+            'source': {'dataset': step.dataset, 'table': contract['table'],
+                       'operation': 'sql_aggregate',
+                       'schema_digest': meta['schema_digest'], 'metadata_cached': meta['cached']},
+            'warnings': ['数据库侧受控聚合，非事务快照；未默认排除已关闭容器或冲销记录，请按筛选条件解读。']}
 
 
 def compare_value(value, kind, field=''):
@@ -317,6 +408,8 @@ def group_rows(step, values):
             result[alias + '_missing_count'] = missing
             if metric.op == 'count':
                 result[alias] = len(present)
+            elif metric.op == 'distinct_count':
+                result[alias] = len(set(present))
             elif not present:
                 result[alias] = None
             elif metric.op == 'sum':
@@ -417,6 +510,23 @@ def validate(plan, schemas):
                 required.add(step.order_by)
             if not required <= reviewed:
                 raise ValueError('计划包含审核数据集之外的字段。')
+        if isinstance(step, AggregateStep):
+            reviewed = set(catalog.DATASETS[step.dataset]['fields'])
+            required = set(step.group_by) | {f.field for f in step.filters}
+            for alias, metric in step.metrics.items():
+                if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,39}', alias):
+                    raise ValueError('聚合别名须为1..40位字母开头标识符。')
+                if alias in step.group_by:
+                    raise ValueError('聚合别名不能与分组字段同名。')
+                if metric.op == 'count' and metric.field is None:
+                    continue
+                if not metric.field:
+                    raise ValueError(f'聚合 {alias} ({metric.op}) 必须指定字段。')
+                required.add(metric.field)
+            if step.order_by and step.order_by not in set(step.group_by) | set(step.metrics):
+                raise ValueError('聚合 order_by 须为分组字段或聚合指标别名。')
+            if not required <= reviewed:
+                raise ValueError('聚合计划包含审核数据集之外的字段。')
         dep = references(step.model_dump())
         if step.id in dep or not dep <= set(ids):
             raise ValueError('步骤引用自身或未知步骤。')
@@ -481,6 +591,10 @@ async def run(plan):
             if isinstance(step, DatasetStep):
                 async with sem:
                     payload = await read_dataset(step, results)
+                payload['complete'] = payload['complete'] and inherited
+            elif isinstance(step, AggregateStep):
+                async with sem:
+                    payload = await aggregate_dataset(step, results)
                 payload['complete'] = payload['complete'] and inherited
             elif isinstance(step, CallStep):
                 items = resolve(step.foreach, results) if step.foreach is not None else [None]

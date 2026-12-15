@@ -50,6 +50,10 @@ DATASETS = {
         'FirstStepId', 'Description')},
     'workflow_bases': {'table': 'WorkflowBase', 'key': 'WorkflowBaseId', 'fields': (
         'WorkflowBaseId', 'WorkflowName', 'RevOfRcdId')},
+    'workflow_steps': {'table': 'WorkflowStep', 'key': 'WorkflowStepId', 'fields': (
+        'WorkflowStepId', 'WorkflowStepName', 'WorkflowId', 'SpecId', 'SpecBaseId',
+        'SubWorkflowId', 'SubWorkflowBaseId', 'StepType', 'Sequence', 'IsLastStep',
+        'OnDefaultRoute', 'Description')},
 }
 ENTITIES = frozenset({'Products', 'Specs', 'Operations', 'Workflows', 'MfgOrders', 'Resources',
                      'ContainerLevels', 'UOMs', 'BOMs'})

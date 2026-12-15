@@ -33,7 +33,7 @@ from agent.safety import requests_execution_review
 from core.perf_logger import record_perf
 from core.async_io import durable_io
 from core.user_errors import error_event, tool_diagnostic
-from agent.read_efficiency import previous_failed_read, maybe_auto_readback
+from agent.read_efficiency import previous_failed_read, maybe_auto_readback, unverified_instance_id
 from agent.context_budget import budget_history
 from core.inference_metrics import InferenceMetrics, stream_options, llm_extra_options
 from core.movement_policy import movement_targets, movement_failed, movement_call_blocked, MOVEMENT_RETRY_BLOCKED
@@ -299,9 +299,13 @@ async def legacy_chat_stream(username: str, message: str, session_id: str = None
                 func_args = {}
 
             tool_start_time = time.time()
+            from core import chat_tables
+            chat_tables.reset_staged()
+            staged_table = None
             try:
                 tool_func = get_tool_func(func_name)
                 previous_error = previous_failed_read(chat_messages, func_name, func_args)
+                hallucinated_id = unverified_instance_id(chat_messages, func_name, func_args)
                 if movement_targets(func_name, func_args) & blocked_movement_targets:
                     result = MOVEMENT_RETRY_BLOCKED
                 elif tool_func is None:
@@ -309,8 +313,11 @@ async def legacy_chat_stream(username: str, message: str, session_id: str = None
                 elif previous_error:
                     result = json.dumps({'error': '本轮相同参数的读取已失败，未重复请求；请使用已有结果说明限制。',
                                          'previous_error': previous_error}, ensure_ascii=False)
+                elif hallucinated_id:
+                    result = json.dumps({'error': hallucinated_id}, ensure_ascii=False)
                 else:
                     result = await tool_func(**func_args)
+                    staged_table = chat_tables.pop_staged()
                     result, rb_tool, rb_dur = await maybe_auto_readback(func_name, func_args, result, get_tool_func)
                     if rb_tool is not None:
                         await durable_io(record_perf, "Tool_Execute", rb_dur, username, actual_session_id,
@@ -338,10 +345,20 @@ async def legacy_chat_stream(username: str, message: str, session_id: str = None
                 blocked_movement_targets.update(movement_targets(func_name, func_args))
             await durable_io(record_perf,f"Tool_Execute", tool_duration, username, actual_session_id, {"tool": func_name, "prompt": message})
 
+            if func_name == "execute_camstar_read_plan":
+                try:
+                    from core.ref_resolver import attach_resolved_refs_to_read_plan_json
+                    result = await attach_resolved_refs_to_read_plan_json(str(result))
+                except Exception:
+                    pass
+
             from core.chat_charts import publish_async as publish_chart
             chart = await publish_chart(username, actual_session_id, tool_call['id'], message, func_name, str(result))
             if chart:
                 yield f"data: {json.dumps({'type': 'chart', 'chart': chart}, ensure_ascii=False)}\n\n"
+            table = await chat_tables.publish_async(username, actual_session_id, tool_call['id'], func_name, str(result), staged_table)
+            if table:
+                yield f"data: {json.dumps({'type': 'table', 'table': table}, ensure_ascii=False)}\n\n"
             diagnostic = tool_diagnostic(result)
             if diagnostic:
                 yield f"data: {json.dumps({'type': 'tool_diagnostic', 'func': func_name, 'details': diagnostic}, ensure_ascii=False)}\n\n"

@@ -108,9 +108,10 @@ def smart_response(data) -> str:
         trimmed["returned_count"] = len(data["value"])
     trimmed_text = json.dumps(trimmed, ensure_ascii=False, indent=2)
     return (
-        "⚠️ Response was too large and has been trimmed to key fields "
-        "(instanceID, name, revision, status, description, timestamps, etc.).\n"
-        "For Spec/Product/Operation/MfgOrder use get_*(key, view=summary) or a navigation view. Otherwise use get_*_details(key) "
+        "⚠️ Collection response was too large and has been trimmed to key fields "
+        "(collection endpoints also omit/null most detail attributes like Operation, switches, and references).\n"
+        "Do NOT answer single-object detail queries from this list summary alone: call get_spec/get_product/get_operation/get_mfgorder "
+        "with the returned InstanceID (view=summary or raw) to retrieve full attributes, or use get_*_details(key) "
         "(or get_*(key) when no *_details tool exists).\n\n"
         + trimmed_text
     )

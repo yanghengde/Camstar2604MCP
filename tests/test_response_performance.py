@@ -25,22 +25,11 @@ def test_welcome_capabilities_button_shows_business_overview():
     reply = capabilities.render_capability_overview(question, raw)
     assert reply and reply.startswith('# 系统能力')
     assert '| 业务场景 | 可以做什么 |' in reply
-    assert '查询工单进度' in reply and '查看可维护的配置' in reply and '维修工单建模' in reply
-    acceptance = reply.split('<summary>查看已通过现场验收的范围</summary>', 1)[1].split('</details>', 1)[0]
-    assert '| 能力 | 已验收范围 | 适用边界 |' in acceptance
-    for title in ('吞吐量与整单报工', 'BOM 维护', '设备主数据与资源生产事务', '多成员抽样批报废',
-                  '模式2首次完整投料', '父子层级与跟踪载具数量损失', '计数检验扣量与累计',
-                  'MES 原始趋势与本地 I-MR'):
-        assert f'| {title} |' in acceptance
-    assert '两成员现场样本' in acceptance and '1–20 个符合条件的基础成员' in acceptance
-    assert '资源 BOM、幻影 BOM、整份删除和替代料表写入已接入，待现场验收' in acceptance
-    extended = reply.split('<summary>查看已接入能力及后续验证</summary>', 1)[1].split('</details>', 1)[0]
-    assert '| 能力 | 当前可做 | 后续验证与边界 |' in extended
-    assert [line.split('|')[1].strip() for line in extended.splitlines()[4:] if line.startswith('|')] == [
-        title for _, title, _ in capabilities.EXTENDED_CAPABILITIES
-    ]
-    for text in ('全退后补投', '逐目标核对历史', '批量转派', 'SHA256', '16类直接引用'):
-        assert text in extended
+    assert '查询工单进度' in reply and '维修工单' in reply and '维护站点、班组' in reply
+    assert '<details>' not in reply
+    assert '查看可维护的配置' not in reply
+    assert '查看已通过现场验收的范围' not in reply
+    assert '查看已接入能力及后续验证' not in reply
     assert '部分支持' not in reply
     assert 'MES 权限、现场配置和对象状态' in reply
     assert all(text not in reply for text in (
@@ -52,33 +41,24 @@ def test_daily_overview_groups_configuration_and_keeps_unverified_scope():
     raw = asyncio.run(get_capabilities())
     data = json.loads(raw)
     reply = capabilities.render_capability_overview('请简要介绍当前支持的系统能力，按日常业务场景说明。', raw)
-    overview, modeling, accepted, pending = reply.split('<details>')
+    assert '<details>' not in reply
     for phrase in ('检查开工条件', '分次报工', '比较 BOM 版本', '录入容器采集数据', '生产事件批量标签首印'):
-        assert phrase in overview
-    assert max(len(row.split('|')[2]) for row in overview.splitlines() if row.startswith('|')) <= 65
-    entries = data['capability_gaps']['modeling_overview']
-    assert len({item['category'] for item in entries}) == 5
-    for item in entries:
-        assert modeling.count('**' + item['category'] + '**') == 1
-        assert modeling.count('**' + item['title'] + '**') == 1
-    assert '模式2首次完整投料' in accepted
-    assert '模式2单来源首次完整投料已现场验收' not in pending
-    assert '全退后补投' in pending
+        assert phrase in reply
+    assert max(len(row.split('|')[2]) for row in reply.splitlines() if row.startswith('|')) <= 65
     for group in data['groups']:
         for tool in group['tools']:
-            if tool['name'] in {'issue_components', 'prepare_production_event_labels'}:
+            if tool['name'] in {'prepare_production_event_labels', 'get_mfgorder_production_summary'}:
                 tool['status'] = 'disabled'
     filtered = capabilities.render_capability_overview(QUESTION, json.dumps(data))
     assert '生产事件批量标签首印' not in filtered
-    assert '模式2首次完整投料' not in filtered
-    assert '模式2单来源首次完整投料已现场验收' in filtered
+    assert '查询工单进度' not in filtered
 
 
 def test_generic_capability_reply_uses_active_tools_and_keeps_gaps_available():
     raw = asyncio.run(get_capabilities())
     data = json.loads(raw)
     reply = capabilities.render_capability_overview(QUESTION, raw)
-    assert reply and '<details>' in reply
+    assert reply and '<details>' not in reply
     assert all(f'| {title} |' in reply for title, _ in capabilities.BUSINESS_CAPABILITIES)
     assert capabilities.render_capability_overview('请详细介绍质量能力和参数', raw) is None
     gap_question = '请列出能力清单中尚未完成的项目'
@@ -91,15 +71,11 @@ def test_generic_capability_reply_uses_active_tools_and_keeps_gaps_available():
     assert '独立工单下发' not in reply
     for group in data['groups']:
         for tool in group['tools']:
-            if tool['name'] in {'get_mfgorder_production_summary', 'execute_quality_transaction', 'verify_document_upload'}:
+            if tool['name'] in {'get_mfgorder_production_summary', 'prepare_container_split'}:
                 tool['status'] = 'disabled'
-    for item in data['capability_gaps']['items']:
-        if item['id'] == 'G06':
-            item['status'] = 'validation_pending'
     filtered = capabilities.render_capability_overview(QUESTION, json.dumps(data))
     assert '查询工单进度' not in filtered
-    assert '| 多成员抽样批报废 |' not in filtered and '| BOM 维护 |' not in filtered
-    assert '| 文档集与附件 |' not in filtered and '| 生产计时器 |' in filtered
+    assert '拆分、合批与装拆箱' not in filtered
     assert capabilities.render_capability_overview(QUESTION, '{"error":"unavailable"}') is None
     assert capabilities.render_capability_overview('你具备哪些能力？只列设备资源', raw) is None
 

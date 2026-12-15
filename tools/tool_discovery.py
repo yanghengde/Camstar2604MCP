@@ -8,6 +8,7 @@ from typing import Literal
 
 from core.tool_catalog import TOOL_POLICIES, DISABLED_MODELING_PATCH_TOOLS
 from core.mcp_directory import external_definition, http_profile, listed_in_profile
+from core.mcp_discovery import GROUPS, discovery_options, summary
 from tools import mcp
 from core.capability_freshness import catalog_freshness
 
@@ -120,9 +121,10 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
     Read-only local registry and audit snapshot inspection, never executes a business tool.
     """
     registered = {tool.name: tool for tool in await mcp.list_tools()}
-    labels = {'quality': '质量、NCR、CAPA、检验与抽样/SPC', 'collection': '数据采集定义、参数维护与采集执行', 'material': 'BOM 与用料', 'resource': '工厂建模、设备资源与工序资源配置', 'workflow': '工艺路线', 'spec': '规格与工序配置', 'operation': '操作定义',
-              'product': '产品', 'mfgorder': '工单及现场进度', 'container': '容器与生产事务',
-              'reference': '基础资料与原因码', 'query': '查询服务', 'excel': '表格导入', 'system': '系统与能力发现'}
+    labels = GROUPS
+    controls = discovery_options.get()
+    if controls is not None and not tool_name:
+        return json.dumps(summary(registered, group, **controls), ensure_ascii=False)
     disabled = DISABLED_MODELING_PATCH_TOOLS
     caveats = {
         'get_shopfloor_transaction_context': '按 Shopfloor 服务查 CDO 子类、已注册工具和调用限制，可核对现场契约及原事务历史。',
@@ -388,6 +390,8 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
                           'description': tool.description, 'input_schema': tool.parameters,
                           'always_confirm_in_app': policy.always_confirm,
                           'limitations': disabled.get(tool_name) or caveats.get(tool_name)}
+        if http_profile.get() == "standard":
+            result['tool']['output_schema'] = tool.output_schema
     else:
         result['capability_gaps'] = await asyncio.to_thread(capability_gap_summary, group, result['freshness'], registered)
         entries = []

@@ -4,7 +4,8 @@ from contextvars import ContextVar
 
 from fastmcp.server.middleware import Middleware
 
-from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS
+from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS, TOOL_POLICIES
+from core.mcp_discovery import BOOTSTRAP, GROUPS, OPTIONS, discovery_options, options
 from core.tool_descriptions import CHOICE_HINTS, PLAN_EXECUTORS, TITLES
 from core.mcp_inputs import normalize_arguments, standard_definition, strict_inputs
 from core.mcp_results import exception_result, output_schema, project
@@ -35,12 +36,20 @@ STANDARD_EXCLUSIONS = frozenset(COMPATIBILITY_TARGETS) | frozenset(DISABLED_MODE
 
 def directory_profile(value: str) -> str:
     profile = value.strip().lower()
-    if profile not in {"standard", "legacy", "full"}:
-        raise ValueError("MCP_TOOL_PROFILE must be standard, legacy or full")
+    if profile.startswith("compact:"):
+        groups = [key.strip() for key in profile[8:].split(",")]
+        if all(key in GROUPS for key in groups):
+            return "compact:" + ",".join(dict.fromkeys(groups))
+    if profile not in {"standard", "legacy", "full", "compact"}:
+        raise ValueError("MCP_TOOL_PROFILE must be standard, legacy, full or compact[:group,...]")
     return profile
 
 
 def listed_in_profile(name: str, profile: str | None) -> bool:
+    if profile and profile.startswith("compact"):
+        policy = TOOL_POLICIES.get(name)
+        return name in BOOTSTRAP or (name not in STANDARD_EXCLUSIONS and policy is not None
+                                    and policy.group in profile[8:].split(","))
     return profile != "standard" or name not in STANDARD_EXCLUSIONS
 
 
@@ -83,9 +92,17 @@ def external_definition(tool):
         return tool
     schema = tool.parameters
     output = tool.output_schema
-    if http_profile.get() == "standard" and name not in STANDARD_EXCLUSIONS:
+    profile = http_profile.get()
+    if (profile == "standard" or profile.startswith("compact")) and name not in STANDARD_EXCLUSIONS:
         schema, hint = standard_definition(name, schema, hint)
         output = output_schema(output)
+        if name == "get_capabilities":
+            schema["properties"].update(OPTIONS)
+            hint = "用 query 搜业务意图，默认只读，含写操作传 include_writes=true。按 tool_name 查完整定义。"
+            if profile.startswith("compact"):
+                hint += "默认精简分组，brief=false 查原始目录。客户端可按精确名称调用未列出的工具。"
+            else:
+                hint += "brief=true 仅看分组计数或候选。"
     description = f"{title}。{hint}\n{source}"
     return tool.model_copy(update={"title": title, "description": description, "parameters": schema,
                                    "output_schema": output})
@@ -94,20 +111,31 @@ def external_definition(tool):
 class ExternalDirectory(Middleware):
     async def on_call_tool(self, context, call_next):
         msg = context.message
-        if http_profile.get() != "standard" or msg.name in STANDARD_EXCLUSIONS:
+        profile = http_profile.get()
+        compact = bool(profile and profile.startswith("compact"))
+        if (not compact and profile != "standard") or msg.name in STANDARD_EXCLUSIONS:
             return await call_next(context)
         tool = await context.fastmcp_context.fastmcp.get_tool(msg.name)
         if tool is None:
             return await call_next(context)
         fields = tool.parameters["properties"]
-        args = msg.arguments or {}
+        args = dict(msg.arguments or {})
         token = strict_inputs.set(True)
+        # Only the initial tools/list is scoped. Internal discovery and read
+        # plans must see the whole standard catalog, isolated to this call.
+        directory = http_profile.set("standard")
+        controls = discovery_options.set(None)
         try:
+            if msg.name == "get_capabilities":
+                fields = {**fields, **OPTIONS}
+                discovery_options.set(options(args, compact))
             args = await normalize_arguments(msg.name, args, fields)
             raw = await call_next(context.copy(message=msg.model_copy(update={"arguments": args})))
         except Exception as exc:
             return exception_result(msg.name, exc, args, fields)
         finally:
+            discovery_options.reset(controls)
+            http_profile.reset(directory)
             strict_inputs.reset(token)
         return project(msg.name, raw, args, fields)
 

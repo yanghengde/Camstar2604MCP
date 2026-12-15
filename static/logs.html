@@ -335,7 +335,41 @@
 body{display:block;} .trace-sidebar{width:320px;min-width:0;} .app-layout{min-height:0;} .main-content{min-width:0;}
 .log-meta{gap:8px;flex-wrap:wrap;} .log-meta-user{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .log-load-status{padding:16px;text-align:center;font-size:12px;color:var(--text-tertiary);}
-@media(max-width:760px){.trace-sidebar{width:40%;} .log-item{padding:12px;} .log-item.active{padding-left:9px;} .main-header,.trace-body{padding:16px;} .trace-stats{flex-wrap:wrap;gap:10px;} .trace-title{overflow-wrap:anywhere;}}
+.logs-tabs{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--border);border-radius:10px;background:#f3f5f8;}
+.logs-tab{padding:5px 12px;border:none;border-radius:7px;background:transparent;color:var(--text-secondary);font-size:12px;cursor:pointer;}
+.logs-tab.active{background:#fff;color:var(--text-main);font-weight:500;box-shadow:0 1px 2px #10182814;}
+.feedback-view{flex:1;overflow-y:auto;padding:24px 32px;background:var(--bg-body);}
+.feedback-view[hidden]{display:none;}
+.fb-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+.fb-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.fb-btn{padding:6px 12px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;color:var(--text-main);font-size:12px;cursor:pointer;}
+.fb-btn:hover{background:#f2f4f7;}
+.fb-btn.primary{border-color:var(--primary);background:var(--primary);color:#fff;}
+.fb-btn.primary:hover{background:var(--primary-hover);}
+.fb-btn:disabled{opacity:.5;cursor:not-allowed;}
+.fb-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;}
+.fb-kpi{padding:16px;border:1px solid var(--border);border-radius:12px;background:#fff;}
+.fb-kpi-label{font-size:12px;color:var(--text-tertiary);margin-bottom:6px;}
+.fb-kpi-value{font-size:24px;font-weight:600;color:var(--text-main);}
+.fb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:20px;}
+.fb-card{padding:16px 18px;border:1px solid var(--border);border-radius:12px;background:#fff;}
+.fb-card h3{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text-main);}
+.fb-table{width:100%;border-collapse:collapse;font-size:12px;}
+.fb-table th,.fb-table td{padding:7px 8px;border-bottom:1px solid #eef0f4;text-align:left;}
+.fb-table th{color:var(--text-tertiary);font-weight:500;}
+.fb-filter-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.fb-item{padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:#fff;margin-bottom:10px;}
+.fb-item-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+.fb-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;}
+.fb-pill.good{background:#ecfdf3;color:#027a48;}
+.fb-pill.bad{background:#fef3f2;color:#b42318;}
+.fb-pill.tag{background:#f2f4f7;color:#475467;margin-right:4px;}
+.fb-question{font-size:14px;font-weight:500;color:var(--text-main);margin-bottom:4px;}
+.fb-comment{font-size:12px;color:#b42318;margin:4px 0 6px;}
+.fb-excerpt{font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:8px;white-space:pre-wrap;overflow-wrap:anywhere;}
+.fb-trace{font-size:11px;color:var(--text-tertiary);margin-top:6px;}
+.fb-trace pre{margin-top:6px;padding:8px;border-radius:6px;background:#f8fafc;border:1px solid #eaecf0;overflow:auto;max-height:200px;}
+@media(max-width:760px){.trace-sidebar{width:40%;} .log-item{padding:12px;} .log-item.active{padding-left:9px;} .main-header,.trace-body,.feedback-view{padding:16px;} .trace-stats{flex-wrap:wrap;gap:10px;} .trace-title{overflow-wrap:anywhere;}}
 </style></head>
 
 <body><button class="sidebar-backdrop" id="sidebarBackdrop" aria-label="关闭导航"></button>
@@ -345,9 +379,9 @@ body{display:block;} .trace-sidebar{width:320px;min-width:0;} .app-layout{min-he
 <nav class="nav"><a class="nav-item" id="chatNav" href="/">◈　制造助手</a><a class="nav-item" id="recordsNav" href="/records">▤　操作记录</a><a class="nav-item active" href="/logs" aria-current="page">☷　运行日志</a></nav>
 <div class="recent-heading">最近聊天</div><div class="session-list" id="sessionListUI"></div>
 <div class="sidebar-footer"><div class="user-profile"><span class="avatar">M</span><div><div class="user-name" id="username">正在连接</div></div><span class="siemens">SIEMENS</span></div></div></aside>
-<main class="workspace"><header class="topbar"><div class="breadcrumbs"><button class="menu-toggle" id="menuToggle" aria-label="展开导航" aria-expanded="false">☰</button><span>工作台</span><span>›</span><h1 id="pageTitle">运行日志</h1></div><div class="top-actions"><div id="envStatus"><span class="badge">监控采集中</span></div><div class="connection" id="connection" role="status" hidden><span class="status-dot"></span><span id="connectionText">正在连接</span></div><button class="guide-toggle" id="guideToggle" hidden aria-expanded="false" aria-controls="modelingGuide">建模指南</button></div></header>
+<main class="workspace"><header class="topbar"><div class="breadcrumbs"><button class="menu-toggle" id="menuToggle" aria-label="展开导航" aria-expanded="false">☰</button><span>工作台</span><span>›</span><h1 id="pageTitle">运行日志</h1></div><div class="top-actions"><div class="logs-tabs" role="tablist" aria-label="日志视图"><button type="button" class="logs-tab active" id="tabTraces" role="tab" aria-selected="true">调用日志</button><button type="button" class="logs-tab" id="tabFeedback" role="tab" aria-selected="false">回答反馈</button></div><div id="envStatus"><span class="badge">监控采集中</span></div><div class="connection" id="connection" role="status" hidden><span class="status-dot"></span><span id="connectionText">正在连接</span></div><button class="guide-toggle" id="guideToggle" hidden aria-expanded="false" aria-controls="modelingGuide">建模指南</button></div></header>
 
-    <div class="app-layout">
+    <div class="app-layout" id="logsLayout">
         <!-- Sidebar -->
         <div class="trace-sidebar">
             <div class="trace-sidebar-header">
@@ -370,6 +404,35 @@ body{display:block;} .trace-sidebar{width:320px;min-width:0;} .app-layout{min-he
             </div>
         </div>
     </div>
+
+    <section class="feedback-view" id="feedbackView" hidden aria-label="回答反馈分析">
+        <div class="fb-topbar">
+            <div>
+                <h2 style="font-size:18px;font-weight:600;margin-bottom:4px;">回答反馈与质量分析</h2>
+                <p style="font-size:12px;color:var(--text-tertiary);">差评自动关联脱敏工具链并进入待审核队列；好评可导出为回归评测集。</p>
+            </div>
+            <div class="fb-actions">
+                <button type="button" class="fb-btn" id="refreshFeedbackBtn">刷新</button>
+                <a class="fb-btn primary" href="/api/feedback/export-golden" style="text-decoration:none;">导出好评回归集 JSON</a>
+            </div>
+        </div>
+        <div class="fb-kpis" id="fbKpis"></div>
+        <div class="fb-grid">
+            <div class="fb-card"><h3>差评原因分布</h3><div id="fbReasons"></div></div>
+            <div class="fb-card"><h3>工具维度质量统计</h3><div id="fbTools"></div></div>
+        </div>
+        <div class="fb-card">
+            <div class="fb-topbar" style="margin-bottom:10px;">
+                <h3 style="margin:0;">近期评价明细</h3>
+                <div class="fb-filter-row" style="margin:0;">
+                    <button type="button" class="fb-btn primary" data-fb-filter="all">全部</button>
+                    <button type="button" class="fb-btn" data-fb-filter="bad">仅差评 👎</button>
+                    <button type="button" class="fb-btn" data-fb-filter="good">仅好评 👍</button>
+                </div>
+            </div>
+            <div id="fbList"></div>
+        </div>
+    </section>
 
 </main></div><div id="notice" role="alert" hidden></div>
     <script>
@@ -636,6 +699,184 @@ body{display:block;} .trace-sidebar{width:320px;min-width:0;} .app-layout{min-he
 
         function escapeHtml(unsafe) {
             return (unsafe || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        let feedbackSummaryCache = null, feedbackFilter = 'all';
+        function switchLogsTab(tab) {
+            const isFeedback = tab === 'feedback';
+            document.getElementById('tabTraces').classList.toggle('active', !isFeedback);
+            document.getElementById('tabTraces').setAttribute('aria-selected', String(!isFeedback));
+            document.getElementById('tabFeedback').classList.toggle('active', isFeedback);
+            document.getElementById('tabFeedback').setAttribute('aria-selected', String(isFeedback));
+            document.getElementById('logsLayout').hidden = isFeedback;
+            document.getElementById('feedbackView').hidden = !isFeedback;
+            if (isFeedback) loadFeedbackSummary();
+        }
+        document.getElementById('tabTraces').onclick = () => switchLogsTab('traces');
+        document.getElementById('tabFeedback').onclick = () => switchLogsTab('feedback');
+        document.getElementById('refreshFeedbackBtn').onclick = () => loadFeedbackSummary();
+        document.querySelectorAll('[data-fb-filter]').forEach(btn => {
+            btn.onclick = () => {
+                feedbackFilter = btn.dataset.fbFilter;
+                document.querySelectorAll('[data-fb-filter]').forEach(b => b.classList.toggle('primary', b === btn));
+                if (feedbackSummaryCache) renderFeedbackList(feedbackSummaryCache.recent || []);
+            };
+        });
+
+        async function loadFeedbackSummary() {
+            const listEl = document.getElementById('fbList');
+            listEl.textContent = '加载中…';
+            try {
+                const res = await fetch('/api/feedback/summary?limit=100');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                feedbackSummaryCache = data;
+                renderFeedbackSummary(data);
+            } catch (err) {
+                listEl.textContent = `加载反馈数据失败：${err.message}`;
+            }
+        }
+
+        function renderFeedbackSummary(data) {
+            const c = data.counts || { total: 0, good: 0, bad: 0, good_rate: null };
+            const kpis = [
+                ['总反馈数', String(c.total)],
+                ['好评率', c.good_rate === null ? '—' : `${c.good_rate}%`],
+                ['👍 好评', String(c.good)],
+                ['👎 差评', String(c.bad)],
+            ];
+            const kpiWrap = document.getElementById('fbKpis');
+            kpiWrap.replaceChildren();
+            for (const [label, val] of kpis) {
+                const box = document.createElement('div'); box.className = 'fb-kpi';
+                const l = document.createElement('div'); l.className = 'fb-kpi-label'; l.textContent = label;
+                const v = document.createElement('div'); v.className = 'fb-kpi-value'; v.textContent = val;
+                box.append(l, v); kpiWrap.append(box);
+            }
+
+            const reasonsEl = document.getElementById('fbReasons');
+            const reasons = data.by_reason || [];
+            if (!reasons.some(r => r.count > 0)) {
+                reasonsEl.textContent = '暂无差评原因标签统计。';
+            } else {
+                const tbl = document.createElement('table'); tbl.className = 'fb-table';
+                tbl.innerHTML = '<thead><tr><th>原因标签</th><th>次数</th></tr></thead>';
+                const tb = document.createElement('tbody');
+                for (const r of reasons) {
+                    const tr = document.createElement('tr');
+                    const td1 = document.createElement('td'); td1.textContent = r.label;
+                    const td2 = document.createElement('td'); td2.textContent = String(r.count);
+                    tr.append(td1, td2); tb.append(tr);
+                }
+                tbl.append(tb); reasonsEl.replaceChildren(tbl);
+            }
+
+            const toolsEl = document.getElementById('fbTools');
+            const tools = data.by_tool || [];
+            if (!tools.length) {
+                toolsEl.textContent = '暂无带工具调用链的反馈记录。';
+            } else {
+                const tbl = document.createElement('table'); tbl.className = 'fb-table';
+                tbl.innerHTML = '<thead><tr><th>工具</th><th>👍</th><th>👎</th><th>好评率</th></tr></thead>';
+                const tb = document.createElement('tbody');
+                for (const t of tools) {
+                    const tr = document.createElement('tr');
+                    for (const txt of [t.tool, String(t.good), String(t.bad), `${t.good_rate}%`]) {
+                        const td = document.createElement('td'); td.textContent = txt; tr.append(td);
+                    }
+                    tb.append(tr);
+                }
+                tbl.append(tb); toolsEl.replaceChildren(tbl);
+            }
+
+            renderFeedbackList(data.recent || []);
+        }
+
+        function renderFeedbackList(items) {
+            const listEl = document.getElementById('fbList');
+            listEl.replaceChildren();
+            const filtered = feedbackFilter === 'all' ? items : items.filter(i => i.rating === feedbackFilter);
+            if (!filtered.length) {
+                listEl.textContent = '暂无符合条件的反馈记录。';
+                return;
+            }
+            for (const item of filtered) {
+                const card = document.createElement('div'); card.className = 'fb-item';
+                const head = document.createElement('div'); head.className = 'fb-item-head';
+                const left = document.createElement('div');
+                const pill = document.createElement('span');
+                pill.className = `fb-pill ${item.rating}`;
+                pill.textContent = item.rating === 'good' ? '👍 Good response' : '👎 Bad response';
+                left.append(pill);
+                for (const label of item.reason_labels || []) {
+                    const tag = document.createElement('span');
+                    tag.className = 'fb-pill tag';
+                    tag.textContent = label;
+                    left.append(tag);
+                }
+                const right = document.createElement('div');
+                right.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-tertiary);';
+                const timeSpan = document.createElement('span');
+                timeSpan.textContent = (item.updated_at || '').replace('T', ' ');
+                right.append(timeSpan);
+                if (item.rating === 'bad') {
+                    const promoteBtn = document.createElement('button');
+                    promoteBtn.type = 'button';
+                    promoteBtn.className = 'fb-btn';
+                    if (item.promoted_knowledge_id) {
+                        promoteBtn.textContent = `已转规则候选 #${item.promoted_knowledge_id}`;
+                        promoteBtn.disabled = true;
+                    } else {
+                        promoteBtn.textContent = '转为经验规则候选';
+                        promoteBtn.onclick = async () => {
+                            promoteBtn.disabled = true;
+                            promoteBtn.textContent = '提交中…';
+                            try {
+                                const res = await fetch(`/api/feedback/${item.id}/promote`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({}),
+                                });
+                                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                                const out = await res.json();
+                                item.promoted_knowledge_id = out.knowledge_id;
+                                promoteBtn.textContent = `已转规则候选 #${out.knowledge_id}`;
+                            } catch (err) {
+                                promoteBtn.disabled = false;
+                                promoteBtn.textContent = '转为经验规则候选';
+                                alert(`转换失败：${err.message}`);
+                            }
+                        };
+                    }
+                    right.append(promoteBtn);
+                }
+                head.append(left, right);
+
+                const q = document.createElement('div'); q.className = 'fb-question';
+                q.textContent = item.question ? `问：${item.question}` : '（无对应提问记录）';
+                card.append(head, q);
+
+                if (item.comment) {
+                    const cm = document.createElement('div'); cm.className = 'fb-comment';
+                    cm.textContent = `反馈说明：${item.comment}`;
+                    card.append(cm);
+                }
+                if (item.answer_excerpt) {
+                    const ans = document.createElement('div'); ans.className = 'fb-excerpt';
+                    ans.textContent = item.answer_excerpt.slice(0, 360) + (item.answer_excerpt.length > 360 ? '…' : '');
+                    card.append(ans);
+                }
+                if (item.tool_trace && item.tool_trace.length) {
+                    const details = document.createElement('details'); details.className = 'fb-trace';
+                    const sum = document.createElement('summary');
+                    sum.textContent = `工具调用现场（${item.tool_trace.length} 步：${item.tool_trace.map(t => t.tool).join(' → ')}）`;
+                    const pre = document.createElement('pre');
+                    pre.textContent = JSON.stringify(item.tool_trace, null, 2);
+                    details.append(sum, pre);
+                    card.append(details);
+                }
+                listEl.append(card);
+            }
         }
     </script>
 

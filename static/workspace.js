@@ -59,10 +59,352 @@ async function api(url, options) {
     return data;
 }
 function notice(message) { $('notice').textContent = message; $('notice').hidden = false; }
-function status(message) { $('workflowStatus').textContent = message; }
+const HIDDEN_STATUS_MESSAGES = new Set(['', '准备就绪', '处理已结束']);
+const FEEDBACK_REASON_OPTIONS = [
+    { key: 'wrong_tool', label: '工具选错/漏查' },
+    { key: 'wrong_data', label: '数据/口径不对' },
+    { key: 'incomplete', label: '信息不全/格式差' },
+    { key: 'slow_or_error', label: '报错多/太慢' },
+];
+function status(message) {
+    const text = message || '';
+    const node = $('workflowStatus');
+    node.textContent = text;
+    node.hidden = HIDDEN_STATUS_MESSAGES.has(text);
+}
+function formatRelativeTime(epochMs) {
+    if (!epochMs || Number.isNaN(epochMs)) return '';
+    const diffSec = Math.max(0, Math.floor((Date.now() - epochMs) / 1000));
+    if (diffSec < 60) return '刚刚';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHour = Math.floor(diffMin / 60);
+    if (diffHour < 24) return `${diffHour}h ago`;
+    const diffDay = Math.floor(diffHour / 24);
+    if (diffDay < 30) return `${diffDay}d ago`;
+    return new Date(epochMs).toLocaleDateString('zh-CN');
+}
+function parseEpochMs(value) {
+    if (!value) return null;
+    if (typeof value === 'number') return value > 1e12 ? value : value * 1000;
+    const parsed = Date.parse(String(value));
+    return Number.isNaN(parsed) ? null : parsed;
+}
+function makeActionSvg(paths) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('msg-action-icon');
+    for (const d of paths) {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        svg.append(path);
+    }
+    return svg;
+}
+const ICON_COPY = ['M9 9h10v10H9z', 'M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'];
+const ICON_CHECK = ['M5 13l4 4L19 7'];
+const ICON_RETRY = ['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5'];
+const ICON_THUMB_UP = ['M7 10v11', 'M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z'];
+const ICON_THUMB_DOWN = ['M17 14V3', 'M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z'];
+
+function attachAgentFooter(wrapper, meta = {}) {
+    if (!wrapper) return;
+    wrapper.querySelector('.msg-footer')?.remove();
+    const footer = document.createElement('div');
+    footer.className = 'msg-footer';
+
+    const bar = document.createElement('div');
+    bar.className = 'msg-actions';
+
+    const state = {
+        messageIndex: typeof meta.messageIndex === 'number' ? meta.messageIndex : -1,
+        rating: meta.feedback?.rating || null,
+        reasonTags: new Set(meta.feedback?.reason_tags || []),
+        comment: meta.feedback?.comment || '',
+        question: meta.question || '',
+        text: meta.text || '',
+        timestampMs: parseEpochMs(meta.timestamp || meta.feedback?.updated_at),
+    };
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'msg-action-btn';
+    copyBtn.title = '复制回答';
+    copyBtn.setAttribute('aria-label', '复制回答');
+    copyBtn.append(makeActionSvg(ICON_COPY));
+    let copyTimer = null;
+    copyBtn.onclick = async () => {
+        const textToCopy = state.text || wrapper.querySelector('.agent-bubble')?.innerText || '';
+        try {
+            if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(textToCopy);
+            else {
+                const ta = document.createElement('textarea');
+                ta.value = textToCopy; document.body.append(ta); ta.select();
+                document.execCommand('copy'); ta.remove();
+            }
+            copyBtn.replaceChildren(makeActionSvg(ICON_CHECK));
+            copyBtn.classList.add('is-copied');
+            clearTimeout(copyTimer);
+            copyTimer = setTimeout(() => {
+                copyBtn.replaceChildren(makeActionSvg(ICON_COPY));
+                copyBtn.classList.remove('is-copied');
+            }, 1500);
+        } catch (_) { notice('复制失败，请手动选中复制。'); }
+    };
+
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'msg-action-btn';
+    retryBtn.title = '重新生成';
+    retryBtn.setAttribute('aria-label', '重新生成');
+    retryBtn.append(makeActionSvg(ICON_RETRY));
+    retryBtn.hidden = !state.question;
+    retryBtn.onclick = () => {
+        if (!busy && state.question) send(state.question);
+    };
+
+    const goodBtn = document.createElement('button');
+    goodBtn.type = 'button';
+    goodBtn.className = 'msg-action-btn';
+    goodBtn.title = 'Good response（回答满意）';
+    goodBtn.setAttribute('aria-label', 'Good response');
+    goodBtn.append(makeActionSvg(ICON_THUMB_UP));
+
+    const badBtn = document.createElement('button');
+    badBtn.type = 'button';
+    badBtn.className = 'msg-action-btn';
+    badBtn.title = 'Bad response（回答不好）';
+    badBtn.setAttribute('aria-label', 'Bad response');
+    badBtn.append(makeActionSvg(ICON_THUMB_DOWN));
+
+    const feedbackHint = document.createElement('span');
+    feedbackHint.className = 'msg-feedback-hint';
+
+    const timeEl = document.createElement('span');
+    timeEl.className = 'msg-time';
+    if (state.timestampMs) {
+        timeEl.dataset.epochMs = String(state.timestampMs);
+        timeEl.textContent = formatRelativeTime(state.timestampMs);
+        timeEl.title = new Date(state.timestampMs).toLocaleString('zh-CN', { hour12: false });
+    }
+
+    const panel = document.createElement('div');
+    panel.className = 'feedback-panel';
+    panel.hidden = true;
+
+    const panelHead = document.createElement('div');
+    panelHead.className = 'feedback-panel-title';
+    panelHead.textContent = '哪里不够准确？（可选，帮助持续优化）';
+
+    const chipsWrap = document.createElement('div');
+    chipsWrap.className = 'feedback-chips';
+    const chipButtons = new Map();
+    for (const opt of FEEDBACK_REASON_OPTIONS) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'feedback-chip';
+        chip.textContent = opt.label;
+        chip.onclick = () => {
+            if (state.reasonTags.has(opt.key)) state.reasonTags.delete(opt.key);
+            else state.reasonTags.add(opt.key);
+            syncUI();
+        };
+        chipButtons.set(opt.key, chip);
+        chipsWrap.append(chip);
+    }
+
+    const inputRow = document.createElement('div');
+    inputRow.className = 'feedback-input-row';
+    const commentInput = document.createElement('input');
+    commentInput.type = 'text';
+    commentInput.className = 'feedback-input';
+    commentInput.maxLength = 500;
+    commentInput.placeholder = '补充具体问题或期望的回答方式（可选）…';
+    commentInput.value = state.comment;
+
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'button';
+    submitBtn.className = 'feedback-btn primary';
+    submitBtn.textContent = '提交说明';
+
+    const retryWithFeedbackBtn = document.createElement('button');
+    retryWithFeedbackBtn.type = 'button';
+    retryWithFeedbackBtn.className = 'feedback-btn';
+    retryWithFeedbackBtn.textContent = '按此反馈重试';
+    retryWithFeedbackBtn.hidden = !state.question;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'feedback-btn subtle';
+    closeBtn.textContent = '收起';
+    closeBtn.onclick = () => { panel.hidden = true; };
+
+    inputRow.append(commentInput, submitBtn, retryWithFeedbackBtn, closeBtn);
+    panel.append(panelHead, chipsWrap, inputRow);
+
+    function syncUI() {
+        goodBtn.classList.toggle('is-active-good', state.rating === 'good');
+        goodBtn.setAttribute('aria-pressed', String(state.rating === 'good'));
+        badBtn.classList.toggle('is-active-bad', state.rating === 'bad');
+        badBtn.setAttribute('aria-pressed', String(state.rating === 'bad'));
+        for (const [key, btn] of chipButtons.entries()) {
+            btn.classList.toggle('is-selected', state.reasonTags.has(key));
+        }
+    }
+
+    async function persist(rating, { showHint = '' } = {}) {
+        if (!sessionId || !username) return false;
+        try {
+            const resp = await api('/api/chat/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username,
+                    session_id: sessionId,
+                    message_index: state.messageIndex,
+                    rating,
+                    reason_tags: rating === 'bad' ? [...state.reasonTags] : [],
+                    comment: rating === 'bad' ? commentInput.value.trim() : '',
+                    question: state.question,
+                    answer: state.text,
+                }),
+            });
+            state.rating = resp.rating;
+            state.messageIndex = resp.message_index;
+            state.comment = resp.comment || '';
+            if (showHint) {
+                feedbackHint.textContent = showHint;
+                setTimeout(() => { if (feedbackHint.textContent === showHint) feedbackHint.textContent = ''; }, 2400);
+            }
+            syncUI();
+            return true;
+        } catch (err) {
+            notice(`反馈保存失败：${err.message}`);
+            return false;
+        }
+    }
+
+    async function removeRating() {
+        if (!sessionId || !username || state.messageIndex < 0) {
+            state.rating = null;
+            panel.hidden = true;
+            syncUI();
+            return;
+        }
+        try {
+            await api(`/api/chat/feedback?username=${encodeURIComponent(username)}&session_id=${encodeURIComponent(sessionId)}&message_index=${state.messageIndex}`, {
+                method: 'DELETE',
+            });
+            state.rating = null;
+            state.reasonTags.clear();
+            state.comment = '';
+            commentInput.value = '';
+            panel.hidden = true;
+            feedbackHint.textContent = '';
+            syncUI();
+        } catch (err) {
+            notice(`取消反馈失败：${err.message}`);
+        }
+    }
+
+    goodBtn.onclick = async () => {
+        if (state.rating === 'good') {
+            await removeRating();
+            return;
+        }
+        panel.hidden = true;
+        await persist('good', { showHint: '已记录好评' });
+    };
+
+    badBtn.onclick = async () => {
+        if (state.rating === 'bad') {
+            if (panel.hidden) {
+                panel.hidden = false;
+                commentInput.focus();
+            } else {
+                await removeRating();
+            }
+            return;
+        }
+        panel.hidden = false;
+        await persist('bad');
+        commentInput.focus();
+    };
+
+    submitBtn.onclick = async () => {
+        const ok = await persist('bad', { showHint: '已提交反馈' });
+        if (ok) panel.hidden = true;
+    };
+
+    retryWithFeedbackBtn.onclick = async () => {
+        if (busy || !state.question) return;
+        await persist('bad', { showHint: '已提交并重试' });
+        panel.hidden = true;
+        const tagLabels = FEEDBACK_REASON_OPTIONS.filter(o => state.reasonTags.has(o.key)).map(o => o.label);
+        const note = commentInput.value.trim();
+        const extra = [tagLabels.length ? `问题类型：${tagLabels.join('、')}` : '', note].filter(Boolean).join('；');
+        const prompt = extra
+            ? `请重新回答上一个问题「${state.question}」，注意修正以下问题：${extra}`
+            : state.question;
+        send(prompt);
+    };
+
+    commentInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing) {
+            event.preventDefault();
+            submitBtn.click();
+        }
+    });
+
+    bar.append(copyBtn, retryBtn, goodBtn, badBtn, timeEl, feedbackHint);
+    footer.append(bar, panel);
+    wrapper.append(footer);
+    syncUI();
+}
+setInterval(() => {
+    document.querySelectorAll('.msg-time[data-epoch-ms]').forEach(el => {
+        const ms = Number(el.dataset.epochMs);
+        if (ms) el.textContent = formatRelativeTime(ms);
+    });
+}, 60000);
+function enhanceTables(container) {
+    for (const table of container.querySelectorAll('table')) {
+        if (!table.parentElement?.classList.contains('table-scroll')) {
+            const wrap = document.createElement('div');
+            wrap.className = 'table-scroll';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.append(table);
+        }
+        const rows = [...table.rows];
+        if (!rows.length) continue;
+        const colCount = Math.max(...rows.map(r => r.cells.length));
+        const maxLens = Array(colCount).fill(0);
+        const headLens = Array(colCount).fill(0);
+        for (let r = 0; r < rows.length; r++) {
+            const cells = rows[r].cells;
+            for (let c = 0; c < cells.length; c++) {
+                const len = (cells[c].textContent || '').trim().length;
+                if (r === 0 && cells[c].tagName === 'TH') headLens[c] = len;
+                if (len > maxLens[c]) maxLens[c] = len;
+            }
+        }
+        for (let c = 0; c < colCount; c++) {
+            const cls = maxLens[c] <= 14 ? 'col-nowrap' : maxLens[c] <= 32 ? 'col-medium' : 'col-wide';
+            for (const row of rows) {
+                const cell = row.cells[c];
+                if (!cell) continue;
+                cell.classList.add(cls);
+                if (cell.tagName === 'TH' && headLens[c] > 16) cell.classList.add('th-wrap');
+            }
+        }
+    }
+}
 function renderMarkdown(element, text) {
-    if (window.marked && window.DOMPurify) element.innerHTML = DOMPurify.sanitize(marked.parse(text));
-    else element.textContent = text;
+    if (window.marked && window.DOMPurify) {
+        element.innerHTML = DOMPurify.sanitize(marked.parse(text));
+        enhanceTables(element);
+    } else element.textContent = text;
 }
 function setBusy(value) {
     loading = value; busy = value || runIsActive();
@@ -230,6 +572,7 @@ async function refreshWorkflow() {
 function detachRunView() {
     ++viewVersion;
     globalThis.ChatCharts?.reset(username,sessionId);
+    globalThis.ChatTables?.reset(username,sessionId);
     controller?.abort(); controller = null; clearInterval(runClock); runClock = null; activeRun = null;
     pendingApproval = false; $('approvalCard').hidden = true;
 }
@@ -241,30 +584,75 @@ async function loadHistory() {
     if (token !== viewVersion || target !== sessionId) return;
     $('msgs').replaceChildren();
     let historyWork = null;
-    const messages = data.run ? (data.messages || []).slice(0, data.run.history_start) : data.messages || [];
+    const allMessages = data.messages || [];
+    const messages = data.run ? allMessages.slice(0, data.run.history_start) : allMessages;
     const chartCalls = new Map((data.charts || []).map(chart => [chart.tool_call_id,chart]));
+    const tableCalls = new Map((data.tables || []).map(table => [table.tool_call_id,table]));
+    const feedbackMap = data.feedback || {};
+    let pendingTables = [];
+    let lastUserQuestion = '';
+    const sessionUpdatedMs = parseEpochMs(sessions.find(s => s.id === target)?.updated_at);
     let batchCount=0;
-    for (const message of messages) {
+    for (let i = 0; i < messages.length; i++) {
+        const message = messages[i];
+        const msgIndex = typeof message.index === 'number' ? message.index : i;
         if (++batchCount % 8 === 0 && messages.length > 40) {
             await new Promise(resolve => requestAnimationFrame(resolve));
             if (token !== viewVersion || target !== sessionId) return;
         }
-        if (message.role === 'user') { appendMessage('user', message.content || ''); historyWork = null; }
-        else if (message.role === 'assistant' && message.content) {
+        if (message.role === 'user') {
+            if (pendingTables.length) {
+                for (const tbl of pendingTables) globalThis.ChatTables?.append(tbl);
+                pendingTables = [];
+            }
+            lastUserQuestion = message.content || '';
+            appendMessage('user', lastUserQuestion);
+            historyWork = null;
+        } else if (message.role === 'assistant' && message.content) {
             if (message.tool_calls?.length) {
                 historyWork ||= createWorkSummary('查看处理详情');
                 appendWorkDetail(historyWork, message.content);
-            } else appendMessage('agent', message.content);
-        } else if (message.role==='tool' && chartCalls.has(message.tool_call_id)) globalThis.ChatCharts?.append(chartCalls.get(message.tool_call_id));
+            } else {
+                const bubble = appendMessage('agent', message.content);
+                const wrapper = bubble.parentElement;
+                if (pendingTables.length) {
+                    for (const tbl of pendingTables) globalThis.ChatTables?.append(tbl, wrapper);
+                    pendingTables = [];
+                }
+                const fb = feedbackMap[String(msgIndex)] || null;
+                attachAgentFooter(wrapper, {
+                    text: message.content,
+                    messageIndex: msgIndex,
+                    question: lastUserQuestion,
+                    feedback: fb,
+                    timestamp: fb?.updated_at || (i === messages.length - 1 ? sessionUpdatedMs : null),
+                });
+            }
+        } else if (message.role === 'tool') {
+            if (chartCalls.has(message.tool_call_id)) globalThis.ChatCharts?.append(chartCalls.get(message.tool_call_id));
+            if (tableCalls.has(message.tool_call_id)) pendingTables.push(tableCalls.get(message.tool_call_id));
+        }
+    }
+    if (pendingTables.length) {
+        for (const tbl of pendingTables) globalThis.ChatTables?.append(tbl);
     }
     if (data.run) {
+        let runAnswerIndex = -1, runFeedback = null;
+        for (let i = allMessages.length - 1; i >= (data.run.history_start || 0); i--) {
+            const m = allMessages[i];
+            if (m?.role === 'assistant' && !m.tool_calls?.length && m.content) {
+                runAnswerIndex = typeof m.index === 'number' ? m.index : i;
+                runFeedback = feedbackMap[String(runAnswerIndex)] || null;
+                break;
+            }
+        }
         const key = `modeling.pending.${username}.${target}`;
         try {
             if (JSON.parse(sessionStorage.getItem(key))?.request_id === data.run.request_id) {
                 sessionStorage.removeItem(key); setComposerText(''); clearAttachment(); $('notice').hidden = true;
             }
         } catch (_) { /* storage is optional */ }
-        attachRun(data.run, token);
+        attachRun(data.run, token, { messageIndex: runAnswerIndex, feedback: runFeedback });
     }
     else {
         if (!$('msgs').children.length) $('msgs').append($('welcomeTemplate').content.cloneNode(true));
@@ -282,7 +670,7 @@ async function newSession() {
     sessionId = data.session_id;
     rememberSession();
 }
-function attachRun(run, token) {
+function attachRun(run, token, savedMeta = null) {
     clearInterval(runClock); runClock = null;
     activeRun = run;
     appendMessage('user', run.message);
@@ -300,12 +688,27 @@ function attachRun(run, token) {
     }, 1000);
     status(statusLabels[run.status] || '正在恢复执行记录…');
     setBusy(false);
-    observeRun(run, token, work, updateSummary).catch(error => {
+    observeRun(run, token, work, updateSummary, savedMeta).catch(error => {
         if (token === viewVersion) { notice(error.message); setBusy(loading); }
     });
 }
-async function observeRun(run, token, work, updateSummary) {
+async function observeRun(run, token, work, updateSummary, savedMeta = null) {
     let cursor = 0, streamBubble = null, streamText = '';
+    let lastAgentWrapper = null, lastAgentText = '', pendingTables = [];
+    function mountTablesAndFooter(wrapper, text) {
+        if (!wrapper) return;
+        if (pendingTables.length) {
+            for (const tbl of pendingTables) globalThis.ChatTables?.append(tbl, wrapper);
+            pendingTables = [];
+        }
+        attachAgentFooter(wrapper, {
+            text,
+            messageIndex: typeof savedMeta?.messageIndex === 'number' ? savedMeta.messageIndex : -1,
+            question: run.message || '',
+            feedback: savedMeta?.feedback || null,
+            timestamp: activeRun?.finished_at || run.finished_at || Date.now(),
+        });
+    }
     const current = () => token === viewVersion && sessionId === run.session_id;
     let renderTimer = null, dirty = false, renderedFirstChunk = false;
     function flushStream() {
@@ -356,12 +759,34 @@ async function observeRun(run, token, work, updateSummary) {
             streamText += data.content || ''; queueStreamRender();
         } else if (data.type === 'stream_end') {
             if (data.audience === 'activity') archiveActivity();
-            else { flushStream(); streamBubble = null; }
+            else {
+                flushStream();
+                if (streamBubble) {
+                    lastAgentWrapper = streamBubble.parentElement;
+                    lastAgentText = streamText;
+                    mountTablesAndFooter(lastAgentWrapper, lastAgentText);
+                }
+                streamBubble = null;
+            }
             globalThis.ChatCharts?.streaming(false);
         }
         else if (data.type === 'chart') globalThis.ChatCharts?.append(data.chart);
+        else if (data.type === 'table') {
+            if (lastAgentWrapper && !streamBubble) {
+                const footer = lastAgentWrapper.querySelector('.msg-footer');
+                globalThis.ChatTables?.append(data.table, lastAgentWrapper);
+                if (footer) lastAgentWrapper.append(footer);
+            } else {
+                pendingTables.push(data.table);
+            }
+        }
         else if (data.type === 'tool_diagnostic') appendWorkDetail(work, data.details, `技术详情 · ${data.func || '工具调用'}`);
-        else if (data.type === 'done' && data.reply) appendMessage('agent', data.reply);
+        else if (data.type === 'done' && data.reply) {
+            const bubble = appendMessage('agent', data.reply);
+            lastAgentWrapper = bubble.parentElement;
+            lastAgentText = data.reply;
+            mountTablesAndFooter(lastAgentWrapper, lastAgentText);
+        }
         else if (data.type === 'error') { archiveActivity(); appendTaskError(data.message, data.details); }
         else if (data.type === 'run_state') {
             if (!activeRunStates.has(data.status)) flushStream();
@@ -370,6 +795,16 @@ async function observeRun(run, token, work, updateSummary) {
                 globalThis.ChatCharts?.streaming(false);
                 activeRun.finished_at ||= Date.now() / 1000;
                 clearInterval(runClock); runClock = null;
+                if (streamBubble) {
+                    lastAgentWrapper = streamBubble.parentElement;
+                    lastAgentText = streamText;
+                    streamBubble = null;
+                }
+                if (lastAgentWrapper) mountTablesAndFooter(lastAgentWrapper, lastAgentText);
+                else if (pendingTables.length) {
+                    for (const tbl of pendingTables) globalThis.ChatTables?.append(tbl);
+                    pendingTables = [];
+                }
             }
             if (data.message) appendMessage('agent', data.message);
             status(statusLabels[data.status] || '正在执行…'); updateSummary(); setBusy(loading);
@@ -568,7 +1003,7 @@ async function initialize() {
     try { const config = await api('/config'); username = config.username;
         operationConfirmationEnabled = config.operation_confirmation_enabled !== false;
         renderConfirmationMode();
-        globalThis.ChatCharts?.configure(config.chat_charts); $('username').textContent = username; $('connectionText').textContent = '服务已连接'; $('connection').classList.add('connected'); await refreshSessions(); if (!sessionId) { await newSession(); await refreshSessions(); } await loadHistory(); initialized = true; }
+        globalThis.ChatCharts?.configure(config.chat_charts); globalThis.ChatTables?.configure(config.chat_tables); $('username').textContent = username; $('connectionText').textContent = '服务已连接'; $('connection').classList.add('connected'); await refreshSessions(); if (!sessionId) { await newSession(); await refreshSessions(); } await loadHistory(); initialized = true; }
     catch(error) { $('connectionText').textContent = '连接失败'; $('connection').classList.add('error'); notice(`加载失败，请刷新重试：${error.message}`); }
     finally { setBusy(false); }
 }

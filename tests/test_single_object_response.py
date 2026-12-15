@@ -118,9 +118,10 @@ def test_odata_list_still_trims_at_max_response_length():
         ]
     }
     rendered = response.smart_response(big_list)
-    assert rendered.startswith("⚠️ Response was too large")
+    assert rendered.startswith("⚠️ Collection response was too large")
     assert '"returned_count": 30' in rendered
     assert "get_*_details(key)" in rendered
+    assert "Do NOT answer single-object detail queries from this list summary alone" in rendered
     assert "Extra" not in rendered
 
 
@@ -146,5 +147,38 @@ def test_get_spec_http_returns_full_attributes_above_4000_chars(monkeypatch):
 
 
 def test_routing_instruction_prioritizes_details_tools_for_full_attributes():
-    assert "查询单个对象的完整属性" in ROUTING_INSTRUCTION
-    assert "get_spec_details" in ROUTING_INSTRUCTION
+    from agent.prompts import BUSINESS_PRESENTATION_RULE, BUSINESS_RESPONSE_CHECK, QUERY_EFFICIENCY_RULE
+    assert "不能停留在 list_* 浅层摘要" in ROUTING_INSTRUCTION
+    assert "get_spec" in ROUTING_INSTRUCTION
+    assert "不能停留在 list_* 结果就直接回答" in QUERY_EFFICIENCY_RULE
+    assert "按业务分组完整展示其关键配置与开关" in BUSINESS_PRESENTATION_RULE
+    assert "不要把真实的业务配置属性" in BUSINESS_RESPONSE_CHECK
+
+
+def test_unverified_instance_id_blocks_hallucinated_hex_id_only():
+    from agent.read_efficiency import unverified_instance_id
+    history = [
+        {"role": "user", "content": "查询当前活动工单的生产进度与容器分布"},
+        {"role": "tool", "name": "list_mfgorders", "content": '{"value":[{"InstanceID":"00065480000000b1","Name":"MO-1"}]}'},
+    ]
+    # Hallucinated hex ID (b0 instead of b1) is blocked before hitting Camstar
+    blocked = unverified_instance_id(history, "get_mfgorder", {"key": "00065480000000b0"})
+    assert blocked is not None and "00065480000000b0" in blocked
+    # Exact returned ID is allowed
+    assert unverified_instance_id(history, "get_mfgorder", {"key": "00065480000000b1"}) is None
+    # Non-hex name is allowed
+    assert unverified_instance_id(history, "get_mfgorder", {"key": "MO-1"}) is None
+    # User-provided hex ID is allowed
+    user_given = [{"role": "user", "content": "查询 00065480000000b0 的详情"}]
+    assert unverified_instance_id(user_given, "get_mfgorder", {"key": "00065480000000b0"}) is None
+
+
+def test_active_mfgorder_progress_query_exposes_read_plan_tools():
+    from agent.tool_routing import select_tools
+    from core.tool_catalog import TOOL_POLICIES
+    tools = [{"function": {"name": n}} for n in TOOL_POLICIES]
+    selected = {
+        t["function"]["name"]
+        for t in select_tools(tools, [{"role": "user", "content": "查询当前活动工单的生产进度与容器分布"}])
+    }
+    assert {"execute_camstar_read_plan", "get_camstar_read_metadata", "get_mfgorder_progress"} <= selected

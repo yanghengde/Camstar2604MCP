@@ -4,10 +4,14 @@ import uuid
 from typing import Literal
 
 from fastapi import APIRouter, File, Query, UploadFile, HTTPException
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, Response, StreamingResponse
+from urllib.parse import quote
 from pydantic import BaseModel, Field, StrictBool
 
-from config import CAMSTAR_USERNAME, ENABLE_PERFORMANCE_LOG, AGENT_ENGINE, UPLOAD_MAX_BYTES, ENABLE_CHAT_CHARTS, ENABLE_OPERATION_CONFIRMATION
+from config import (
+    CAMSTAR_USERNAME, ENABLE_PERFORMANCE_LOG, AGENT_ENGINE, UPLOAD_MAX_BYTES,
+    ENABLE_CHAT_CHARTS, ENABLE_CHAT_TABLES, ENABLE_OPERATION_CONFIRMATION,
+)
 from core.async_io import durable_io
 from agent.memory import get_user_messages, get_sessions, create_session, set_active_session, get_active_session, user_memories
 from agent.llm_client import chat_stream
@@ -27,6 +31,23 @@ class ChatRequest(BaseModel):
 
 class ConfirmationSettings(BaseModel):
     auto_confirm: StrictBool
+
+
+class FeedbackRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=128)
+    session_id: str = Field(min_length=1, max_length=128)
+    message_index: int = Field(ge=-1)
+    rating: Literal["good", "bad"]
+    reason_tags: list[str] = Field(default_factory=list, max_length=10)
+    comment: str = Field(default="", max_length=600)
+    question: str = Field(default="", max_length=1200)
+    answer: str = Field(default="", max_length=2000)
+
+
+class PromoteFeedbackRequest(BaseModel):
+    content: str = Field(default="", max_length=2000)
+    topics: list[str] | None = None
+    tool_name: str = Field(default="", max_length=128)
 
 
 @router.put('/sessions/{username}/{session_id}/confirmation')
@@ -53,6 +74,7 @@ def index():
 def config_endpoint():
     """返回前端所需的配置（如当前绑定用户名）。"""
     return {"username": CAMSTAR_USERNAME, "agent_engine": AGENT_ENGINE, 'chat_charts': ENABLE_CHAT_CHARTS,
+            'chat_tables': ENABLE_CHAT_TABLES,
             "operation_confirmation_enabled": ENABLE_OPERATION_CONFIRMATION}
 
 
@@ -92,22 +114,36 @@ async def history_endpoint(username: str, session_id: str = None, presentation: 
             # message positions and call IDs for journals/charts, without shipping
             # hundreds of historical measurement arrays to the UI JSON parser.
             messages = [{
+                'index': idx,
                 'role': m.get('role'),
                 **({'content': m.get('content') or ''} if m.get('role') in ('user','assistant') else {}),
                 **({'tool_call_id': m.get('tool_call_id')} if m.get('role') == 'tool' else {}),
                 **({'tool_calls': [{'id': c.get('id'), 'function': {'name': c.get('function', {}).get('name')}}
                                   for c in m.get('tool_calls', [])]} if m.get('tool_calls') else {})
-            } for m in messages]
+            } for idx, m in enumerate(messages)]
         return messages, RUNS.latest(username, target), target
     messages, run, target = await durable_io(read_history)
     from core.chat_charts import STORE
+    from core.chat_tables import STORE as TABLE_STORE
+    from core.response_feedback import list_session_feedback
     charts = []
     if ENABLE_CHAT_CHARTS:
         try:
             charts = await asyncio.wait_for(asyncio.to_thread(STORE.list, username, target, messages), .2)
         except Exception:
             pass  # Optional chart storage cannot prevent loading the conversation.
-    return {"messages": messages, "run": run, 'charts': charts}
+    tables = []
+    if ENABLE_CHAT_TABLES:
+        try:
+            tables = await asyncio.wait_for(asyncio.to_thread(TABLE_STORE.list, username, target, messages), .2)
+        except Exception:
+            pass  # Optional table storage cannot prevent loading the conversation.
+    feedback = {}
+    try:
+        feedback = await asyncio.wait_for(asyncio.to_thread(list_session_feedback, username, target), .2)
+    except Exception:
+        pass
+    return {"messages": messages, "run": run, 'charts': charts, 'tables': tables, 'feedback': feedback}
 
 
 @router.get('/api/chat/charts/{chart_id}')
@@ -122,6 +158,62 @@ async def chart_snapshot(chart_id: str, username: str, session_id: str):
         raise HTTPException(409, '图表快照暂时无法读取，原文字结果仍可查看。') from None
     if payload is None: raise HTTPException(404, '图表不存在。')
     return payload
+
+
+@router.get('/api/chat/tables/{table_id}')
+async def table_page(
+    table_id: str,
+    username: str,
+    session_id: str,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=200),
+    q: str = Query(default="", max_length=200),
+    sort_by: str = Query(default="", max_length=100),
+    sort_dir: Literal["asc", "desc"] = Query(default="desc"),
+):
+    if (not ENABLE_CHAT_TABLES or username != CAMSTAR_USERNAME
+            or session_id not in user_memories.get(username, {}).get('sessions', {})):
+        raise HTTPException(404, '表格不存在。')
+    from core.chat_tables import STORE as TABLE_STORE
+    try:
+        payload = await durable_io(
+            TABLE_STORE.get_page, username, session_id, table_id, page, page_size, q, sort_by, sort_dir,
+        )
+    except (ValueError, TypeError):
+        raise HTTPException(409, '表格快照暂时无法读取，原文字结果仍可查看。') from None
+    if payload is None:
+        raise HTTPException(404, '表格不存在。')
+    return payload
+
+
+@router.get('/api/chat/tables/{table_id}/export')
+async def table_export_csv(
+    table_id: str,
+    username: str,
+    session_id: str,
+    q: str = Query(default="", max_length=200),
+    sort_by: str = Query(default="", max_length=100),
+    sort_dir: Literal["asc", "desc"] = Query(default="desc"),
+):
+    if (not ENABLE_CHAT_TABLES or username != CAMSTAR_USERNAME
+            or session_id not in user_memories.get(username, {}).get('sessions', {})):
+        raise HTTPException(404, '表格不存在。')
+    from core.chat_tables import STORE as TABLE_STORE
+    try:
+        exported = await durable_io(
+            TABLE_STORE.export_csv, username, session_id, table_id, q, sort_by, sort_dir,
+        )
+    except (ValueError, TypeError):
+        raise HTTPException(409, '表格快照暂时无法导出。') from None
+    if exported is None:
+        raise HTTPException(404, '表格不存在。')
+    filename, content = exported
+    encoded_name = quote(filename)
+    return Response(
+        content=content,
+        media_type='text/csv; charset=utf-8',
+        headers={'Content-Disposition': f"attachment; filename=\"table.csv\"; filename*=UTF-8''{encoded_name}"},
+    )
 
 
 def _chat_identity(req):
@@ -230,6 +322,101 @@ def experience_candidates_endpoint(
 ):
     """List sanitized experience candidates for human review (read-only)."""
     return {"candidates": list_candidates(status=status, limit=limit)}
+
+
+def _resolve_feedback_message_index(messages: list[dict], requested: int, answer_hint: str = "") -> int:
+    if requested >= 0:
+        return requested
+    hint = (answer_hint or "").strip()
+    if hint:
+        for i in range(len(messages) - 1, -1, -1):
+            m = messages[i]
+            if m.get("role") == "assistant" and not m.get("tool_calls") and (m.get("content") or "").strip() == hint:
+                return i
+    for i in range(len(messages) - 1, -1, -1):
+        m = messages[i]
+        if m.get("role") == "assistant" and not m.get("tool_calls") and (m.get("content") or "").strip():
+            return i
+    return max(0, len(messages) - 1)
+
+
+@router.post("/api/chat/feedback")
+async def save_chat_feedback_endpoint(req: FeedbackRequest):
+    if req.username != CAMSTAR_USERNAME or req.session_id not in user_memories.get(req.username, {}).get("sessions", {}):
+        raise HTTPException(404, "对话不存在。")
+    from core.response_feedback import save_feedback
+
+    def _save():
+        msgs = list(get_user_messages(req.username, req.session_id))
+        idx = _resolve_feedback_message_index(msgs, req.message_index, req.answer)
+        return save_feedback(
+            username=req.username,
+            session_id=req.session_id,
+            message_index=idx,
+            rating=req.rating,
+            reason_tags=req.reason_tags,
+            comment=req.comment,
+            messages=msgs,
+            fallback_question=req.question,
+            fallback_answer=req.answer,
+        )
+
+    try:
+        return await durable_io(_save)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@router.delete("/api/chat/feedback")
+async def delete_chat_feedback_endpoint(
+    username: str = Query(min_length=1, max_length=128),
+    session_id: str = Query(min_length=1, max_length=128),
+    message_index: int = Query(ge=0),
+):
+    if username != CAMSTAR_USERNAME or session_id not in user_memories.get(username, {}).get("sessions", {}):
+        raise HTTPException(404, "对话不存在。")
+    from core.response_feedback import delete_feedback
+    try:
+        removed = await durable_io(
+            delete_feedback, username=username, session_id=session_id, message_index=message_index,
+        )
+        return {"removed": removed, "message_index": message_index}
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@router.get("/api/feedback/summary")
+async def feedback_summary_endpoint(limit: int = Query(default=50, ge=1, le=200)):
+    from core.response_feedback import feedback_summary
+    return await durable_io(feedback_summary, limit)
+
+
+@router.post("/api/feedback/{feedback_id}/promote")
+async def promote_feedback_endpoint(feedback_id: int, req: PromoteFeedbackRequest):
+    from core.response_feedback import promote_to_knowledge
+    try:
+        return await durable_io(
+            promote_to_knowledge,
+            feedback_id,
+            content=req.content,
+            topics=req.topics,
+            tool_name=req.tool_name,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@router.get("/api/feedback/export-golden")
+async def export_golden_feedback_endpoint(limit: int = Query(default=200, ge=1, le=1000)):
+    import json
+    from core.response_feedback import export_golden_cases
+    data = await durable_io(export_golden_cases, limit)
+    content = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+    return Response(
+        content=content,
+        media_type="application/json; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="golden-feedback-cases.json"'},
+    )
 
 
 UPLOAD_DIR = os.path.join("data", "uploads")

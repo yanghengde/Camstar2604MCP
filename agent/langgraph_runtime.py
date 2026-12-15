@@ -57,7 +57,7 @@ from core.perf_logger import record_perf
 from core.async_io import durable_io
 from core.tool_catalog import TOOL_POLICIES
 from core.user_errors import error_event, tool_diagnostic
-from agent.read_efficiency import previous_failed_read, maybe_auto_readback
+from agent.read_efficiency import previous_failed_read, maybe_auto_readback, unverified_instance_id
 from agent.context_budget import budget_history, ContextBudgetExceeded
 from core.inference_metrics import InferenceMetrics, stream_options, llm_extra_options
 from core.movement_policy import movement_targets, movement_failed, movement_call_blocked, MOVEMENT_RETRY_BLOCKED
@@ -449,7 +449,9 @@ async def _run_single_tool_call(
     read_failures: int,
     blocked_targets: set[str],
     sem: asyncio.Semaphore | None = None,
-) -> tuple[str, dict[str, Any], str, float | None, str | None, float]:
+) -> tuple[str, dict[str, Any], str, float | None, str | None, float, dict | None]:
+    from core import chat_tables
+    chat_tables.reset_staged()
     function = tool_call.get("function") or {}
     func_name = str(function.get("name") or "")
     func_args_str = str(function.get("arguments") or "{}")
@@ -459,15 +461,17 @@ async def _run_single_tool_call(
         if not isinstance(func_args, dict):
             raise ValueError("tool arguments must be a JSON object")
     except (json.JSONDecodeError, ValueError) as exc:
-        return func_name, func_args, f"Error: invalid arguments for {func_name}: {exc}", None, None, 0.0
+        return func_name, func_args, f"Error: invalid arguments for {func_name}: {exc}", None, None, 0.0, None
 
     started = time.time()
     ran_tool = False
     rb_tool: str | None = None
     rb_dur = 0.0
+    staged_table: dict | None = None
     try:
         tool_func = get_tool_func(func_name)
         previous_error = previous_failed_read(messages_snapshot, func_name, func_args)
+        hallucinated_id = unverified_instance_id(messages_snapshot, func_name, func_args)
         if movement_targets(func_name, func_args) & blocked_targets:
             result = MOVEMENT_RETRY_BLOCKED
         elif tool_func is None:
@@ -475,6 +479,8 @@ async def _run_single_tool_call(
         elif previous_error:
             result = json.dumps({'error': '本轮相同参数的读取已失败，未重复请求；请使用已有结果说明限制。',
                                  'previous_error': previous_error}, ensure_ascii=False)
+        elif hallucinated_id:
+            result = json.dumps({'error': hallucinated_id}, ensure_ascii=False)
         elif (func_name.startswith(("get_", "list_"))
               and read_failures >= MAX_READ_FAILURES):
             result = "Error: query failure limit reached; return the available results."
@@ -485,14 +491,17 @@ async def _run_single_tool_call(
                     result = await tool_func(**func_args)
             else:
                 result = await tool_func(**func_args)
+            staged_table = chat_tables.pop_staged()
             result, rb_tool, rb_dur = await maybe_auto_readback(func_name, func_args, result, get_tool_func)
     except asyncio.CancelledError:
+        chat_tables.reset_staged()
         raise
     except Exception as exc:  # Tool errors are returned to the model for recovery.
+        chat_tables.reset_staged()
         result = f"Error executing {func_name}: {exc}"
     elapsed = (time.time() - started) if ran_tool or rb_tool is not None else 0.0
     # Always preserve perf telemetry for actual tool runs (including errors/timeouts after entering try).
-    return func_name, func_args, str(result), (time.time() - started), rb_tool, rb_dur
+    return func_name, func_args, str(result), (time.time() - started), rb_tool, rb_dur, staged_table
 
 
 async def _execute_tool_node(state: AgentState) -> dict[str, Any]:
@@ -519,6 +528,7 @@ async def _execute_tool_node(state: AgentState) -> dict[str, Any]:
         tool_duration: float | None,
         rb_tool: str | None,
         rb_dur: float,
+        staged_table: dict | None = None,
     ) -> None:
         nonlocal creates, updates, deletes, read_failures
         if tool_duration is not None:
@@ -563,6 +573,13 @@ async def _execute_tool_node(state: AgentState) -> dict[str, Any]:
         if diagnostic:
             writer({"type": "tool_diagnostic", "func": func_name, "details": diagnostic})
 
+        if func_name == "execute_camstar_read_plan":
+            try:
+                from core.ref_resolver import attach_resolved_refs_to_read_plan_json
+                result = await attach_resolved_refs_to_read_plan_json(result)
+            except Exception:
+                pass
+
         tool_message = {
             "role": "tool",
             "tool_call_id": tool_call.get("id", "unknown"),
@@ -575,6 +592,12 @@ async def _execute_tool_node(state: AgentState) -> dict[str, Any]:
         )
         if chart:
             writer({"type": "chart", "chart": chart})
+        from core.chat_tables import publish_async as publish_table
+        table = await publish_table(
+            username, session_id, tool_message["tool_call_id"], func_name, result, staged_table
+        )
+        if table:
+            writer({"type": "table", "table": table})
         if movement_failed(result):
             blocked_targets.update(movement_targets(func_name, func_args))
         if func_name.startswith(("get_", "list_")):
@@ -593,13 +616,13 @@ async def _execute_tool_node(state: AgentState) -> dict[str, Any]:
         tool_call = pending.pop(0)
         function = tool_call.get("function") or {}
         writer({"type": "step", "func": str(function.get("name") or ""), "args": str(function.get("arguments") or "{}")})
-        func_name, func_args, result, tool_duration, rb_tool, rb_dur = await _run_single_tool_call(
+        func_name, func_args, result, tool_duration, rb_tool, rb_dur, staged_table = await _run_single_tool_call(
             tool_call,
             messages_snapshot=messages,
             read_failures=read_failures,
             blocked_targets=blocked_targets,
         )
-        await _finalize_call(tool_call, func_name, func_args, result, tool_duration, rb_tool, rb_dur)
+        await _finalize_call(tool_call, func_name, func_args, result, tool_duration, rb_tool, rb_dur, staged_table)
     else:
         sem = asyncio.Semaphore(READ_QUERY_CONCURRENCY)
         executed_keys: set[tuple[str, str]] = set()
@@ -631,8 +654,8 @@ async def _execute_tool_node(state: AgentState) -> dict[str, Any]:
                 )
                 for tc in wave
             ))
-            for tc, (func_name, func_args, result, tool_duration, rb_tool, rb_dur) in zip(wave, outcomes):
-                await _finalize_call(tc, func_name, func_args, result, tool_duration, rb_tool, rb_dur)
+            for tc, (func_name, func_args, result, tool_duration, rb_tool, rb_dur, staged_table) in zip(wave, outcomes):
+                await _finalize_call(tc, func_name, func_args, result, tool_duration, rb_tool, rb_dur, staged_table)
 
     return {
         "messages": messages,

@@ -16,93 +16,72 @@ BUSINESS_CAPABILITIES = (
     )),
     ('过站与报工', (
         ('get_container_details', '查看容器状态和位置'),
-        ('prepare_production_station_transition', '准备进站、移站和关闭'),
+        ('prepare_production_station_transition', '准备进出站和关闭'),
         ('prepare_container_throughput', '准备分次报工'),
-        ('get_production_worktime', '核对人工工时和生产历时'),
+        ('get_production_worktime', '核对工时与历时'),
     )),
     ('容器拆合与挂起管理', (
-        ('prepare_container_split', '准备拆分容器'),
-        ('prepare_container_combination', '准备合批'),
-        ('prepare_object_hold', '准备工单或指定版本产品的挂起与解除'),
+        ('prepare_container_split', '准备拆分、合批与装拆箱'),
+        ('prepare_object_hold', '准备工单或产品挂起与解除'),
+        ('update_container_level', '维护容器层级、容器组与编号规则'),
     )),
     ('工艺与主数据', (
-        ('get_product_process', '查看产品工艺'),
-        ('get_workflow_structure', '核对路线步骤和分支'),
-        ('list_specs', '查询规格'),
-        ('list_operations', '查询工序'),
-        ('update_catalog_item', '修改已接入的配置'),
+        ('get_product_process', '查看产品工艺与路线分支'),
+        ('get_spec', '查询规格与工序完整配置'),
+        ('update_catalog_item', '维护作业指导、排程路线、UOM 与原因字典'),
     )),
     ('BOM 与用料', (
         ('compare_bom_versions', '比较 BOM 版本'),
         ('prepare_bom_change', '准备修改用料清单'),
         ('get_component_requirement', '核对用料需求'),
-        ('prepare_component_issue', '准备投料和补投'),
+        ('prepare_component_issue', '准备投料与补投'),
         ('prepare_component_correction', '准备退换料'),
     )),
     ('检验与质量处理', (
         ('get_container_inspection_tasks', '查看检验任务'),
-        ('prepare_container_inspection', '准备登记检验结果'),
-        ('list_quality_objects', '跟踪质量事件'),
-        ('prepare_nonconformance_report', '准备不合格报告'),
-        ('prepare_quality_approval_decision', '准备审批意见'),
+        ('prepare_container_inspection', '准备检验结果与不合格报告'),
+        ('list_quality_objects', '跟踪质量事件与审批'),
+        ('update_catalog_item', '维护质量字典、模板与自动冻结'),
     )),
     ('数据采集与 SPC', (
         ('collect_container_data', '录入容器采集数据'),
         ('get_container_collection_history', '查询采集历史'),
-        ('get_spc_parameter_trend', '查看参数趋势'),
-        ('analyze_spc_history', '在本地分析控制图'),
+        ('get_spc_parameter_trend', '查看参数趋势与本地控制图'),
+        ('update_catalog_item', '维护 SPC 图配置'),
     )),
     ('生产活动与配方', (
-        ('get_production_activity', '查看当前活动节点'),
-        ('prepare_recipe_execution', '准备配方批次指令和首次全量发料'),
-        ('prepare_production_activity', '准备执行活动和流转'),
-        ('prepare_activity_checklist', '准备分配检查表'),
+        ('get_production_activity', '查看活动节点'),
+        ('prepare_recipe_execution', '准备配方批次指令和全量发料'),
+        ('prepare_production_activity', '准备活动流转与检查表'),
+        ('update_catalog_item', '维护业务流程与规则'),
     )),
-    ('变更包管理', (
-        ('get_change_package_context', '查询流程、成员和变更包决策候选'),
-        ('prepare_change_package', '准备创建或更新变更包'),
-        ('list_export_import_queue', '按状态分页查看本地导入导出任务及队列锁数量'),
-        ('get_transaction_reversal_context', '核对容器或设备冲销关联历史'),
-        ('get_remote_start_context', '核对跨站开工本地证据'),
-        ('get_inline_spc_context', '检查采集定义关联的 SPC 图组风险'),
-        ('get_page_role_permissions', '核对门户角色直接权限及候选'),
-        ('prepare_model_transfer', '准备建模对象本地导出或新增 UOM 导入'),
-        ('prepare_signalr_broadcast', '准备单组 SignalR 通知'),
-        ('get_export_import_progress', '查询本地导入导出进度、队列、控制候选和单项导入集'),
-        ('prepare_export_import_control', '准备本地导入导出任务停止、恢复或重启'),
-        ('get_change_package_deployment', '查询变更包目标部署跟踪和激活状态'),
-        ('prepare_change_package_deployment', '准备变更包首次部署、失败整头重新处理或本地激活'),
-        ('prepare_change_package_approval', '准备变更包首次审批路由或撤销'),
-        ('prepare_change_package_status', '准备单个空包的状态变更'),
-        ('prepare_change_package_status_batch', '准备批量变更空包状态'),
-        ('prepare_business_process_move', '准备流程移站'),
+    ('变更包与审批流程', (
+        ('get_change_package_context', '查询变更包、部署与导入导出队列'),
+        ('prepare_change_package', '准备建包、审批、部署与状态变更'),
+        ('update_catalog_item', '维护审批模板与变更配置'),
     )),
-    ('设备与保养', (
-        ('get_resource_operational_state', '查询设备状态'),
-        ('get_resource_history', '查看设备历史'),
-        ('prepare_resource_activation', '准备启停保养要求'),
-        ('prepare_resource_maintenance_completion', '准备登记简单保养结果'),
-        ('get_rpt_control_limits', '查询工厂剩余加工时间 RPT 控制限和队列'),
-        ('prepare_rpt_control_limits_update', '准备 RPT 月度单项控制限更新'),
-        ('get_mfg_operation_comments', '查询生产准备备注历史'),
-        ('prepare_mfg_operation_comment', '准备追加工单设备步骤备注'),
-        ('prepare_resource_log_entry', '准备记录操作日志'),
+    ('设备、工装与保养', (
+        ('get_resource_operational_state', '查询设备状态、历史与 RPT 控制限'),
+        ('prepare_resource_maintenance_completion', '准备保养点检与日志'),
+        ('update_catalog_item', '维护换型、载具、工装与称重配置'),
     )),
     ('维修与备件', (
         ('prepare_resource_repair', '准备维修开单、派工、接单、计时和完工'),
-        ('get_resource_part_request', '查询备件申请'),
-        ('prepare_resource_part_request', '准备申请、分配和领用备件'),
+        ('prepare_resource_part_request', '准备备件申请与领用'),
+        ('update_catalog_item', '维护维修工单与故障代码'),
+    )),
+    ('人员、现场与合规', (
+        ('update_catalog_item', '维护站点、班组、终端、员工角色、电子签名、培训与合规配置'),
     )),
     ('发运、附件与标签', (
-        ('prepare_container_auxiliary_action', '准备容器发运、附件挂接与移除、标签打印与补打'),
-        ('get_production_event_label_context', '查询生产事件原标签、模板版本和补印队列'),
+        ('prepare_container_auxiliary_action', '准备容器发运、附件与标签打印'),
         ('prepare_production_event_labels', '准备生产事件批量标签首印'),
-        ('prepare_quality_lifecycle_action', '准备质量事件标签首印或补印'),
+        ('update_catalog_item', '维护订单、发运目的地与打印队列'),
     )),
-    ('查询与导入', (
-        ('run_camstar_read_template', '批量核对工单计划与实际开工日期'),
-        ('execute_camstar_read_plan', '关联汇总已支持的查询结果'),
-        ('preview_workflow_import', '预览 Excel 工艺路线导入'),
+    ('查询、追溯与导入', (
+        ('run_camstar_read_template', '核对工单日期与工步容器历史明细'),
+        ('execute_camstar_read_plan', '聚合编排跨表查询'),
+        ('preview_workflow_import', '预览路线导入，维护查询与报表模板'),
     )),
 )
 
@@ -252,42 +231,6 @@ def render_capability_overview(message, raw):
                  '| 业务场景 | 可以做什么 |', '|---|---|', *business_rows]
         if data.get('freshness', {}).get('reload_required'):
             lines += ['', '部分功能更新将在服务重新加载后可用。']
-        modeling = gaps.get('modeling_overview', [])
-        if modeling:
-            lines += ['', '<details><summary>查看可维护的配置</summary>', '']
-            categories = {}
-            for item in modeling:
-                categories.setdefault(item.get('category') or '其他配置', []).append(item)
-            for category, items in categories.items():
-                lines += ['**' + cell(category) + '**', '']
-                for item in items:
-                    lines.append('- **' + cell(item['title']) + '**　' + cell(item['summary']))
-                lines.append('')
-            lines += ['', '</details>']
-        validated = {item['id'] for item in gaps['items'] if item.get('status') in ('implemented', 'partial')}
-        validated_rows = {key: f'| {cell(title)} | {cell(scope)} | {cell(boundary)} |'
-                          for key, title, tools, scope, boundary in FIELD_VALIDATED_CAPABILITIES
-                          if key in validated and available.issuperset(tools)}
-        if validated_rows:
-            lines += ['', '<details><summary>查看已通过现场验收的范围</summary>', '',
-                      '| 能力 | 已验收范围 | 适用边界 |', '|---|---|---|', *validated_rows.values(),
-                      '', '</details>']
-        extended = {item['id']: item for item in gaps['items']
-                    if item.get('status') in ('partial', 'validation_pending')}
-        extended_rows = []
-        for key, title, tools in EXTENDED_CAPABILITIES:
-            item = extended.get(key)
-            if item and available.issuperset(tools):
-                current = item['current']
-                # Omit the acceptance recap only when the same evidence is shown above.
-                if key in validated_rows:
-                    first, _, remainder = current.partition('。')
-                    if remainder.strip() and re.search(r'已现场验收|已完成六笔限定现场验收|已有5笔现场验收|已通过问答到页面的端到端验证', first):
-                        current = remainder
-                extended_rows.append(f"| {cell(title)} | {cell(current)} | {cell(item['missing'])} |")
-        if extended_rows:
-            lines += ['', '<details><summary>查看已接入能力及后续验证</summary>', '',
-                      '| 能力 | 当前可做 | 后续验证与边界 |', '|---|---|---|', *extended_rows, '', '</details>']
         lines += ['', '能否提交取决于 MES 权限、现场配置和对象状态。提交后请核对结果，状态不明时请勿重复提交。']
         return '\n'.join(lines)
     except (ValueError, TypeError, KeyError, AttributeError):

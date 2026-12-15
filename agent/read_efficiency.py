@@ -1,8 +1,12 @@
-"""Avoid repeating an identical failed read within the same user request."""
+"""Avoid repeating an identical failed read or querying hallucinated InstanceIDs."""
 import json
+import re
 import time
 from core.tool_catalog import TOOL_POLICIES
 from core.user_errors import tool_diagnostic
+
+_CAMSTAR_HEX_ID = re.compile(r'^000[0-9a-f]{13}$', re.I)
+_ID_ARG_KEYS = ('key', 'instance_id', 'workflow_id', 'spec_id')
 
 
 AUTO_READBACK_MAP = {
@@ -71,4 +75,30 @@ def previous_failed_read(messages, name, arguments):
             diagnostic = tool_diagnostic(message.get('content'))
             if diagnostic:
                 return diagnostic
+    return None
+
+
+def unverified_instance_id(messages, name: str, arguments: dict) -> str | None:
+    """Catch LLM-hallucinated 16-char hex InstanceIDs before sending HTTP 400 to Camstar."""
+    policy = TOOL_POLICIES.get(name)
+    if policy is None or policy.effect != 'read' or not isinstance(arguments, dict) or not messages:
+        return None
+    candidates = [
+        (arg_name, val.strip())
+        for arg_name in _ID_ARG_KEYS
+        if isinstance((val := arguments.get(arg_name)), str) and _CAMSTAR_HEX_ID.fullmatch(val.strip())
+    ]
+    if not candidates:
+        return None
+    corpus = "\n".join(
+        str(m.get("content") or "")
+        for m in messages
+        if m.get("role") in ("user", "tool", "assistant")
+    ).casefold()
+    for arg_name, hex_id in candidates:
+        if hex_id.casefold() not in corpus:
+            return (
+                f"参数 {arg_name}='{hex_id}' 未出现在本对话任何前序查询结果或用户输入中（疑似十六进制 ID 抄写错误/臆造），"
+                "已拦截未发往 MES。请严格复制前序工具实际返回的 InstanceID，或改用 execute_camstar_read_plan 批量筛选。"
+            )
     return None

@@ -179,7 +179,7 @@ class ChatRuns:
                         elif ptype == 'stream_chunk' and awaiting_first_chunk:
                             awaiting_first_chunk = False
                             flush_now = True
-                        elif ptype in ('step', 'done', 'error', 'chart'):
+                        elif ptype in ('step', 'done', 'error', 'chart', 'table'):
                             flush_now = True
                 if flush_now or len(pending) >= 100 or time.monotonic() - last_flush >= .05:
                     await flush()

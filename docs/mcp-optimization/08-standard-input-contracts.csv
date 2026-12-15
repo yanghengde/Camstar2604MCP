@@ -73,7 +73,7 @@ find_quality_execution_candidates,"plan_id, plan_digest",,,"offset, limit",100
 get_bom_change_plan,plan_id,,,"offset, limit",50
 get_bom_details,,,,"offset, limit",200
 get_camstar_read_metadata,,,,,
-get_capabilities,,,,,
+get_capabilities,,,,"offset, limit",10
 get_catalog_contract,"entity, operation",,,,
 get_catalog_item,entity,,,,
 get_change_package_context,package_name,,,,

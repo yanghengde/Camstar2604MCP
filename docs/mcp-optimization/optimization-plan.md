@@ -4,6 +4,10 @@
 
 **453 个外部工具中，标准目录已收敛 32 个名称，当前展示 421 个工具。** 只有 Excel 预览兼容函数确认直接转发。6 个 PATCH 已经禁用，21 个 OData 名称属于键路径兼容。不要按 130 条对照关系删除 130 个工具。
 
+## MCP-06 外部工具发现与选择
+
+默认 standard 保持 421 个入口。compact 支持按业务组预先展示，其他能力通过 get_capabilities 按意图搜索和精确查询。参见 [90 个场景](10-selection-scenarios.csv)、[逐项排名](11-selection-results.csv) 和 [评测方法与接入说明](12-discovery-evaluation.md)。运行 `python -m scripts.evaluate_mcp_discovery` 刷新排名，使用 `tests/test_mcp_discovery.py` 对照鉴权后的 HTTP 行为。
+
 ## MCP-05 返回值与错误契约统一
 
 [返回契约与错误处理表](09-result-contract.md) 适用于标准 HTTP 目录的 421 个入口。输出投影复用工具策略判断读写风险，保留业务响应与原始文本，不执行重试。legacy、full、标准目录隐藏的 32 个历史名称及内部 Agent 沿用原契约。验收见 `tests/test_mcp_results.py`。
