@@ -11,8 +11,8 @@ from pathlib import Path
 import httpx
 
 from core.http_client import build_url, get_client, get_headers
-from core.electronics_services import Service, EXECUTABLE, FIELDS
-from tools import mcp, production_reporting as p
+from core.electronics_services import Service, EXECUTABLE, FIELDS, EXTENDED, GUIDANCE
+from tools import electronics_extension as extension, mcp, production_reporting as p
 from tools.modeling_details import raw_json
 from tools.shopfloor_request import candidates, check_draft
 
@@ -67,6 +67,12 @@ async def context(service, concrete, txn_id, live, fields, draft, include, conta
             result['selection'] = await candidates(service, doc, offset=offset, selection=selection)
     if service in EXECUTABLE:
         result['plan_fields'] = FIELDS[service].split()
+    if service in GUIDANCE:
+        note, targets = GUIDANCE[service]
+        result.update(limitation=note, concrete_services=list(targets))
+    if service in EXTENDED:
+        result.update(detail_fields=extension.DETAILS.get(service, '').split(),
+                      limitation=extension.LIMITS.get(service, '仅固定字段，须逐容器核对状态。'))
     result['contract'] = describe_contract(service, service, models, fields or [], draft)
     result['contract'].update(source='snapshot' if models is saved['models'] else 'live',
                               swagger_sha256=saved['digests'][service])
@@ -93,6 +99,8 @@ def validate(service, body):
     exact(body, FIELDS[service])
     models = catalog()['models']
     check_draft(service, body, models)
+    if service in EXTENDED:
+        return extension.validate(service, body)
     containers = []
     names = []
     if 'container' in body:
@@ -144,12 +152,13 @@ async def snapshot(args):
     containers, names = validate(service, body)
     ctx = p.ReadContext(250)
     refs, states = {}, {}
-    for entry in [body, *body.get('serviceDetails', [])]:
-        for field in REFERENCES.keys() & entry.keys():
+    mapping = dict(REFERENCES, uom='UOMs', eS_Product='Products', eS_MACAddressPool='ES_AddressPools')
+    for entry in [body, *body.get('serviceDetails', []), *body.get('eS_ParentIssueActualDetails', [])]:
+        for field in mapping.keys() & entry.keys():
             ref = entry[field]
-            versioned = field in ('product', 'workflow')
+            versioned = field in ('product', 'workflow', 'eS_Product')
             exact(ref, 'name revision' if versioned else 'name')
-            resolved, row = await resolve(ctx, REFERENCES[field], ref['name'], ref.get('revision'))
+            resolved, row = await resolve(ctx, mapping[field], ref['name'], ref.get('revision'))
             refs[field + ':' + p.digest(ref)] = resolved
             if field == 'mfgOrder' and any((row.get('Product') or {}).get(k.title()) != v
                                            for k, v in body['product'].items()):
@@ -175,6 +184,9 @@ async def snapshot(args):
             participants.add(p.digest(['order', ref['instanceId'].casefold()])[:16])
         if key.startswith('resource:'):
             participants.add(ref['instanceId'])
+    extra = {}
+    if service in EXTENDED:
+        extra['dependencies'] = await extension.preflight(service, body, refs, states, participants)
     if not participants:
         raise ValueError('未绑定交易目标。')
     wire = dict(body, comments=p.receipt_comments(args))
@@ -182,12 +194,12 @@ async def snapshot(args):
     return dict(service=service, body=wire, receipt_marker=args['_receipt_marker'], states=states,
                 container_id=sorted(participants)[0], participants=sorted(participants), references=refs,
                 environment=p.CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/'), query_environment=p.CAMSTAR_QUERY_BASE_URL.rstrip('/'),
-                swagger_sha256=catalog()['digests'][service])
+                swagger_sha256=catalog()['digests'][service], **extra)
 
 
 @mcp.tool
 async def prepare_electronics_transaction(service: Service, fields: dict, comments: str = '') -> str:
-    """按 ES-03 固定字段准备拼板开工、投料、物料请求、电子过站或质量交易。先查 get_shopfloor_transaction_context 的 plan_fields。
+    """按 ES-03/04 固定字段准备开工、投料、换料、收料、测试绑定、地址、指令、流转或质量交易。先查 get_shopfloor_transaction_context 的 plan_fields。
     展示完整计划，确认后用 execute_production_station_transition 单次提交，结果未知禁止重发。"""
     try:
         args = dict(service=service, fields=fields, comments=comments, _receipt_marker='MCP-PROD:' + uuid.uuid4().hex)
@@ -226,10 +238,18 @@ async def receipt(snap):
     if snap['service'] == 'ES_PanelPCBStart':
         from tools.shopfloor_relocation import created_id
         expected.add(await created_id(snap['body']['containerName']))
+    if snap['service'] == 'ES_BulkStart':
+        from tools.shopfloor_relocation import created_id
+        for name in snap['body']['eS_SerialNumbers']:
+            expected.add(await created_id(name))
+    if snap['service'] == 'ES_ParentChildIssue':
+        expected = {snap['body']['container']['instanceId']}
     if expected and expected != {r['ContainerId'] for r in roots}:
         raise ValueError('主历史未覆盖计划容器。')
     for key, ref in snap['references'].items():
         if key.startswith('resource:') and any(r['ResourceId'] != ref['instanceId'] for r in roots):
             raise ValueError('主历史资源不匹配。')
+    if snap['service'] in EXTENDED:
+        return await extension.receipt(snap, roots)
     return dict(verified=True, header=roots, receipt_marker=marker, snapshot_digest=p.digest(snap),
                 note='仅核实主事务提交，未逐项验证子板、物料数量或质量结果。')

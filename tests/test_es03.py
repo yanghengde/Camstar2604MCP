@@ -31,7 +31,7 @@ def run(call):
 
 def test_registration():
     assert len(es.catalog()['digests']) == len(es.catalog()['selections']) == 26
-    assert es.EXECUTABLE == EXAMPLES.keys() == es.FIELDS.keys()
+    assert es.EXECUTABLE == EXAMPLES.keys() | es.EXTENDED == es.FIELDS.keys()
     name = 'prepare_electronics_transaction'
     assert name in {t['function']['name'] for t in asyncio.run(register_tools())}
     assert get_tool_func(name) is es.prepare_electronics_transaction
@@ -41,7 +41,7 @@ def test_registration():
 def test_context(service):
     out = asyncio.run(es.context(service, None, None, False, None, EXAMPLES.get(service), False, None, 0, None, True))
     assert out['contract']['source'] == 'snapshot'
-    assert out['route']['primary_bound'] == (service in EXAMPLES)
+    assert out['route']['primary_bound'] == (service in es.EXECUTABLE)
     assert out['selection_field'] and not out['submitted']
 
 

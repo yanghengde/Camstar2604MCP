@@ -1,0 +1,20 @@
+﻿顺序,分组,服务,业务,场景,根必填,明细模型,明细必填,复用或对照对象,封装前核对,验收重点,实现范围,计划字段,现场提交
+1,A,ES_MaterialRequestAcknowledge,物料请求确认,仓储与线边,"resource, serviceDetails",isMaterialReqTxnSvcDetail,"product, qtyRequested",ES_MaterialRequest,绑定原请求行、资源、产品版本和数量,部分收料后核对余量，重复确认不得重复入账,固定字段计划,resource serviceDetails,未提交
+2,A,ES_VerifyPanelPCB,PCB校验,拼板开工,未声明,—,—,ES_PanelPCBStart,核对板号、板位、拼板归属和移动标志,错板和重复板拒绝，确认校验是否触发过站,固定字段计划,eS_PanelContainer eS_PCBNumbers eS_PerformMove eS_PerformMoveIn,未提交
+3,A,ES_ComponentReplace,元件替换,换料,"container, serviceDetails",RemovalCandidate,未声明,prepare_component_correction,按原投料历史和位号绑定旧料、新料,验证旧料退回、新料扣减及替换履历，部分成功禁止重发,固定字段计划,container eS_Product serviceDetails,未提交
+4,A,ES_ParentChildIssue,父子投料,父子投料,未声明,—,—,ES_ComponentIssue / ES_AutoComponentIssue,锁定父子关系、用量和扣料主体,逐子板核对消耗，禁止父子重复扣料,固定字段计划,container resource eS_ChildIssues eS_ParentIssueActualDetails eS_PerformMove,未提交
+5,A,ES_DefectNoFaultFound,未发现故障,质量处置,"container, serviceDetails",isDefectDetail,未声明,ES_MultiContainerDefect,绑定原缺陷历史、容器和判定原因,核对原缺陷状态及处置履历，无关缺陷保持不变,固定字段计划,container resource serviceDetails,未提交
+6,B,ES_BulkStart,批量开工,批量开工,未声明,—,—,prepare_batch_start / ES_PanelPCBStart,区分单批与多容器开工，核对工单余量和序列号,重复名称、部分成功和工单余量逐项核实,固定字段计划,mfgOrder product workflow owner startReason uom qty eS_SerialNumbers,未提交
+7,B,ES_BoardToTestIdTxn,单板测试ID,测试追溯,container,—,—,ES_PanelPCBStart,绑定板号、测试 ID、程序、时间及设备,验证关联方向、重复绑定和冲突处理,固定字段计划,container resource eS_TestId eS_TestProgram,未提交
+8,B,ES_MultiBoardToTestIdTxn,多板测试ID,批量测试追溯,未声明,ES_MultiBoardToTestIdDetails,未声明,ES_BoardToTestIdTxn,先确认单板语义，再校验逐板映射,逐板回读对应测试 ID，单板失败不得整体重放,固定字段计划,resource serviceDetails,未提交
+9,B,ES_AddressAssign,地址分配,地址追溯,container,—,—,ES_AddressPools,核对地址类型、地址池余量、已分配标志,并发分配不重复，验证地址归属和池余量,固定字段计划,container eS_MACAddressPool eS_MACAddressQty ignoreAlreadyAssigned,未提交
+10,B,ES_ConfirmInstructionTxn,指令确认,作业指导,未声明,—,—,ES_CompleteFAI,确认指令 ID、有效版本、工序、操作人及签名要求,核对确认记录，过期指令和缺签拒绝,固定字段计划,containers instructionID product,未提交
+11,B,ES_MultiContainerChangeQty,多容器数量变更,数量变更,serviceDetails,ES_MultiContainerChgQtyDetails,reasonCode,prepare_container_quantity_loss,区分增减、原因、双单位和父容器关闭条件,逐容器核对前后数量、单位及父容器状态,固定字段计划,serviceDetails eS_CloseParent,未提交
+12,C,ES_Moves,过站复数形式,批量过站,未声明,—,—,ES_Move,查清批量范围和步骤目标,逐件核对工序与失败清单，确认能否沿用单笔计划,固定字段计划,containers resource eS_PerformMove,未提交
+13,C,ES_Suspend,暂停,暂停,container,—,—,prepare_container_batch,核实暂停和冻结的状态差异及恢复方式,验证状态变化、恢复路径和审计记录,固定字段计划,container resource,未提交
+14,C,ES_Suspends,暂停复数形式,批量暂停,未声明,—,—,ES_Suspend,先核实单笔暂停，再核实批量原子性,混合状态下逐条核对，禁止全量重试,固定字段计划,containers resource,未提交
+15,C,ES_PassThrough,直通,直通,container,—,—,ES_Move,核实直通的工序、校验及签名规则,对照普通电子过站检查工序历史及质量约束,固定字段计划,container resource,未提交
+16,C,ES_PassThroughs,直通复数形式,批量直通,未声明,—,—,ES_PassThrough,先核实单笔直通，再核实批次边界,逐板回读路径和异常结果,固定字段计划,containers resource,未提交
+17,D,ES_CompoundTxn,组合交易,组合交易,未声明,—,—,既有专用计划,确认允许的子交易、顺序和回滚语义,禁止任意子请求透传，未验证原子性前仅预检,仅预检及指引,,未提交
+18,D,ES_ContainerTxn,容器交易,通用容器交易,container,—,—,容器专用工具,核实是否有可独立执行的具体业务效果,无独立效果时只分派到具体服务,仅预检及指引,,未提交
+19,D,ES_ResourceTxn,资源交易,通用设备交易,resource,ES_ResourceTxnDetail,未声明,设备专用工具,核实具体资源类型、权限与状态变化,无独立效果时只分派到具体服务,仅预检及指引,,未提交
