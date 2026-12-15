@@ -7,13 +7,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def inventory(folder):
+def inventory(folder, batch='ES-01'):
     with (ROOT / 'docs/es-batches.csv').open(encoding='utf-8-sig') as source:
-        groups = [row for row in csv.DictReader(source) if row['批次'] == 'ES-01']
+        groups = [row for row in csv.DictReader(source) if row['批次'] == batch]
     for row in groups:
         group = row['服务']
-        native = group.endswith('Maint')
-        entity = row['关联候选'] if native else group
+        native = group.endswith(('Maint', 'MaintEx'))
+        entity = (row['关联候选'] or group) if native else group
         doc = json.loads((folder / f'{group}.json').read_bytes())
         schemas = doc['components']['schemas']
         seen = {}
@@ -44,13 +44,16 @@ def inventory(folder):
             else:
                 action = {'POST': 'create', 'PUT': 'update', 'DELETE': 'delete', 'PATCH': 'revise'}[method]
                 tool = action + '_catalog_item'
+            if group in {'ES_NDOses', 'ES_NDOsMaint', 'ES_RDOses', 'ES_RDOsMaint', 'ES_DictionaryMaintEx'} and action != 'selection_values':
+                tool = 'get_catalog_contract'
             required = ','.join(schemas[model].get('required', [])) if model else ''
             yield [group, entity, int(native), action, int(keyed), method, path, model, required, tool]
 
 
 if __name__ == '__main__':
-    rows = list(inventory(Path(sys.argv[1])))
-    with (ROOT / 'docs/es-01-routes.csv').open('w', encoding='utf-8-sig', newline='') as out:
+    batch = sys.argv[2] if len(sys.argv) > 2 else 'ES-01'
+    rows = list(inventory(Path(sys.argv[1]), batch))
+    with (ROOT / f'docs/{batch.lower()}-routes.csv').open('w', encoding='utf-8-sig', newline='') as out:
         writer = csv.writer(out)
         writer.writerow('group entity maintenance operation keyed method path schema required tool'.split())
         writer.writerows(rows)

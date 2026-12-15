@@ -18,20 +18,27 @@ with (ROOT / 'docs/es-01-routes.csv').open(encoding='utf-8-sig') as source:
     ROUTES = list(csv.DictReader(source))
 
 
+with (ROOT / 'docs/es-02-routes.csv').open(encoding='utf-8-sig') as source:
+    SECOND = list(csv.DictReader(source))
+RESTRICTED = [r for r in SECOND if r['entity'] in es.RESTRICTED]
+ACTIVE = ROUTES + [r for r in SECOND if r['entity'] not in es.RESTRICTED]
+
+
 def test_inventory_and_registration():
     assert len(ROUTES) == 172
     assert set(get_args(es.Entity)) == set(es.SERVICES)
-    assert {r['group'] for r in ROUTES} == set(es.SERVICES) | set(es.SERVICES.values())
+    assert len(SECOND) == 157 and len({r['group'] for r in SECOND}) == 23
+    assert {r['group'] for r in ACTIVE} == set(es.SERVICES) | set(es.SERVICES.values())
     tools = asyncio.run(register_tools())
     schemas = {t['function']['name']: t['function']['parameters'] for t in tools}
-    for r in ROUTES:
+    for r in ROUTES + SECOND:
         assert get_tool_func(r['tool']) is getattr(c, r['tool'])
         assert r['entity'] in json.dumps(schemas[r['tool']]['properties']['entity'])
     selected = select_tools(tools, [{'role': 'user', 'content': '修改电子套件拼板定义'}])
     assert 'update_catalog_item' in {item['function']['name'] for item in selected}
 
 
-@pytest.mark.parametrize('route', ROUTES, ids=[r['method'] + r['path'] for r in ROUTES])
+@pytest.mark.parametrize('route', ACTIVE, ids=[r['method'] + r['path'] for r in ACTIVE])
 def test_route(route):
     e, op = route['entity'], route['operation']
     if route['maintenance'] == '1':
@@ -76,10 +83,12 @@ def creation(e):
     return fields
 
 
-@pytest.mark.skipif(not os.getenv('ES01_SWAGGER_DIR'), reason='requires exported Swagger files')
 @pytest.mark.parametrize('e', es.SERVICES)
 def test_exported_contracts(e, monkeypatch):
-    folder = Path(os.environ['ES01_SWAGGER_DIR'])
+    env = 'ES02_SWAGGER_DIR' if e in es.ES02 else 'ES01_SWAGGER_DIR'
+    if not os.getenv(env):
+        pytest.skip('requires exported Swagger files')
+    folder = Path(os.environ[env])
     docs = {g: (folder / (g + '.json')).read_text(encoding='utf-8-sig') for g in (e, es.SERVICES[e])}
     calls = []
     rev = '1' if e in c.REVISIONED else None
@@ -102,7 +111,7 @@ def test_exported_contracts(e, monkeypatch):
     monkeypatch.setattr(c.write_checks, 'package_counts', AsyncMock(return_value={}))
     monkeypatch.setattr(c.write_checks, 'revision_result', AsyncMock(return_value={}))
     monkeypatch.setattr(c, '_find', AsyncMock(return_value=[]))
-    for r in ROUTES:
+    for r in ACTIVE:
         if r['entity'] != e:
             continue
         op = r['operation']
@@ -138,3 +147,45 @@ def test_exported_contracts(e, monkeypatch):
         if keyed and op in c.native.EVENT_OPERATIONS:
             field = 'data' if op == 'perform_event' else 'beforeEventData'
             assert matched[0][field]['objectToChange']['instanceId'] == KEY
+
+@pytest.mark.parametrize('e', es.RESTRICTED)
+def test_restricted_contracts(e, monkeypatch):
+    if not os.getenv('ES02_SWAGGER_DIR'):
+        pytest.skip('requires exported Swagger files')
+    folder = Path(os.environ['ES02_SWAGGER_DIR'])
+    calls = []
+
+    async def transport(method, path, **kw):
+        if method == 'GET':
+            assert path.startswith('/swagger/')
+            return (folder / (path.split('/')[2] + '.json')).read_text(encoding='utf-8-sig')
+        calls.append((method, path))
+        return '{}'
+
+    monkeypatch.setattr(c.native, 'request', transport)
+    for r in RESTRICTED:
+        if r['entity'] != e:
+            continue
+        native = r['maintenance'] == '1'
+        info = json.loads(asyncio.run(c.get_catalog_contract(e, r['operation'], maintenance=native,
+                                                            keyed=r['keyed'] == '1')))
+        assert info['path'] == r['path'] and not info['write_enabled']
+        if r['operation'] == 'selection_values':
+            field = 'ObjectToChange' if native else 'SetupAccess'
+            asyncio.run(c.request_catalog_selection_values(e, field, maintenance=native))
+            assert calls.pop() == ('POST', r['path'])
+    assert not calls
+
+@pytest.mark.parametrize('e', es.FILES)
+def test_document_upload_blocked(e):
+    with pytest.raises(ValueError, match='文件上传'):
+        c._body(e, {'UploadFile': 'payload'}, ('POST', '/api/' + e, {}, {}), require_fields=True)
+
+
+@pytest.mark.parametrize('e', es.RESTRICTED)
+def test_restricted_writes_not_routable(e):
+    assert e not in c.WRITABLE_CATALOG_ENTITIES
+    for action in ('create', 'update', 'delete', 'revise'):
+        with pytest.raises(ValueError):
+            c._route(e, action)
+    assert json.loads(asyncio.run(c.perform_catalog_maintenance_event(e, 'New')))['submission_state'] == 'not_submitted'

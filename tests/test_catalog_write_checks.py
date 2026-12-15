@@ -89,7 +89,9 @@ def test_coverage_and_discovery():
     legacy = {r['目标实体'] for r in rows if r['版本入口'] == 'revise_catalog_item'}
     electronics = {r['entity'] for r in audit.load_rows('es-01-routes.csv') if r['operation'] == 'revise'}
     assert electronics == {'ES_BOMs', 'ES_ProductionBOMs', 'ES_NPIJobs'}
-    assert legacy | electronics == set(get_args(c.RevisionEntity))
+    second = {r['entity'] for r in audit.load_rows('es-02-routes.csv') if r['tool'] == 'revise_catalog_item'}
+    assert second == c.es.FILES
+    assert legacy | electronics | second == set(get_args(c.RevisionEntity))
     tools = [{'function': {'name': n}} for n in ['get_catalog_item', 'create_catalog_item']]
     for prompt, expected in [('复制职业到新名称', True), ('预览职业复制字段', False)]:
         selected = select_tools(tools, [{'role': 'user', 'content': prompt}])

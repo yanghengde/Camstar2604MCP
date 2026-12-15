@@ -82,7 +82,9 @@ CountableEntity = (
     BrowsableEntity | Literal['ReleaseReasons', 'ContainerAutoHoldReqs'] | quality_modeling.Dictionary | spc.Chart
     | site_policy.Reasons | site_policy.ExistingQualityReasons | FormQueryEntity | site_policy.DefectReasons
 )
-RevisionEntity = Literal['ES_BOMs', 'ES_ProductionBOMs', 'ES_NPIJobs', 'Products', 'ResourceMaterialParts', 'ERPBOMs', 'ResourceBOMs', 'Workflows', 'Documents',
+RevisionEntity = Literal['ES_Documents', 'ES_Images', 'ES_Schematics', 'ES_CADDocuments',
+                         'ES_CADPrimaries', 'ES_CADLayerses', 'ES_CADInstructionses',
+                         'ES_BOMs', 'ES_ProductionBOMs', 'ES_NPIJobs', 'Products', 'ResourceMaterialParts', 'ERPBOMs', 'ResourceBOMs', 'Workflows', 'Documents',
                          'ProcessTimers', 'MasterRecipes', 'Recipes', 'RecipeLists', 'TrainingRequirements',
                          'ElectronicProcedures', 'TaskLists', 'MfgOrderProcedures', 'MfgOrderTaskLists',
                          'Setups', 'DateReqs', 'RecurringDateReqs', 'ThruputReqs', 'PrinterLabelDefinitions',
@@ -796,7 +798,7 @@ def _body(entity, fields, contract, *, require_fields=False, password_secret=Non
     native._check_credentials(fields)
     if entity in es.SERVICES:
         es.public(fields, reject=True)
-    if entity == 'Documents' and any(key.casefold() == 'uploadfile' for key in fields):
+    if (entity == 'Documents' or entity in es.FILES) and any(key.casefold() == 'uploadfile' for key in fields):
         raise ValueError('文件上传需要已核实的部署文件服务。此入口维护文档记录。')
     schema = native.request_body_schema(op, schemas, method, path)
     if entity in QUALITY_TEMPLATES:
@@ -2685,7 +2687,7 @@ async def _write_preflight(entity, operation, options):
 
 @mcp.tool
 async def get_catalog_contract(
-    entity: approved.Create | approved.Update | approved.Delete | approved.Service | CatalogEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | Literal['Resources'] | review.ReviewService | dispatch.Base | events.Entity | extra.EventEntity | extra.Service, operation: CatalogOperation | native.MaintenanceOperation,
+    entity: es.Restricted | approved.Create | approved.Update | approved.Delete | approved.Service | CatalogEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | Literal['Resources'] | review.ReviewService | dispatch.Base | events.Entity | extra.EventEntity | extra.Service, operation: CatalogOperation | native.MaintenanceOperation,
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None, concrete_entity: str | None = None,
     direct_definition: bool = False, native_scope: service_routes.Scope | None = None, typed_base: bool = False,
@@ -2693,6 +2695,27 @@ async def get_catalog_contract(
 ) -> str:
     """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。typed_base=true 查看基类原路径限制，删除时须选择 concrete_entity，选择 concrete_entity 后可预查允许的修改或升版。按服务名查询受限原生路径传 maintenance=true 和 native_scope，draft 为空表单 New，identity 为实例 Load，collection_load 为集合高级 Load，package 为单包 PUT，review 仅查未开放路径的限制。独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        if entity in es.RESTRICTED:
+            if any(v is not None for v in (approved_request, preflight, concrete_entity, native_scope)) or typed_base or direct_definition:
+                raise ValueError('仅支持契约查询，不支持写入预查或子类分派。')
+            group = es.RESTRICTED[entity]
+            if maintenance:
+                service = native.MaintenanceService(group, entity, 'item', revisioned=entity == 'ES_RDOses')
+                info = json.loads(await native.get_contract(service, operation, keyed, key_format, schema_name))
+            else:
+                if entity == group:
+                    raise ValueError('字典扩展须传 maintenance=true。')
+                method, suffix = ROUTES[operation]
+                path = '/api/' + entity + suffix
+                if key_format == 'odata':
+                    path = path.replace('/{key}', '({key})')
+                op, schemas = await native.read_operation_contract(entity, method, path)
+                info = dict(method=method, path=path, parameters=op.get('parameters', []))
+                if 'requestBody' in op:
+                    info['schema'] = schemas[schema_name] if schema_name else native.request_body_schema(op, schemas, method, path)
+            info.update(write_enabled=False, selection_enabled=operation == 'selection_values',
+                        support_note='字典目标未核实。' if entity == group else '现场 2424886，基类 Name 不持久化。')
+            return raw_json(info)
         if approved_request is not None:
             if preflight is not None or typed_base or concrete_entity is not None or direct_definition or native_scope is not None or schema_name or key_format!='path':
                 raise ValueError('审批请求不能混用普通写入参数。')
@@ -3178,13 +3201,24 @@ async def _maintenance_choices(entity, *, identity=False, maintenance=True, offs
 
 @mcp.tool
 async def request_catalog_selection_values(
-    entity: CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService | context_choices.Service | maintenance_choices.Service | restricted_reads.Service,
+    entity: es.Restricted | CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService | context_choices.Service | maintenance_choices.Service | restricted_reads.Service,
     selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
     concrete_entity: str | None = None, choice_offset: int = 0,
 ) -> str:
     """V4 安全服务仅允许空表单 MaintenanceLevel 或 Factory。RolePermissionsMaint 需明确 objectToChange 和 permissionType。RolePermissionses 和 SPCControls 普通表单须传 name 查询 ObjectToChange。其他管理目录、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。UserConstants 的 DataType、VariableUsage，Computations 的 ResultDataType、RoundingRule 和 PortalMessageCategories 的 CategoryNotificationMap.NotificationTypes 使用普通空表单，返回整数枚举。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。按服务名查询须 maintenance=true。保养关联、培训、角色、委托、在制消息和班次使用 get_catalog_contract 返回的 selection_scope，父对象仅允许指定类型的 parentDataObject.instanceId，不保证按父对象过滤。基类维护服务按 allowed_expressions 选一个字段，使用空表单，不执行变更包操作。其他服务仅支持 ObjectToChange 和空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
+        if entity in es.RESTRICTED:
+            if fields not in (None, {}) or concrete_entity is not None or choice_offset:
+                raise ValueError('受限候选仅支持空表单。')
+            group = es.RESTRICTED[entity]
+            if maintenance:
+                if selection_values_expression != 'ObjectToChange':
+                    raise ValueError('维护候选仅支持 ObjectToChange。')
+            elif group == entity or selection_values_expression != 'SetupAccess':
+                raise ValueError('仅基类实体支持 SetupAccess。')
+            service = native.MaintenanceService(group if maintenance else entity, entity, 'item')
+            return await native.invoke(service, 'selection_values', {}, selection_values_expression=selection_values_expression)
         if entity in es.SERVICES:
             if not selection_values_expression or not selection_values_expression.isidentifier() or es.sensitive(selection_values_expression):
                 raise ValueError('须提供单个非敏感候选字段。')

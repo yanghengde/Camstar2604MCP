@@ -19,7 +19,10 @@ def test_scope():
     electronics = {r['group'] for r in audit.audit.load_rows('es-01-routes.csv')
                    if r['operation'] == 'perform_event'}
     assert len(legacy) == 14 and len(electronics) == 13
-    assert legacy | electronics == set(audit.SERVICES)
+    second = {r['group'] for r in audit.audit.load_rows('es-02-routes.csv')
+              if r['tool'] == 'perform_catalog_maintenance_event'}
+    assert len(second) == 9
+    assert legacy | electronics | second == set(audit.SERVICES)
     for row in rows:
         supported = row['目标类型'] in ('RevisionedObjectRef', 'NamedObjectRef')
         assert int(row['通过的键与事件组合数']) == (4 if supported else 0)

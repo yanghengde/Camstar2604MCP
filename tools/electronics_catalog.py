@@ -1,13 +1,34 @@
-"""Electronics Suite ES-01 catalog bindings and restricted maintenance operations."""
+"""Electronics Suite catalog bindings and restricted maintenance operations."""
 from typing import Literal
 
+Restricted = Literal['ES_NDOses', 'ES_RDOses', 'ES_DictionaryMaintEx']
+RESTRICTED = {
+    'ES_NDOses': 'ES_NDOsMaint',
+    'ES_RDOses': 'ES_RDOsMaint',
+    'ES_DictionaryMaintEx': 'ES_DictionaryMaintEx',
+}
+ES02 = {
+    'ES_Documents': 'ES_DocumentMaint',
+    'ES_Images': 'ES_ImageMaint',
+    'ES_Schematics': 'ES_SchematicMaint',
+    'ES_CADDocuments': 'ES_CADDocumentMaint',
+    'ES_CADPrimaries': 'ES_CADPrimaryMaint',
+    'ES_CADLayerses': 'ES_CADLayersMaint',
+    'ES_CADInstructionses': 'ES_CADInstructionsMaint',
+    'ES_DisplayOptionses': 'ES_DisplayOptionsMaint',
+    'ES_ProdClientUIConfigs': 'ES_ProdClientUIConfigMaint',
+}
+FILES = frozenset(ES02) - {'ES_DisplayOptionses', 'ES_ProdClientUIConfigs'}
 Entity = Literal[
+    'ES_Documents', 'ES_Images', 'ES_Schematics', 'ES_CADDocuments', 'ES_CADPrimaries',
+    'ES_CADLayerses', 'ES_CADInstructionses', 'ES_DisplayOptionses', 'ES_ProdClientUIConfigs',
     'ES_BOMs', 'ES_ProductionBOMs', 'ES_JSONPanels', 'ES_AddressPools',
     'ES_ResourceCategories', 'ES_ToolPlanMatrixs', 'ES_YieldLimitses',
     'ES_MultiContainerDefectMatrixs', 'ES_MfgOrderReassignPlans', 'ES_NPIJobs',
     'ES_CIONPIAdapters', 'ES_OmlConnectorLists', 'ES_Settingses',
 ]
 SERVICES = {
+    **ES02,
     'ES_BOMs': 'ES_BOMMaint',
     'ES_ProductionBOMs': 'ES_ProductionBOMMaint',
     'ES_JSONPanels': 'ES_JSONPanelMaint',
@@ -24,6 +45,7 @@ SERVICES = {
 }
 CONNECTORS = {'ES_CIONPIAdapters', 'ES_OmlConnectorLists'}
 COLLECTIONS = {
+    'ES_ProdClientUIConfigs': ('eS_ProdClientUIConfigDetails',),
     'ES_BOMs': ('materialList', 'eS_MaterialList'),
     'ES_ProductionBOMs': ('materialList', 'eS_MaterialList'),
     'ES_AddressPools': ('eS_PhysicalAddresses',),
