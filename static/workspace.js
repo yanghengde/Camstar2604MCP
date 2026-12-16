@@ -405,6 +405,30 @@ function decorateAnswerTable(table) {
         }
     });
 }
+function addExcelExport(wrap, table) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chat-table-btn chat-table-export answer-export';
+    button.textContent = '导出 Excel';
+    button.title = '导出本表中已展示的所有行';
+    button.addEventListener('click', async () => {
+        button.disabled = true;
+        try {
+            const rows = Array.from(table.rows, row => Array.from(row.cells, cell => cell.innerText.trim()));
+            const response = await fetch('/api/chat/answer-table/export', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username, session_id: sessionId, rows})
+            });
+            await globalThis.ChatTables.downloadFile(response, '问答结果.xlsx');
+        } catch (error) {
+            notice('Excel 导出失败，请检查当前会话和表格大小。' + error.message);
+        } finally {
+            button.disabled = false;
+        }
+    });
+    wrap.before(button);
+}
+
 function enhanceTables(container) {
     for (const table of container.querySelectorAll('table')) {
         if (!table.parentElement?.classList.contains('table-scroll')) {
@@ -412,6 +436,7 @@ function enhanceTables(container) {
             wrap.className = 'table-scroll';
             table.parentNode.insertBefore(wrap, table);
             wrap.append(table);
+            addExcelExport(wrap, table);
         }
         decorateAnswerTable(table);
         const rows = [...table.rows];

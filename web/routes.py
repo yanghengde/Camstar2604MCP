@@ -186,6 +186,35 @@ async def table_page(
     return payload
 
 
+XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+class AnswerTable(BaseModel):
+    username: str
+    session_id: str
+    rows: list[list[str]]
+
+
+@router.post("/api/chat/answer-table/export")
+async def export_answer_table(req: AnswerTable):
+    from core.chat_tables import excel_bytes, MAX_BYTES
+    if (req.username != CAMSTAR_USERNAME
+            or req.session_id not in user_memories.get(req.username, {}).get("sessions", {})):
+        raise HTTPException(404, "对话不存在。")
+    rows = req.rows
+    if (not rows or not rows[0] or len(rows) > 10001 or max(map(len, rows)) > 256
+            or sum(map(len, rows)) > 150000
+            or sum(len(v.encode("utf-8")) for row in rows for v in row) > MAX_BYTES):
+        raise HTTPException(422, "表格为空或超出导出上限。")
+    headers = rows[0] + [""] * (max(map(len, rows)) - len(rows[0]))
+    try:
+        content = await durable_io(excel_bytes, headers, rows[1:])
+    except ValueError as exc:
+        raise HTTPException(422, "表格内容超出 Excel 限制。") from exc
+    return Response(content=content, media_type=XLSX_TYPE,
+                    headers={"Content-Disposition": "attachment; filename=answer.xlsx"})
+
+
 @router.get('/api/chat/tables/{table_id}/export')
 async def table_export_csv(
     table_id: str,
@@ -194,6 +223,7 @@ async def table_export_csv(
     q: str = Query(default="", max_length=200),
     sort_by: str = Query(default="", max_length=100),
     sort_dir: Literal["asc", "desc"] = Query(default="desc"),
+    format: Literal["csv", "xlsx"] = "csv",
 ):
     if (not ENABLE_CHAT_TABLES or username != CAMSTAR_USERNAME
             or session_id not in user_memories.get(username, {}).get('sessions', {})):
@@ -201,7 +231,7 @@ async def table_export_csv(
     from core.chat_tables import STORE as TABLE_STORE
     try:
         exported = await durable_io(
-            TABLE_STORE.export_csv, username, session_id, table_id, q, sort_by, sort_dir,
+            TABLE_STORE.export_xlsx if format == "xlsx" else TABLE_STORE.export_csv, username, session_id, table_id, q, sort_by, sort_dir,
         )
     except (ValueError, TypeError):
         raise HTTPException(409, '表格快照暂时无法导出。') from None
@@ -211,8 +241,8 @@ async def table_export_csv(
     encoded_name = quote(filename)
     return Response(
         content=content,
-        media_type='text/csv; charset=utf-8',
-        headers={'Content-Disposition': f"attachment; filename=\"table.csv\"; filename*=UTF-8''{encoded_name}"},
+        media_type=XLSX_TYPE if format == 'xlsx' else 'text/csv; charset=utf-8',
+        headers={'Content-Disposition': f"attachment; filename=\"table.{format}\"; filename*=UTF-8''{encoded_name}"},
     )
 
 

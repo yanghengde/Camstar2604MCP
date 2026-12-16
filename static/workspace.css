@@ -406,6 +406,7 @@
 .chat-table-search { flex:1 1 220px; min-width:160px; padding:6px 10px; border:1px solid #d8dfe8; border-radius:7px; font-size:12px; background:#fff; color:var(--text); }
 .chat-table-select,.chat-table-btn { padding:5px 10px; border:1px solid #d8dfe8; border-radius:7px; background:#fff; color:#42617e; font-size:12px; cursor:pointer; }
 .chat-table-btn:disabled { opacity:.45; cursor:not-allowed; }
+.agent-bubble .answer-export { display:block; margin: 8px 0 4px auto; font-size: 13px; }
 .chat-table-export { border-color:#b8d0e8; background:#f4f8fd; color:#1f4f7a; font-weight:500; }
 .chat-paged-table th.sortable-th { cursor:pointer; user-select:none; background:#f7f9fc; position:sticky; top:0; }
 .chat-paged-table th.sortable-th:hover { background:#edf3fa; }

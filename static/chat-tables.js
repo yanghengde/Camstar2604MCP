@@ -18,6 +18,18 @@
             : `已载入 ${data.stored_rows} 条（未确认完整）`;
     }
 
+    async function downloadFile(response, fallback) {
+        if (!response.ok) throw new Error((await response.json()).detail || '导出失败');
+        const name = response.headers.get('Content-Disposition')?.match(/filename\*=UTF-8''([^;]+)/i);
+        const link = document.createElement('a');
+        link.download = name ? decodeURIComponent(name[1]) : fallback;
+        link.href = URL.createObjectURL(await response.blob());
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    }
+
     function buildQuery(card) {
         const params = new URLSearchParams({
             username: owner,
@@ -159,7 +171,10 @@
 
         const exportBtn = el('button', 'chat-table-btn chat-table-export', '导出 CSV');
         exportBtn.type = 'button';
-        toolbar.append(search, sizeSelect, exportBtn);
+        const excelBtn = el('button', 'chat-table-btn chat-table-export', '导出 Excel');
+        excelBtn.type = 'button';
+        excelBtn.title = '导出当前筛选和排序下的所有已载入页';
+        toolbar.append(search, sizeSelect, excelBtn, exportBtn);
 
         const body = el('div', 'chat-table-body');
         const wrap = el('div', 'chart-table-wrap');
@@ -227,21 +242,27 @@
                 loadPage(card);
             }, 220);
         });
-        exportBtn.addEventListener('click', () => {
+        async function download(format) {
             const params = new URLSearchParams({ username: owner, session_id: session });
+            params.set('format', format);
             if (card.q) params.set('q', card.q);
             if (card.sortBy) {
                 params.set('sort_by', card.sortBy);
                 params.set('sort_dir', card.sortDir);
             }
             const url = `/api/chat/tables/${encodeURIComponent(card.id)}/export?${params.toString()}`;
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = '';
-            document.body.append(link);
-            link.click();
-            link.remove();
-        });
+            const button = format === 'xlsx' ? excelBtn : exportBtn;
+            button.disabled = true;
+            try {
+                await downloadFile(await fetch(url), '查询结果.' + format);
+            } catch (error) {
+                card.status.textContent = '导出失败，请重试。' + error.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+        exportBtn.addEventListener('click', () => download('csv'));
+        excelBtn.addEventListener('click', () => download('xlsx'));
 
         loadPage(card);
     }
@@ -261,5 +282,5 @@
         enabled = flag !== false;
     }
 
-    globalThis.ChatTables = { append, reset, configure };
+    globalThis.ChatTables = { append, reset, configure, downloadFile };
 })();

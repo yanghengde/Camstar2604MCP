@@ -202,6 +202,40 @@ def _filter_and_sort(rows: list[dict], columns: list[dict], q: str = "", sort_by
     return result
 
 
+def excel_bytes(headers, rows):
+    """Keep identifiers and untrusted formulas as literal text."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill
+    from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+    from openpyxl.utils import get_column_letter
+
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "查询结果"
+    sheet.freeze_panes = "A2"
+    widths = [12] * len(headers)
+    for i, values in enumerate([headers, *rows], 1):
+        for j, value in enumerate(values, 1):
+            cell = sheet.cell(i, j)
+            if isinstance(value, str):
+                if len(value) > 32767:
+                    raise ValueError("单元格超过 Excel 长度限制")
+                cell.value = ILLEGAL_CHARACTERS_RE.sub("", value)
+                cell.data_type = "s"
+            else:
+                cell.value = value
+            if i == 1:
+                cell.font = Font(bold=True, color="FFFFFF")
+                cell.fill = PatternFill("solid", fgColor="285577")
+            widths[j-1] = min(55, max(widths[j-1], len(str(value).encode("utf-8")) + 3))
+    for j, width in enumerate(widths, 1):
+        sheet.column_dimensions[get_column_letter(j)].width = width
+    sheet.auto_filter.ref = sheet.dimensions
+    buf = io.BytesIO()
+    book.save(buf)
+    return buf.getvalue()
+
+
 def _csv_safe(value) -> str:
     text = "" if value is None else str(value)
     if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
@@ -315,6 +349,20 @@ class TableStore:
             "columns": payload["columns"],
             "rows": filtered[start:start + page_size],
         }
+
+    def export_xlsx(self, username, session_id, key, q="", sort_by="", sort_dir="desc"):
+        payload = self.get(username, session_id, key)
+        if payload is None:
+            return None
+        columns = payload["columns"]
+        rows = _filter_and_sort(payload["rows"], columns, q=q, sort_by=sort_by, sort_dir=sort_dir)
+        title = re.sub(r"[^A-Za-z0-9_一-龥-]+", "_", payload["title"])[:60] or "table"
+        if not payload["complete"]:
+            title += "_部分结果"
+        return title + ".xlsx", excel_bytes(
+            [col["label"] for col in columns],
+            ([row.get(col["key"], "") for col in columns] for row in rows),
+        )
 
     def export_csv(
         self, username: str, session_id: str, key: str,
