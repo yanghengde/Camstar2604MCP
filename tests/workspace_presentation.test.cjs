@@ -61,12 +61,18 @@ test('history puts tool-call narration in closed details and keeps the answer vi
         {role: 'user', content: '查询IQC_DEMO_AQL'},
         {role: 'assistant', content: '按持久ID再尝试。', tool_calls: [{id: 'c'}]},
         {role: 'tool', content: 'private tool response'},
+        {role: 'assistant', content: '', tool_calls: [
+            {label: '查询分组工具名称', function: {name: 'load_tool_group'}},
+            {label: 'other_tool', function: {name: 'other_tool'}}
+        ]},
         {role: 'assistant', content: '已找到该表，明细暂时无法读取。'}
     ]});
     await context.loadHistory();
     const details = elements.msgs.children.find(c => c.tagName === 'details');
     assert.equal(details.open, false);
     assert.match(details.textContent, /按持久ID再尝试/);
+    assert.match(details.textContent, /第 1 步 · 查询分组工具名称（load_tool_group）/);
+    assert.doesNotMatch(details.textContent, /other_tool（other_tool）/);
     const answers = elements.msgs.children.filter(c => c.className === 'msg-wrapper agent-wrapper');
     assert.equal(answers.length, 1);
     assert.match(answers[0].textContent, /已找到该表/);
@@ -127,7 +133,7 @@ test('progress preview follows the latest step without erasing elapsed time or d
     context.appendToolStep(work, {func:'get_capabilities',label:'读取能力目录'});
     context.appendToolStep(work, {func:'run_camstar_read_template',label:'查询在制容器'});
     context.appendWorkDetail(work,'private error','技术详情');
-    assert.equal(work.preview.textContent,'第 2 步 · 查询在制容器');
+    assert.equal(work.preview.textContent,'第 2 步 · 查询在制容器（run_camstar_read_template）');
     assert.equal(work.preview.children.length,1);
     assert.equal(work.timer.textContent,'后台执行中 · 3 秒');
     assert.match(work.steps.textContent,/读取能力目录.*查询在制容器.*private error/);

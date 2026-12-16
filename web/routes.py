@@ -17,7 +17,7 @@ from agent.memory import get_user_messages, get_sessions, create_session, set_ac
 from agent.llm_client import chat_stream
 from agent.experience import get_experience_status, list_candidates
 from core.perf_logger import get_perf_logs, get_perf_log_groups
-from web.chat_runs import RUNS, RunConflict, QueueFull
+from web.chat_runs import RUNS, RunConflict, QueueFull, public_step
 
 router = APIRouter()
 
@@ -118,7 +118,9 @@ async def history_endpoint(username: str, session_id: str = None, presentation: 
                 'role': m.get('role'),
                 **({'content': m.get('content') or ''} if m.get('role') in ('user','assistant') else {}),
                 **({'tool_call_id': m.get('tool_call_id')} if m.get('role') == 'tool' else {}),
-                **({'tool_calls': [{'id': c.get('id'), 'function': {'name': c.get('function', {}).get('name')}}
+                **({'tool_calls': [{'id': c.get('id'), 'function': {'name': c.get('function', {}).get('name')},
+                                   'label': public_step({'func': c.get('function', {}).get('name'),
+                                                         'args': c.get('function', {}).get('arguments')})['label']}
                                   for c in m.get('tool_calls', [])]} if m.get('tool_calls') else {})
             } for idx, m in enumerate(messages)]
         return messages, RUNS.latest(username, target), target

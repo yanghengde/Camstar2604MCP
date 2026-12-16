@@ -624,7 +624,9 @@ function showWorkPreview(work, text) {
 }
 function appendToolStep(work, data) {
     if (work.steps.textContent === '正在处理请求…') work.steps.textContent = '';
-    const label = data.label || data.func || '调用工具';
+    const name = data.func?.trim();
+    const label = data.label && name && !data.label.includes(name)
+        ? `${data.label}（${name}）` : data.label || name || '调用工具';
     const text = `第 ${++work.count} 步 · ${label}`;
     const step = document.createElement('div');
     step.className = 'work-tool';
@@ -711,10 +713,13 @@ async function loadHistory() {
             lastUserQuestion = message.content || '';
             appendMessage('user', lastUserQuestion);
             historyWork = null;
-        } else if (message.role === 'assistant' && message.content) {
+        } else if (message.role === 'assistant' && (message.content || message.tool_calls?.length)) {
             if (message.tool_calls?.length) {
                 historyWork ||= createWorkSummary('查看处理详情');
                 appendWorkDetail(historyWork, message.content);
+                for (const call of message.tool_calls) {
+                    if (call.function?.name) appendToolStep(historyWork, {func: call.function.name, label: call.label});
+                }
             } else {
                 const bubble = appendMessage('agent', message.content);
                 const wrapper = bubble.parentElement;
