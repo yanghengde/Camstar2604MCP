@@ -9,6 +9,11 @@ from core import read_catalog as catalog, read_plan
 from core.mcp_directory import external_definition, http_profile, listed_in_profile
 
 
+class ActiveOrderParameters(BaseModel):
+    scope: Literal["wip"] = Field(description="按实际在制容器关联活动工单。")
+    model_config = ConfigDict(extra='forbid', strict=True)
+
+
 class OrderDatesParameters(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     order_names: list[str] = Field(min_length=1, max_length=20,
@@ -83,7 +88,7 @@ async def search_camstar_read_tools(query: str, limit: int = 5) -> str:
         return raw_json({'complete': True, 'source': 'live MCP registry + explicit read policies',
             'tools': [{'name': t.name, 'description': t.description, 'input_schema': t.parameters,
                        'orchestration_allowed': t.name in catalog.READ_TOOLS} for t in matches],
-            'templates': ['order_dates', 'step_execution_history'], 'mes_write_performed': False})
+            'templates': ['order_dates', 'step_execution_history', 'active_order_progress'], 'mes_write_performed': False})
     except (ValueError, TypeError) as exc:
         return raw_json({'complete': False, 'error': str(exc), 'mes_write_performed': False})
 
@@ -104,6 +109,8 @@ async def get_camstar_read_metadata(kind: Literal['overview', 'dataset', 'entity
                       'orchestration_tools': sorted(n for n in catalog.READ_TOOLS
                                                     if listed_in_profile(n, http_profile.get())),
                       'templates': {
+                          'active_order_progress': {'parameters': ['scope=wip'],
+                              'scope': '按活动且未完工容器关联未完工工单，统计各工步容器数。'},
                           'order_dates': {'parameters': ['order_names', 'timezone'],
                               'scope': '工单计划/原生生产日期 + 全部当前关联容器最早FactoryStartDateGMT，含关闭容器'},
                           'step_execution_history': {'parameters': ['step_name', 'workflow_name', 'txn_types', 'start_gmt', 'end_gmt', 'include_reversed', 'view', 'timezone', 'preview_limit'],
@@ -160,10 +167,11 @@ async def execute_camstar_read_plan(plan: read_plan.ReadPlan) -> str:
 
 @mcp.tool
 async def run_camstar_read_template(
-    template: Literal['order_dates', 'step_execution_history'],
-    parameters: OrderDatesParameters | StepExecutionHistoryParameters,
+    template: Literal['order_dates', 'step_execution_history', 'active_order_progress'],
+    parameters: OrderDatesParameters | StepExecutionHistoryParameters | ActiveOrderParameters,
 ) -> str:
     """一次调用已验证的只读模板，不需要编写SQL或多轮探索。
+    active_order_progress参数{"scope":"wip"}，查询当前活动工单的生产进度与容器分布，按实际在制容器关联工单，不依赖登记开工量。
     order_dates参数{"order_names":["MO-1","MO-2"],"timezone":"Asia/Shanghai"}，最多20工单，
     返回计划开工、MES生产开工/完成、全部当前关联容器数量、最早实际首箱开工（含关闭容器）。
     step_execution_history参数{"step_name":"010-CELL-INSP","view":"containers"}，可选workflow_name/txn_types/start_gmt/end_gmt/include_reversed/timezone/preview_limit，
@@ -174,6 +182,9 @@ async def run_camstar_read_template(
         from tools.read_templates import order_dates, step_execution_history
         if isinstance(parameters, BaseModel):
             parameters = parameters.model_dump(exclude_none=True)
+        if template == 'active_order_progress':
+            from tools.read_templates import active_order_progress
+            return raw_json(await active_order_progress(parameters))
         if template == 'order_dates':
             return raw_json(await order_dates(parameters))
         if template == 'step_execution_history':

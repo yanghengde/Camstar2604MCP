@@ -8,6 +8,7 @@ MCP_INSTRUCTIONS = """Camstar Modeling, Shopfloor and Query MCP.
 1. 已知工单名的开工/计划/完工日期，直接run_camstar_read_template(template="order_dates",
 parameters={"order_names":["MO-..."],"timezone":"Asia/Shanghai"})。参数schema已完整提供，
 不必先查表结构、SQL或元数据；模板同时覆盖关闭容器、GMT原值、计划日期和实际首箱日期。
+查询当前活动工单进度和容器分布用run_camstar_read_template(template="active_order_progress",parameters={"scope":"wip"})，按实际在制容器关联工单。
 2. 其它批量/跨表查询优先get_camstar_read_metadata(kind="overview")后execute_camstar_read_plan；
 工具名不明确用search_camstar_read_tools，单对象已有专用工具直接调用。
 3. 当前在制不等于InProcess=true。按明确工单/容器持久ID关联，分别保留Status、

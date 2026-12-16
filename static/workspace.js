@@ -59,7 +59,8 @@ async function api(url, options) {
     return data;
 }
 function notice(message) { $('notice').textContent = message; $('notice').hidden = false; }
-const HIDDEN_STATUS_MESSAGES = new Set(['', '准备就绪', '处理已结束']);
+const HIDDEN_STATUS_MESSAGES = new Set(['', statusLabels.idle, statusLabels.complete,
+    statusLabels.running, statusLabels.queued, statusLabels.cancelling]);
 const FEEDBACK_REASON_OPTIONS = [
     { key: 'wrong_tool', label: '工具选错/漏查' },
     { key: 'wrong_data', label: '数据/口径不对' },
@@ -578,11 +579,34 @@ function scrollBottom() {
 }
 function createWorkSummary(label) {
     const details = document.createElement('details'); details.className = 'work-summary';
-    const summary = document.createElement('summary'); summary.textContent = label;
+    const summary = document.createElement('summary');
+    const timer = document.createElement('span'); timer.className = 'work-timer';
+    timer.textContent = label;
+    const preview = document.createElement('span'); preview.className = 'work-preview';
+    summary.append(timer, preview);
     const steps = document.createElement('div'); steps.className = 'work-steps';
     steps.textContent = '正在处理请求…';
     details.append(summary, steps); $('msgs').append(details);
-    return {summary, steps, details};
+    return {summary, timer, preview, steps, details, count: 0};
+}
+function showWorkPreview(work, text) {
+    if (work.preview.textContent === text) return;
+    const line = document.createElement('span');
+    line.textContent = text;
+    work.preview.replaceChildren();
+    work.preview.append(line);
+    work.preview.title = text;
+}
+function appendToolStep(work, data) {
+    if (work.steps.textContent === '正在处理请求…') work.steps.textContent = '';
+    const label = data.label || data.func || '调用工具';
+    const text = `第 ${++work.count} 步 · ${label}`;
+    const step = document.createElement('div');
+    step.className = 'work-tool';
+    step.textContent = text;
+    if (data.label && data.func) step.title = data.func;
+    work.steps.append(step);
+    showWorkPreview(work, text);
 }
 function appendWorkDetail(work, text, label = '处理过程') {
     if (!text) return;
@@ -591,6 +615,7 @@ function appendWorkDetail(work, text, label = '处理过程') {
     const heading = document.createElement('strong'); heading.textContent = label;
     const body = document.createElement('pre'); body.textContent = String(text).slice(0, 4000);
     entry.append(heading, body); work.steps.append(entry);
+    if (label === '处理过程') showWorkPreview(work, String(text).replace(/\s+/g, ' ').trim().slice(0, 200));
 }
 function appendTaskError(message, detail) {
     const bubble = appendMessage('agent', message || '本次任务未能完成。');
@@ -722,18 +747,19 @@ function attachRun(run, token, savedMeta = null) {
     activeRun = run;
     appendMessage('user', run.message);
     const work = createWorkSummary('后台执行中…');
+    if (runIsActive()) showWorkPreview(work, run.status === 'queued' ? '等待执行' : '正在分析请求…');
     const startedAt = Number(run.started_at) || Date.now() / 1000;
     const updateSummary = () => {
         const end = Number(activeRun?.finished_at) || Date.now() / 1000;
         const seconds = Math.max(0, Math.floor(end - startedAt));
-        const label = activeRunStates.has(activeRun?.status) ? '后台执行中' : statusLabels[activeRun?.status] || '执行记录';
-        work.summary.textContent = `${label} · ${seconds} 秒`;
+        const label = activeRun?.status === 'running' ? '后台执行中' : statusLabels[activeRun?.status] || '执行记录';
+        work.timer.textContent = `${label} · ${seconds} 秒`;
     };
     updateSummary();
     if (runIsActive()) runClock = setInterval(() => {
         if (token === viewVersion && activeRun?.id === run.id) updateSummary();
     }, 1000);
-    status(statusLabels[run.status] || '正在恢复执行记录…');
+    status(statusLabels[run.status]);
     setBusy(false);
     observeRun(run, token, work, updateSummary, savedMeta).catch(error => {
         if (token === viewVersion) { notice(error.message); setBusy(loading); }
@@ -741,6 +767,7 @@ function attachRun(run, token, savedMeta = null) {
 }
 async function observeRun(run, token, work, updateSummary, savedMeta = null) {
     let cursor = 0, streamBubble = null, streamText = '';
+    let beforeReconnect = null;
     let lastAgentWrapper = null, lastAgentText = '', pendingTables = [];
     function mountTablesAndFooter(wrapper, text) {
         if (!wrapper) return;
@@ -793,9 +820,7 @@ async function observeRun(run, token, work, updateSummary, savedMeta = null) {
         const data = JSON.parse(raw);
         if (data.type === 'step') {
             archiveActivity(); // Also handles journals produced before audience metadata existed.
-            status('正在处理 · 可切换页面');
-            if (work.steps.textContent === '正在处理请求…') work.steps.textContent = '';
-            const step = document.createElement('div'); step.textContent = data.func || '工具调用'; work.steps.append(step);
+            appendToolStep(work, data);
         } else if (data.type === 'stream_start') {
             globalThis.ChatCharts?.streaming(true);
             flushStream();
@@ -854,7 +879,9 @@ async function observeRun(run, token, work, updateSummary, savedMeta = null) {
                 }
             }
             if (data.message) appendMessage('agent', data.message);
-            status(statusLabels[data.status] || '正在执行…'); updateSummary(); setBusy(loading);
+            if (data.status === 'running' && !work.count) showWorkPreview(work, '正在分析请求…');
+            if (data.status === 'cancelling') showWorkPreview(work, '正在停止执行…');
+            status(statusLabels[data.status]); updateSummary(); setBusy(loading);
         }
         const id = lines.find(line => line.startsWith('id:'));
         if (id) cursor = Number(id.slice(3).trim());
@@ -864,6 +891,10 @@ async function observeRun(run, token, work, updateSummary, savedMeta = null) {
         try {
             const response = await fetch(`/api/chat/runs/${encodeURIComponent(run.id)}/events?username=${encodeURIComponent(username)}&after=${cursor}`, {signal:controller.signal});
             if (!response.ok || !response.body) throw new Error(`进度连接失败（${response.status}）`);
+            if (beforeReconnect !== null) {
+                showWorkPreview(work, beforeReconnect);
+                beforeReconnect = null;
+            }
             const reader = response.body.getReader(), decoder = new TextDecoder();
             let buffer = '';
             while (current()) {
@@ -883,7 +914,10 @@ async function observeRun(run, token, work, updateSummary, savedMeta = null) {
             if (!runIsActive()) {
                 clearInterval(runClock); runClock = null;
                 updateSummary();
-                if (work.steps.textContent === '正在处理请求…') work.steps.textContent = '本次执行未记录工具调用。';
+                if (work.steps.textContent === '正在处理请求…') {
+                    work.steps.textContent = '本次执行未记录工具调用。';
+                    showWorkPreview(work, work.steps.textContent);
+                }
                 controller = null; setBusy(loading);
                 await refreshSessions();
                 if (current()) await refreshWorkflow();
@@ -892,7 +926,8 @@ async function observeRun(run, token, work, updateSummary, savedMeta = null) {
         } catch (error) {
             flushStream();
             if (!current() || error.name === 'AbortError') return;
-            status('进度连接中断，后台任务继续执行，正在重新连接…');
+            beforeReconnect ??= work.preview.textContent;
+            showWorkPreview(work, '进度连接中断，正在重新连接…');
         }
         await new Promise(resolve => setTimeout(resolve, 1200));
     }

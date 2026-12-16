@@ -317,8 +317,8 @@
 .work-summary { margin: 8px 0 22px; border-bottom: 1px solid #ececee; padding-bottom: 9px; color: #929292; font-size: 13px; }
 .work-summary summary { cursor: pointer; list-style: none; width: fit-content; }
 .work-summary summary::-webkit-details-marker { display: none; }
-.work-summary summary::after { content: '›'; display: inline-block; margin-left: 9px; font-size: 20px; line-height: 1; transition: transform .15s; }
-.work-summary[open] summary::after { transform: rotate(90deg); }
+.work-summary .work-timer::after { content: '›'; display: inline-block; margin-left: 9px; font-size: 20px; line-height: 1; transition: transform .15s; }
+.work-summary[open] .work-timer::after { transform: rotate(90deg); }
 .work-summary summary:focus-visible { outline: 2px solid #777; outline-offset: 4px; }
 .work-steps { padding: 14px 0 3px; font-size: 12px; line-height: 1.9; color: #737780; }
 .work-detail { margin: 10px 0; }
@@ -504,3 +504,15 @@
     .messages .chat-table-card h3 { font-size: 16px; font-weight: 600; }
     .messages :is(.chat-table-search,.chat-table-select,.chat-table-btn,.chat-table-page-status) { font-size: 13px; }
 }
+
+
+/* Keep the clock steady while the latest step rolls into view. */
+.work-summary summary { width: 100%; min-width: 0; }
+.work-preview { display: block; overflow: hidden; margin-top: 4px; color: #3c5973; line-height: 22px; }
+.work-preview:empty, .work-summary[open] .work-preview { display: none; }
+.work-preview > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.work-tool { padding: 3px 0; color: #3c5973; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+    .work-preview > span { animation: step-rise .24s ease-out; }
+}
+@keyframes step-rise { from { transform: translateY(100%); opacity: .3; } }

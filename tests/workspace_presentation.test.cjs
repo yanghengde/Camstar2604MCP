@@ -120,3 +120,29 @@ test('desktop table hints distinguish status, numbers, identifiers and uncertain
     assert.equal(ctx.answerStatus('未确认是否成功'), '');
     assert.equal(ctx.answerStatus('OK-020'), '');
 });
+
+test('progress preview follows the latest step without erasing elapsed time or diagnostics', () => {
+    const {context} = setup();
+    const work = context.createWorkSummary('后台执行中 · 3 秒');
+    context.appendToolStep(work, {func:'get_capabilities',label:'读取能力目录'});
+    context.appendToolStep(work, {func:'run_camstar_read_template',label:'查询在制容器'});
+    context.appendWorkDetail(work,'private error','技术详情');
+    assert.equal(work.preview.textContent,'第 2 步 · 查询在制容器');
+    assert.equal(work.preview.children.length,1);
+    assert.equal(work.timer.textContent,'后台执行中 · 3 秒');
+    assert.match(work.steps.textContent,/读取能力目录.*查询在制容器.*private error/);
+    assert.equal(work.details.open,false);
+});
+
+test('composer hides routine run states and keeps upload feedback', () => {
+    const node = {};
+    const ctx = vm.createContext({$: () => node});
+    vm.runInContext(section('const statusLabels =', 'async function api('),ctx);
+    vm.runInContext(section('const HIDDEN_STATUS_MESSAGES =', 'function formatRelativeTime('),ctx);
+    for (const key of ['running','queued','cancelling','completed','idle']) {
+        vm.runInContext(`status(statusLabels.${key})`,ctx);
+        assert.equal(node.hidden,true);
+    }
+    ctx.status('附件已就绪，请补充操作要求');
+    assert.equal(node.hidden,false);
+});

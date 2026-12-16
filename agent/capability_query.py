@@ -79,7 +79,7 @@ BUSINESS_CAPABILITIES = (
         ('update_catalog_item', '维护订单、发运目的地与打印队列'),
     )),
     ('查询、追溯与导入', (
-        ('run_camstar_read_template', '核对工单日期与工步容器历史明细'),
+        ('run_camstar_read_template', '核对活动工单进度、工单日期与工步容器历史明细'),
         ('execute_camstar_read_plan', '聚合编排跨表查询'),
         ('preview_workflow_import', '预览路线导入，维护查询与报表模板'),
     )),

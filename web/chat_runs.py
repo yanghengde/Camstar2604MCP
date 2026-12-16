@@ -20,10 +20,31 @@ from core.async_io import durable_io, finish_before_cancel
 from core.run_context import current_run_id
 from core.perf_logger import record_perf
 from core.user_errors import error_event
+from core.tool_descriptions import TITLES
 from collections import Counter, deque
 import threading
 
 ACTIVE = {"queued", "running", "cancelling"}
+
+
+def public_step(payload):
+    """Label a progress event without persisting arguments or model-supplied descriptions."""
+    name = str(payload.get("func") or "")
+    label = TITLES.get(name, "")
+    if name == "run_camstar_read_template":
+        args = payload.get("args")
+        if isinstance(args, str):
+            try:
+                args = json.loads(args)
+            except ValueError:
+                args = None
+        if isinstance(args, dict):
+            label = {
+                "active_order_progress": "核对活动工单进度与在制容器分布",
+                "order_dates": "核对工单计划、开工与完成日期",
+                "step_execution_history": "统计工步执行记录与容器明细",
+            }.get(str(args.get("template")), label)
+    return {"type": "step", "func": name, "label": label}
 
 
 class RunConflict(ValueError):
@@ -107,11 +128,11 @@ class ChatRuns:
 
     def append_many(self, run_id, payloads):
         # Tool arguments are already kept by the execution/checkpoint layer.
-        # The reconnect journal only needs the public step name.
+        # Only public tool identifiers and catalog labels enter the replay journal.
         if not payloads:
             return
         sanitized = [
-            {"type": "step", "func": payload.get('func', '')} if payload.get('type') == 'step' else payload
+            public_step(payload) if payload.get("type") == "step" else payload
             for payload in payloads
         ]
         with self.db() as db:

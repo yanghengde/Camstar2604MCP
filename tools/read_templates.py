@@ -376,3 +376,58 @@ async def step_execution_history(parameters):
             '完整明细已通过页面交互表格卡片提供分页查看、搜索与 CSV 导出，文字回复只需展示统计摘要与少量示例，无需把全部明细铺成超长文本。',
         ],
     }
+
+
+async def active_order_progress(parameters):
+    """Resolve current WIP from live containers. QtyStarted is descriptive, not a gate."""
+    from core import chat_tables
+    from tools.production_reporting import query_rows
+
+    if parameters != {"scope": "wip"}:
+        raise ValueError("活动工单总览请指定 scope=wip。指定工单用 get_mfgorder_progress。")
+    # One grouped read. Retain unresolved order/step links and detect upstream truncation.
+    groups = await query_rows(f"""
+        SELECT TOP {chat_tables.MAX_TABLE_ROWS + 1} m.MfgOrderId, m.MfgOrderName, m.Qty, m.QtyStarted,
+               m.ProductionCompleteDateGMT, s.WorkflowStepId, w.WorkflowStepName,
+               COUNT(*) AS Containers, COUNT(*) OVER() AS GroupCount
+        FROM Container c
+        LEFT JOIN MfgOrder m ON m.MfgOrderId=c.MfgOrderId
+        LEFT JOIN CurrentStatus s ON s.CurrentStatusId=c.CurrentStatusId
+        LEFT JOIN WorkflowStep w ON w.WorkflowStepId=s.WorkflowStepId
+        WHERE c.Status=1 AND (c.ProductionComplete IS NULL OR c.ProductionComplete=0)
+        GROUP BY m.MfgOrderId,m.MfgOrderName,m.Qty,m.QtyStarted,m.ProductionCompleteDateGMT,
+                 s.WorkflowStepId,w.WorkflowStepName
+        ORDER BY m.MfgOrderId,s.WorkflowStepId
+    """)
+    if len(groups) > chat_tables.MAX_TABLE_ROWS or any(int(g['GroupCount']) != len(groups) for g in groups):
+        raise ValueError("在制分组超出完整读取范围，请按工单查询。未将部分记录汇总为全量。")
+    orders, rows = {}, []
+    unmatched = closed = 0
+    for g in groups:
+        count = int(g['Containers'])
+        if not g['MfgOrderId']:
+            unmatched += count
+            continue
+        if g['ProductionCompleteDateGMT']:
+            closed += count
+            continue
+        step = g['WorkflowStepName'] or '未匹配工步'
+        order = orders.setdefault(g['MfgOrderId'], dict(
+            order=g['MfgOrderName'], planned=g['Qty'], started=g['QtyStarted'], containers=0, steps=[]))
+        order['containers'] += count
+        order['steps'].append(dict(step=step, count=count))
+        rows.append(dict(order=order['order'], planned=g['Qty'], started=g['QtyStarted'],
+                         step=step, count=count, order_id=g['MfgOrderId'], step_id=g['WorkflowStepId']))
+    total = sum(o['containers'] for o in orders.values())
+    note = '按未完工工单关联的活动且未完工容器统计。工单开工量仅供核对，容器数不是产品完工量。'
+    if rows:
+        chat_tables.stage(dict(title='活动工单 · 在制容器分布',
+            subtitle=f'{len(orders)} 张工单 · {total} 个在制容器', note=note,
+            tool='run_camstar_read_template', complete=True, total_rows=len(rows), rows=rows,
+            columns=[dict(key=k, label=v) for k,v in (
+                ('order','工单'),('planned','计划量'),('started','登记开工量'),('step','当前工步'),
+                ('count','容器数'),('order_id','工单 ID'),('step_id','工步 ID'))]))
+    return dict(template='active_order_progress', complete=True, mes_write_performed=False,
+                scope=note, active_orders=len(orders), linked_containers=total,
+                unmatched_containers=unmatched, completed_order_containers=closed,
+                orders=list(orders.values()))
