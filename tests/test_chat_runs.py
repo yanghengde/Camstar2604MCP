@@ -259,6 +259,61 @@ def test_shutdown_stops_worker_before_closing_runtime(tmp_path):
     asyncio.run(run())
 
 
+def test_shutdown_only_interrupts_runs_owned_by_this_instance(tmp_path):
+    async def run():
+        db_path = tmp_path / 'runs.sqlite'
+        live = ChatRuns(db_path)
+        started, release = asyncio.Event(), asyncio.Event()
+
+        async def live_stream(*_):
+            started.set()
+            yield event({'type': 'step', 'func': 'list_workflows'})
+            await release.wait()
+            yield event({'type': 'done', 'reply': 'ok'})
+
+        live_run = live.start('u', 'live-session', 'query', 'live-req', 1, live_stream, workflow)
+        await asyncio.wait_for(started.wait(), 3)
+
+        # An unrelated instance with no owned runs shutting down must not touch live_run.
+        idle_other = ChatRuns(db_path)
+        idle_other.ready = True
+        await idle_other.shutdown()
+        assert live.get('u', live_run['id'])['status'] == 'running'
+
+        # Another instance shutting down its own run must only interrupt its own run.
+        other = ChatRuns(db_path)
+        other.ready = True
+        async def other_stream(*_):
+            await asyncio.Event().wait()
+            yield ''
+        other_run = other.start('u', 'other-session', 'other', 'other-req', 1, other_stream, workflow)
+
+        await other.shutdown()
+
+        assert live.get('u', other_run['id'])['status'] == 'interrupted'
+        assert live.get('u', live_run['id'])['status'] == 'running'
+        with live.db() as db:
+            payloads = [row['payload'] for row in db.execute(
+                'SELECT payload FROM events WHERE run_id=? ORDER BY seq', (live_run['id'],))]
+        assert not any('interrupted' in payload for payload in payloads)
+
+        release.set()
+        await asyncio.wait_for(live.tasks[live_run['id']], 3)
+        assert live.get('u', live_run['id'])['status'] == 'completed'
+    asyncio.run(run())
+
+
+def test_pytest_isolates_app_runs_from_live_data_dir():
+    from pathlib import Path
+    import web.app as app_module
+    import web.chat_runs as chat_runs_module
+
+    live_db = (Path(__file__).resolve().parents[1] / 'data' / 'chat_runs.sqlite').resolve()
+    assert app_module.RUNS.path.resolve() != live_db
+    assert chat_runs_module.RUNS.path.resolve() != live_db
+    assert routes.RUNS.path.resolve() != live_db
+
+
 def test_api_is_idempotent_scoped_and_history_can_recover_latest_run(monkeypatch, tmp_path):
     async def run():
         manager = ChatRuns(tmp_path / 'runs.sqlite')

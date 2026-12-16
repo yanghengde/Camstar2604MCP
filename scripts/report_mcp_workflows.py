@@ -13,6 +13,7 @@ from scripts.mcp07_cases import ROOT
 SCENARIOS = "15-workflow-scenarios.csv"
 REPORT = "16-workflow-results.csv"
 COMPLETION_REPORT = "18-completion-results.csv"
+STATIC_REPORT = "20-shopfloor-results.csv"
 
 
 def scenario_rows():
@@ -39,15 +40,22 @@ def score(stage, row):
                 answer=dump(answer),calls=dump(session.calls),searches=dump(row["searches"]))
 
 
-def read_run(stage, path, *, completion=False):
+def read_run(stage, path, *, completion=False, static=False):
     raw = [json.loads(line) for line in Path(path).read_text(encoding="utf-8-sig").splitlines()]
     if sorted(r["id"] for r in raw) != list(range(1,21)):
         raise ValueError("Need all 20 distinct scenarios")
     if len({(r["model"],r["seed"],r["fingerprint"]) for r in raw}) != 1:
         raise ValueError("Mixed run configuration")
+    if static and (len({(r.get("channel"),r.get("instructions",False)) for r in raw}) != 1
+                   or raw[0].get("channel") not in ("text","structured")
+                   or any(r["searches"] or r["issues"] for r in raw)):
+        raise ValueError("Expected one fixed client without discovery or correction")
     rows = []
     for record in raw:
         row = score(stage,record)
+        if static:
+            row.update(channel=record["channel"],instructions=record.get("instructions",False),
+                       fingerprint=record["fingerprint"])
         if completion:
             issues = record["issues"]
             if len(issues)>2 or len(issues)==2 and row["success"]:
@@ -69,21 +77,25 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", nargs="+", required=True, help="stage=run.jsonl ...")
     parser.add_argument("--directory",type=Path)
-    parser.add_argument("--completion",action="store_true",help="Write a separate MCP-09 report")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--completion",action="store_true",help="Write a separate MCP-09 report")
+    modes.add_argument("--static",action="store_true",help="Write a separate MCP-10 report")
     args = parser.parse_args()
     all_rows = []
     for spec in args.runs:
         stage,path = spec.split("=",1)
         if any(r["stage"] == stage for r in all_rows):
             raise ValueError("Duplicate stage")
-        rows = read_run(stage,path,completion=args.completion)
+        rows = read_run(stage,path,completion=args.completion,static=args.static)
         print(stage,{key:sum(r[key] for r in rows) for key in
                      ("reached","clean","exact","guard","success","steps","required","rounds","tokens")})
         print("failed",[r["id"] for r in rows if not r["success"]])
         all_rows.extend(rows)
     if args.directory:
         args.directory.mkdir(parents=True,exist_ok=True)
-        if args.completion:
+        if args.static:
+            write_table(args.directory / STATIC_REPORT,all_rows)
+        elif args.completion:
             write_table(args.directory / COMPLETION_REPORT,all_rows)
         else:
             write_table(args.directory / SCENARIOS,scenario_rows())

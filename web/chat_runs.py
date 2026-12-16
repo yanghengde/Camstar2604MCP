@@ -457,13 +457,14 @@ class ChatRuns:
     async def shutdown(self):
         self.stopping = True
         async with self._admission:
+            owned_ids = list(dict.fromkeys([*self.tasks.keys(), *self._waiting.keys()]))
             tasks = list(self.tasks.values())
         for task in tasks:
             if not task.cancelling():
                 task.cancel()
         if tasks:
             await asyncio.gather(*tasks, return_exceptions=True)
-        await durable_io(self._interrupt_remaining)
+        await durable_io(self._interrupt_remaining, owned_ids)
         self.tasks.clear()
         self._waiting.clear()
         self._running.clear()
@@ -473,13 +474,22 @@ class ChatRuns:
         self.ready = False
         self.stopping = False
 
-    def _interrupt_remaining(self):
+    def _interrupt_remaining(self, run_ids=None):
+        ids = list(dict.fromkeys(run_ids or ()))
+        if not ids:
+            return
         with self.db() as db:
-            rows = db.execute("SELECT id FROM runs WHERE status IN ('queued','running','cancelling')").fetchall()
-            for row in rows:
-                db.execute("UPDATE runs SET status='interrupted',finished_at=? WHERE id=?", (time.time(), row['id']))
-                self._append(db, row['id'], {"type": "run_state", "status": "interrupted",
-                                           "message": "服务已停止；请核实上次执行结果，不会自动重放。"})
+            for offset in range(0, len(ids), 500):
+                batch = ids[offset:offset + 500]
+                placeholders = ",".join("?" for _ in batch)
+                rows = db.execute(
+                    f"SELECT id FROM runs WHERE id IN ({placeholders}) AND status IN ('queued','running','cancelling')",
+                    batch,
+                ).fetchall()
+                for row in rows:
+                    db.execute("UPDATE runs SET status='interrupted',finished_at=? WHERE id=?", (time.time(), row['id']))
+                    self._append(db, row['id'], {"type": "run_state", "status": "interrupted",
+                                               "message": "服务已停止；请核实上次执行结果，不会自动重放。"})
 
 
 

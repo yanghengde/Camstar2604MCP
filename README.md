@@ -1,6 +1,6 @@
 # Camstar Modeling MCP Agent
 
-面向 **Siemens Opcenter（Camstar）MES** 的自然语言制造工作台与标准化 MCP 工具服务。项目基于 Camstar 原生 **Modeling**、**Shopfloor** 和 **Query** 三大 API，已完成 **14 个业务领域、453 个 MCP 工具**（外部标准目录规范化暴露 **421 个**入口）的完整封装，覆盖主数据建模、工艺路线、工单与容器生产执行、BOM 与投料、设备维护、质量检验与 SPC、变更包管理以及大表历史聚合追溯。
+面向 **Siemens Opcenter（Camstar）MES** 的自然语言制造工作台与标准化 MCP 工具服务。项目基于 Camstar 原生 **Modeling**、**Shopfloor** 和 **Query** 三大 API，已完成 **14 个业务领域、458 个 MCP 工具**（外部标准目录规范化暴露 **426 个**入口）的完整封装，覆盖主数据建模、工艺路线、工单与容器生产执行、BOM 与投料、设备维护、质量检验与 SPC、变更包管理以及大表历史聚合追溯。
 
 项目同时提供两个入口：
 - **内置 Web 制造工作台**：基于 LangGraph 状态图编排领域工具，支持后台异步运行、SSE 断线恢复、执行前确认/自动确认切换、异步图表（`chat_charts`）、交互式分页明细表格与 CSV 导出（`chat_tables`），以及回答评价闭环（Good / Bad Response）。
@@ -14,7 +14,7 @@
 
 ## 核心能力全景
 
-当前共注册 **453 个** MCP 工具（只读 `323` / 创建 `19` / 更新 `92` / 删除 `19`），外部 `standard` 目录暴露 **421 个**规范入口，覆盖以下 **14 个业务分组**：
+当前共注册 **458 个** MCP 工具（只读 `327` / 创建 `19` / 更新 `93` / 删除 `19`），外部 `standard` 目录暴露 **426 个**规范入口，覆盖以下 **14 个业务分组**：
 
 | 业务分组 | 工具数 | 核心覆盖能力 | 可直接尝试的只读提问 |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@
 | **工序（Operation）** (`operation`) | 16 | 工序主数据维护、禁用事务与排程明细、原生 `OperationMaint` | 查看工序 `OP-010` 的禁用事务和排程配置 |
 | **产品（Product）** (`product`) | 13 | 产品建模属性、完整工艺链追溯（产品 → 路线 → 步骤 → 规格 → 工序）与 BOM 绑定 | 产品 `P001` 版本 `A` 经过哪些工序？ |
 | **受控只读编排与查询** (`query`) | 12 | 受控多步骤 JSON 计划（`dataset` / `aggregate` SQL 下推聚合 / `call` / `select` / `group` / `join`）、预定义模板（`order_dates` / `step_execution_history`） | `010-CELL-INSP` 这个工步经历过多少容器的执行？ |
-| **Excel 批量导入** (`excel`) | 6 | Excel/CSV 线性工艺路线预检、生成不可变导入计划、受控执行与现场对账 | 上传 Excel 后预览工艺路线导入计划 |
+| **Excel 批量导入** (`excel`) | 11 | Excel/CSV 线性工艺路线预检、生成不可变导入计划、受控执行与现场对账 | 上传 Excel 后预览工艺路线导入计划 |
 | **系统与发现** (`system`) | 5 | 实时能力目录与代码新鲜度检查、领域工具按需加载、跨组只读发现、跨业务对账与服务状态 | 请简要介绍当前支持的系统能力 |
 
 > 示例对象名称请替换为现场真实编号。实时核对当前运行进程的能力目录可调用 `get_capabilities()`（或按领域传 `group="quality"`）。详细清单见 [业务能力清单](docs/capabilities.md) 与 [工具索引](docs/mcp-tool-index.md)。
@@ -45,7 +45,7 @@ flowchart TD
     Web --> Runs["后台任务队列与 SSE 事件恢复 · chat_runs.py"]
     Runs --> Agent["Agent：领域路由 / LangGraph / 确认策略 / 经验注入"]
     Agent <--> LLM["支持工具调用的 OpenAI 兼容模型"]
-    Agent --> Tools["业务工具层（453 个工具）· tools/"]
+    Agent --> Tools["业务工具层（458 个工具）· tools/"]
     Web --> Workbench["建模工具台 · workbench.py"]
     Workbench --> Tools
     Client["外部 MCP 客户端"] --> Transport["Streamable HTTP + Bearer · mcp_transport.py"]
@@ -197,7 +197,9 @@ MCP_ALLOWED_ORIGINS=
 }
 ```
 
-### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-09）
+### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-10）
+
+[MCP-10 外部客户端接入与评测](docs/mcp-optimization/21-shopfloor-clients.md) 覆盖固定工具列表、纯文本与结构化返回。制造现场客户端可选 `MCP_TOOL_PROFILE=shopfloor`。建议传递服务端初始化说明，文本与结构化结果任选一个。目录筛选不限制调用权限。
 
 [MCP-09 任务结束检查](docs/mcp-optimization/19-completion-evaluation.md) 提供可选客户端检查、只读纠正和两批 DeepSeek Flash 复测结果。
 
@@ -205,10 +207,11 @@ MCP_ALLOWED_ORIGINS=
 
 | Profile | 暴露工具数 | 说明 |
 | --- | --- | --- |
-| `standard`（默认） | **421** | 隐藏 21 个 OData 键兼容名、6 个禁用 PATCH、1 个 Excel 预览别名及 4 个明细别名（兼容名仍可通过 `tools/call` 调用） |
+| `standard`（默认） | **426** | 隐藏 21 个 OData 键兼容名、6 个禁用 PATCH、1 个 Excel 预览别名及 4 个明细别名（兼容名仍可通过 `tools/call` 调用） |
 | `compact` | **4** | 仅列出发现和诊断入口。适合支持按名称调用未列出工具的客户端 |
+| `shopfloor` | **21** | 固定制造现场目录，包含拆批执行。列出的工具以相同 JSON 返回文本和结构化业务契约 |
 | `compact:product,workflow` | **31** | 预先展示产品和工作流工具，可替换为需要的分组。适合工具列表固定的客户端 |
-| `legacy` / `full` | **453** | 暴露全部已注册工具，适用于依赖旧目录或旧返回格式的客户端 |
+| `legacy` / `full` | **458** | 暴露全部已注册工具，适用于依赖旧目录或旧返回格式的客户端 |
 
 **按需发现（MCP-06）**　保留默认配置也能使用。调用 `get_capabilities({"brief":true})` 看分组，再用 `get_capabilities({"query":"工单在制品在哪些工序分布","limit":3})` 搜索，最后用 `get_capabilities({"tool_name":"get_mfgorder_progress"})` 核对参数和限制。搜索默认只读，传 `include_writes=true` 可查看写操作。发现工具不会提交业务请求、授予权限或动态改变客户端工具列表。
 

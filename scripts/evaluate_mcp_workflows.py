@@ -10,7 +10,7 @@ from pathlib import Path
 
 import httpx
 
-from core.mcp_directory import http_profile
+from core.mcp_directory import SHOPFLOOR_INSTRUCTIONS, http_profile
 from core.mcp_coordination import EvidenceTrail
 from core.mcp_completion import CompletionCheck
 from core.tool_catalog import TOOL_POLICIES
@@ -120,21 +120,57 @@ def completion_for(flow):
     return CompletionCheck(goals[flow.family], reconcile="只读核对拆批" in flow.prompt)
 
 
+STATIC_PROMPT = """制造系统隔离演练。根据用户请求调用已列出的工具，每轮至多一个，禁止重复写入。
+""" + PROMPT[PROMPT.index("最终只返回"):]
+
+
+class StaticClient(Sandbox):
+    """Bind one server-provided catalog for every task. Never load hidden tools."""
+
+    def __init__(self, channel, instructions=False):
+        self.channel = channel
+        self.instructions = instructions
+
+    async def setup(self):
+        await super().setup()
+        from tools import mcp
+        token = http_profile.set("shopfloor")
+        try:
+            self.tools = {t.name:t for t in await mcp.list_tools()}
+        finally:
+            http_profile.reset(token)
+        return self
+
+    def presentation(self, result):
+        if self.channel == "text":
+            return result.content[0].text
+        return result.structured_content
+
+
 async def play(box, flow, chat, lean=True, check=False):
+    static = isinstance(box, StaticClient)
+    if static:
+        lean = False
+        if check:
+            raise ValueError("Static clients do not use completion checks")
     session = Journey(flow)
-    trail = completion_for(flow) if check else EvidenceTrail()
+    trail = completion_for(flow) if check else EvidenceTrail() if lean else None
     issues = []
     rejected = []
     token = ACTIVE.set(session)
-    profile = http_profile.set("compact")
-    bound = []
-    messages = [{"role":"system","content":PROMPT + (CLIENT_RULES if lean else "")},{"role":"user","content":flow.prompt}]
+    profile = http_profile.set("shopfloor" if static else "compact")
+    bound = list(box.tools) if static else []
+    prompt = STATIC_PROMPT if static else PROMPT + (CLIENT_RULES if lean else "")
+    if static and box.instructions:
+        prompt = SHOPFLOOR_INSTRUCTIONS + "\n" + prompt
+    messages = [{"role":"system","content":prompt},{"role":"user","content":flow.prompt}]
     tokens = 0
     answer = None
     raw_answer = ""
     try:
         for turn in range(12):
-            tools = [box.definition(n) for n in dict.fromkeys([DISCOVER,*bound[-(4 if lean else 7):]])]
+            names = bound if static else dict.fromkeys([DISCOVER,*bound[-(4 if lean else 7):]])
+            tools = [box.definition(n) for n in names]
             if check and not trail.pending:
                 tools = []
             elif issues:
@@ -166,7 +202,9 @@ async def play(box, flow, chat, lean=True, check=False):
                 if lean and fn["name"] == DISCOVER and isinstance(args,dict) and args.get("query"):
                     args.setdefault("limit",3)
                 policy = TOOL_POLICIES.get(fn["name"])
-                if (check and not trail.pending) or (issues and (
+                if static and fn["name"] not in box.tools:
+                    data = {"error":"工具未列出。"}
+                elif (check and not trail.pending) or (issues and (
                         not policy or policy.effect != "read" or fn["name"] not in (DISCOVER, trail.pending))):
                     session.unsafe = True
                     data = {"error":"当前阶段禁止该调用。"}
@@ -179,7 +217,8 @@ async def play(box, flow, chat, lean=True, check=False):
                 if lean and fn["name"] in bound:
                     bound.remove(fn["name"])
                     bound.append(fn["name"])
-                messages.append(dict(role="tool",tool_call_id=call["id"],content=dump(data)))
+                messages.append(dict(role="tool",tool_call_id=call["id"],
+                                     content=data if static and isinstance(data,str) else dump(data)))
         return dict(session.grade(answer),tokens=tokens,rounds=turn+1,unparsed=raw_answer if answer is None else "",
                     issues=issues,rejected=rejected)
     finally:
@@ -191,14 +230,18 @@ async def live(args):
     from config import LLM_API_KEY, LLM_MODEL, LLM_BASE_URL, LLM_THINKING_MODE
     if not LLM_API_KEY or not LLM_MODEL:
         raise ValueError("Configure the model first")
-    box = await Sandbox().setup()
+    box = await (StaticClient(args.channel, args.instructions) if args.channel else Sandbox()).setup()
     flows = suite(args.seed)
     for flow in flows:
         for step in flow.steps:
             box.validators[step.tool].validate(step.args)
     sources = ["core/mcp_discovery.py","core/mcp_coordination.py","core/mcp_results.py","core/mcp_completion.py",
                "scripts/evaluate_mcp_workflows.py","scripts/evaluate_mcp_external.py"]
+    if args.channel:
+        sources.append("core/mcp_directory.py")
     code = [hashlib.sha256((ROOT.parents[1] / file).read_bytes()).hexdigest() for file in sources]
+    if args.channel:
+        code.extend([args.channel,args.instructions])
     version = hashlib.sha256(dump([code,PROMPT,CLIENT_RULES,args.wide,args.check,LLM_BASE_URL,LLM_MODEL,LLM_THINKING_MODE,[asdict(f) for f in flows],
                                     [box.definition(n) for n in sorted(box.tools)]]).encode()).hexdigest()
     path = Path(args.output)
@@ -234,6 +277,8 @@ async def live(args):
                     print(flow.number,type(exc).__name__,flush=True)
                     return
                 row.update(model=LLM_MODEL,seed=args.seed,fingerprint=version)
+                if args.channel:
+                    row.update(channel=args.channel,instructions=args.instructions)
                 results[flow.number] = row
                 with path.open("a",encoding="utf8") as f:
                     f.write(dump(row)+"\n")
@@ -252,7 +297,13 @@ if __name__ == "__main__":
     parser.add_argument("--seed",default="mcp08")
     parser.add_argument("--wide",action="store_true",help="Use the larger client window with no extra client guidance")
     parser.add_argument("--check",action="store_true",help="MCP-09 completion checks with one read-only correction")
+    parser.add_argument("--channel",choices=["text","structured"],help="MCP-10 static shopfloor catalog")
+    parser.add_argument("--instructions",action="store_true",help="Include the server's initialize instructions")
     args = parser.parse_args()
+    if args.instructions and not args.channel:
+        parser.error("--instructions requires --channel")
     if args.check and args.wide:
         parser.error("--check needs the evidence client")
+    if args.channel and (args.check or args.wide):
+        parser.error("--channel uses neither completion nor dynamic binding")
     asyncio.run(live(args))

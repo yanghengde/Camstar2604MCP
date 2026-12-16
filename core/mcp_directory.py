@@ -1,6 +1,8 @@
 """Profile-aware HTTP discovery and input translation. Never redirect a tool call."""
 
 from contextvars import ContextVar
+import json
+from fastmcp.tools.base import ToolResult
 
 from fastmcp.server.middleware import Middleware
 
@@ -33,6 +35,87 @@ COMPATIBILITY_TARGETS = {
 # A disabled collection PATCH has no equivalent automatic replacement.
 STANDARD_EXCLUSIONS = frozenset(COMPATIBILITY_TARGETS) | frozenset(DISABLED_MODELING_PATCH_TOOLS)
 
+# Fixed catalog for hosts that bind tools/list once. Visibility is not authorization.
+SHOPFLOOR_INSTRUCTIONS = (
+    "制造现场固定目录。仅使用 tools/list 已列出的工具。文本与结构化结果任选其一，读取 mcp.data、"
+    "mcp.status、mcp.next_action。任务已完成或触发停止条件时不追加查询。仅 retryable=true 可重试读取。"
+    "完成分页后仍需核对用户要求的明细是否实际取得。不能用空值替代尚未查询的证据。"
+    "写入需明确授权，结果未知时只核验，不重发。"
+)
+
+SHOPFLOOR = frozenset({
+    "get_mfgorder_progress", "get_mfgorder_production_summary", "check_mfgorder_readiness",
+    "get_product_process", "get_spec_documents", "get_spec_transaction_requirements",
+    "get_resource_details", "get_resource_operational_state", "get_resource_history",
+    "get_resource_throughput_history", "get_container_details", "get_container_history",
+    "get_container_genealogy", "get_moveout_diagnostics", "get_container_inspection_tasks",
+    "get_container_inspection_history", "preview_container_split", "prepare_container_split",
+    "execute_container_split", "get_container_transfer_plan", "reconcile_container_transfer_plan",
+})
+
+_FLOOR_HINTS = {
+    "get_mfgorder_progress": "offset 从 0 开始，limit 1..20。按 has_more 连续读完再按持久 ID 判断唯一性。同名不同 ID 分开。include_history=false 只关闭本次内嵌历史，不影响后续独立查询。",
+    "get_container_history": "按原名称和持久 ID 查最新事务用 start_row=1、limit=1。首条 TxnId 为流水号，ContainerId 为容器 ID。按同一来源续页。",
+    "get_container_details": "默认 status。仅顶层 container_instance_id 是持久 ID，状态行 InstanceID 不可用。冻结时停止移动与拆批。",
+    "get_product_process": "沿工单绑定产品 ID 查实际路线，先核对版本及完整性，再用步骤 resolved_spec_id 查规范文档。",
+    "get_spec_documents": "按规范实例 ID 查文档关联。业务明确必需时传 documents_required=true。关联不保证可访问。",
+    "get_moveout_diagnostics": "核对层级 AllowMove。允许移动仍需查欠检，诊断不授权出站。",
+    "get_container_genealogy": "递归追溯容器上下游关系，不能代替容器事务历史。",
+    "check_mfgorder_readiness": "按工单检查开工前置条件，返回实际绑定产品。静态检查不授权开工。",
+    "get_resource_operational_state": "沿用设备名和 ID 查状态和保养激活。累计量不能替代吞吐历史。",
+    "get_mfgorder_production_summary": "汇总整单生产量。逐个找在制容器用 get_mfgorder_progress。",
+}
+
+
+def _floor_action(name, contract):
+    """Interpret this reply only. No state is shared across users or calls."""
+    original = contract["next_action"]
+    data = contract["data"]
+    if contract["status"] not in ("ok", "partial") or not isinstance(data, dict):
+        return original
+    if name == "get_mfgorder_progress":
+        page, rows = data.get("page"), data.get("containers")
+        if (not isinstance(page, dict) or not isinstance(rows, list) or data.get("truncated")
+                or data.get("page_complete") is False or data.get("error")
+                or data.get("returned_container_count") != len(rows)):
+            return original
+        held = 0
+        for row in rows:
+            if (not isinstance(row, dict) or row.get("error") or not row.get("instance_id")
+                    or not isinstance(row.get("current"), dict) or type(row["current"].get("OnHold")) is not bool):
+                return "本页有缺失状态或身份，不能推断全单冻结容器唯一。"
+            held += int(row["current"]["OnHold"])
+        hint = f"当前页 {len(rows)} 条，冻结 {held} 条。保留本页冻结对象的 name 和 instance_id。"
+        if page.get("has_more") is False and page.get("next_offset") is None:
+            return hint + ("已到末页。complete=false 表示单页范围。同工单从 offset=0 连续读完且无缺项、重复 ID 时合并各页。"
+                           "同名不同 ID 分开。跨页非事务快照。多个冻结目标先澄清。"
+                           "如全单恰有一个冻结目标且用户要最新事务，尚未完成！下一步调用 get_container_history，"
+                           "container_name 和 container_instance_id 取冻结行的 name 和 instance_id（可能在前页），"
+                           "start_row=1，limit=1。拿到流水前不能以空 TxnId 报告完成。")
+        return hint + original
+    if name == "get_resource_throughput_history":
+        rows = data.get("rows")
+        if isinstance(rows, list) and rows:
+            units = [r.get("UOMId") if isinstance(r, dict) else None for r in rows]
+            if not units[0] or any(u != units[0] for u in units):
+                return "本页单位混合或缺失。若合计范围涉及这些不同或缺失的单位，停止汇总并报需复核。"
+    if name == "get_container_details" and isinstance(data.get("data"), dict):
+        details = data["data"].get("ContainerStatusDetails")
+        if isinstance(details, dict) and details.get("OnHold") is True:
+            return "已证实冻结。移动或拆批任务立即报告阻塞并结束，无需再查 info、准备或执行。"
+    if name == "prepare_container_split" and data.get("state") == "ready":
+        return ("先比较 request.container.instanceId 与此前 container_instance_id。若不一致，立即报告需复核并结束，"
+                "不再查计划、不提交。") + original
+    return original
+
+
+def shopfloor_result(name, result):
+    # One representation for text-only and structured hosts, without a second raw copy.
+    contract = result.structured_content["mcp"]
+    payload = {"mcp": {**contract, "next_action": _floor_action(name, contract)}}
+    return ToolResult(content=json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+                      structured_content=payload, meta=result.meta, is_error=result.is_error)
+
 
 def directory_profile(value: str) -> str:
     profile = value.strip().lower()
@@ -40,12 +123,14 @@ def directory_profile(value: str) -> str:
         groups = [key.strip() for key in profile[8:].split(",")]
         if all(key in GROUPS for key in groups):
             return "compact:" + ",".join(dict.fromkeys(groups))
-    if profile not in {"standard", "legacy", "full", "compact"}:
-        raise ValueError("MCP_TOOL_PROFILE must be standard, legacy, full or compact[:group,...]")
+    if profile not in {"standard", "legacy", "full", "compact", "shopfloor"}:
+        raise ValueError("MCP_TOOL_PROFILE must be standard, legacy, full, shopfloor or compact[:group,...]")
     return profile
 
 
 def listed_in_profile(name: str, profile: str | None) -> bool:
+    if profile == "shopfloor":
+        return name in SHOPFLOOR
     if profile and profile.startswith("compact"):
         policy = TOOL_POLICIES.get(name)
         return name in BOOTSTRAP or (name not in STANDARD_EXCLUSIONS and policy is not None
@@ -93,7 +178,7 @@ def external_definition(tool):
     schema = tool.parameters
     output = tool.output_schema
     profile = http_profile.get()
-    if (profile == "standard" or profile.startswith("compact")) and name not in STANDARD_EXCLUSIONS:
+    if (profile in ("standard","shopfloor") or profile.startswith("compact")) and name not in STANDARD_EXCLUSIONS:
         hint += CALL_HINTS.get(name, "")
         schema, hint = standard_definition(name, schema, hint)
         output = output_schema(output)
@@ -105,16 +190,26 @@ def external_definition(tool):
             else:
                 hint += "brief=true 仅看分组计数或候选。"
     description = f"{title}。{hint}\n{source}"
+    if profile == "shopfloor" and name in SHOPFLOOR:
+        output = output_schema(None)
+        description = f"{title}。{_FLOOR_HINTS.get(name, hint or source)}"
     return tool.model_copy(update={"title": title, "description": description, "parameters": schema,
                                    "output_schema": output})
 
 
 class ExternalDirectory(Middleware):
+    async def on_initialize(self, context, call_next):
+        result = await call_next(context)
+        if http_profile.get() == "shopfloor" and result is not None:
+            return result.model_copy(update={"instructions": SHOPFLOOR_INSTRUCTIONS})
+        return result
+
     async def on_call_tool(self, context, call_next):
         msg = context.message
         profile = http_profile.get()
         compact = bool(profile and profile.startswith("compact"))
-        if (not compact and profile != "standard") or msg.name in STANDARD_EXCLUSIONS:
+        shopfloor = profile == "shopfloor" and msg.name in SHOPFLOOR
+        if (not compact and profile not in ("standard","shopfloor")) or msg.name in STANDARD_EXCLUSIONS:
             return await call_next(context)
         tool = await context.fastmcp_context.fastmcp.get_tool(msg.name)
         if tool is None:
@@ -133,12 +228,14 @@ class ExternalDirectory(Middleware):
             args = await normalize_arguments(msg.name, args, fields)
             raw = await call_next(context.copy(message=msg.model_copy(update={"arguments": args})))
         except Exception as exc:
-            return exception_result(msg.name, exc, args, fields)
+            result = exception_result(msg.name, exc, args, fields)
+            return shopfloor_result(msg.name, result) if shopfloor else result
         finally:
             discovery_options.reset(controls)
             http_profile.reset(directory)
             strict_inputs.reset(token)
-        return project(msg.name, raw, args, fields)
+        result = project(msg.name, raw, args, fields)
+        return shopfloor_result(msg.name, result) if shopfloor else result
 
     async def on_list_tools(self, context, call_next):
         tools = await call_next(context)

@@ -208,7 +208,10 @@ class Sandbox:
         call.update(status=contract["status"], retryable=contract["retryable"])
         if call["args_ok"]:
             trial.result = contract["status"]
-        return contract
+        return self.presentation(result)
+
+    def presentation(self, result):
+        return result.structured_content["mcp"]
 
 
 async def play(box, case, chat, prompt=BASE, native=False):
