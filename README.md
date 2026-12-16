@@ -197,7 +197,11 @@ MCP_ALLOWED_ORIGINS=
 }
 ```
 
-### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-10）
+### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-11）
+
+[MCP-11 业务目录与接入示例](docs/mcp-optimization/24-role-catalogs.md) · [426 个标准入口的目录归属](docs/mcp-optimization/22-role-inventory.csv) · [202 条模型评测记录](docs/mcp-optimization/23-role-results.csv)
+
+固定列表客户端可设置 `MCP_TOOL_PROFILE=role:maintenance`，跨业务时用 `role:production,quality`。支持 orders、production、maintenance、quality、materials、modeling、engineering。服务端按名称合并去重。role 仅决定列表和返回格式，不能授予或限制操作权限。
 
 [MCP-10 外部客户端接入与评测](docs/mcp-optimization/21-shopfloor-clients.md) 覆盖固定工具列表、纯文本与结构化返回。制造现场客户端可选 `MCP_TOOL_PROFILE=shopfloor`。建议传递服务端初始化说明，文本与结构化结果任选一个。目录筛选不限制调用权限。
 
@@ -210,6 +214,7 @@ MCP_ALLOWED_ORIGINS=
 | `standard`（默认） | **426** | 隐藏 21 个 OData 键兼容名、6 个禁用 PATCH、1 个 Excel 预览别名及 4 个明细别名（兼容名仍可通过 `tools/call` 调用） |
 | `compact` | **4** | 仅列出发现和诊断入口。适合支持按名称调用未列出工具的客户端 |
 | `shopfloor` | **21** | 固定制造现场目录，包含拆批执行。列出的工具以相同 JSON 返回文本和结构化业务契约 |
+| `role:maintenance` 等 | **20–25** | 单个常用业务目录，包含写入工具。多个目录组合后数量另计，沿用 shopfloor 双通道契约 |
 | `compact:product,workflow` | **31** | 预先展示产品和工作流工具，可替换为需要的分组。适合工具列表固定的客户端 |
 | `legacy` / `full` | **458** | 暴露全部已注册工具，适用于依赖旧目录或旧返回格式的客户端 |
 

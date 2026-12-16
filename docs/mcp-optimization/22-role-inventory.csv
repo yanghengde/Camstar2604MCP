@@ -1,0 +1,427 @@
+﻿name,title,effect,group_profile,shopfloor,roles
+add_spec_step_to_workflow,添加工艺规范步骤,update,compact:workflow,0,
+analyze_spc_attributes,分析计数型 SPC 数据,read,compact:quality,0,
+analyze_spc_history,分析历史 SPC 数据,read,compact:quality,0,
+analyze_spc_series,分析计量型 SPC 序列,read,compact:quality,0,
+change_container_quantity,调整容器数量,update,compact:container,0,
+check_mfgorder_readiness,检查工单开工条件,read,compact:mfgorder,1,"orders,production,engineering"
+check_modeling_integrity,检查建模引用完整性,read,compact:workflow,0,
+check_sampling_plan_configuration,检查抽样方案配置,read,compact:quality,0,
+collect_container_data,提交容器采集数据,update,compact:collection,0,
+compare_bom_versions,比较物料清单版本,read,compact:material,0,
+compare_modeling_versions,比较建模版本,read,compact:workflow,0,
+component_defect,登记组件缺陷,update,compact:quality,0,
+connect_workflow_steps,连接工作流步骤,update,compact:workflow,0,
+container_defect,登记容器缺陷,update,compact:quality,0,
+container_move,执行容器标准移站,update,compact:container,0,
+container_move_in,执行容器进站,update,compact:container,0,
+container_move_out,执行容器出站,update,compact:container,0,
+container_start,执行普通容器开工,create,compact:container,0,
+count_catalog_items,统计通用建模对象数量,read,compact:material,0,
+count_factory_modeling_objects,统计工厂建模对象,read,compact:resource,0,
+create_catalog_item,创建通用建模对象,create,compact:material,0,
+create_container_level,创建容器层级,create,compact:reference,0,
+create_document_with_file,上传文件并创建正式文档,create,compact:spec,0,modeling
+create_factory_hierarchy_node,创建工厂层级节点,create,compact:resource,0,
+create_factory_modeling_object,创建工厂建模对象,create,compact:resource,0,
+create_mfgline,创建产线,create,compact:reference,0,
+create_mfgorder,创建生产工单,create,compact:mfgorder,0,
+create_operation,创建工序,create,compact:operation,0,
+create_product,创建产品,create,compact:product,0,
+create_producttype,创建产品类型,create,compact:reference,0,modeling
+create_spec,创建工艺规范,create,compact:spec,0,
+create_uom,创建计量单位,create,compact:reference,0,
+create_workflow,创建工作流,create,compact:workflow,0,
+delete_catalog_item,删除通用建模对象,delete,compact:material,0,
+delete_container_level,删除容器层级,delete,compact:reference,0,
+delete_factory_modeling_object,删除工厂建模对象,delete,compact:resource,0,
+delete_mfgline,删除产线,delete,compact:reference,0,
+delete_mfgorder,删除生产工单,delete,compact:mfgorder,0,
+delete_operation,删除工序,delete,compact:operation,0,
+delete_product,删除产品,delete,compact:product,0,
+delete_producttype,删除产品类型,delete,compact:reference,0,
+delete_spec,删除工艺规范,delete,compact:spec,0,
+delete_uom,删除计量单位,delete,compact:reference,0,
+delete_workflow,删除工作流,delete,compact:workflow,0,
+delete_workflow_steps,删除指定工作流步骤,delete,compact:workflow,0,
+download_document_file,下载文档文件,read,compact:spec,0,
+execute_adhoc_query,运行临时只读查询,read,compact:query,0,
+execute_advanced_query,运行已定义的高级查询,read,compact:query,0,
+execute_bom_change,执行物料清单变更或产品绑定,update,compact:material,0,materials
+execute_camstar_read_plan,执行多步骤只读查询,read,compact:query,0,
+execute_checklist,执行检查表任务,update,compact:quality,0,
+execute_container_association,执行容器装箱计划,update,compact:container,0,production
+execute_container_combination,执行容器合批计划,update,compact:container,0,production
+execute_container_disassociation,执行容器拆箱计划,update,compact:container,0,
+execute_container_split,执行容器拆批计划,update,compact:container,1,production
+execute_container_task,执行容器任务,update,compact:container,0,
+execute_container_throughput,提交容器吞吐计划,update,compact:container,0,
+execute_data_collection_change,执行采集配置变更,update,compact:collection,0,
+execute_excel_import_plan,执行通用 Excel 导入计划,update,compact:excel,0,
+execute_mfgorder_task_result,提交工单任务结果,update,compact:mfgorder,0,orders
+execute_production_labor_submission,提交人工工时到 MES,update,compact:container,0,
+execute_production_reject,执行报工不良处置,update,compact:container,0,
+execute_production_station_transition,执行已确认的现场流转及扩展事务计划,update,compact:container,0,production
+execute_quality_transaction,提交已准备的质量事务,update,compact:quality,0,quality
+execute_query_inquiry,读取原生 Inquiry 数据,read,compact:query,0,
+execute_query_inquiry_event,调用 Inquiry 自定义事件,update,compact:query,0,
+execute_resource_change,执行设备或业务流程计划,update,compact:resource,0,maintenance
+execute_spc_modeling_test,执行 SPC 测试建模计划,create,compact:quality,0,
+execute_spec_revision,执行规范版本计划,update,compact:spec,0,engineering
+execute_user_query,运行已定义的用户查询,read,compact:query,0,orders
+execute_workflow_import_plan,执行已确认的工作流计划,update,compact:excel,0,engineering
+find_quality_execution_candidates,查找质量事务候选历史,read,compact:quality,0,
+get_bom_change_plan,查询物料清单变更计划,read,compact:material,0,materials
+get_bom_details,查询物料清单明细,read,compact:material,0,materials
+get_camstar_read_metadata,查询只读编排元数据,read,compact:query,0,
+get_capabilities,查询业务能力和工具参数,read,compact:system,0,
+get_catalog_contract,查询建模字段和操作契约,read,compact:material,0,
+get_catalog_item,查询单个通用建模对象,read,compact:material,0,
+get_change_package_context,查询变更包上下文,read,compact:resource,0,
+get_change_package_deployment,查询变更包部署状态,read,compact:resource,0,
+get_collection_submission_plan,查询采集提交计划,read,compact:collection,0,
+get_component_issue_difference_reasons,查询投料差异原因,read,compact:material,0,materials
+get_component_issue_history,查询组件投料历史,read,compact:material,0,materials
+get_component_issue_plan,查询组件投料计划,read,compact:material,0,materials
+get_component_requirement,查询容器现场组件需求,read,compact:material,0,materials
+get_container_auxiliary_history,查询容器辅助操作历史,read,compact:container,0,
+get_container_collection_history,查询容器普通采集历史,read,compact:collection,0,production
+get_container_collection_requirements,查询容器待采集要求,read,compact:collection,0,production
+get_container_details,查询单个容器当前状态,read,compact:container,1,"production,quality,materials"
+get_container_genealogy,递归追溯容器谱系,read,compact:container,1,production
+get_container_history,查询容器事务历史,read,compact:container,1,"orders,production"
+get_container_inspection_history,查询容器检验历史,read,compact:quality,1,"production,quality"
+get_container_inspection_tasks,查询容器检验任务,read,compact:quality,1,"production,quality"
+get_container_level,查询单个容器层级,read,compact:reference,0,
+get_container_level_schema,查询容器层级字段契约,read,compact:reference,0,
+get_container_levels_count,统计容器层级总数,read,compact:reference,0,
+get_container_quality_context,查询容器质量上下文,read,compact:quality,0,
+get_container_throughput_history,查询容器加工量历史,read,compact:container,0,
+get_container_throughput_plan,查询容器吞吐计划,read,compact:container,0,
+get_container_trace,查询容器单跳追溯关系,read,compact:container,0,production
+get_container_transfer_plan,查询容器拆合批及装拆箱计划,read,compact:container,1,production
+get_current_sampling_status,查询当前抽样状态,read,compact:quality,0,quality
+get_data_collection_change_plan,查询采集配置变更计划,read,compact:collection,0,
+get_data_collection_details,查询采集定义和变更影响,read,compact:collection,0,
+get_employee_training_records,查询员工培训记录,read,compact:resource,0,
+get_excel_import_plan,查询通用 Excel 导入计划与日志,read,compact:excel,0,
+get_export_import_progress,查询导入导出进度,read,compact:resource,0,maintenance
+get_factory_modeling_contract,查询工厂建模操作契约,read,compact:resource,0,modeling
+get_factory_modeling_object,查询工厂建模对象详情,read,compact:resource,0,modeling
+get_grouped_collection_history,查询分组采集历史,read,compact:collection,0,production
+get_inline_spc_context,查询在线 SPC 上下文,read,compact:resource,0,
+get_inspection_result_history,查询检验结果历史,read,compact:quality,0,
+get_inspection_test_definition,查询检验项目定义,read,compact:quality,0,
+get_maintenance_class_activation,查询保养类启用状态,read,compact:resource,0,maintenance
+get_mcp_server_status,查询 MCP 服务与协议版本,read,compact:system,0,
+get_mfg_operation_comments,查询生产准备备注,read,compact:resource,0,
+get_mfgline,查询单个产线,read,compact:reference,0,
+get_mfglines_count,统计产线总数,read,compact:reference,0,
+get_mfgorder,查询单个工单的建模属性和明细,read,compact:mfgorder,0,orders
+get_mfgorder_completion_readiness,检查工单收尾条件,read,compact:mfgorder,0,orders
+get_mfgorder_execution,查询工单前后置过程执行状态,read,compact:mfgorder,0,orders
+get_mfgorder_production_summary,查询全工单生产数量与完成证据,read,compact:mfgorder,1,orders
+get_mfgorder_progress,查询工单在制容器与工序分布,read,compact:mfgorder,1,"orders,production"
+get_mfgorder_task_history,追溯工单已执行任务,read,compact:mfgorder,0,orders
+get_mfgorder_task_plan,查询工单任务提交计划,read,compact:mfgorder,0,orders
+get_mfgorder_tasks,列出工单任务和阻塞条件,read,compact:mfgorder,0,orders
+get_mfgorders_count,统计工单总数,read,compact:mfgorder,0,
+get_moveout_diagnostics,诊断容器出站条件,read,compact:container,1,"production,quality"
+get_ncr_escalation_options,查询 NCR 升级选项,read,compact:quality,0,
+get_nonconformance_report,查询单个不符合报告,read,compact:quality,0,
+get_numbering_rule,查询单个容器编号规则,read,compact:reference,0,
+get_numbering_rules_count,统计容器编号规则总数,read,compact:reference,0,modeling
+get_operation,查询单个工序,read,compact:operation,0,modeling
+get_operation_maintenance_contract,查询工序原生维护契约,read,compact:operation,0,
+get_operations_count,统计工序总数,read,compact:operation,0,
+get_page_role_permissions,查询页面角色权限,read,compact:resource,0,
+get_product,查询单个产品,read,compact:product,0,"modeling,engineering"
+get_product_material_requirements,查询产品标准用料需求,read,compact:material,0,materials
+get_product_process,查询产品实际工艺路线,read,compact:product,1,"orders,engineering"
+get_production_activity,查询生产活动,read,compact:container,0,
+get_production_event_label_context,查询生产事件标签上下文,read,compact:quality,0,
+get_production_labor_submission,查询人工工时提交状态,read,compact:container,0,orders
+get_production_reports,查询本应用良品和不良品台账,read,compact:mfgorder,0,orders
+get_production_worktime,查询人工工时及进出站历时,read,compact:mfgorder,0,orders
+get_products_count,统计产品总数,read,compact:product,0,modeling
+get_producttype,查询单个产品类型,read,compact:reference,0,
+get_producttypes_count,统计产品类型总数,read,compact:reference,0,
+get_quality_api_inventory,查看质量接口核查快照,read,compact:quality,0,
+get_quality_approval_context,查询质量审批上下文,read,compact:quality,0,
+get_quality_approval_history,查询质量审批历史,read,compact:quality,0,quality
+get_quality_approval_template,查询质量审批模板,read,compact:quality,0,
+get_quality_closure_options,查询质量关闭选项,read,compact:quality,0,
+get_quality_event_closure_context,查询质量事件关闭上下文,read,compact:quality,0,quality
+get_quality_event_data_context,查询质量事件数据上下文,read,compact:quality,0,
+get_quality_event_extension_context,查询质量事件扩展上下文,read,compact:quality,0,
+get_quality_event_log_context,查询质量事件日志上下文,read,compact:quality,0,
+get_quality_event_triage_context,查询质量事件分流上下文,read,compact:quality,0,
+get_quality_event_update_context,查询质量事件修改上下文,read,compact:quality,0,
+get_quality_history,查询质量业务历史,read,compact:quality,0,
+get_quality_object_details,查询质量业务对象详情,read,compact:quality,0,
+get_quality_process_object_context,查询质量流程对象上下文,read,compact:quality,0,
+get_quality_reference_details,查询质量参考配置详情,read,compact:quality,0,
+get_quality_transaction_candidates,查询质量事务可选值,read,compact:quality,0,
+get_quality_transaction_plan,查询质量事务计划,read,compact:quality,0,quality
+get_quantity_loss_scope,检查损失扣量影响范围,read,compact:quality,0,quality
+get_query_service_schema,查询服务输入契约,read,compact:query,0,
+get_remote_start_context,查询远程开工条件,read,compact:resource,0,
+get_resource_change_plan,查询设备或业务流程计划,read,compact:resource,0,maintenance
+get_resource_collection_history,查询设备采集历史,read,compact:resource,0,maintenance
+get_resource_details,查询设备主数据,read,compact:resource,1,maintenance
+get_resource_group_details,查询资源组详情和引用,read,compact:resource,0,maintenance
+get_resource_history,查询设备历史,read,compact:resource,1,maintenance
+get_resource_operational_state,查询设备运行状态和累计吞吐,read,compact:resource,1,maintenance
+get_resource_part_request,查询设备备件申请,read,compact:resource,0,maintenance
+get_resource_throughput_history,查询设备吞吐历史,read,compact:resource,1,maintenance
+get_rpt_control_limits,查询 RPT 控制限,read,compact:resource,0,
+get_sampling_lot_details,查询抽样批明细,read,compact:quality,0,quality
+get_sampling_lot_history,查询抽样批事务历史,read,compact:quality,0,
+get_sampling_lot_maintenance_history,查询抽样批维护历史,read,compact:quality,0,
+get_sampling_lot_readiness,检查抽样批处置条件,read,compact:quality,0,
+get_sampling_lot_scrap_readiness,检查抽样批报废条件,read,compact:quality,0,quality
+get_sampling_reference_definition,查询抽样参考定义,read,compact:quality,0,
+get_shopfloor_transaction_context,查询现场事务契约和准备条件,read,compact:system,0,
+get_spc_annotation_context,查询 SPC 注释上下文,read,compact:quality,0,
+get_spc_native_readiness,检查原生 SPC 依赖,read,compact:quality,0,quality
+get_spc_parameter_trend,查询 SPC 参数趋势,read,compact:quality,0,quality
+get_spc_test_chart_display,查询 SPC 测试图显示配置,read,compact:quality,0,quality
+get_spc_violation_context,查询 SPC 违例上下文,read,compact:quality,0,
+get_spec,查询单个工艺规范,read,compact:spec,0,engineering
+get_spec_documents,查询工艺规范关联文档,read,compact:spec,1,"orders,engineering"
+get_spec_maintenance_contract,查询工艺规范原生维护契约,read,compact:spec,0,
+get_spec_resource_context,查询规范允许的设备范围,read,compact:resource,0,engineering
+get_spec_revision_plan,查询既有规范升版计划,read,compact:spec,0,engineering
+get_spec_transaction_requirements,查询规范事务要求,read,compact:spec,1,engineering
+get_spec_usage,反查工艺规范引用,read,compact:spec,0,engineering
+get_specs_count,统计工艺规范总数,read,compact:spec,0,
+get_transaction_reversal_context,查询事务冲销条件,read,compact:resource,0,
+get_uom,查询单个计量单位,read,compact:reference,0,
+get_uom_conversion,查询单位换算关系,read,compact:reference,0,"materials,modeling"
+get_workflow,查询单个工作流,read,compact:workflow,0,
+get_workflow_import_plan,查询工作流计划及执行日志,read,compact:excel,0,engineering
+get_workflow_step,查询单个工作流步骤,read,compact:workflow,0,engineering
+get_workflow_structure,展开工作流路径和子流程,read,compact:workflow,0,engineering
+get_workflows_count,统计工作流总数,read,compact:workflow,0,
+hold_container,直接挂起单个容器,update,compact:quality,0,
+inspect_excel_import,识别 Excel 导入模型与字段映射,read,compact:excel,0,
+inspect_quality_transaction,检查质量事务执行证据,read,compact:quality,0,quality
+inspect_spc_modeling_test,核查 SPC 测试建模结果,read,compact:quality,0,
+issue_components,提交组件投料或纠正计划,update,compact:material,0,materials
+list_approval_date_delegations,列出审批日期委托,read,compact:quality,0,quality
+list_catalog_items,列出通用建模对象,read,compact:material,0,
+list_container_levels,列出容器层级,read,compact:reference,0,
+list_data_collections,列出采集定义,read,compact:collection,0,
+list_export_import_queue,列出导入导出队列,read,compact:resource,0,maintenance
+list_factory_hierarchy,查询工厂层级树,read,compact:resource,0,
+list_factory_modeling_objects,列出工厂建模对象,read,compact:resource,0,modeling
+list_mfglines,列出产线,read,compact:reference,0,
+list_mfgorders,列出生产工单,read,compact:mfgorder,0,
+list_nonconformance_reports,列出不符合报告,read,compact:quality,0,
+list_numbering_rules,列出容器编号规则,read,compact:reference,0,
+list_operations,列出工序,read,compact:operation,0,
+list_production_reasons,列出生产原因代码,read,compact:reference,0,modeling
+list_products,列出产品,read,compact:product,0,
+list_producttypes,列出产品类型,read,compact:reference,0,modeling
+list_quality_objects,列出质量业务对象,read,compact:quality,0,
+list_quality_references,列出质量参考配置,read,compact:quality,0,
+list_query_services,列出查询服务,read,compact:query,0,
+list_resource_groups,列出资源组,read,compact:resource,0,maintenance
+list_resources,列出设备资源,read,compact:resource,0,maintenance
+list_specs,列出工艺规范,read,compact:spec,0,
+list_uoms,列出计量单位,read,compact:reference,0,"materials,modeling"
+list_workflow_steps,列出工作流步骤,read,compact:workflow,0,engineering
+list_workflows,列出工作流,read,compact:workflow,0,
+load_tool_group,查询分组工具名称,read,compact:system,0,
+parse_excel_schema,解析 Excel 表结构,read,compact:excel,0,
+perform_catalog_maintenance_event,执行原生维护事件,update,compact:material,0,
+perform_operation_maintenance_advanced_event,执行工序高级维护事件,update,compact:operation,0,
+perform_operation_maintenance_event,执行工序原生维护事件,update,compact:operation,0,
+perform_spec_maintenance_advanced_event,执行工艺规范高级维护事件,update,compact:spec,0,
+perform_spec_maintenance_event,执行工艺规范原生维护事件,update,compact:spec,0,
+prepare_activity_checklist,准备流程活动首次分配检查表,read,compact:resource,0,
+prepare_batch_start,准备单个生产批次开工,read,compact:container,0,
+prepare_bom_change,准备物料清单维护或升版,read,compact:material,0,materials
+prepare_bulk_component_issue,准备模式 2 单来源投料,read,compact:material,0,materials
+prepare_business_process_move,准备变更包流程移站,read,compact:resource,0,
+prepare_capa,准备CAPA 创建或更新,read,compact:quality,0,
+prepare_capa_approval_revision,准备审批拒绝或取消后的 CAPA 修订,read,compact:quality,0,
+prepare_capa_closure,准备CAPA 关闭,read,compact:quality,0,
+prepare_change_package,准备变更包创建或内容维护,read,compact:resource,0,
+prepare_change_package_approval,准备变更包审批路由或撤销,read,compact:resource,0,
+prepare_change_package_deployment,准备变更包部署或错误重处理,read,compact:resource,0,
+prepare_change_package_status,准备单个变更包状态修改,read,compact:resource,0,
+prepare_change_package_status_batch,准备多个变更包状态修改,read,compact:resource,0,
+prepare_component_correction,准备按原凭证退料或替换,read,compact:material,0,
+prepare_component_issue,准备模式 1、3、4、5 投料,read,compact:material,0,materials
+prepare_container_association,准备容器装箱计划,read,compact:container,0,production
+prepare_container_auxiliary_action,准备容器辅助操作,read,compact:container,0,
+prepare_container_batch,准备多容器批量操作,read,compact:container,0,
+prepare_container_combination,准备容器合批计划,read,compact:container,0,production
+prepare_container_disassociation,准备容器拆箱计划,read,compact:container,0,
+prepare_container_inspection,准备单容器检验,read,compact:quality,0,
+prepare_container_quantity_loss,准备单容器损失扣量,read,compact:quality,0,quality
+prepare_container_relocation,准备整容器生产或库存转移,read,compact:container,0,
+prepare_container_serialization,准备容器序列化操作,read,compact:container,0,
+prepare_container_slitting,准备单目标同产品分切,read,compact:container,0,
+prepare_container_split,准备容器拆批计划,read,compact:container,1,production
+prepare_container_start_extension,准备单元、组或物料容器开工,read,compact:container,0,production
+prepare_container_throughput,准备容器本次加工量,read,compact:container,0,
+prepare_current_sampling_status_update,准备当前抽样状态更新,read,compact:quality,0,
+prepare_data_collection_binding,准备规范版本绑定采集定义,read,compact:collection,0,
+prepare_data_collection_definition,准备采集定义和参数维护,read,compact:collection,0,
+prepare_electronics_transaction,准备电子制造事务,read,compact:container,0,
+prepare_export_import_control,准备导入导出队列操作,read,compact:resource,0,
+prepare_hv_component,准备HV 单槽投料或移除,read,compact:material,0,
+prepare_inspection_definition,准备检验定义维护,read,compact:quality,0,
+prepare_inspection_quality_event,准备失败检验关联质量事件,read,compact:quality,0,
+prepare_inventory_empty,准备清空载具或物料容器并关闭,read,compact:material,0,
+prepare_lot_inspection,准备抽样批检验,read,compact:quality,0,
+prepare_mfg_operation_comment,准备追加生产准备备注,read,compact:resource,0,
+prepare_mfgorder_task_result,准备工单任务结果,read,compact:mfgorder,0,orders
+prepare_model_transfer,准备建模对象导出或单位导入,read,compact:resource,0,
+prepare_ncr_escalation,准备NCR 升级,read,compact:quality,0,
+prepare_nonconformance_report,准备NCR 报告操作,read,compact:quality,0,
+prepare_object_hold,准备工单或产品版本挂起及解除,read,compact:quality,0,
+prepare_part_lifecycle,准备零件生命周期操作,read,compact:resource,0,
+prepare_product_bom_binding,准备产品版本绑定物料清单,read,compact:material,0,materials
+prepare_product_sampling_plan,准备产品版本绑定抽样方案,read,compact:quality,0,
+prepare_production_activity,准备生产活动操作,read,compact:container,0,
+prepare_production_event_labels,准备批量生产事件标签,read,compact:quality,0,
+prepare_production_labor_submission,准备人工工时提交计划,read,compact:container,0,
+prepare_production_reject,准备生产不良登记或报废,read,compact:container,0,
+prepare_production_station_transition,准备分步生产流转,read,compact:container,0,production
+prepare_quality_approval_action,准备审批表路由或取消,read,compact:quality,0,
+prepare_quality_approval_assignment,准备首次分配并路由审批表,read,compact:quality,0,
+prepare_quality_approval_decision,准备当前审批人签批,read,compact:quality,0,
+prepare_quality_approval_delegation,准备单条审批委托,read,compact:quality,0,
+prepare_quality_approval_delegation_batch,准备批量审批委托,read,compact:quality,0,
+prepare_quality_event_checklist_assignment,准备质量事件分配检查表,read,compact:quality,0,
+prepare_quality_event_closure,准备关闭基础质量事件,read,compact:quality,0,
+prepare_quality_event_creation,准备创建质量事件,read,compact:quality,0,
+prepare_quality_event_data_update,准备修改事件数据,read,compact:quality,0,
+prepare_quality_event_draft_deletion,准备删除未提交的质量事件草稿,read,compact:quality,0,
+prepare_quality_event_draft_update,准备修改未提交的质量事件草稿,read,compact:quality,0,quality
+prepare_quality_event_extension,准备扩展活动事件明细,read,compact:quality,0,
+prepare_quality_event_log_append,准备追加质量事件处理日志,read,compact:quality,0,
+prepare_quality_event_open,准备打开质量事件,read,compact:quality,0,
+prepare_quality_event_reassignment,准备更换质量事件责任人,read,compact:quality,0,
+prepare_quality_event_submission,准备正式提交已有质量事件草稿,read,compact:quality,0,
+prepare_quality_event_triage,准备质量事件分流,read,compact:quality,0,
+prepare_quality_event_update,准备修改正式质量事件文字,read,compact:quality,0,quality
+prepare_quality_lifecycle_action,准备质量事件生命周期操作,read,compact:quality,0,
+prepare_quality_ncr_closure,准备关闭不符合报告,read,compact:quality,0,
+prepare_quality_process_object,准备质量流程活动操作,read,compact:quality,0,
+prepare_recipe_execution,准备配方指令或配料,read,compact:container,0,
+prepare_related_container_quantity_loss,准备关联容器损失扣量,read,compact:quality,0,
+prepare_resource_activation,准备单台设备保养要求启停,read,compact:resource,0,maintenance
+prepare_resource_change,准备设备主数据新建或修改,read,compact:resource,0,
+prepare_resource_class_activation,准备整类保养要求启停,read,compact:resource,0,maintenance
+prepare_resource_collection,准备设备采集,read,compact:resource,0,
+prepare_resource_hv_setup,准备设备 HV 上料,read,compact:resource,0,
+prepare_resource_log_entry,准备追加设备日志,read,compact:resource,0,maintenance
+prepare_resource_maintenance_completion,准备登记已完成的设备保养,read,compact:resource,0,maintenance
+prepare_resource_part_request,准备设备备件申请,read,compact:resource,0,maintenance
+prepare_resource_repair,准备设备维修工单操作,read,compact:resource,0,maintenance
+prepare_resource_setup,准备设备设置或可用性变更,read,compact:resource,0,maintenance
+prepare_resource_throughput,准备设备吞吐登记,read,compact:resource,0,
+prepare_rpt_control_limits_update,准备RPT 控制限更新,read,compact:resource,0,
+prepare_sampling_lot_completion,准备按批结果选择整批处置,read,compact:quality,0,
+prepare_sampling_lot_create,准备创建抽样批,read,compact:quality,0,
+prepare_sampling_lot_rework,准备明确的抽样批返工,read,compact:quality,0,quality
+prepare_sampling_lot_scrap,准备明确的抽样批报废,read,compact:quality,0,quality
+prepare_sampling_lot_update,准备修改抽样批,read,compact:quality,0,
+prepare_sampling_reference_definition,准备抽样参考定义维护,read,compact:quality,0,
+prepare_signalr_broadcast,准备SignalR 广播,read,compact:resource,0,
+prepare_spc_annotation,准备添加 SPC 注释,read,compact:quality,0,
+prepare_spc_modeling_test,准备SPC 测试建模,read,compact:quality,0,
+prepare_spc_violation,准备登记 SPC 违例,read,compact:quality,0,
+prepare_spec_revision,准备规范升版或切换当前版本,read,compact:spec,0,engineering
+prepare_workflow_route_change,准备工作流路径增量变更,read,compact:workflow,0,
+preview_bulk_component_issue,预览模式 2 单来源投料,read,compact:material,0,materials
+preview_component_distribution,预览组件分配,read,compact:material,0,
+preview_component_issue,预览单条投料意图,read,compact:material,0,materials
+preview_container_associate,预览容器装箱,read,compact:container,0,
+preview_container_combine,预览容器合批,read,compact:container,0,production
+preview_container_data_collection,预检容器采集并生成候选计划,read,compact:collection,0,
+preview_container_disassociate,预览容器拆箱,read,compact:container,0,
+preview_container_split,预览容器拆批,read,compact:container,1,production
+preview_excel_import,预览通用 Excel 批量导入,read,compact:excel,0,
+preview_mfgorder_task_result,预览工单任务结果,read,compact:mfgorder,0,orders
+preview_sampling_table_lookup,预览抽样表查值,read,compact:quality,0,
+preview_workflow_copy,预览从已有版本复制工作流,read,compact:workflow,0,
+preview_workflow_import,预览 Excel 工作流导入,read,compact:excel,0,engineering
+rebuild_workflow_route,清空并重建整条工作流路线,update,compact:workflow,0,
+reconcile_bom_change,核对物料清单变更执行证据,update,compact:material,0,materials
+reconcile_collection_submission,核对采集提交执行证据,read,compact:collection,0,
+reconcile_component_issue,核对投料执行证据,update,compact:material,0,materials
+reconcile_container_transfer_plan,核对拆合批或装拆箱执行证据,read,compact:container,1,production
+reconcile_data_collection_change,核对采集配置变更执行证据,update,compact:collection,0,
+reconcile_excel_import_plan,核对通用 Excel 导入计划执行证据,read,compact:excel,0,
+reconcile_quality_execution,核对质量事务执行证据,read,compact:quality,0,quality
+reconcile_resource_change,核对设备或业务流程变更执行证据,update,compact:resource,0,maintenance
+reconcile_spec_revision,核对规范升版执行证据,read,compact:spec,0,engineering
+reconcile_transaction_batch,核对跨业务批量事务执行证据,update,compact:system,0,
+reconcile_workflow_import_plan,核对工作流计划执行证据,read,compact:excel,0,engineering
+record_mfgorder_completion,保存本应用工单收尾记录,create,compact:mfgorder,0,
+record_production_labor,登记本应用人工工时,create,compact:mfgorder,0,
+record_production_report,保存本应用良品和不良品台账,create,compact:mfgorder,0,
+recover_collection_submission_attempt,处理采集提交执行中断,update,compact:collection,0,
+recover_component_issue_attempt,处理投料执行中断,update,compact:material,0,materials
+recover_container_throughput_attempt,处理吞吐执行中断,update,compact:container,0,
+recover_container_transfer_attempt,处理拆合批或装拆箱执行中断,update,compact:container,0,
+recover_mfgorder_task_attempt,处理工单任务执行中断,update,compact:mfgorder,0,orders
+release_container,直接解冻单个容器,update,compact:quality,0,
+request_catalog_selection_values,查询通用建模字段候选值,read,compact:material,0,
+request_container_level_selection_values,查询容器层级字段候选值,read,compact:reference,0,modeling
+request_container_start_selection_values,查询容器开工候选值,read,compact:container,0,
+request_factory_modeling_selection_values,查询工厂建模候选值,read,compact:resource,0,modeling
+request_mfgline_selection_values,查询产线字段候选值,read,compact:reference,0,
+request_mfgorder_selection_values,查询生产工单字段候选值,read,compact:mfgorder,0,
+request_operation_maintenance_selection_values,查询工序原生维护表单候选值,read,compact:operation,0,modeling
+request_operation_selection_values,查询工序字段候选值,read,compact:operation,0,modeling
+request_product_selection_values,查询产品字段候选值,read,compact:product,0,
+request_producttype_selection_values,查询产品类型字段候选值,read,compact:reference,0,
+request_query_selection_values,查询 Inquiry 字段候选值,read,compact:query,0,
+request_selection_values,查询工艺规范候选值,read,compact:spec,0,
+request_spec_maintenance_selection_values,查询工艺规范原生维护表单候选值,read,compact:spec,0,
+request_workflow_selection_values,查询工作流字段候选值,read,compact:workflow,0,
+resolve_collection_submission_outcome,登记采集提交人工结论,update,compact:collection,0,
+resolve_component_issue_outcome,登记投料人工结论,update,compact:material,0,materials
+resolve_container_transfer_outcome,登记拆合批或装拆箱人工结论,update,compact:container,0,
+resolve_mfgorder_task_outcome,登记工单任务人工结论,update,compact:mfgorder,0,orders
+review_bom_change,人工审计物料清单变更异常,update,compact:material,0,materials
+review_container_throughput,人工审计容器吞吐异常,update,compact:container,0,
+review_data_collection_change,人工审计采集配置变更异常,update,compact:collection,0,
+review_quality_transaction,人工审计质量事务异常,update,compact:quality,0,quality
+review_resource_change,人工审计设备或业务流程变更异常,update,compact:resource,0,maintenance
+review_spec_revision,人工审计规范升版异常,update,compact:spec,0,engineering
+revise_catalog_item,升版或切换当前版本,update,compact:material,0,
+rework,执行容器返工,update,compact:quality,0,
+run_camstar_read_template,运行预定义只读模板,read,compact:query,0,orders
+search_camstar_read_tools,搜索只读工具,read,compact:query,0,
+stage_modeling_file,暂存建模文件,create,compact:spec,0,modeling
+update_catalog_item,修改通用建模对象,update,compact:material,0,
+update_catalog_maintenance,修改原生维护对象,update,compact:material,0,
+update_container_level,修改容器层级,update,compact:reference,0,
+update_factory_hierarchy_node,修改工厂层级节点,update,compact:resource,0,
+update_factory_modeling_object,修改工厂建模对象,update,compact:resource,0,
+update_mfgline,修改产线,update,compact:reference,0,
+update_mfgorder,修改生产工单,update,compact:mfgorder,0,
+update_operation,修改工序,update,compact:operation,0,modeling
+update_operation_maintenance,修改工序原生维护字段,update,compact:operation,0,modeling
+update_product,修改产品,update,compact:product,0,
+update_producttype,修改产品类型,update,compact:reference,0,
+update_spc_test_chart_display,修改 SPC 测试图显示配置,update,compact:quality,0,
+update_spec,修改工艺规范,update,compact:spec,0,
+update_spec_maintenance,修改工艺规范原生维护字段,update,compact:spec,0,
+update_uom,修改计量单位,update,compact:reference,0,
+update_workflow,修改工作流,update,compact:workflow,0,
+update_workflow_step,修改单个工作流步骤,update,compact:workflow,0,
+validate_collection_values,校验普通采集值,read,compact:collection,0,
+validate_grouped_collection_values,校验分组采集值,read,compact:collection,0,
+validate_quality_event_creation,校验质量事件创建条件,read,compact:quality,0,
+verify_collection_submission,核实采集提交并登记本地结果,update,compact:collection,0,
+verify_document_upload,预检上传或核实文档内容,read,compact:spec,0,modeling
+verify_production_labor_submission,核实人工工时是否已落账,update,compact:container,0,
+verify_production_transaction,核实现场事务并保存证据,update,compact:container,0,

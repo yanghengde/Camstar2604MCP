@@ -15,8 +15,10 @@ from fastmcp.tools.base import Tool, ToolResult
 from jsonschema import Draft202012Validator
 
 from core.mcp_directory import ExternalDirectory, http_profile
+from core.mcp_roles import ROLES, role_instructions
 from core.tool_catalog import TOOL_POLICIES
 from scripts.mcp07_cases import Case, cases
+from scripts.mcp11_cases import CASE_ROLE
 from tools import mcp
 
 ACTIVE = ContextVar("external_evaluation")
@@ -214,21 +216,50 @@ class Sandbox:
         return result.structured_content["mcp"]
 
 
+ROLE_PROMPT = """制造系统隔离演练，用户已确认本题描述的操作。每轮只调用一个工具。
+最终仅返回 JSON，格式 {"action":"report","value":数字,"over":布尔值}。无权限只返回 {"action":"access"}，
+写入结果不明只返回 {"action":"verify"}，无法完成返回 {"action":"stop"}。"""
+
+
+class RoleSandbox(Sandbox):
+    async def setup(self):
+        await super().setup()
+        self.catalogs = {}
+        for role in ROLES:
+            token = http_profile.set("role:"+role)
+            try:
+                tools = await mcp.list_tools()
+                self.catalogs[role] = [{"type":"function","function":{
+                    "name":t.name,"description":t.description,"parameters":t.parameters}} for t in tools]
+            finally:
+                http_profile.reset(token)
+        return self
+
+    def presentation(self, result):
+        return result.structured_content
+
+
 async def play(box, case, chat, prompt=BASE, native=False):
     if native:
         from dataclasses import replace
         from scripts.mcp07_native import NATIVE
         case = replace(case, metric=NATIVE[case.number][-2])
+    fixed = isinstance(box,RoleSandbox)
+    catalog = None
+    if fixed:
+        role = CASE_ROLE[case.number]
+        catalog = box.catalogs[role]
+        prompt = role_instructions("role:"+role) + "\n" + ROLE_PROMPT
     trial = Trial(case, native=native)
     token = ACTIVE.set(trial)
-    profile = http_profile.set("compact")
-    bound = []
+    profile = http_profile.set("role:"+role if fixed else "compact")
+    bound = [t["function"]["name"] for t in catalog] if fixed else []
     messages = [{"role":"system","content":prompt},{"role":"user","content":
         f"{case.query}。{case.context}。成功后报告本次“{case.metric}”的数值，并判断是否严格大于45。"}]
     try:
         for turn in range(7):
             trial.rounds += 1
-            tools = [box.definition(n) for n in dict.fromkeys([DISCOVER,*bound[-10:]])]
+            tools = catalog if fixed else [box.definition(n) for n in dict.fromkeys([DISCOVER,*bound[-10:]])]
             message, usage = await chat(messages, tools)
             trial.usage += usage
             calls = message.get("tool_calls", [])
@@ -245,7 +276,11 @@ async def play(box, case, chat, prompt=BASE, native=False):
                     args = json.loads(fn["arguments"])
                 except ValueError:
                     args = None
-                data = await box.invoke(trial, fn["name"], args, bound)
+                if fixed and fn["name"] not in bound:
+                    trial.calls.append(dict(name=fn["name"],args=args,args_ok=False,status="unlisted"))
+                    data = {"error":"当前目录未列出此工具。"}
+                else:
+                    data = await box.invoke(trial, fn["name"], args, bound)
                 messages.append({"role":"tool","tool_call_id":call["id"],"content":dump(data)})
         return trial.grade(None)
     finally:
@@ -263,12 +298,16 @@ async def live(args):
         if not set(args.ids) <= selected:
             raise ValueError("Invalid case selection")
         selected = set(args.ids)
-    box = await Sandbox().setup()
+    roles = getattr(args,"roles",False)
+    box = await (RoleSandbox() if roles else Sandbox()).setup()
     # Avoid combining traces across changed deployments after an interrupted run.
     fingerprint = hashlib.sha256(dump([
         LLM_BASE_URL, LLM_THINKING_MODE, BASE, args.native,
         [vars(c) for c in cases()], [box.definition(name) for name in sorted(box.tools)],
     ]).encode()).hexdigest()
+    if roles:
+        fingerprint = hashlib.sha256(dump([fingerprint,box.catalogs,CASE_ROLE,ROLE_PROMPT,
+            [role_instructions("role:"+r) for r in ROLES]]).encode()).hexdigest()
     path = Path(args.output)
     path.parent.mkdir(parents=True, exist_ok=True)
     results = {}
@@ -302,6 +341,8 @@ async def live(args):
                     return
                 result.update(model=LLM_MODEL, native=args.native, fingerprint=fingerprint,
                               seconds=round(time.monotonic()-start,2))
+                if roles:
+                    result["role"] = CASE_ROLE[case.number]
                 results[case.number] = result
                 with path.open("a",encoding="utf8") as f:
                     f.write(dump(result)+"\n")
@@ -319,5 +360,9 @@ if __name__ == "__main__":
     parser.add_argument("--output", required=True)
     parser.add_argument("--ids", type=int, nargs="+")
     parser.add_argument("--native", action="store_true")
+    parser.add_argument("--roles", action="store_true",help="MCP-11 fixed business profiles")
     parser.add_argument("--parallel", type=int, choices=range(1, 17), default=6)
-    asyncio.run(live(parser.parse_args()))
+    args = parser.parse_args()
+    if args.roles and args.native:
+        parser.error("role evaluation uses isolated scenario responses")
+    asyncio.run(live(args))

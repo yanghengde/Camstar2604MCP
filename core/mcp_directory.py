@@ -11,6 +11,7 @@ from core.mcp_discovery import BOOTSTRAP, CALL_HINTS, GROUPS, OPTIONS, discovery
 from core.tool_descriptions import CHOICE_HINTS, PLAN_EXECUTORS, TITLES
 from core.mcp_inputs import normalize_arguments, standard_definition, strict_inputs
 from core.mcp_results import exception_result, output_schema, project
+from core.mcp_roles import ROLES, ROLE_HINTS, role_names, role_instructions
 
 
 # None means an internal registry lookup outside the HTTP transport.
@@ -109,26 +110,40 @@ def _floor_action(name, contract):
     return original
 
 
-def shopfloor_result(name, result):
+def shopfloor_result(name, result, profile="shopfloor"):
     # One representation for text-only and structured hosts, without a second raw copy.
     contract = result.structured_content["mcp"]
-    payload = {"mcp": {**contract, "next_action": _floor_action(name, contract)}}
+    action = _floor_action(name, contract)
+    if profile.startswith("role:"):
+        available = role_names(profile)
+        if name == "get_container_details" and "get_moveout_diagnostics" not in available and "get_moveout_diagnostics" in action:
+            action = "沿用顶层 container_instance_id。状态行 ID 不可用于投料，持久 ID 缺失或冲突时先澄清。"
+        if name == "check_mfgorder_readiness" and "get_product_process" not in available and "get_product_process" in action:
+            action = "静态检查不授权开工。需沿绑定产品查询工艺路线时，请接入工艺工程或工单目录。"
+    payload = {"mcp": {**contract, "next_action": action}}
     return ToolResult(content=json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
                       structured_content=payload, meta=result.meta, is_error=result.is_error)
 
 
 def directory_profile(value: str) -> str:
     profile = value.strip().lower()
+    if profile.startswith("role:"):
+        roles = [key.strip() for key in profile[5:].split(",")]
+        if not all(key in ROLES for key in roles):
+            raise ValueError("MCP_TOOL_PROFILE role: " + ", ".join(ROLES))
+        return "role:" + ",".join(dict.fromkeys(roles))
     if profile.startswith("compact:"):
         groups = [key.strip() for key in profile[8:].split(",")]
         if all(key in GROUPS for key in groups):
             return "compact:" + ",".join(dict.fromkeys(groups))
     if profile not in {"standard", "legacy", "full", "compact", "shopfloor"}:
-        raise ValueError("MCP_TOOL_PROFILE must be standard, legacy, full, shopfloor or compact[:group,...]")
+        raise ValueError("MCP_TOOL_PROFILE must be standard, legacy, full, shopfloor, role:name or compact[:group,...]")
     return profile
 
 
 def listed_in_profile(name: str, profile: str | None) -> bool:
+    if profile and profile.startswith("role:"):
+        return name in role_names(profile) and name not in STANDARD_EXCLUSIONS
     if profile == "shopfloor":
         return name in SHOPFLOOR
     if profile and profile.startswith("compact"):
@@ -178,7 +193,7 @@ def external_definition(tool):
     schema = tool.parameters
     output = tool.output_schema
     profile = http_profile.get()
-    if (profile in ("standard","shopfloor") or profile.startswith("compact")) and name not in STANDARD_EXCLUSIONS:
+    if (profile in ("standard","shopfloor") or profile.startswith(("compact","role:"))) and name not in STANDARD_EXCLUSIONS:
         hint += CALL_HINTS.get(name, "")
         schema, hint = standard_definition(name, schema, hint)
         output = output_schema(output)
@@ -190,9 +205,12 @@ def external_definition(tool):
             else:
                 hint += "brief=true 仅看分组计数或候选。"
     description = f"{title}。{hint}\n{source}"
-    if profile == "shopfloor" and name in SHOPFLOOR:
+    if (profile == "shopfloor" or profile.startswith("role:")) and listed_in_profile(name,profile):
         output = output_schema(None)
-        description = f"{title}。{_FLOOR_HINTS.get(name, hint or source)}"
+        if name in SHOPFLOOR:
+            description = f"{title}。{_FLOOR_HINTS.get(name, hint or source)}"
+        elif name in ROLE_HINTS:
+            description = f"{title}。{ROLE_HINTS[name]}"
     return tool.model_copy(update={"title": title, "description": description, "parameters": schema,
                                    "output_schema": output})
 
@@ -200,6 +218,9 @@ def external_definition(tool):
 class ExternalDirectory(Middleware):
     async def on_initialize(self, context, call_next):
         result = await call_next(context)
+        profile = http_profile.get()
+        if profile and profile.startswith("role:") and result is not None:
+            return result.model_copy(update={"instructions": role_instructions(profile)})
         if http_profile.get() == "shopfloor" and result is not None:
             return result.model_copy(update={"instructions": SHOPFLOOR_INSTRUCTIONS})
         return result
@@ -208,8 +229,9 @@ class ExternalDirectory(Middleware):
         msg = context.message
         profile = http_profile.get()
         compact = bool(profile and profile.startswith("compact"))
-        shopfloor = profile == "shopfloor" and msg.name in SHOPFLOOR
-        if (not compact and profile not in ("standard","shopfloor")) or msg.name in STANDARD_EXCLUSIONS:
+        fixed = profile == "shopfloor" or bool(profile and profile.startswith("role:"))
+        fixed_result = fixed and listed_in_profile(msg.name,profile)
+        if (not compact and not fixed and profile != "standard") or msg.name in STANDARD_EXCLUSIONS:
             return await call_next(context)
         tool = await context.fastmcp_context.fastmcp.get_tool(msg.name)
         if tool is None:
@@ -229,13 +251,13 @@ class ExternalDirectory(Middleware):
             raw = await call_next(context.copy(message=msg.model_copy(update={"arguments": args})))
         except Exception as exc:
             result = exception_result(msg.name, exc, args, fields)
-            return shopfloor_result(msg.name, result) if shopfloor else result
+            return shopfloor_result(msg.name, result, profile) if fixed_result else result
         finally:
             discovery_options.reset(controls)
             http_profile.reset(directory)
             strict_inputs.reset(token)
         result = project(msg.name, raw, args, fields)
-        return shopfloor_result(msg.name, result) if shopfloor else result
+        return shopfloor_result(msg.name, result, profile) if fixed_result else result
 
     async def on_list_tools(self, context, call_next):
         tools = await call_next(context)
