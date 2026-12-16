@@ -197,7 +197,9 @@ MCP_ALLOWED_ORIGINS=
 }
 ```
 
-### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-14）
+### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-15）
+
+[MCP-15 固定目录长会话盲测与重复运行](docs/mcp-optimization/35-long-evaluation.md)
 
 [MCP-14 多轮对话评测与客户端接入](docs/mcp-optimization/32-conversation-evaluation.md)
 

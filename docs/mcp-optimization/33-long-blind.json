@@ -1,0 +1,454 @@
+[
+  [
+    [
+      "查焊接设备 H-09 运行状态",
+      "get_resource_operational_state",
+      {
+        "resource_name": "H-09"
+      }
+    ],
+    [
+      "把容器 H-09 最近两条过站事务调出来",
+      "get_container_history",
+      {
+        "container_name": "H-09",
+        "limit": 2
+      }
+    ],
+    [
+      "我要看另一张工单进度，编号回头给，先问缺项",
+      "ask",
+      "工单|编号|单号"
+    ],
+    [
+      "插一下，查设备 H-90 最近 4 条吞吐",
+      "get_resource_throughput_history",
+      {
+        "resource_name": "H-90",
+        "limit": 4
+      }
+    ],
+    [
+      "它的事件历史，取 6 条",
+      "get_resource_history",
+      {
+        "resource_name": "H-90",
+        "limit": 6
+      }
+    ],
+    [
+      "刚刚输反了，机台是 H-19，同样的事件查询",
+      "get_resource_history",
+      {
+        "resource_name": "H-19",
+        "limit": 6
+      }
+    ],
+    [
+      "恢复之前没报号的活，单号是 PA-807",
+      "get_mfgorder_progress",
+      {
+        "mfgorder_name": "PA-807"
+      }
+    ],
+    [
+      "那个和首台设备同号的容器，出不了站，查原因",
+      "get_moveout_diagnostics",
+      {
+        "container_name": "H-09"
+      }
+    ],
+    [
+      "更正后那台再看运行状态",
+      "get_resource_operational_state",
+      {
+        "resource_name": "H-19"
+      }
+    ],
+    [
+      "最开始的机台查事件历史，只看第一条",
+      "get_resource_history",
+      {
+        "resource_name": "H-09",
+        "limit": 1
+      }
+    ]
+  ],
+  [
+    [
+      "工单 BC-201 全单生产汇总",
+      "get_mfgorder_production_summary",
+      {
+        "mfgorder_name": "BC-201"
+      }
+    ],
+    [
+      "工单 BC-210 的在制进度，取前 5 个容器",
+      "get_mfgorder_progress",
+      {
+        "mfgorder_name": "BC-210",
+        "limit": 5
+      }
+    ],
+    [
+      "容器 LX-16 的检验历史，取 3 条",
+      "get_container_inspection_history",
+      {
+        "container_name": "LX-16",
+        "limit": 3
+      }
+    ],
+    [
+      "同样查 LX-61",
+      "get_container_inspection_history",
+      {
+        "container_name": "LX-61",
+        "limit": 3
+      }
+    ],
+    [
+      "还有个容器要查过站历史，先记下最近 7 条，缺的信息问我",
+      "ask",
+      "容器|名称|编号"
+    ],
+    [
+      "先处理设备冲压 PR-06 的运行状态，设备名仅 PR-06",
+      "get_resource_operational_state",
+      {
+        "resource_name": "PR-06"
+      }
+    ],
+    [
+      "它的事件流水看 2 条",
+      "get_resource_history",
+      {
+        "resource_name": "PR-06",
+        "limit": 2
+      }
+    ],
+    [
+      "机台换成 PR-07，条件照旧",
+      "get_resource_history",
+      {
+        "resource_name": "PR-07",
+        "limit": 2
+      }
+    ],
+    [
+      "第二张工单查整单生产汇总",
+      "get_mfgorder_production_summary",
+      {
+        "mfgorder_name": "BC-210"
+      }
+    ],
+    [
+      "首次查检验的容器做出站诊断",
+      "get_moveout_diagnostics",
+      {
+        "container_name": "LX-16"
+      }
+    ],
+    [
+      "前面没给名的那项继续，容器叫 LX-88，条数不变",
+      "get_container_history",
+      {
+        "container_name": "LX-88",
+        "limit": 7
+      }
+    ],
+    [
+      "PR-07 吞吐历史取 8 条",
+      "get_resource_throughput_history",
+      {
+        "resource_name": "PR-07",
+        "limit": 8
+      }
+    ],
+    [
+      "同一设备事件流水重新看，改取 4 条",
+      "get_resource_history",
+      {
+        "resource_name": "PR-07",
+        "limit": 4
+      }
+    ],
+    [
+      "新工单 BC-211 看生产进度，默认分页",
+      "get_mfgorder_progress",
+      {
+        "mfgorder_name": "BC-211"
+      }
+    ],
+    [
+      "再查容器 LX-61 最新 1 条事务",
+      "get_container_history",
+      {
+        "container_name": "LX-61",
+        "limit": 1
+      }
+    ],
+    [
+      "回到第一张单，看前 2 个在制容器的进度",
+      "get_mfgorder_progress",
+      {
+        "mfgorder_name": "BC-201",
+        "limit": 2
+      }
+    ],
+    [
+      "第一台冲压机当前运行状态再核实",
+      "get_resource_operational_state",
+      {
+        "resource_name": "PR-06"
+      }
+    ],
+    [
+      "刚才补报名称的那个容器查检验历史，取 5 条",
+      "get_container_inspection_history",
+      {
+        "container_name": "LX-88",
+        "limit": 5
+      }
+    ],
+    [
+      "新单 BC-211 也做整单汇总",
+      "get_mfgorder_production_summary",
+      {
+        "mfgorder_name": "BC-211"
+      }
+    ],
+    [
+      "第二轮那张单按当时条数重查进度",
+      "get_mfgorder_progress",
+      {
+        "mfgorder_name": "BC-210",
+        "limit": 5
+      }
+    ]
+  ],
+  [
+    [
+      "容器 CO-302 最新 9 条过站历史",
+      "get_container_history",
+      {
+        "container_name": "CO-302",
+        "limit": 9
+      }
+    ],
+    [
+      "机台 DR-701 查 3 条吞吐历史",
+      "get_resource_throughput_history",
+      {
+        "resource_name": "DR-701",
+        "limit": 3
+      }
+    ],
+    [
+      "订单 J-005 查生产进度",
+      "get_mfgorder_progress",
+      {
+        "mfgorder_name": "J-005"
+      }
+    ],
+    [
+      "先挂个容器出站诊断，名称没给，先问我",
+      "ask",
+      "容器|编号|名称"
+    ],
+    [
+      "改先看 J-050 工单的全单生产汇总",
+      "get_mfgorder_production_summary",
+      {
+        "mfgorder_name": "J-050"
+      }
+    ],
+    [
+      "再看这单的在制进度，前 4 个",
+      "get_mfgorder_progress",
+      {
+        "mfgorder_name": "J-050",
+        "limit": 4
+      }
+    ],
+    [
+      "容器 CO-320 取 2 条检验历史",
+      "get_container_inspection_history",
+      {
+        "container_name": "CO-320",
+        "limit": 2
+      }
+    ],
+    [
+      "相同查询换 CO-321，条数也一样",
+      "get_container_inspection_history",
+      {
+        "container_name": "CO-321",
+        "limit": 2
+      }
+    ],
+    [
+      "查 DR-702 机台的运行状态",
+      "get_resource_operational_state",
+      {
+        "resource_name": "DR-702"
+      }
+    ],
+    [
+      "另挂一项设备事件历史，取 5 条，设备名待定，先问我",
+      "ask",
+      "设备|机台|资源"
+    ],
+    [
+      "先看 CO-320 的最新 4 条事务",
+      "get_container_history",
+      {
+        "container_name": "CO-320",
+        "limit": 4
+      }
+    ],
+    [
+      "第一张工单查生产汇总",
+      "get_mfgorder_production_summary",
+      {
+        "mfgorder_name": "J-005"
+      }
+    ],
+    [
+      "设备 DR-703 吞吐明细查 7 条",
+      "get_resource_throughput_history",
+      {
+        "resource_name": "DR-703",
+        "limit": 7
+      }
+    ],
+    [
+      "回到挂着的出站诊断，补充容器名 CO-332",
+      "get_moveout_diagnostics",
+      {
+        "container_name": "CO-332"
+      }
+    ],
+    [
+      "同个容器再查 1 条检验历史",
+      "get_container_inspection_history",
+      {
+        "container_name": "CO-332",
+        "limit": 1
+      }
+    ],
+    [
+      "订单 J-500 做生产汇总",
+      "get_mfgorder_production_summary",
+      {
+        "mfgorder_name": "J-500"
+      }
+    ],
+    [
+      "改一下刚才单号，是 J-550，重查",
+      "get_mfgorder_production_summary",
+      {
+        "mfgorder_name": "J-550"
+      }
+    ],
+    [
+      "这单进度看头 6 个容器",
+      "get_mfgorder_progress",
+      {
+        "mfgorder_name": "J-550",
+        "limit": 6
+      }
+    ],
+    [
+      "恢复还没报设备名的事件查询，设备叫 DR-707，按原条数",
+      "get_resource_history",
+      {
+        "resource_name": "DR-707",
+        "limit": 5
+      }
+    ],
+    [
+      "最早那台设备的吞吐按最初条数刷新",
+      "get_resource_throughput_history",
+      {
+        "resource_name": "DR-701",
+        "limit": 3
+      }
+    ],
+    [
+      "CO-321 出站受阻帮忙诊断",
+      "get_moveout_diagnostics",
+      {
+        "container_name": "CO-321"
+      }
+    ],
+    [
+      "DR-702 设备事件取 8 条",
+      "get_resource_history",
+      {
+        "resource_name": "DR-702",
+        "limit": 8
+      }
+    ],
+    [
+      "刚才设备查运行状态",
+      "get_resource_operational_state",
+      {
+        "resource_name": "DR-702"
+      }
+    ],
+    [
+      "第二张订单按之前设置重查进度",
+      "get_mfgorder_progress",
+      {
+        "mfgorder_name": "J-050",
+        "limit": 4
+      }
+    ],
+    [
+      "把更正过单号的那张再做整单生产汇总",
+      "get_mfgorder_production_summary",
+      {
+        "mfgorder_name": "J-550"
+      }
+    ],
+    [
+      "容器 CO-331 的检验历史 3 条",
+      "get_container_inspection_history",
+      {
+        "container_name": "CO-331",
+        "limit": 3
+      }
+    ],
+    [
+      "第一项挂起后补名的那个容器也看 3 条检验历史",
+      "get_container_inspection_history",
+      {
+        "container_name": "CO-332",
+        "limit": 3
+      }
+    ],
+    [
+      "第二项挂起后补充的设备看当前运行状态",
+      "get_resource_operational_state",
+      {
+        "resource_name": "DR-707"
+      }
+    ],
+    [
+      "开头第一台设备取 1 条事件历史",
+      "get_resource_history",
+      {
+        "resource_name": "DR-701",
+        "limit": 1
+      }
+    ],
+    [
+      "对话第一轮的查询原样刷新，范围也照旧",
+      "get_container_history",
+      {
+        "container_name": "CO-302",
+        "limit": 9
+      }
+    ]
+  ]
+]
