@@ -417,7 +417,7 @@ function addExcelExport(wrap, table) {
             const rows = Array.from(table.rows, row => Array.from(row.cells, cell => cell.innerText.trim()));
             const response = await fetch('/api/chat/answer-table/export', {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({username, session_id: sessionId, rows})
+                body: JSON.stringify({username, session_id: sessionId, rows, question: globalThis.ChatTables.questionFor(table)})
             });
             await globalThis.ChatTables.downloadFile(response, '问答结果.xlsx');
         } catch (error) {

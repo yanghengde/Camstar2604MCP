@@ -202,19 +202,32 @@ def _filter_and_sort(rows: list[dict], columns: list[dict], q: str = "", sort_by
     return result
 
 
-def excel_bytes(headers, rows):
+def excel_bytes(headers, rows, question="", context=""):
     """Keep identifiers and untrusted formulas as literal text."""
     from openpyxl import Workbook
-    from openpyxl.styles import Font, PatternFill
+    from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
     from openpyxl.utils import get_column_letter
 
     book = Workbook()
     sheet = book.active
     sheet.title = "查询结果"
-    sheet.freeze_panes = "A2"
-    widths = [12] * len(headers)
-    for i, values in enumerate([headers, *rows], 1):
+    sheet.freeze_panes = "A3"
+    summary = " ".join(question.split())
+    summary = re.sub(r"^(?:麻烦你|请你|请)?帮我(?=查询|列出|统计|查一下)", "", summary)
+    if len(summary) > 160:
+        summary = summary[:108] + "…" + summary[-48:]
+    title = "查询问题：" + (summary or "未提供原始提问")
+    if context:
+        title += "  ·  " + " ".join(context.split())
+    sheet.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(headers))
+    cell = sheet["A1"]
+    cell.value = ILLEGAL_CHARACTERS_RE.sub("", title)
+    cell.font = Font(bold=True, size=12, color="183C59")
+    cell.fill = PatternFill("solid", fgColor="E7F1FB")
+    cell.alignment = Alignment(vertical="center", wrap_text=True, indent=1)
+    widths = [max(12, 64 // len(headers))] * len(headers)
+    for i, values in enumerate([headers, *rows], 2):
         for j, value in enumerate(values, 1):
             cell = sheet.cell(i, j)
             if isinstance(value, str):
@@ -224,13 +237,15 @@ def excel_bytes(headers, rows):
                 cell.data_type = "s"
             else:
                 cell.value = value
-            if i == 1:
+            if i == 2:
                 cell.font = Font(bold=True, color="FFFFFF")
                 cell.fill = PatternFill("solid", fgColor="285577")
             widths[j-1] = min(55, max(widths[j-1], len(str(value).encode("utf-8")) + 3))
     for j, width in enumerate(widths, 1):
         sheet.column_dimensions[get_column_letter(j)].width = width
-    sheet.auto_filter.ref = sheet.dimensions
+    text_width = sum(2 if ord(ch) > 127 else 1 for ch in title)
+    sheet.row_dimensions[1].height = min(400, 12 + 22 * (1 + text_width // max(1, int(sum(widths) * 0.8))))
+    sheet.auto_filter.ref = f"A2:{get_column_letter(len(headers))}{sheet.max_row}"
     buf = io.BytesIO()
     book.save(buf)
     return buf.getvalue()
@@ -350,7 +365,7 @@ class TableStore:
             "rows": filtered[start:start + page_size],
         }
 
-    def export_xlsx(self, username, session_id, key, q="", sort_by="", sort_dir="desc"):
+    def export_xlsx(self, username, session_id, key, q="", sort_by="", sort_dir="desc", question=""):
         payload = self.get(username, session_id, key)
         if payload is None:
             return None
@@ -359,9 +374,14 @@ class TableStore:
         title = re.sub(r"[^A-Za-z0-9_一-龥-]+", "_", payload["title"])[:60] or "table"
         if not payload["complete"]:
             title += "_部分结果"
+        context = payload["title"]
+        if q:
+            context += f" · 表内筛选：{q}"
+        if not payload["complete"]:
+            context += " · 部分结果"
         return title + ".xlsx", excel_bytes(
             [col["label"] for col in columns],
-            ([row.get(col["key"], "") for col in columns] for row in rows),
+            ([row.get(col["key"], "") for col in columns] for row in rows), question, context,
         )
 
     def export_csv(

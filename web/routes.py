@@ -3,9 +3,9 @@ import asyncio
 import uuid
 from typing import Literal
 
-from fastapi import APIRouter, File, Query, UploadFile, HTTPException
+from fastapi import Header, APIRouter, File, Query, UploadFile, HTTPException
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 from pydantic import BaseModel, Field, StrictBool
 
 from config import (
@@ -193,6 +193,7 @@ class AnswerTable(BaseModel):
     username: str
     session_id: str
     rows: list[list[str]]
+    question: str = Field(default="", max_length=500)
 
 
 @router.post("/api/chat/answer-table/export")
@@ -208,7 +209,7 @@ async def export_answer_table(req: AnswerTable):
         raise HTTPException(422, "表格为空或超出导出上限。")
     headers = rows[0] + [""] * (max(map(len, rows)) - len(rows[0]))
     try:
-        content = await durable_io(excel_bytes, headers, rows[1:])
+        content = await durable_io(excel_bytes, headers, rows[1:], req.question)
     except ValueError as exc:
         raise HTTPException(422, "表格内容超出 Excel 限制。") from exc
     return Response(content=content, media_type=XLSX_TYPE,
@@ -224,6 +225,7 @@ async def table_export_csv(
     sort_by: str = Query(default="", max_length=100),
     sort_dir: Literal["asc", "desc"] = Query(default="desc"),
     format: Literal["csv", "xlsx"] = "csv",
+    x_export_question: str = Header(default="", max_length=6000),
 ):
     if (not ENABLE_CHAT_TABLES or username != CAMSTAR_USERNAME
             or session_id not in user_memories.get(username, {}).get('sessions', {})):
@@ -231,7 +233,9 @@ async def table_export_csv(
     from core.chat_tables import STORE as TABLE_STORE
     try:
         exported = await durable_io(
-            TABLE_STORE.export_xlsx if format == "xlsx" else TABLE_STORE.export_csv, username, session_id, table_id, q, sort_by, sort_dir,
+            TABLE_STORE.export_xlsx if format == "xlsx" else TABLE_STORE.export_csv,
+            username, session_id, table_id, q, sort_by, sort_dir,
+            **({"question": unquote(x_export_question)[:500]} if format == "xlsx" else {}),
         )
     except (ValueError, TypeError):
         raise HTTPException(409, '表格快照暂时无法导出。') from None

@@ -1,4 +1,5 @@
 from io import BytesIO
+from urllib.parse import quote
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -24,15 +25,19 @@ def test_excel_exports(tmp_path, monkeypatch):
     url = f"/api/chat/tables/{meta['id']}/export"
     assert client.get(url, params=user).headers["content-type"].startswith("text/csv")
     params = dict(**user, format="xlsx", sort_by="qty", sort_dir="desc")
-    response = client.get(url, params=params)
+    response = client.get(url, params=params, headers={"X-Export-Question": quote("列出所有工艺规格信息")})
     assert response.status_code == 200
     sheet = load_workbook(BytesIO(response.content)).active
-    assert sheet.max_row == 49 and sheet["A2"].value == "0047"
-    assert sheet["B49"].value == 0 and sheet.freeze_panes == "A2"
+    assert sheet["A1"].value == "查询问题：列出所有工艺规格信息  ·  工艺规格"
+    assert sheet["A2"].value == "编号" and sheet.auto_filter.ref == "A2:B50"
+    assert sheet.max_row == 50 and sheet["A3"].value == "0047"
+    assert sheet["B50"].value == 0 and sheet.freeze_panes == "A3"
     filtered = client.get(url, params=dict(**params, q="0047"))
-    assert load_workbook(BytesIO(filtered.content)).active.max_row == 2
+    sheet = load_workbook(BytesIO(filtered.content)).active
+    assert sheet.max_row == 3 and "表内筛选：0047" in sheet["A1"].value
     path = "/api/chat/answer-table/export"
-    body = dict(**user, rows=[["编号", "备注"], ["001", "=1+1"]])
+    body = dict(**user, question="请帮我查询工单 001", rows=[["编号", "备注"], ["001", "=1+1"]])
     sheet = load_workbook(BytesIO(client.post(path, json=body).content)).active
-    assert sheet["A2"].value == "001" and sheet["B2"].data_type == "s"
+    assert sheet["A1"].value == "查询问题：查询工单 001"
+    assert sheet["A3"].value == "001" and sheet["B3"].data_type == "s"
     assert client.post(path, json=dict(body, session_id="other")).status_code == 404

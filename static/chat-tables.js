@@ -18,6 +18,19 @@
             : `已载入 ${data.stored_rows} 条（未确认完整）`;
     }
 
+    function questionFor(element) {
+        const messages = panel();
+        let item = element;
+        while (item && item.parentElement !== messages) item = item.parentElement;
+        for (let prev = item?.previousElementSibling; prev; prev = prev.previousElementSibling) {
+            if (!prev.classList.contains('user-wrapper')) continue;
+            const text = prev.querySelector('.user-bubble')?.textContent.trim().replace(/\s+/g, ' ') || '';
+            const chars = Array.from(text);
+            return chars.length > 160 ? chars.slice(0, 108).join('') + '…' + chars.slice(-48).join('') : text;
+        }
+        return '';
+    }
+
     async function downloadFile(response, fallback) {
         if (!response.ok) throw new Error((await response.json()).detail || '导出失败');
         const name = response.headers.get('Content-Disposition')?.match(/filename\*=UTF-8''([^;]+)/i);
@@ -254,7 +267,8 @@
             const button = format === 'xlsx' ? excelBtn : exportBtn;
             button.disabled = true;
             try {
-                await downloadFile(await fetch(url), '查询结果.' + format);
+                const headers = format === 'xlsx' ? {'X-Export-Question': encodeURIComponent(questionFor(node))} : {};
+                await downloadFile(await fetch(url, {headers}), '查询结果.' + format);
             } catch (error) {
                 card.status.textContent = '导出失败，请重试。' + error.message;
             } finally {
@@ -282,5 +296,5 @@
         enabled = flag !== false;
     }
 
-    globalThis.ChatTables = { append, reset, configure, downloadFile };
+    globalThis.ChatTables = { append, reset, configure, downloadFile, questionFor };
 })();
