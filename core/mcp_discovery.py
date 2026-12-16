@@ -228,8 +228,12 @@ def summary(registered, group, query="", include_writes=False, limit=5, offset=0
                                    "write": counts[k, False]} for k, label in GROUPS.items()],
                 "next": "按 group 或 query 搜索，写操作加 include_writes=true。仅发现，不授权或执行。"}
     if adaptive:
-        from core.mcp_adaptive import candidates, memberships
-        names = candidates(registered, query, group, include_writes)
+        from core.mcp_adaptive import memberships
+        from core.mcp_language import clarification_hint, language_candidates
+        names = language_candidates(registered, query, group, include_writes)
+        hint = clarification_hint(query)
+        if hint:
+            base["clarification_hint"] = hint
     else:
         names = rank(registered, query, group, include_writes)
     rows = []

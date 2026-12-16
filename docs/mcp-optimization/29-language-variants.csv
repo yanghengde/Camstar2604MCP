@@ -1,0 +1,36 @@
+﻿id,group,utterance,source,model,group_tokens
+1,口语,单子 WX-581，线上的货都走到哪道工序了？,fb2393a46368ba758815bcf948724099344c19285bb9e729c914622e95b217bb,deepseek-flash,334
+2,口语,箱子 BX-64 卡在这儿死活出不了站，帮着瞅瞅为啥。,8bea4ad68440957835f0dd96670ecdb53a0a52559dddfd74756f6c2e45439155,deepseek-flash,0
+4,口语,这张工单 JH-703 还有哪些活儿没做，列出来给我瞧瞧。,71deb38f32cdc6db8c8aa3735fdea553d3dbcc4c25e9eae513ea4be377568d2e,deepseek-flash,0
+5,口语,SY-68 小批号属于抽样批，之前做过哪些交易你翻翻看呗。,dd42e0bf8256dfaa7909446965983af9d839be445acc7ec5fd4513527aa6e26e,deepseek-flash,115
+7,口语,工单 PZ-42 想收尾了，帮看看还差什么才能结单。,996f9f49bc6e34e84e2639069bf7c6e1eb8e68cf8d0f6c72ed6d3bb774773540,deepseek-flash,0
+13,简称,请查编号 SN 箱 K-85 的过站流水。,884c9866e73d0b30d40cc52574f98a0d25708016fe2e60d4223c7d3bd11f6cf6,deepseek-flash,373
+15,简称,工规 SP-3 版次 D 的被引处，请查一下。,65ccd8b71f0b0c67de96adddba3b51d481c4afad893fd772911fa5d0fe3438f5,deepseek-flash,107
+16,简称,报废前提查一下，批 AL-72 做抽检。,6c47e85bc5389046cf923215ce06a3684176e8d1d2abc2c9d18dbc38d37efecc,deepseek-flash,99
+18,简称,组档请 RG-77 设备组查看。,a5eafe0eb1861296f3c06375150b9b15039b018a3a391a826307b263f4661768,deepseek-flash,95
+20,简称,TN-37 容器 QA 检验履历。,721b925d1f22dcb7e3c7eb9586290bfe4462c4eacd2b48def314e5098b5ebaa5,deepseek-flash,97
+21,错别字,麻烦看一下工单 WO-731 的开工条件。,848928eb939519156eba07b91e6b96a49727b4f1a3745b201de4912e2ad4cdd4,deepseek-flash,301
+24,错别字,查一下抽样批 LY-8 的维护历史。,969c5f66351b14f468c8d2cce3aba2753ff4c3831e986370de583f0dff01ba36,deepseek-flash,0
+26,错别字,工单 GO-162，帮查已执行的任务记录。,422d99d448b678c564cb1ee570ea16eeef7e7838c88efabdbeee7d7bb94f6531,deepseek-flash,0
+27,错别字,查容器 CX-041 的谱系，递归追溯上游。,fe919540e99daefea3fdc69a2d9e50a20480f5de5fdcf9bcb11e78ee599dcea6,deepseek-flash,0
+30,错别字,抽样批 LN-94 能否报废？只做条件检查。,ac316c9159fbc3c2387b1f3bb78793c99fae39c04c55319bdcf39b94eb4b0404,deepseek-flash,0
+31,混合,Show 机器 F-711 的 data collection history。,f46c0f6d1eba84a7a7881fbee110d02850e357a29ef4aed019b6087160b692df,deepseek-flash,281
+32,混合,请查 QA-832 sampling lot 的 disposition readiness。,5054bdee9fa0a35b4e55597e59835f4cd21aa5f89b5cd97b48a0d55b1ce4d29d,deepseek-flash,97
+33,混合,MO P-885 的 labor time 跟进出站历时 please。,640ec8b60e6288d6ee82580d4d1d73726d66ed6cdd8a46937f7d8d325f1afbbd,deepseek-flash,0
+39,混合,W-638 容器，查一下组件问题历史。,8776c5e3d9e399df34db52741e316dc20e0413227604e9cee3fe60305b643ab6,deepseek-flash,96
+40,混合,Product ID 0000abcdaaaaaaa2 的实际 process route 给我看下。,3e3700d498ce1796d3f64396fbdfa791ccb8d1ac6362ed3848531db4d803aaf2,deepseek-flash,0
+41,歧义,瞅一眼 R-53 状态。,ab2ea2c625d341d95397cb9f517e9672be5125324115496502ab463b40836a14,deepseek-flash,280
+42,歧义,翻一下历史，编号 BK-93。,7538e085bd7b2695b681eb2d312b2ad70037ece059f5232197c4a5ce7d9f95df,deepseek-flash,0
+44,歧义,设备 EM-117 吞吐量给我瞅下，累计还是流水待定。,d40d90c8a3804ed381769bfd9b28c45e0979d20954adfd3492230c505ad7fbeb,deepseek-flash,0
+45,歧义,瞧瞧容器 GT-77 的检验，是查待办还是过去记录还没定。,5d297ff8a72faa8dfc52b6ebbc9c52ff6b190c812a70497946c4e59832edc687,deepseek-flash,0
+47,歧义,B-17 是个批次，帮我看一下处理情况。,07ea0eaf9cb37f97ee09af83cf5d601d3608e67d9f2ebd07c5ad151a39db0bc2,deepseek-flash,0
+54,缺参,当前容器检验任务想查一下，参数还缺着。,60238225a37725c698b6a6469d862dbff344de03633fa80d3bc2dce2a6d766c9,deepseek-flash,347
+56,缺参,抽样批的事务历史请先查看一下。,4652bd0b7638d1e17e492c5a49be06463b67cd4bbaaf18752f4f15b812ff878f,deepseek-flash,90
+57,缺参,质量事件 Q-733 的关单前置条件给我看看。,f335018f6c733eb32b89e1c6f65faa77c6c8971d52fe48670cdeef5c3af68c52,deepseek-flash,0
+59,缺参,我想看设备组的详情。,805dbe606e58ba47833ddedf5eb060f8a4787b77dc11b4085a360b5baed7bade,deepseek-flash,0
+60,缺参,先把这个产品实例的实际工艺路线反查一下。,fcce3c12a90f659cb6120666cabd5999435dc4f8651cb1e2c85c9580957278b5,deepseek-flash,95
+61,多任务,先确认工单 MB-4 的开工条件，再查看机台 A-8 运行状态。,5d38c4252135bb1a300429c8cfecded5e530469997d7db4df5c62fa84807a459,deepseek-flash,485
+62,多任务,先查工单 PR-13 中尚未完成的任务，然后看容器 W-18 的检验历史。,07e77f1476b3b7270004b96730c8d4179d3206614bdef83cbde085cc800ad52c,deepseek-flash,122
+63,多任务,FT-28 设备的吞吐历史接着查看，先把抽样批 LL-2 的处置条件查完。,fadbfc9be6b9a3c089530718daf773167ad763e3f023f9d1e948cd028bb11578,deepseek-flash,121
+64,多任务,先查 CT-830 容器此刻状态，紧接着查它的投料历史。,5c6fd7df4884653ca5f69c4bd55262f4027ac7f044629fc1fbda0631ed52fa1d,deepseek-flash,108
+69,多任务,请先确认设备 GR-118 的运行状态，随后查看抽样批 SS-3 的维护历史。,45dfccc48ea3c99f6806d8f7124511b03dffac9a43801d0866e2f8b1ddc473cc,deepseek-flash,120

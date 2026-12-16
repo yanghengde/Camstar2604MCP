@@ -197,7 +197,11 @@ MCP_ALLOWED_ORIGINS=
 }
 ```
 
-### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-12）
+### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-13）
+
+[MCP-13 自然语言与盲测报告](docs/mcp-optimization/30-language-evaluation.md) · [冻结场景](docs/mcp-optimization/27-language-scenarios.csv) · [模型调用记录](docs/mcp-optimization/28-language-results.csv)
+
+使用 `get_capabilities({"adaptive":true,"query":"机台 W-09 趴窝了吗"})` 可按口语、简称或中英文混合表达发现工具。若 `structuredContent.mcp.data.clarification_hint` 提示对象或意图不明确，客户端应先向用户提问。检索词扩展不会改写实际业务入参。
 
 [MCP-12 自适应发现与跨目录评测](docs/mcp-optimization/26-adaptive-discovery.md) · [246 条候选与实测调用记录](docs/mcp-optimization/25-adaptive-results.csv)
 
