@@ -129,7 +129,7 @@ def routing(text,tuned,reviewed=False):
     return AdaptiveWindow(TOOL_POLICIES,text)
 
 
-async def play(box,task,chat,tuned=False,reviewed=False):
+async def play(box,task,chat,tuned=False,reviewed=False,*,history=(),context=None):
     session = Dialogue(task)
     window = routing(task.text,tuned,reviewed)
     prompt = PROMPT
@@ -137,6 +137,11 @@ async def play(box,task,chat,tuned=False,reviewed=False):
         from core.mcp_language import GUIDANCE, identifier_cues
         prompt += GUIDANCE + window.hint + identifier_cues(task.text)
     messages = [dict(role="system",content=prompt),dict(role="user",content=task.text)]
+    if history:
+        messages[1:1] = history
+    if context is not None:
+        window,extra = context
+        messages[0]["content"] = PROMPT + GUIDANCE + extra
     answer = None
     tokens = 0
     windows = []
@@ -234,6 +239,12 @@ async def live(args):
             if row["fingerprint"]!=version or row["id"] in done:
                 raise ValueError("Changed configuration or duplicate id")
             done.add(row["id"])
+    await batch(box,tasks,done,args,version,play)
+
+
+async def batch(box,tasks,done,args,version,runner):
+    from config import LLM_BASE_URL, LLM_API_KEY, LLM_MODEL, LLM_THINKING_MODE
+    path = args.output
     sem = asyncio.Semaphore(6)
     async with httpx.AsyncClient(timeout=65,follow_redirects=False) as client:
         async def chat(messages,tools):
@@ -252,7 +263,7 @@ async def live(args):
             if i in done:
                 return
             async with sem:
-                record = await play(box,task,chat,args.tuned,args.reviewed)
+                record = await runner(box,task,chat,args.tuned,args.reviewed)
                 record["reviewed"] = args.reviewed
                 record.update(id=i,split=args.split,tuned=args.tuned,model=LLM_MODEL,fingerprint=version)
                 with path.open("a",encoding="utf8") as f:

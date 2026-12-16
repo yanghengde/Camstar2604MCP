@@ -197,7 +197,9 @@ MCP_ALLOWED_ORIGINS=
 }
 ```
 
-### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-13）
+### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-14）
+
+[MCP-14 多轮对话评测与客户端接入](docs/mcp-optimization/32-conversation-evaluation.md)
 
 [MCP-13 自然语言与盲测报告](docs/mcp-optimization/30-language-evaluation.md) · [冻结场景](docs/mcp-optimization/27-language-scenarios.csv) · [模型调用记录](docs/mcp-optimization/28-language-results.csv)
 

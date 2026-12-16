@@ -4,6 +4,10 @@
 
 **453 个外部工具中，标准目录已收敛 32 个名称，当前展示 421 个工具。** 只有 Excel 预览兼容函数确认直接转发。6 个 PATCH 已经禁用，21 个 OData 名称属于键路径兼容。不要按 130 条对照关系删除 130 个工具。
 
+## MCP-14 多轮会话与业务上下文连续性
+
+[评测与接入](32-conversation-evaluation.md) · [逐轮记录](31-conversation-results.jsonl)
+
 ## MCP-13 未见业务场景与自然语言鲁棒性
 
 [原始 70 题](27-language-scenarios.csv) · [280 次调用记录](28-language-results.csv) · [独立改写](29-language-variants.csv) · [评测方法和边界](30-language-evaluation.md)
