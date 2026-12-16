@@ -593,10 +593,17 @@ async def _execute_tool_node(state: AgentState) -> dict[str, Any]:
         if chart:
             writer({"type": "chart", "chart": chart})
         from core.chat_tables import publish_async as publish_table
+        from agent.list_tables import list_snapshot, table_notice
+        snapshot = None
+        if staged_table is None:
+            snapshot = await list_snapshot(func_name, func_args, result, request_message, get_tool_func)
+            staged_table = snapshot
         table = await publish_table(
             username, session_id, tool_message["tool_call_id"], func_name, result, staged_table
         )
         if table:
+            if snapshot:
+                tool_message["content"] = table_notice(result, table)
             writer({"type": "table", "table": table})
         if movement_failed(result):
             blocked_targets.update(movement_targets(func_name, func_args))

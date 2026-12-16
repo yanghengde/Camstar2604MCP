@@ -12,6 +12,12 @@
         return node;
     }
 
+    function partialCount(data) {
+        return data.total_rows > data.stored_rows
+            ? `已载入 ${data.stored_rows} / ${data.total_rows} 条`
+            : `已载入 ${data.stored_rows} 条（未确认完整）`;
+    }
+
     function buildQuery(card) {
         const params = new URLSearchParams({
             username: owner,
@@ -60,7 +66,7 @@
         card.note.textContent = data.note || '';
         const filterText = card.q
             ? `筛选命中 ${data.filtered_rows} / ${data.stored_rows} 条`
-            : (data.complete ? `共 ${data.stored_rows} 条（完整）` : `已载入 ${data.stored_rows} / ${data.total_rows} 条`);
+            : (data.complete ? `共 ${data.stored_rows} 条（完整）` : partialCount(data));
         card.badge.textContent = filterText;
         card.status.textContent = `第 ${data.page} / ${data.total_pages} 页 · ${filterText}`;
         card.prevBtn.disabled = data.page <= 1;
@@ -127,7 +133,7 @@
         const badge = el(
             'span',
             'chat-table-badge',
-            meta.complete ? `共 ${meta.stored_rows ?? meta.total_rows ?? 0} 条` : `已载入 ${meta.stored_rows ?? 0} / ${meta.total_rows ?? 0} 条`
+            meta.complete ? `共 ${meta.stored_rows ?? meta.total_rows ?? 0} 条` : partialCount(meta)
         );
         titleWrap.append(h3, badge);
         const toggleBtn = el('button', 'chat-table-btn', '收起');

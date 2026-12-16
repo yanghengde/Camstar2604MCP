@@ -356,8 +356,15 @@ async def legacy_chat_stream(username: str, message: str, session_id: str = None
             chart = await publish_chart(username, actual_session_id, tool_call['id'], message, func_name, str(result))
             if chart:
                 yield f"data: {json.dumps({'type': 'chart', 'chart': chart}, ensure_ascii=False)}\n\n"
+            from agent.list_tables import list_snapshot, table_notice
+            snapshot = None
+            if staged_table is None:
+                snapshot = await list_snapshot(func_name, func_args, result, message, get_tool_func)
+                staged_table = snapshot
             table = await chat_tables.publish_async(username, actual_session_id, tool_call['id'], func_name, str(result), staged_table)
             if table:
+                if snapshot:
+                    result = table_notice(result, table)
                 yield f"data: {json.dumps({'type': 'table', 'table': table}, ensure_ascii=False)}\n\n"
             diagnostic = tool_diagnostic(result)
             if diagnostic:
