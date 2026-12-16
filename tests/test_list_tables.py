@@ -45,3 +45,10 @@ def test_partial_and_explicit_page(monkeypatch):
         result = asyncio.run(list_snapshot("list_specs", {}, raw, "所有规格", lambda _: read))
         assert not result["complete"] and len(result["rows"]) == 20
     assert asyncio.run(list_snapshot("list_specs", {}, raw, "列出前10条", None)) is None
+
+
+def test_short_overview_has_searchable_snapshot(monkeypatch):
+    monkeypatch.setattr(chat_tables, "ENABLE_CHAT_TABLES", True)
+    raw = json.dumps({"total": 1, "value": [{"Name": "WF", "Revision": "1"}]})
+    payload = asyncio.run(list_snapshot("list_workflows", {}, raw, "工艺路线概览", None))
+    assert payload["complete"] and payload["total_rows"] == 1

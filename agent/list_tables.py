@@ -33,7 +33,7 @@ def _page(raw):
 async def list_snapshot(name, args, raw, question, lookup):
     if not chat_tables.ENABLE_CHAT_TABLES or name not in LISTS or args.get("skip"):
         return None
-    if not re.search(r"所有|全部|全量|完整清单|列出|清单|列表|\ball\b", question or "", re.I):
+    if not re.search(r"所有|全部|全量|完整清单|列出|清单|列表|概览|一览|\ball\b", question or "", re.I):
         return None
     if re.search(r"第.{1,5}页|前\s*[一二三四五六七八九十百\d]|最多|仅看|只看|\b(?:top|first|page)\b", question or "", re.I):
         return None
@@ -75,8 +75,6 @@ async def list_snapshot(name, args, raw, question, lookup):
             break
         if page is None:
             break
-    if len(rows) < chat_tables.AUTO_TABLE_MIN_ROWS and complete:
-        return None
     fields = dict.fromkeys(k for r in rows for k, v in r.items()
                            if v is not None and not k.startswith("@") and not isinstance(v, (dict, list)))
     keys = [k for k in LABELS if k in fields]
@@ -93,7 +91,7 @@ async def list_snapshot(name, args, raw, question, lookup):
 def table_notice(raw, table):
     status = "已取全" if table["complete"] else "仅部分结果，请明确提示未取全"
     notice = (f"网页已附可翻页、搜索、导出的清单，共载入 {table['stored_rows']} 条，{status}。"
-            "上方工具数据为首批记录。摘要说明表格范围即可，无需重复铺表或再次请求后续页。")
+            "上方工具数据为首批记录。本清单已在网页显示，只回复简短结论和必要限制，不要输出重复的 Markdown 表格、逐行清单或再次请求后续页。")
     if str(raw).lstrip().startswith("{"):
         return json.dumps({**json.loads(raw), "web_table": notice}, ensure_ascii=False)
     return f"{raw}\n\n{notice}"

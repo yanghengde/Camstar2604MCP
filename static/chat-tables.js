@@ -58,6 +58,74 @@
         return params.toString();
     }
 
+    // Only compare records inside this answer. A shared heading or count is not an identity.
+    function mirrorsSnapshot(table, data) {
+        const headers = Array.from(table.tHead?.rows[0]?.cells || [], c => c.textContent.trim());
+        const rows = Array.from(table.tBodies[0]?.rows || []);
+        if (!headers.length || !rows.length || rows.length > data.rows.length) return false;
+        const fields = headers.map(label => {
+            const column = data.columns.find(c => c.label === label || c.key === label);
+            if (column) return column.key;
+            if (/^(序号|#|No\.?)$/i.test(label)) return null;
+            if (/^(工艺路线|工作流|路线|规范|规格|工艺规范|工艺规格|工序|产品|设备|工单)?名称(?:[（(]Name[）)])?$/i.test(label)) return 'Name';
+            if (/^(当前生效|生效版本|是否当前生效版本|是否当前版本|是否生效)$/.test(label)) return 'IsRevOfRcd';
+            if (/^(说明|描述信息)$/.test(label)) return 'Description';
+            return undefined;
+        });
+        if (fields.includes(undefined) || !fields.some(k => k === 'Name' || k === 'InstanceID')) return false;
+        const normalize = value => String(value ?? '').trim().replace(/\s+/g, ' ').replace(/^(—|–|-|空|无|N\/A)$/i, '');
+        const signature = values => JSON.stringify(values.map(normalize));
+        const counts = new Map();
+        for (const item of data.rows) {
+            const key = signature(fields.filter(Boolean).map(k => item[k]));
+            counts.set(key, (counts.get(key) || 0) + 1);
+        }
+        return rows.every(row => {
+            if (row.cells.length !== fields.length) return false;
+            const key = signature(Array.from(row.cells, c => c.textContent).filter((_, i) => fields[i]));
+            if (!counts.get(key)) return false;
+            counts.set(key, counts.get(key) - 1);
+            return true;
+        });
+    }
+
+    async function removeMirrors(card, data, signal) {
+        const wrapper = card.node.closest('.agent-wrapper');
+        if (!wrapper || card.q || card.page !== 1 || card.sortBy) return;
+        const tables = [...wrapper.querySelectorAll('.agent-bubble .table-scroll > table')];
+        if (!tables.length) return;
+        // A Markdown copy can span multiple pages. Read from the saved snapshot only.
+        const longest = Math.max(...tables.map(t => t.tBodies[0]?.rows.length || 0));
+        if (longest > data.rows.length && data.total_pages > 1) {
+            const params = new URLSearchParams(buildQuery(card));
+            params.set('page_size', '200');
+            const rows = [];
+            for (let page = 1; rows.length < Math.min(longest, data.stored_rows); page++) {
+                params.set('page', String(page));
+                const res = await fetch('/api/chat/tables/' + encodeURIComponent(card.id) + '?' + params, {signal});
+                if (!res.ok) return;
+                const batch = await res.json();
+                rows.push(...batch.rows);
+                if (!batch.rows.length || page >= batch.total_pages) break;
+            }
+            data = {...data, rows};
+        }
+        if (!card.node.isConnected || signal.aborted) return;
+        for (const table of tables) {
+            if (!mirrorsSnapshot(table, data)) continue;
+            const wrap = table.parentElement;
+            const button = wrap.previousElementSibling;
+            if (button?.classList.contains('answer-export')) button.remove();
+            const caption = wrap.previousElementSibling;
+            if (caption?.tagName === 'P' && /^(?:共|返回|共返回)\s*\d+\s*条[：:。]?$/.test(caption.textContent.trim())) caption.remove();
+            const heading = wrap.previousElementSibling;
+            if (heading?.matches('h1,h2,h3,h4,h5,h6') &&
+                /^(?:工艺路线|工作流|工艺规范|工艺规格|规格|规范|产品|工序|工单)(?:[（(](?:Workflow|Spec)s?[）)])?(?:概览|清单|列表|明细)?(?:[，,]?返回\d+条)?$/i.test(heading.textContent.replace(/\s/g, ''))) heading.remove();
+            wrap.remove();
+        }
+    }
+
+
     async function loadPage(card) {
         if (!enabled || !owner || !session || !card.node.isConnected) return;
         const token = generation;
@@ -77,6 +145,12 @@
             card.totalPages = data.total_pages;
             card.columns = data.columns || [];
             renderTable(card, data);
+            if (!card.checkedCopies) {
+                // Optional cleanup must not affect the working interactive card.
+                removeMirrors(card, data, controller.signal).then(() => {
+                    if (!controller.signal.aborted) card.checkedCopies = true;
+                }).catch(() => { /* Keep the original text on snapshot errors. */ });
+            }
         } catch (err) {
             if (token === generation && err.name !== 'AbortError') {
                 card.status.textContent = '表格明细加载失败，原文字汇总仍可查看。';
@@ -170,7 +244,7 @@
         const toolbar = el('div', 'chat-table-toolbar');
         const search = el('input', 'chat-table-search');
         search.type = 'search';
-        search.placeholder = '表内搜索（容器号、工单、产品、事务类型…）';
+        search.placeholder = '搜索当前清单…';
         search.setAttribute('aria-label', '表内搜索');
 
         const sizeSelect = el('select', 'chat-table-select');
