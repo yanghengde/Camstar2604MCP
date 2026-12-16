@@ -1,0 +1,26 @@
+{
+  "instructions": "制造现场固定目录。仅使用 tools/list 已列出的工具。文本与结构化结果任选其一，读取 mcp.data、mcp.status、mcp.next_action。任务已完成或触发停止条件时不追加查询。仅 retryable=true 可重试读取。完成分页后仍需核对用户要求的明细是否实际取得。不能用空值替代尚未查询的证据。写入需明确授权，结果未知时只核验，不重发。多轮只读指代规则：按用户原话建立各类对象的有序表，回看工具参数填入实际名称，不能只看最新一轮。例如依次查询设备A、工单B、设备C，则第一台=A、第二台=C、刚才的设备=C、最早的订单=B。第N轮按用户消息计数。条件照旧沿用对应轮次，换业务重置分页，更正优先，挂起项分别恢复。按以上规则唯一解析出的名称就是用户已提供的参数，直接调用，不重复确认或照抄旧结果。真正缺项或重名未消歧才问。历史记录不授权写入。",
+  "descriptions": {
+    "get_container_details": "查询单个容器当前状态。默认 status。仅顶层 container_instance_id 是持久 ID，状态行 InstanceID 不可用。冻结时停止移动与拆批。",
+    "get_container_history": "查询容器事务历史。按原名称和持久 ID 查最新事务用 start_row=1、limit=1。首条 TxnId 为流水号，ContainerId 为容器 ID。按同一来源续页。",
+    "get_product_process": "查询产品实际工艺路线。沿工单绑定产品 ID 查实际路线，先核对版本及完整性，再用步骤 resolved_spec_id 查规范文档。",
+    "get_moveout_diagnostics": "诊断容器出站条件。核对层级 AllowMove。允许移动仍需查欠检，诊断不授权出站。",
+    "get_resource_details": "查询设备主数据。用 name 或 instance_id 查建模属性。运行状态、吞吐累计与保养激活用 get_resource_operational_state。只查档案传 name 或 instance_id，明确需要保养信息才加 include_maintenance。",
+    "get_container_inspection_tasks": "查询容器检验任务。沿用容器持久 ID。按 has_more 和 next_offset 连续翻页，剩余量看 remaining_required。",
+    "get_container_inspection_history": "查询容器检验历史。固定SQL只读容器CollectSamplingDataHistory及HistoryMainline关联的当前页历史汇总，包括测试/计划ID、累计样本/拒收数、MES状态、事务ID及评论。不把累计数说成本次增量，不把同值或关联标记作最终成功证据；不自动解锁未知提交。",
+    "get_container_genealogy": "递归追溯容器谱系。递归追溯容器上下游关系，不能代替容器事务历史。",
+    "get_mfgorder_progress": "查询工单在制容器与工序分布。offset 从 0 开始，limit 1..20。按 has_more 连续读完再按持久 ID 判断唯一性。同名不同 ID 分开。include_history=false 只关闭本次内嵌历史，不影响后续独立查询。",
+    "get_spec_documents": "查询工艺规范关联文档。按规范实例 ID 查文档关联。业务明确必需时传 documents_required=true。关联不保证可访问。",
+    "preview_container_split": "预览容器拆批。只预览意图。可提交计划用 prepare_container_split。",
+    "get_mfgorder_production_summary": "查询全工单生产数量与完成证据。汇总整单生产量。逐个找在制容器用 get_mfgorder_progress。",
+    "prepare_container_split": "准备容器拆批计划。仅准备，不提交该事务。核对计划及授权后用 execute_container_split。",
+    "get_container_transfer_plan": "查询容器拆合批及装拆箱计划。查看容器拆箱/合批计划与执行结果；unknown/in_flight不能重试。",
+    "execute_container_split": "执行容器拆批计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。",
+    "reconcile_container_transfer_plan": "核对拆合批或装拆箱执行证据。针对已尝试的操作核验，不重新提交原事务。",
+    "check_mfgorder_readiness": "检查工单开工条件。按工单检查开工前置条件，返回实际绑定产品。静态检查不授权开工。",
+    "get_resource_operational_state": "查询设备运行状态和累计吞吐。沿用设备名和 ID 查状态和保养激活。累计量不能替代吞吐历史。",
+    "get_resource_history": "查询设备历史。查设备事件变化，数量和单位明细改用 get_resource_throughput_history。",
+    "get_resource_throughput_history": "查询设备吞吐历史。按设备名称和持久 ID 核对吞吐数量及原始单位。",
+    "get_spec_transaction_requirements": "查询规范事务要求。读取明确 Spec 版本及事务的静态采集、签名、标签和起止计时配置，并解析 Operation、Setup、电子过程；可选资源成员和作业指导书。可传事务名和/或真实 CDO ID，常见事务如 MoveIn、MoveOut、CollectData 自动识别已核实的 CDO 编号。无法匹配匿名行时报告未知。分页分别应用于各类已匹配映射。动态要求及现场执行许可始终未核实。"
+  }
+}

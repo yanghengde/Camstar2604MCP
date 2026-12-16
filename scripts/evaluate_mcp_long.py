@@ -133,7 +133,16 @@ async def main(args):
         raise ValueError("Expected configured DeepSeek Flash")
     box = await setup()
     suite = [DEV] if args.split=="dev" else json.loads((ROOT/"33-long-blind.json").read_text(encoding="utf8"))
-    if args.frozen:
+    if not args.fresh:
+        # Reproduce MCP-15 without changing the live server.
+        prior = json.loads((ROOT/"36-native-baseline.json").read_text(encoding="utf8"))
+        box.instructions = prior["instructions"]
+        for definition in box.catalog:
+            tool = definition["function"]
+            tool["description"] = prior["descriptions"][tool["name"]]
+    if args.fresh:
+        args.tuned = True
+    elif args.frozen:
         box.instructions = FROZEN
         args.tuned = True
     elif not args.tuned:
@@ -161,7 +170,8 @@ if __name__ == "__main__":
     parser.add_argument("--split",choices=["dev","blind"],required=True)
     parser.add_argument("--repeat",type=int,choices=[1,2,3],default=2)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--tuned",action="store_true")
+    mode.add_argument("--fresh",action="store_true",help="Current native catalog (MCP-16)")
+    mode.add_argument("--tuned",action="store_true",help="MCP-15 post-review baseline")
     mode.add_argument("--frozen",action="store_true")
     parser.add_argument("--output",type=Path,required=True)
     parser.set_defaults(reviewed=False)

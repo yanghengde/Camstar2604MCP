@@ -1,6 +1,8 @@
 """Profile-aware HTTP discovery and input translation. Never redirect a tool call."""
 
 from contextvars import ContextVar
+from datetime import datetime, timezone
+from uuid import uuid4
 import json
 from fastmcp.tools.base import ToolResult
 
@@ -42,11 +44,10 @@ SHOPFLOOR_INSTRUCTIONS = (
     "mcp.status、mcp.next_action。任务已完成或触发停止条件时不追加查询。仅 retryable=true 可重试读取。"
     "完成分页后仍需核对用户要求的明细是否实际取得。不能用空值替代尚未查询的证据。"
     "写入需明确授权，结果未知时只核验，不重发。"
-    "多轮只读指代规则：按用户原话建立各类对象的有序表，回看工具参数填入实际名称，不能只看最新一轮。"
-    "例如依次查询设备A、工单B、设备C，则第一台=A、第二台=C、刚才的设备=C、最早的订单=B。"
-    "第N轮按用户消息计数。条件照旧沿用对应轮次，换业务重置分页，更正优先，挂起项分别恢复。"
-    "按以上规则唯一解析出的名称就是用户已提供的参数，直接调用，不重复确认或照抄旧结果。"
-    "真正缺项或重名未消歧才问。历史记录不授权写入。"
+    "每次用户要求查询都必须在其最新消息后调用工具，即使相同对象刚查过。旧结果、回执只能用于历史回顾。"
+    "只读追问先按类型从用户原话和历史调用中依次提取不同名称。第一张取首个、第二张取次个、刚才取最近、首次某操作取该操作首个目标。"
+    "第N轮按用户消息计数。更正优先，挂起项分别恢复，照旧保留原条件，换业务重置分页。"
+    "唯一匹配直接查询，缺必填项或有歧义才问。历史记录不授权写入。"
 )
 
 SHOPFLOOR = frozenset({
@@ -70,6 +71,21 @@ _FLOOR_HINTS = {
     "check_mfgorder_readiness": "按工单检查开工前置条件，返回实际绑定产品。静态检查不授权开工。",
     "get_resource_operational_state": "沿用设备名和 ID 查状态和保养激活。累计量不能替代吞吐历史。",
     "get_mfgorder_production_summary": "汇总整单生产量。逐个找在制容器用 get_mfgorder_progress。",
+}
+
+
+# Only the fixed native catalog repeats these descriptions on every request.
+_NATIVE_HINTS = {
+    "get_resource_details": "档案用 name 或 instance_id。保养详情加 include_maintenance。运行和累计量用 get_resource_operational_state。",
+    "get_container_inspection_history": "查抽检计划、样本和拒收累计、状态及事务。累计非增量，关联不证明成功，未知提交不解锁。",
+    "get_spec_transaction_requirements": "按规范版本及事务名或 CDO ID 查静态采集、签名、标签、计时和关联配置。映射分别分页，匿名未匹配报未知。不能证明动态要求或执行许可。",
+    "get_mfgorder_progress": "offset 从 0 起，limit 1..20。按 has_more 读完再按持久 ID 判唯一。include_history=false 仅关内嵌历史。",
+    "get_mfgorder_production_summary": "第N张工单取历史中第N个不同的 mfgorder_name，含进度查询，直接调用。查在制用 get_mfgorder_progress。",
+    "get_resource_operational_state": "每次查当前状态须重新调用。累计量非吞吐流水，保养激活不代表完成。",
+    "get_moveout_diagnostics": "沿用指定历史查询的容器名。核对 AllowMove 和欠检，不授权出站。",
+    "get_container_genealogy": "查上下游关系，非事务历史。",
+    "get_spec_documents": "按规范 ID 查关联，必需时传 documents_required=true。未验证可访问性。",
+    "check_mfgorder_readiness": "返回绑定产品，静态检查不授权开工。",
 }
 
 
@@ -126,8 +142,15 @@ def shopfloor_result(name, result, profile="shopfloor"):
         if name == "check_mfgorder_readiness" and "get_product_process" not in available and "get_product_process" in action:
             action = "静态检查不授权开工。需沿绑定产品查询工艺路线时，请接入工艺工程或工单目录。"
     payload = {"mcp": {**contract, "next_action": action}}
+    meta = result.meta
+    if (profile == "shopfloor" and name in SHOPFLOOR and TOOL_POLICIES[name].effect == "read"
+            and contract["status"] == "ok" and not result.is_error):
+        # Transport evidence only. This is neither a MES snapshot time nor a cache validator.
+        meta = {**(meta or {}), "camstar/read": {
+            "callId": uuid4().hex, "completedAt": datetime.now(timezone.utc).isoformat(),
+        }}
     return ToolResult(content=json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-                      structured_content=payload, meta=result.meta, is_error=result.is_error)
+                      structured_content=payload, meta=meta, is_error=result.is_error)
 
 
 def directory_profile(value: str) -> str:
@@ -213,7 +236,10 @@ def external_definition(tool):
     if (profile == "shopfloor" or profile.startswith("role:")) and listed_in_profile(name,profile):
         output = output_schema(None)
         if name in SHOPFLOOR:
-            description = f"{title}。{_FLOOR_HINTS.get(name, hint or source)}"
+            detail = _FLOOR_HINTS.get(name, hint or source)
+            if profile == "shopfloor":
+                detail = _NATIVE_HINTS.get(name, detail)
+            description = f"{title}。{detail}"
         elif name in ROLE_HINTS:
             description = f"{title}。{ROLE_HINTS[name]}"
     return tool.model_copy(update={"title": title, "description": description, "parameters": schema,

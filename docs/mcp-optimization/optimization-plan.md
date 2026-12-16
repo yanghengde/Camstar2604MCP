@@ -4,6 +4,10 @@
 
 **453 个外部工具中，标准目录已收敛 32 个名称，当前展示 421 个工具。** 只有 Excel 预览兼容函数确认直接转发。6 个 PATCH 已经禁用，21 个 OData 名称属于键路径兼容。不要按 130 条对照关系删除 130 个工具。
 
+## MCP-16 查询时效性和长会话可靠性
+
+[基线目录说明](36-native-baseline.json) · [逐轮记录](37-fresh-results.jsonl) · [复测与成本分析](38-freshness.md)
+
 ## MCP-15 外部客户端固定目录与长会话稳定性
 
 [10、20、30 轮盲测脚本](33-long-blind.json) · [逐轮调用](34-long-results.jsonl) · [评测与限制](35-long-evaluation.md)
