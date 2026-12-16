@@ -5,7 +5,7 @@
 ![Opcenter Execution Electronics 2604](https://img.shields.io/badge/Opcenter-EXEL%202604-007D80)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
 ![MCP Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-263238)
-[![MIT License](https://img.shields.io/badge/License-MIT-3B7352)](LICENSE)
+[![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-3B7352)](LICENSE)
 
 [版本选择](#版本选择) · [核心能力](#核心能力) · [调用架构](#调用架构) · [快速部署](#快速部署) · [客户端接入](#客户端接入) · [工具调用示例](#工具调用示例) · [配置与安全](#配置与安全)
 
@@ -307,6 +307,6 @@ CamstarModelingMCP/
 
 ## 许可证与免责声明
 
-本项目采用 [MIT License](LICENSE)，按现状提供。生产环境的部署、权限配置、业务数据核对和现场验收由使用方负责。
+本项目采用 [Apache License 2.0](LICENSE)，按现状提供。生产环境的部署、权限配置、业务数据核对和现场验收由使用方负责。
 
 Siemens、Opcenter、Camstar 等名称及商标归各自权利人所有。本项目为独立开源项目，与 Siemens Digital Industries Software 无官方关联，未获得其官方授权或背书。

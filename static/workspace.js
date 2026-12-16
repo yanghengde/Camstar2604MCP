@@ -368,6 +368,42 @@ setInterval(() => {
         if (ms) el.textContent = formatRelativeTime(ms);
     });
 }, 60000);
+// Annotate explicit business fields only. Never infer a status from narrative or an ID.
+function answerColumn(label) {
+    const heading = label.trim().replace(/\s*[▲▼]$/, '');
+    if (/(?:状态|执行结果|处理结果|^status)$/i.test(heading)) return 'status';
+    if (/(?:数量|总数|次数|条数|件数|容器数|工单数|良率|占比|百分比|金额|工时|^(?:qty|count|quantity|total))([（(][^()（）]*[）)])?$/i.test(heading)) return 'number';
+    return '';
+}
+function answerStatus(value) {
+    if (/^(正常|成功|已完成|执行成功|通过|已通过|已验证|未冻结|ok|success)$/i.test(value)) return 'good';
+    if (/^(异常|失败|执行失败|已拒绝|错误|未通过|error|failed)$/i.test(value)) return 'bad';
+    if (/^(冻结|已冻结|挂起|已挂起|待确认|等待确认|结果未知|未知|部分完成|部分成功|待核实|unknown|partial)$/i.test(value)) return 'attention';
+    return '';
+}
+function decorateAnswerTable(table) {
+    const headers = Array.from(table.tHead?.rows[0]?.cells || []);
+    const rows = Array.from(table.tBodies[0]?.rows || []);
+    if (!rows.length || !headers.length || rows.some(row => row.cells.length !== headers.length)) return;
+    headers.forEach((header, index) => {
+        const kind = answerColumn(header.textContent);
+        if (!kind) return;
+        if (kind === 'number') header.classList.add('answer-number');
+        for (const row of rows) {
+            const cell = row.cells[index];
+            if (kind === 'number') {
+                cell.classList.add('answer-number');
+                continue;
+            }
+            const tone = answerStatus(cell.textContent.trim());
+            if (!tone || cell.querySelector('a, button, .answer-state')) continue;
+            const label = document.createElement('span');
+            label.className = 'answer-state state-' + tone;
+            label.append(...cell.childNodes);
+            cell.append(label);
+        }
+    });
+}
 function enhanceTables(container) {
     for (const table of container.querySelectorAll('table')) {
         if (!table.parentElement?.classList.contains('table-scroll')) {
@@ -376,6 +412,7 @@ function enhanceTables(container) {
             table.parentNode.insertBefore(wrap, table);
             wrap.append(table);
         }
+        decorateAnswerTable(table);
         const rows = [...table.rows];
         if (!rows.length) continue;
         const colCount = Math.max(...rows.map(r => r.cells.length));
@@ -402,8 +439,17 @@ function enhanceTables(container) {
 }
 function renderMarkdown(element, text) {
     if (window.marked && window.DOMPurify) {
+        const positions = window.matchMedia('(min-width: 1024px)').matches
+            ? Array.from(element.querySelectorAll('.table-scroll'), el => [el.scrollLeft, el.scrollTop]) : [];
         element.innerHTML = DOMPurify.sanitize(marked.parse(text));
         enhanceTables(element);
+        const lead = element.firstElementChild;
+        if (lead?.tagName === 'P' && lead.textContent.trim().length <= 100 && !lead.querySelector('br, img')) {
+            lead.classList.add('answer-lead');
+        }
+        if (positions.length) element.querySelectorAll('.table-scroll').forEach((el, i) => {
+            if (positions[i]) [el.scrollLeft, el.scrollTop] = positions[i];
+        });
     } else element.textContent = text;
 }
 function setBusy(value) {
@@ -548,6 +594,7 @@ function appendWorkDetail(work, text, label = '处理过程') {
 }
 function appendTaskError(message, detail) {
     const bubble = appendMessage('agent', message || '本次任务未能完成。');
+    bubble.className += ' answer-error';
     if (detail) {
         const details = document.createElement('details'); details.className = 'diagnostic-details';
         const summary = document.createElement('summary'); summary.textContent = '查看技术详情';

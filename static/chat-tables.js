@@ -109,6 +109,7 @@
             }
         }
         table.append(tbody);
+        globalThis.decorateAnswerTable?.(table);
         card.wrap.replaceChildren(table);
     }
 

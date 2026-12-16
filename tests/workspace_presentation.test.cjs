@@ -18,6 +18,7 @@ function setup() {
     const context = vm.createContext({
         document: {createElement: tag => new Element(tag)}, $: id => elements[id],
         renderMarkdown: (element, text) => { element.textContent = text; }, scrollBottom() {},
+        sessions: [], attachAgentFooter() {},
         status() {}, setBusy() {}, refreshSessions: async () => {}, refreshWorkflow: async () => {},
         detachRunView() {}, sessionId: 's', username: 'u', viewVersion: 0, loading: false,
         activeRun: {id: 'r', session_id: 's', status: 'running'}, activeRunStates: new Set(['queued','running','cancelling']),
@@ -25,6 +26,7 @@ function setup() {
         AbortController, TextDecoder, setTimeout, clearTimeout, clearInterval, setInterval,
         runIsActive() { return context.activeRunStates.has(context.activeRun.status); }
     });
+    vm.runInContext(section('function parseEpochMs(', 'function makeActionSvg('), context);
     vm.runInContext(section('function appendMessage(', 'let scrollFrame'), context);
     vm.runInContext(section('function createWorkSummary(', 'async function refreshWorkflow'), context);
     vm.runInContext(section('async function loadHistory(', 'function clearAttachment'), context);
@@ -102,4 +104,19 @@ for (const legacy of [false, true]) test(`journal replay preserves details and h
     assert.match(work.steps.textContent, /换参数/);
     assert.match(work.steps.textContent, /父级不一致/);
     assert.equal(work.details.open, false);
+});
+
+test('desktop table hints distinguish status, numbers, identifiers and uncertain text', () => {
+    const ctx = vm.createContext({});
+    vm.runInContext(section('function answerColumn(', 'function decorateAnswerTable('), ctx);
+    assert.equal(ctx.answerColumn('生产数量（PCS）'), 'number');
+    assert.equal(ctx.answerColumn('数量 ▼'), 'number');
+    assert.equal(ctx.answerColumn('工单编号'), '');
+    assert.equal(ctx.answerColumn('设备状态 ▲'), 'status');
+    assert.equal(ctx.answerStatus('未冻结'), 'good');
+    assert.equal(ctx.answerStatus('冻结'), 'attention');
+    assert.equal(ctx.answerStatus('结果未知'), 'attention');
+    assert.equal(ctx.answerStatus('执行失败'), 'bad');
+    assert.equal(ctx.answerStatus('未确认是否成功'), '');
+    assert.equal(ctx.answerStatus('OK-020'), '');
 });
