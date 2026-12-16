@@ -9,14 +9,14 @@ import logging
 from fastmcp import FastMCP
 from core.tool_catalog import TOOL_POLICIES
 from core.mcp_guidance import MCP_INSTRUCTIONS
-from core.mcp_directory import ExternalDirectory
+from core.mcp_directory import ExternalDirectory, ImportConfirmation
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 mcp = FastMCP(
     "CamstarModeling",
     instructions=MCP_INSTRUCTIONS,
-    middleware=[ExternalDirectory()],
+    middleware=[ImportConfirmation(), ExternalDirectory()],
 )
 
 # -------------------------------------------------------

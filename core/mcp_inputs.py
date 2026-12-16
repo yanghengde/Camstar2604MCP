@@ -124,6 +124,14 @@ def standard_definition(name, schema, description):
                 option["items"] = ARRAY_ITEMS[key]
                 if key != "parameters_json":
                     option["minItems"] = 1
+            elif key == "mapping_json" and name == "preview_excel_import":
+                option["properties"] = {
+                    "fields": {"type": "object", "description": "逻辑字段对应原始列名"},
+                    "constants": {"type": "object", "description": "已确认的固定值"},
+                    "templates": {"type": "object", "description": "仅允许 {原始列名} 占位符"},
+                    "source_digest": {"type": "string", "description": "inspect_excel_import 返回的文件摘要"},
+                    "reuse_existing": {"type": "boolean", "description": "仅复用字段一致的已有主数据"},
+                }
             elif key == "mapping_json":
                 option.update(required=["fields"], properties={
                     "fields": {"type": "object", "required": [

@@ -219,7 +219,7 @@ ROUTING_SECTIONS = [
     (('excel',), "导入中断或写入结果未知时，通用导入用 reconcile_excel_import_plan、旧工作流导入用 reconcile_workflow_import_plan 只读核对现场；不要自动重试旧计划或宣称已经回滚。"),
     (('container', 'query'), "多层容器族谱、父子拆分合并链用 get_container_genealogy，检查 boundaries/failures，不能把遍历受限结果说成完整历史。"),
     (('container', 'query'), "容器父子、拆分合并、返工关联用 get_container_trace；检查各 section 的 error/has_more，只对当前读取范围下结论。"),
-    (('excel',), "任意 Excel/CSV 批量导入（工艺路线、BOM、产品、工单、规范、工序、计量单位、产品类型、产线、设备、客户等）先调 inspect_excel_import 自动识别模型与字段映射；向用户说明识别结果或直接调 preview_excel_import 生成不可变预览，展示逐行校验、冲突策略及字段/结构差异，确认后执行同一 plan_id/plan_digest 的 execute_excel_import_plan（兼容旧路线入口 preview_workflow_import）。多工作表时按 recommended_import_order 依赖顺序分步导入。工单现场进度优先 get_mfgorder_progress。"),
+    (('excel',), "任意 Excel/CSV 批量导入（工艺路线、BOM、产品、工单、规范、工序、计量单位、产品类型、产线、设备、客户等）先调 inspect_excel_import(intent=原始业务目标,check_existing=true)。优先解释 business_plan 的候选对象、现有匹配、依赖顺序、未映射列和待补项，不把候选当必建项。沿用同一文件与 source_digest，结合用户答复填写 mapping_json.fields、constants、templates。工序→规范→线性路线逐阶段 preview_excel_import，展示 summary 等待用户确认，不得以自动模式代替确认；回读成功后再预览下一阶段。生成不可变预览，展示逐行校验、冲突策略及字段/结构差异，确认后执行同一 plan_id/plan_digest 的 execute_excel_import_plan（兼容旧路线入口 preview_workflow_import）。多工作表时按 recommended_import_order 依赖顺序分步导入。工单现场进度优先 get_mfgorder_progress。"),
     ((), "工具按任务领域加载。缺少所需工具时先调用 load_tool_group，选择 workflow/spec/operation/"),
     (('product', 'mfgorder', 'container', 'spec', 'workflow', 'operation'), "product/mfgorder/container/quality/collection/material/resource/reference/query/excel；下一轮会获得该组定义。查询优先只读；"),
     ((), "需要修改时 include_writes=true。工具加载不代表获得业务写入授权。"),

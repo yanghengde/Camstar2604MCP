@@ -242,6 +242,7 @@ def session_auto_confirm(username: str, session_id: str) -> bool:
 
 
 AUTO_CONFIRM_INSTRUCTION = (
+    "Excel 和 CSV 导入始终例外，必须先反馈计划并由用户确认后执行。"
     "用户已开启本次对话自动确认：需求明确且参数齐全时直接调用工具推进操作，"
     "不要重复询问是否执行。仍需完成计划预检、参数校验和结果核验；"
     "遇到必须由用户选择的选项、歧义或缺失信息时询问用户，不得代选或编造。"

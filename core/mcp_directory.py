@@ -246,6 +246,47 @@ def external_definition(tool):
                                    "output_schema": output})
 
 
+class ImportConfirmation(Middleware):
+    """Bind client consent to the exact persisted import, independently of directory profiles."""
+
+    async def on_call_tool(self, context, call_next):
+        msg = context.message
+        if msg.name in {"execute_excel_import_plan", "execute_workflow_import_plan"}:
+            # A model echoing a digest is not a human confirmation. Require client UI.
+            from fastmcp.exceptions import ToolError
+            from tools import import_plans, universal_excel_import
+            module = universal_excel_import if msg.name == "execute_excel_import_plan" else import_plans
+            supplied = msg.arguments or {}
+            summary = module.confirmation_summary(supplied.get("plan_id"), supplied.get("plan_digest"))
+            if summary.startswith(("计划无效", "计划已过期", "计划参数不完整", "缺少")):
+                raise ToolError(summary)
+            ctx = context.fastmcp_context
+            prompt = "请核对以下导入范围。是否确认执行本次计划？\n" + summary
+            if getattr(ctx, "_is_modern_protocol", lambda: False)():
+                from fastmcp.tools.base import InputRequiredToolResult
+                from mcp import types
+                binding = json.dumps([msg.name, supplied.get("plan_id"), supplied.get("plan_digest")])
+                if not ctx.input_responses:
+                    form = types.ElicitRequestFormParams(message=prompt, requested_schema={
+                        "type": "object", "properties": {"value": {"type": "boolean", "title": "确认导入"}},
+                        "required": ["value"],
+                    })
+                    return InputRequiredToolResult(types.InputRequiredResult(
+                        input_requests={"approve": types.ElicitRequest(params=form)}, request_state=binding))
+                reply = ctx.input_responses.get("approve")
+                accepted = (ctx.request_state == binding and isinstance(reply, types.ElicitResult)
+                            and reply.action == "accept" and (reply.content or {}).get("value") is True)
+            else:
+                try:
+                    reply = await ctx.elicit(message=prompt, response_type=bool)
+                except Exception as exc:
+                    raise ToolError("无法取得用户确认，未执行。请使用支持 MCP elicitation 的客户端或网页确认。") from exc
+                accepted = reply.action == "accept" and reply.data is True
+            if not accepted:
+                raise ToolError("未确认导入，未写入 MES。")
+        return await call_next(context)
+
+
 class ExternalDirectory(Middleware):
     async def on_initialize(self, context, call_next):
         result = await call_next(context)

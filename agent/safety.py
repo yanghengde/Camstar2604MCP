@@ -140,6 +140,9 @@ def evaluate_mutations(
             updates=max(totals.updates, intended.updates),
             deletes=max(totals.deletes, intended.deletes),
         )
+    if any((call.get("function") or {}).get("name") in
+           {"execute_excel_import_plan", "execute_workflow_import_plan"} for call in pending_tool_calls):
+        return SafetyDecision(True, ("导入前必须核对本次计划并明确确认",), totals)
     if not confirmation_enabled:
         review = require_review and any(
             classify_tool((call.get('function') or {}).get('name')) in ('create', 'update', 'delete')

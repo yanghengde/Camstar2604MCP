@@ -443,6 +443,10 @@
 @supports(field-sizing:content) { .composer textarea { field-sizing:content; height:auto; overflow-y:auto; } }
 @media(max-width:480px) { .composer-tools { gap:3px; flex-wrap:wrap; } .confirmation-mode { padding:6px; } }
 
+@media (min-width: 1024px) {
+    .approval.import-review p { max-height: 32vh; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+}
+
 /* Desktop conversation. Keep the existing compact layout below 1024px. */
 @media (min-width: 1024px) {
     .composer textarea { font-size: 14px; }

@@ -28,6 +28,7 @@ from core.excel_import_models import (
     list_supported_models,
     resolve_model_spec,
 )
+from core import excel_planning as planning
 from core.http_client import request
 from core.import_lock import entity_locks
 from core.modeling_payload import SCHEMAS as SWAGGER_SCHEMAS, _schema as get_swagger_schema, normalize_modeling_payload
@@ -111,7 +112,25 @@ def _escape_odata(text: str) -> str:
 # File Reading Helpers
 # ---------------------------------------------------------------------------
 
-def _inspect_file_sync(file_path: str, sheet_name: str = "", header_row: int | None = None) -> dict[str, Any]:
+def _csv_frame(path):
+    import csv
+    import io
+    import itertools
+
+    data = Path(path).read_bytes()
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = data.decode("gb18030")
+    try:
+        dialect = csv.Sniffer().sniff(text[:8192], delimiters=",;\t|")
+    except csv.Error:
+        dialect = csv.excel
+    reader = csv.reader(io.StringIO(text, newline=""), dialect=dialect, strict=True)
+    return pd.DataFrame(itertools.islice(reader, MAX_IMPORT_ROWS + 32)).fillna("")
+
+
+def _inspect_file_sync(file_path: str, sheet_name: str = "", header_row: int | None = None, intent: str = "") -> dict[str, Any]:
     path = Path(file_path)
     if not path.is_file():
         raise FileNotFoundError(f"文件不存在：{file_path}")
@@ -120,11 +139,13 @@ def _inspect_file_sync(file_path: str, sheet_name: str = "", header_row: int | N
     if header_row is not None and (not isinstance(header_row, int) or not 0 <= header_row <= 30):
         raise ValueError("header_row 必须为 0..30 的整数")
 
+    digest = planning.source_digest(path)
     suffix = path.suffix.lower()
     sheets_out: dict[str, Any] = {}
 
-    def _process_sheet(name: str, raw_frame: pd.DataFrame) -> None:
+    def _process_sheet(name: str, raw_frame: pd.DataFrame, merges=()) -> None:
         raw_rows = raw_frame.fillna("").astype(str).values.tolist()
+        planning.combine_headers(raw_rows, merges)
         if header_row is None:
             chosen_header, cols, sample_rows, detection = choose_best_header_row(raw_rows, name)
         else:
@@ -148,7 +169,12 @@ def _inspect_file_sync(file_path: str, sheet_name: str = "", header_row: int | N
                         sample_rows.append(dict(zip(cols, padded)))
                 detection = detect_sheet_models(name, cols, sample_rows)
         data_rows = max(0, len(raw_rows) - chosen_header - 1)
+        rows = [dict(zip(cols, row)) for row in raw_rows[chosen_header+1:chosen_header+1+MAX_IMPORT_ROWS] if any(row)]
+        business = planning.business_plan(name, cols, rows, detection, intent, path.stem)
         sheets_out[name] = {
+            "business_plan": business,
+            "merged_ranges": len(merges),
+            "over_row_limit": data_rows > MAX_IMPORT_ROWS,
             "suggested_header_row": chosen_header,
             "columns": cols,
             "row_count_estimate": data_rows,
@@ -158,13 +184,16 @@ def _inspect_file_sync(file_path: str, sheet_name: str = "", header_row: int | N
         }
 
     if suffix == ".csv":
-        raw_df = pd.read_csv(path, header=None, dtype=str, keep_default_na=False, nrows=MAX_IMPORT_ROWS + 32)
+        if sheet_name and sheet_name != "CSV":
+            raise ValueError("CSV 文件的工作表名称应为 CSV")
+        raw_df = _csv_frame(path)
         _process_sheet("CSV", raw_df)
     else:
         with pd.ExcelFile(path) as xl:
             if len(xl.sheet_names) > EXCEL_MAX_SHEETS:
                 raise ValueError(f"工作表数量超过上限 {EXCEL_MAX_SHEETS}")
-            targets = [sheet_name] if sheet_name else list(xl.sheet_names)
+            available_sheets = list(xl.sheet_names)
+            targets = [sheet_name] if sheet_name else available_sheets
             for target in targets:
                 if target not in xl.sheet_names:
                     raise ValueError(f"工作表不存在：{target}（可用工作表：{xl.sheet_names}）")
@@ -172,8 +201,11 @@ def _inspect_file_sync(file_path: str, sheet_name: str = "", header_row: int | N
                     xl, sheet_name=target, header=None, dtype=str,
                     keep_default_na=False, nrows=MAX_IMPORT_ROWS + 32,
                 )
-                _process_sheet(target, raw_df)
+                merges = planning.expand_merges(xl.book, target, raw_df) if suffix == ".xlsx" else []
+                _process_sheet(target, raw_df, merges)
 
+    if digest != planning.source_digest(path):
+        raise ValueError("读取期间源文件发生变化，请重新识别")
     # Recommend topological import order across detected sheets
     order_entries = []
     for s_name, info in sheets_out.items():
@@ -187,12 +219,18 @@ def _inspect_file_sync(file_path: str, sheet_name: str = "", header_row: int | N
                 "confidence": best["confidence"],
                 "dependency_level": best["dependency_level"],
             })
-    order_entries.sort(key=lambda x: (x["dependency_level"], x["sheet_name"]))
+    ordered, blocked = planning.dependency_order(sheets_out)
+    order_entries.sort(key=lambda x: (ordered + blocked).index(x["sheet_name"]))
 
     return {
         "success": True,
         "file_path": file_path,
         "sheet_count": len(sheets_out),
+        "available_sheets": ["CSV"] if suffix == ".csv" else available_sheets,
+        "source_digest": digest,
+        "sheet_order": ordered,
+        "blocked_dependencies": blocked,
+        "next_step": "核对业务范围、候选对象和未映射列。按依赖逐阶段预览，每次展示 summary 并取得用户确认后方可执行。",
         "sheets": sheets_out,
         "recommended_import_order": order_entries,
         "supported_models": list_supported_models(),
@@ -205,7 +243,7 @@ def _read_sheet_frame_sync(file_path: str, sheet_name: str, header_row: int) -> 
         raise ValueError("文件超过大小限制")
     options = dict(header=header_row, dtype=str, keep_default_na=False, nrows=MAX_IMPORT_ROWS + 1)
     if path.suffix.lower() == ".csv":
-        return pd.read_csv(file_path, **options)
+        return _csv_frame(path).iloc[header_row+1:].reset_index(drop=True)
     if path.is_file():
         with pd.ExcelFile(file_path) as wb:
             if len(wb.sheet_names) > EXCEL_MAX_SHEETS:
@@ -213,6 +251,11 @@ def _read_sheet_frame_sync(file_path: str, sheet_name: str, header_row: int) -> 
             target = sheet_name or wb.sheet_names[0]
             if target not in wb.sheet_names:
                 raise ValueError(f"工作表不存在：{target}")
+            if path.suffix.lower() == ".xlsx":
+                raw = pd.read_excel(wb, sheet_name=target, header=None, dtype=str,
+                                    keep_default_na=False, nrows=header_row + MAX_IMPORT_ROWS + 2)
+                planning.expand_merges(wb.book, target, raw)
+                return raw.iloc[header_row+1:].reset_index(drop=True)
             return pd.read_excel(wb, sheet_name=target, **options)
     return pd.read_excel(file_path, sheet_name=sheet_name or 0, **options)
 
@@ -406,6 +449,7 @@ async def _build_flat_plan(
     fields: dict[str, str],
     header_row: int,
     conflict_mode: str,
+    reuse_existing: bool = False,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     if conflict_mode == "replace_children":
         raise ValueError(f"{spec.entity_type} 为扁平主数据模型，不支持 replace_children，请使用 create_only 或 upsert_fields")
@@ -514,7 +558,7 @@ async def _build_flat_plan(
 
             target_id, before_raw = await _lookup_target(ctx, spec.entity_type, name_val, rev_val, spec.revisioned)
             if target_id:
-                if conflict_mode == "create_only":
+                if conflict_mode == "create_only" and not reuse_existing:
                     raise ValueError(
                         f"{spec.display_name} 已存在：{name_val}" + (f"/{rev_val}" if spec.revisioned else "")
                         + "（当前冲突策略为 create_only；如需更新现有对象请设置 conflict_mode='upsert_fields'）"
@@ -522,6 +566,8 @@ async def _build_flat_plan(
                 _check_editable(spec.entity_type, before_raw or {})
                 update_body = {k: v for k, v in payload.items() if k not in {"name", "revision"}}
                 diffs = _compute_flat_diff(before_raw or {}, payload)
+                if reuse_existing and diffs:
+                    raise ValueError("已有对象字段冲突，不能直接复用：" + raw_json(diffs))
                 if not diffs:
                     action = "noop"
                     method = None
@@ -834,6 +880,23 @@ def confirmation_summary(plan_id: str | None, digest: str | None) -> str:
         f"导入模型：{plan['display_name']}（{plan['entity_type']}）｜冲突策略：{plan['conflict_mode']}｜共 {len(plan['items'])} 个目标对象（来源 {plan['row_count']} 行）",
         plan["warning"],
     ]
+    lines.append(f"工作表：{plan['sheet_name']}；表头第 {plan['header_row'] + 1} 行")
+    lines.append("列映射：" + "、".join(f"{v} → {k}" for k, v in plan["used_mapping"].items()
+                                      if k not in plan.get("rules", {})))
+    if plan.get("mode") == "workflow":
+        lines.append("按线性顺序串联。不包含分支、返工或并行路线。")
+    if plan.get("source_filename"):
+        lines.append("文件：" + plan["source_filename"])
+    if plan.get("rules"):
+        lines.append("补全规则：" + raw_json(plan["rules"]))
+    if plan.get("excluded_columns"):
+        lines.append("本次不导入：" + "、".join(plan["excluded_columns"]))
+    if plan.get("source_digest"):
+        lines.append("文件校验：" + plan["source_digest"][:12])
+    if plan.get("recovery_of"):
+        lines.append("恢复预览：仅包含未发出写请求且仍匹配原状态的对象。原计划：" + plan["recovery_of"])
+    if plan.get("other_sheets"):
+        lines.append("其他工作表未包含：" + "、".join(plan["other_sheets"]))
     action_labels = {
         "create": "新建",
         "update": "增量更新",
@@ -841,6 +904,9 @@ def confirmation_summary(plan_id: str | None, digest: str | None) -> str:
         "replace_children": "替换子件明细",
         "noop": "无变更（跳过写入）",
     }
+    lines.insert(1, "；".join(f"{text} {sum(i['action'] == key for i in plan['items'])} 个"
+                          for key, text in action_labels.items() if any(i["action"] == key for i in plan["items"])))
+    lines.append("仅确认以上范围及下列对象后方可执行；取消不会写入。")
     for item in plan["items"]:
         ident = f"{item['name']}/{item['revision']}" if item.get("revisioned") else item["name"]
         act = action_labels.get(item["action"], item["action"])
@@ -934,8 +1000,6 @@ async def _reverify_before_write(plan: dict[str, Any]) -> None:
     """Re-read all target objects and frozen dependencies before issuing any write."""
     ctx = ReadContext(600)
     for item in plan["items"]:
-        if item["action"] == "noop":
-            continue
         # Verify frozen dependencies still exist with exact InstanceID & Revision
         for dep in item.get("dependencies", []):
             ref: dict[str, Any] = {"Name": dep["name"], "InstanceId": dep["instance_id"]}
@@ -1045,24 +1109,172 @@ async def _execute_plan_items(plan: dict[str, Any], outcomes: list[dict[str, Any
 # MCP Tools
 # ---------------------------------------------------------------------------
 
+async def _check_candidates(file_path, result):
+    """Only query known entity sets. A missing name is not authorization to create."""
+    ctx = ReadContext(120)
+    cache, directories = {}, {}
+    for sheet, info in result["sheets"].items():
+        business = info["business_plan"]
+        if info["over_row_limit"] or business["confidence"] == "low" or business["readiness"] == "review_only":
+            business["lookup_status"] = "未查询：行数超限、无通用写入契约或场景有歧义"
+            continue
+        frame = await asyncio.to_thread(_read_sheet_frame_sync, file_path, sheet, info["suggested_header_row"])
+        frame.columns = info["columns"]
+        candidates = {}
+        spec = resolve_model_spec(business["scenario"]) if business["scenario"] else None
+        if not spec:
+            continue
+        fields = business["suggested_mapping"]
+        def collect(entity, col, revision_col=None, prefix=""):
+            if col not in frame.columns:
+                return
+            for idx, row in frame.iterrows():
+                value = str(row[col]).strip()
+                if value:
+                    key = (entity, prefix + value, str(row.get(revision_col, "")).strip())
+                    candidates.setdefault(key, []).append(int(idx) + info["suggested_header_row"] + 2)
+        base = {"Workflows": "workflow_", "BOMs": "bom_"}.get(spec.entity_type, "")
+        collect(spec.entity_type, fields.get(base + "name"), fields.get(base + "revision"))
+        for field in spec.fields:
+            if field.key in fields and field.ref_entity and not field.key.endswith("revision"):
+                collect(field.ref_entity, fields[field.key], fields.get(field.key.removesuffix("_name") + "_revision"))
+        defaults = business["suggested_defaults"]
+        if defaults.get("workflow_name") and defaults.get("workflow_revision"):
+            candidates[("Workflows", defaults["workflow_name"], defaults["workflow_revision"])] = []
+        if business["stage_templates"]:
+            collect("Operations", fields["step_name"])
+            collect("Specs", fields["step_name"], fields.get("spec_revision"), "SPEC_")
+        if "工作中心" in frame.columns:
+            collect("WorkCenters", "工作中心")
+        checks = []
+        for key, numbers in candidates.items():
+            entity, name, revision = key
+            if key not in cache:
+                expr = f"Name eq '{_escape_odata(name)}'"
+                if revision:
+                    expr += f" and Revision eq '{_escape_odata(revision)}'"
+                try:
+                    page = await ctx.get(entity, params={"$filter": expr, "$top": 5})
+                    rows = page.get("value")
+                    if not isinstance(rows, list) or _has_next_link(page) or any(
+                        not isinstance(r, dict) or r.get("Name") != name or not r.get("InstanceID")
+                        or (revision and r.get("Revision") != revision) for r in rows
+                    ):
+                        raise ValueError("结果不完整或身份不一致")
+                    state = "missing" if not rows else "multiple" if len(rows) > 1 else "exact"
+                    cache[key] = dict(status=state, matches=[
+                        {k: r.get(k) for k in ("Name", "Revision", "InstanceID", "IsFrozen")} for r in rows])
+                except Exception as exc:
+                    cache[key] = dict(status="unknown", reason=str(exc)[:180])
+            if cache[key]["status"] == "missing" and entity not in directories:
+                try:
+                    page = await ctx.get(entity, params={"$select": "Name", "$top": 100})
+                    directories[entity] = [x["Name"] for x in page["value"] if isinstance(x.get("Name"), str)][:100]
+                except (ValueError, KeyError, TypeError, TimeoutError, AttributeError):
+                    directories[entity] = []
+            if cache[key]["status"] == "missing":
+                from difflib import get_close_matches
+                cache[key]["similar_sample_only"] = get_close_matches(name.removeprefix("SPEC_"),
+                    directories[entity], n=3, cutoff=0.65)
+            checks.append(dict(entity=entity, name=name, revision=revision, rows=numbers, **cache[key]))
+        business["identity_checks"] = checks
+        business["lookup_summary"] = {s: sum(r["status"] == s for r in checks)
+                                      for s in ("exact", "missing", "multiple", "unknown")}
+    if planning.source_digest(file_path) != result["source_digest"]:
+        raise ValueError("现场查询期间源文件变化，需重新识别")
+
+
+def _stage_report(title, records):
+    from core import chat_tables
+    if records:
+        rows = [{"对象": r["entity_type"], "名称": r["name"], "版本": r.get("revision", ""),
+                 "来源行": ",".join(map(str, r.get("excel_rows", []))),
+                 "动作": r.get("action", r.get("planned_action")),
+                 "结果": r.get("state", r.get("comparison")), "建议": r.get("recovery", ""), "差异或错误": r.get("error") or r.get("diffs") or ""}
+                for r in records]
+        payload = {"title": title, "columns": [{"key": k, "label": k} for k in rows[0]],
+                           "rows": rows, "complete": True, "total_rows": len(rows)}
+        chat_tables.stage(payload)
+        return rows
+    return []
+
+
+
 @mcp.tool
 async def inspect_excel_import(
     file_path: str,
     sheet_name: str = "",
     header_row: Optional[int] = None,
+    intent: str = "",
+    check_existing: bool = False,
 ) -> str:
     """通用 Excel/CSV 导入识别（纯只读）。自动解析工作表与样本数据，识别匹配的 MES 模型（工艺路线、BOM、产品、工单、工艺规范、工序、计量单位、产品类型、产线、容器层级、设备、客户、供应商、员工等）、推荐字段映射及多表依赖导入顺序。不修改任何 MES 数据。
 
     参数：
       - file_path: Excel（.xlsx/.xls）或 CSV 文件路径。
       - sheet_name: 可选，仅分析指定工作表；留空则分析全部工作表。
-      - header_row: 可选，0-based 表头行号（0..30）；留空则自动探测前 6 行以跳过标题横幅。
+      - header_row: 可选，0-based 表头行号（0..30）；留空则自动探测前 31 行。
+      - intent: 用户的原始业务目标。business_plan 是建议，不能视为已确认。
+      - check_existing: 显式设 true 才只读查询现场候选身份。未知或多匹配时不得创建。
     """
     try:
-        result = await asyncio.to_thread(_inspect_file_sync, file_path, sheet_name, header_row)
+        result = await asyncio.to_thread(_inspect_file_sync, file_path, sheet_name, header_row, intent)
+        if check_existing:
+            await _check_candidates(file_path, result)
         return raw_json(result)
     except Exception as exc:
         return raw_json({"success": False, "error": str(exc)})
+
+
+def _store_preview(plan):
+    plan_id = uuid.uuid4().hex
+    digest = _digest(plan)
+    with _db() as db:
+        db.execute(
+            "INSERT INTO plans VALUES (?,?,?,?,?,NULL)",
+            (plan_id, digest, raw_json(plan), "ready", time.time()),
+        )
+    return raw_json({
+        "executable": True,
+        "requires_user_confirmation": True,
+        "plan_id": plan_id,
+        "plan_digest": digest,
+        "expires_in_seconds": PLAN_TTL_SECONDS,
+        "entity_type": plan["entity_type"],
+        "display_name": plan["display_name"],
+        "conflict_mode": plan["conflict_mode"],
+        "auto_detected": plan["auto_detected"],
+        "summary": confirmation_summary(plan_id, digest),
+        "plan": plan,
+    })
+
+
+async def _recover_preview(file_path, old_id):
+    with _db() as db:
+        row = db.execute("SELECT digest,payload,state,outcome FROM plans WHERE id=?", (old_id,)).fetchone()
+    if not row or row[2] != "stopped" or not row[3]:
+        raise ValueError("仅已停止且有执行日志的计划可以生成恢复预览")
+    plan = json.loads(row[1])
+    if _digest(plan) != row[0] or plan["environment_id"] != _environment_id():
+        raise ValueError("计划内容或环境已变化")
+    if Path(file_path).stat().st_size > UPLOAD_MAX_BYTES or plan.get("source_digest") != planning.source_digest(file_path):
+        raise ValueError("必须使用原计划同一文件恢复")
+    actions = json.loads(row[3])["actions"]
+    attempted = {(a["target"]["name"], a["target"].get("revision", "")) for a in actions}
+    report = json.loads(await reconcile_excel_import_plan(old_id))
+    pending = []
+    for item, check in zip(plan["items"], report["items"], strict=True):
+        if check["comparison"] == "matches_planned":
+            continue
+        if ((item["name"], item.get("revision", "")) in attempted
+                or check["comparison"] not in {"matches_before", "matches_before_absent"}):
+            raise ValueError(f"{item['name']} 写入结果不确定或现场存在差异，必须人工核对，不允许重放")
+        pending.append(item)
+    if not pending:
+        return raw_json({"executable": False, "message": "现场已符合计划，无需重复写入", "report": report})
+    plan.update(items=pending, recovery_of=old_id, row_count=sum(len(x["excel_rows"]) for x in pending))
+    await _reverify_before_write(plan)
+    return _store_preview(plan)
 
 
 @mcp.tool
@@ -1073,6 +1285,7 @@ async def preview_excel_import(
     sheet_name: str = "",
     header_row: Optional[int] = None,
     conflict_mode: Literal["create_only", "upsert_fields", "replace_children"] = "create_only",
+    recovery_plan_id: str = "",
 ) -> str:
     """通用 Excel/CSV 批量导入预览（纯只读，不写入 MES）。支持自动或显式指定模型与列映射，逐行校验最多 200 行数据，解析并锁定所有外键固定版本，生成 1 小时有效的不可变计划与摘要。确认后调用 execute_excel_import_plan(plan_id, plan_digest) 单次执行。
 
@@ -1080,22 +1293,43 @@ async def preview_excel_import(
       - file_path: Excel/CSV 文件路径。
       - entity_type: 可选，目标模型（如 Workflows/BOMs/Products/MfgOrders/Specs/Operations/UOMs/ProductTypes/MfgLines/ContainerLevels/Resources/Customers 等，或中文别名如 工单/产品/BOM/工艺路线，也支持 catalog_modeling 可写目录实体）；留空则自动识别，仅高置信度无歧义时自动采用。
       - mapping_json: 可选 JSON，格式 {"sheet_name": "...", "header_row": 0, "fields": {"逻辑字段": "Excel列名"}} 或直接 {"逻辑字段": "Excel列名"}；留空则按自动匹配列生成。
+      - mapping_json 还支持 source_digest（绑定识别文件）、constants（已确认常量）、templates（如 {"name":"SPEC_{工序名称}"}）、reuse_existing（仅同字段复用）。按 business_plan.stage_templates 分阶段填写缺值，依次预览工序、规范、路线。每阶段必须反馈 summary，经用户确认并回读成功后再预览下一阶段。
       - sheet_name: 可选工作表名（若 mapping_json 未指定）。
       - header_row: 可选 0-based 表头行号（若 mapping_json 未指定则自动探测）。
+      - recovery_plan_id: 停止后用原文件及此 ID 单独恢复预览。只纳入未尝试、状态未变化的对象，仍需重新确认。
       - conflict_mode: 冲突策略。create_only（默认，对象已存在则拒绝）、upsert_fields（仅更新显式映射字段，不覆盖冻结对象）、replace_children（仅用于 Workflows/BOMs 显式替换子步骤/子件）。
     """
     try:
+        if recovery_plan_id:
+            if entity_type or mapping_json or sheet_name or header_row is not None or conflict_mode != "create_only":
+                raise ValueError("恢复预览不允许同时更改原计划的参数")
+            return await _recover_preview(file_path, recovery_plan_id)
         parsed_map: dict[str, Any] = {}
         if mapping_json and mapping_json.strip():
             raw_parsed = json.loads(mapping_json)
             if not isinstance(raw_parsed, dict):
                 raise ValueError("mapping_json 必须为 JSON 对象")
             parsed_map = raw_parsed
+            if "fields" in parsed_map:
+                if not isinstance(parsed_map["fields"], dict):
+                    raise ValueError("fields 必须为列映射对象")
+                unknown = set(parsed_map) - {"sheet_name", "header_row", "fields", "entity_type", "conflict_mode",
+                                             "constants", "templates", "source_digest", "reuse_existing"}
+                if unknown:
+                    raise ValueError("存在未识别的映射选项：" + ", ".join(sorted(unknown)))
 
+        for key, supplied in (("sheet_name", sheet_name), ("header_row", header_row), ("entity_type", entity_type)):
+            if key in parsed_map and supplied not in ("", None) and parsed_map[key] != supplied:
+                raise ValueError(f"{key} 与 mapping_json 中的值冲突")
+        if parsed_map.get("conflict_mode", conflict_mode) != conflict_mode:
+            raise ValueError("请通过 conflict_mode 显式指定一致的冲突策略")
+        reuse = parsed_map.get("reuse_existing", False)
+        if type(reuse) is not bool or reuse and conflict_mode != "create_only":
+            raise ValueError("reuse_existing 必须为布尔值且仅与 create_only 配合使用")
         effective_sheet = str(parsed_map.get("sheet_name") or sheet_name or "").strip()
         effective_header = parsed_map.get("header_row") if "header_row" in parsed_map else header_row
         explicit_fields = parsed_map.get("fields") if "fields" in parsed_map else (
-            {k: v for k, v in parsed_map.items() if k not in {"sheet_name", "header_row", "entity_type", "conflict_mode"}}
+            {k: v for k, v in parsed_map.items() if k not in {"sheet_name", "header_row", "entity_type", "conflict_mode", "constants", "templates", "source_digest", "reuse_existing"}}
             if parsed_map else {}
         )
         effective_entity = str(entity_type or parsed_map.get("entity_type") or "").strip()
@@ -1104,10 +1338,18 @@ async def preview_excel_import(
         inspected = await asyncio.to_thread(_inspect_file_sync, file_path, effective_sheet, effective_header)
         if not inspected["sheets"]:
             raise ValueError("文件中未找到任何工作表")
+        if "source_digest" in parsed_map and parsed_map["source_digest"] != inspected["source_digest"]:
+            raise ValueError("文件已变化，请重新识别并确认映射")
+        if not effective_sheet and len(inspected["sheets"]) > 1:
+            return raw_json({"executable": False, "needs_confirmation": True,
+                             "error": "多工作表须明确本阶段 sheet_name，按引用顺序分别预览。",
+                             "sheet_order": inspected["sheet_order"], "blocked_dependencies": inspected["blocked_dependencies"]})
         target_sheet = effective_sheet or next(iter(inspected["sheets"].keys()))
         sheet_info = inspected["sheets"][target_sheet]
         detection = sheet_info["detection"]
 
+        if sheet_info["over_row_limit"]:
+            raise ValueError(f"工作表超过 {MAX_IMPORT_ROWS} 行，请按完整对象分批，禁止拆散同一路线或 BOM")
         if effective_header is None:
             effective_header = sheet_info["suggested_header_row"]
         if not isinstance(effective_header, int) or not 0 <= effective_header <= 30:
@@ -1122,6 +1364,7 @@ async def preview_excel_import(
                     "sheet_name": target_sheet,
                     "suggested_header_row": effective_header,
                     "detection": detection,
+                    "business_plan": sheet_info["business_plan"],
                     "error": "无法高置信度唯一识别导入模型，请明确指定 entity_type（以及必要时的 mapping_json）后重新预览。",
                 })
             effective_entity = detection["best_match"]["entity_type"]
@@ -1142,6 +1385,22 @@ async def preview_excel_import(
             from core.excel_import_models import _match_columns
             fields, _ = _match_columns(sheet_info["columns"], spec)
 
+        if reuse and spec.mode in {"workflow", "bom"}:
+            raise ValueError("路线和 BOM 不允许仅按名称跳过子表差异")
+        frame = await asyncio.to_thread(_read_sheet_frame_sync, file_path, target_sheet, effective_header)
+        if planning.source_digest(file_path) != inspected["source_digest"]:
+            raise ValueError("文件在预览期间变化，需重新识别")
+        if len(frame.columns) != len(sheet_info["columns"]):
+            raise ValueError("表头列数不一致，请重新确认")
+        frame.columns = sheet_info["columns"]
+        if any(col not in frame.columns for col in fields.values()):
+            raise ValueError("映射列在源表中不存在")
+        if spec.mode in {"workflow", "bom"}:
+            extras = set(fields) - spec.field_map.keys()
+            if extras:
+                raise ValueError("不支持的明细映射：" + ", ".join(sorted(extras)))
+        rules, used = planning.apply_rules(frame, spec, fields, parsed_map)
+        excluded = [c for c in sheet_info["columns"] if c not in fields.values() and c not in used]
         missing_req = sorted(spec.required_keys - set(fields.keys()))
         if missing_req:
             return raw_json({
@@ -1156,19 +1415,16 @@ async def preview_excel_import(
                 "error": f"缺少必填字段映射：{', '.join(missing_req)}；请补充列映射后重新预览。",
             })
 
-        frame = await asyncio.to_thread(_read_sheet_frame_sync, file_path, target_sheet, effective_header)
         if not 1 <= len(frame) <= MAX_IMPORT_ROWS:
             raise ValueError(f"数据行数必须为 1..{MAX_IMPORT_ROWS} 行（当前读取到 {len(frame)} 行）")
-        missing_cols = [col for col in fields.values() if col not in frame.columns]
-        if missing_cols:
-            raise ValueError(f"映射列在工作表中不存在：{', '.join(missing_cols)}")
+
 
         if spec.mode == "workflow":
             items, errors = await _build_workflow_plan(frame, fields, effective_header, conflict_mode)
         elif spec.mode == "bom":
             items, errors = await _build_bom_plan(frame, fields, effective_header, conflict_mode)
         else:
-            items, errors = await _build_flat_plan(spec, frame, fields, effective_header, conflict_mode)
+            items, errors = await _build_flat_plan(spec, frame, fields, effective_header, conflict_mode, reuse)
 
         if errors:
             return raw_json({
@@ -1189,6 +1445,12 @@ async def preview_excel_import(
         )
         plan = {
             "kind": "universal_excel_import",
+            "source_digest": inspected["source_digest"],
+            "source_filename": Path(file_path).name,
+            "rules": rules,
+            "excluded_columns": excluded,
+            "other_sheets": [s for s in inspected["available_sheets"] if s != target_sheet],
+            "reuse_existing": reuse,
             "environment_id": _environment_id(),
             "entity_type": spec.entity_type,
             "display_name": spec.display_name,
@@ -1202,25 +1464,7 @@ async def preview_excel_import(
             "items": items,
             "warning": warning,
         }
-        plan_id = uuid.uuid4().hex
-        digest = _digest(plan)
-        with _db() as db:
-            db.execute(
-                "INSERT INTO plans VALUES (?,?,?,?,?,NULL)",
-                (plan_id, digest, raw_json(plan), "ready", time.time()),
-            )
-        return raw_json({
-            "executable": True,
-            "plan_id": plan_id,
-            "plan_digest": digest,
-            "expires_in_seconds": PLAN_TTL_SECONDS,
-            "entity_type": spec.entity_type,
-            "display_name": spec.display_name,
-            "conflict_mode": conflict_mode,
-            "auto_detected": auto_detected,
-            "summary": confirmation_summary(plan_id, digest),
-            "plan": plan,
-        })
+        return _store_preview(plan)
     except Exception as exc:
         return raw_json({"executable": False, "error": str(exc)})
 
@@ -1244,7 +1488,6 @@ async def execute_excel_import_plan(plan_id: str, plan_digest: str) -> str:
             f"{item['name']}\0{item['revision']}" if item.get("revisioned") else item["name"],
         )
         for item in stored_plan.get("items", [])
-        if item.get("action") != "noop"
     ]
     try:
         with entity_locks(PLAN_DB.parent / "import_locks", lock_targets):
@@ -1279,12 +1522,17 @@ async def _execute_stored_plan(plan_id: str, plan_digest: str) -> str:
         }
     with _db() as db:
         db.execute("UPDATE plans SET state=?, outcome=? WHERE id=?", (result["status"], raw_json(result), plan_id))
+    try:
+        report = json.loads(await get_excel_import_plan(plan_id))
+        result["item_results"] = report["item_results"]
+    except (ValueError, TypeError, KeyError, sqlite3.Error, OSError):
+        result["report_warning"] = "报告生成失败，请按计划 ID 查询记录，禁止重放。"
     return raw_json(result)
 
 
 @mcp.tool
-async def get_excel_import_plan(plan_id: str) -> str:
-    """按精确 plan_id 读取持久化通用 Excel 导入计划及逐请求执行日志（纯只读）。running 仅表示计划已领取，中断后不可自动重放，需结合 reconcile_excel_import_plan 核对现场。"""
+async def get_excel_import_plan(plan_id: str, export_excel: bool = False) -> str:
+    """按精确 plan_id 读取持久化通用 Excel 导入计划及逐请求执行日志（纯只读）。export_excel=true 附加 Base64 编码的 xlsx 报告。running 仅表示计划已领取，中断后不可自动重放，需结合 reconcile_excel_import_plan 核对现场。"""
     with _db() as db:
         row = db.execute("SELECT digest,payload,state,created,outcome FROM plans WHERE id=?", (plan_id,)).fetchone()
     if not row:
@@ -1316,8 +1564,21 @@ async def get_excel_import_plan(plan_id: str) -> str:
             "excel_rows": item["excel_rows"],
             "action": item["action"],
             "state": state,
+            "diffs": item.get("diffs", []),
+            "error": (outcome or {}).get("error", "") if matching and row[2] == "stopped" and matching[-1] is actions[-1] else "",
         })
+    report = _stage_report("导入执行结果", item_results)
+    attachment = {}
+    if export_excel and report:
+        from base64 import b64encode
+        from core.chat_tables import excel_bytes
+        headers = list(report[0])
+        content = await asyncio.to_thread(excel_bytes, headers,
+            ([raw_json(v) if isinstance(v, (list, dict)) else v for v in record.values()] for record in report),
+            "导入结果 " + plan["sheet_name"], plan_id + " / " + row[2])
+        attachment["report_xlsx_base64"] = b64encode(content).decode("ascii")
     return raw_json({
+        **attachment,
         "plan_id": plan_id,
         "plan_digest": row[0],
         "entity_type": plan.get("entity_type"),
@@ -1350,6 +1611,7 @@ async def reconcile_excel_import_plan(plan_id: str) -> str:
             "name": item["name"],
             "revision": item.get("revision", ""),
             "planned_action": item["action"],
+            "excel_rows": item["excel_rows"],
         }
         results.append(entry)
         try:
@@ -1422,6 +1684,12 @@ async def reconcile_excel_import_plan(plan_id: str) -> str:
         except (ValueError, KeyError, TypeError) as exc:
             entry.update({"comparison": "unknown", "error": str(exc)})
 
+    for entry in results:
+        comparison = entry["comparison"]
+        entry["recovery"] = ("保留，不重复写入" if comparison == "matches_planned" else
+                             "重新预览并确认" if comparison in ("matches_before", "matches_before_absent") else
+                             "人工核对，禁止重放")
+    _stage_report("导入回读与差异", results)
     return raw_json({
         "plan_id": plan_id,
         "plan_status": row[1],

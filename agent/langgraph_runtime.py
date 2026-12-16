@@ -354,10 +354,14 @@ def _policy_node(state: AgentState) -> dict[str, Any]:
 
     from agent.approval_display import business_preview
     execution_details = plan_preview(pending)
+    import_review = any((call.get("function") or {}).get("name") in
+                        {"execute_excel_import_plan", "execute_workflow_import_plan"} for call in pending)
     approval = interrupt(
         {
             "type": "approval_required",
-            "message": approval_prompt(decision) + "\n\n" + business_preview(pending, execution_details),
+            "import_review": import_review,
+            "message": business_preview(pending, execution_details) if import_review else
+                       approval_prompt(decision) + "\n\n" + business_preview(pending, execution_details),
             "execution_details": execution_details,
             "plan_id": fingerprint,
             "counts": decision.totals.as_dict(),

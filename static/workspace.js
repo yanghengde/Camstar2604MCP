@@ -659,6 +659,12 @@ async function refreshWorkflow() {
     if (sessionId !== target || token !== viewVersion) return;
     pendingApproval = !runIsActive() && data.status === 'approval_required';
     $('approvalCard').hidden = !pendingApproval;
+    const isImport = pendingApproval && data.approval?.import_review === true;
+    $('approvalCard').classList.toggle('import-review', isImport);
+    $('approvalCard').querySelector('strong').textContent = isImport ? '导入前确认 · 尚未写入 MES' : '操作等待确认';
+    $('approveBtn').textContent = isImport ? '确认本次导入' : '确认执行';
+    $('approveBtn').hidden = $('rejectBtn').hidden = !operationConfirmationEnabled && !isImport;
+    $('approvalText').scrollTop = 0;
     $('approvalText').textContent = data.approval?.message || '';
     const details = $('approvalDetails');
     details.hidden = !data.approval?.execution_details;
@@ -1007,7 +1013,8 @@ $('stopBtn').onclick = async () => {
 $('approveBtn').onclick = () => send('确认执行'); $('rejectBtn').onclick = () => send('取消执行');
 function renderConfirmationMode() {
     $('confirmationModeBtn').closest('.confirmation-control').hidden = !operationConfirmationEnabled;
-    $('approveBtn').hidden = $('rejectBtn').hidden = !operationConfirmationEnabled;
+    $('approveBtn').hidden = $('rejectBtn').hidden = !operationConfirmationEnabled &&
+        !(pendingApproval && $('approvalCard').classList.contains('import-review'));
     const enabled = sessions.find(item => item.id === sessionId)?.auto_confirm === true;
     const label = enabled ? '自动确认' : '标准确认';
     $('confirmationModeLabel').textContent = label;

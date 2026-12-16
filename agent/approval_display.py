@@ -206,6 +206,12 @@ def business_preview(calls, technical):
     The raw preview remains available separately for exact before/after review.
     Unknown business fields retain their label rather than disappearing.
     """
+    if calls and all((call.get("function") or {}).get("name") in
+                     {"execute_excel_import_plan", "execute_workflow_import_plan"} for call in calls):
+        details = [line for line in technical.splitlines()
+                   if not line.startswith("待执行工具与参数：") and not re.match(r"\d+\. execute_.*import_plan:", line)]
+        headings = [title(call["function"]["name"]) for call in calls]
+        return "\n".join(headings + details + ["请核对以上导入内容。需修改时请取消并说明调整项。"])
     lines = ['请核对本次操作：']
     for i, call in enumerate(calls, 1):
         name = (call.get('function') or {}).get('name', '')

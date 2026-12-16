@@ -100,7 +100,7 @@ MODEL_SPECS: dict[str, ImportModelSpec] = {
             FieldSpec("workflow_revision", "路线版本", "revision", "string", required=True, signature=True,
                       aliases=("workflowrev", "workflowrevision", "routerevision", "路线版本", "工作流版本", "工艺路线版本", "版本", "rev", "revision")),
             FieldSpec("step_name", "步骤名称", "stepName", "string", required=True, signature=True,
-                      aliases=("step", "stepname", "步骤", "步骤名称", "步骤名", "站点名称", "工步名称", "工步")),
+                      aliases=("step", "stepname", "步骤", "步骤名称", "步骤名", "站点名称", "工步名称", "工步", "工序名称", "工序名", "operationname", "processname")),
             FieldSpec("spec_name", "工艺规范名称", "spec", "revisioned_ref_name", required=True, signature=True,
                       ref_entity="Specs", ref_group="spec",
                       aliases=("spec", "specname", "工艺规范", "规格", "规格名称", "规范名称", "工序规范", "规范")),
@@ -108,7 +108,7 @@ MODEL_SPECS: dict[str, ImportModelSpec] = {
                       ref_entity="Specs", ref_group="spec",
                       aliases=("specrev", "specrevision", "规格版本", "规范版本", "工艺规范版本")),
             FieldSpec("sequence", "步骤顺序", "sequence", "integer", required=False, signature=True,
-                      aliases=("seq", "stepseq", "stepsequence", "order", "序号", "顺序", "步骤序号", "步骤顺序", "工步序号")),
+                      aliases=("seq", "stepseq", "stepsequence", "order", "序号", "顺序", "步骤序号", "步骤顺序", "工步序号", "工序号", "工步号", "工序序号", "opno", "operationsequence")),
             FieldSpec("workflow_description", "路线描述", "description", "string", required=False,
                       aliases=("workflowdesc", "workflowdescription", "路线描述", "工艺路线描述", "工作流描述", "描述", "说明", "description")),
         ),
@@ -953,6 +953,11 @@ def detect_sheet_models(
         if missing_req:
             score -= 0.12 * len(missing_req)
 
+        if spec.entity_type == "Workflows" and {"sequence", "step_name"} <= mapping.keys():
+            # Strong route evidence is independent of readiness to import.
+            score = max(score, 0.87 if sheet_bonus else 0.74)
+        if spec.entity_type in _GENERIC_DICTIONARY_MODELS and not sheet_bonus and len(mapping) == 1 and len(clean_cols) > 2:
+            score = min(score, 0.28)
         score = round(max(0.0, min(1.0, score)), 4)
 
         reasons: list[str] = []
@@ -1004,14 +1009,16 @@ def detect_sheet_models(
 
 
 def choose_best_header_row(raw_rows: list[list[Any]], sheet_name: str) -> tuple[int, list[str], list[dict[str, Any]], dict[str, Any]]:
-    """Probe candidate header rows (0..5) to handle Excel files with title banners."""
-    max_probe = min(6, max(1, len(raw_rows)))
+    """Probe candidate header rows (0..30) to handle Excel files with title banners."""
+    max_probe = min(31, max(0, len(raw_rows)-1))
     best_tuple: tuple[float, int, list[str], list[dict[str, Any]], dict[str, Any]] | None = None
 
     for header_idx in range(max_probe):
         header_cells = [str(c).strip() if c is not None else "" for c in raw_rows[header_idx]]
         non_empty = [c for c in header_cells if c]
         if len(non_empty) < 1:
+            continue
+        if header_idx >= 6 and any(re.fullmatch(r"\d+(?:\.\d+)?", c) for c in non_empty):
             continue
         # Deduplicate empty/repeated header cells like pandas does
         cols: list[str] = []
@@ -1033,7 +1040,7 @@ def choose_best_header_row(raw_rows: list[list[Any]], sheet_name: str) -> tuple[
         detection = detect_sheet_models(sheet_name, cols, sample_dicts)
         top_score = detection["candidates"][0]["score"] if detection["candidates"] else 0.0
         # Slight preference for row 0 when scores are tied
-        rank_score = top_score - 0.005 * header_idx
+        rank_score = top_score - 0.005 * header_idx - 0.12 * (1 - len(non_empty) / len(header_cells))
         if len(non_empty) == 1 and len(header_cells) > 2:
             # Likely a merged title banner row
             rank_score -= 0.25
