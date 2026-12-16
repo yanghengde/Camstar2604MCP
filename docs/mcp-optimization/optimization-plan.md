@@ -1,8 +1,10 @@
-﻿# MCP-01 外部工具盘点与迁移决策
+# MCP 封装交付与阶段记录
 
-2026-12-15 · MCP-01 基线 bfe935e · MCP-02 本地实现进度见下文
+**MCP-01 至 MCP-16 已收尾。** 当前交付范围为 Camstar 对外 MCP 工具服务。注册工具 458 个，默认标准目录 426 个。下文各阶段的数量和评测数据保留当时口径。
 
-**453 个外部工具中，标准目录已收敛 32 个名称，当前展示 421 个工具。** 只有 Excel 预览兼容函数确认直接转发。6 个 PATCH 已经禁用，21 个 OData 名称属于键路径兼容。不要按 130 条对照关系删除 130 个工具。
+- [外部接入与首次验证](../../README.md#外部-mcp-接入) 说明鉴权、目录选择及只读联调。
+- [工具定义](07-external-tool-definitions.csv)、[输入契约](08-standard-input-contracts.csv) 和 [返回契约](09-result-contract.md) 用于对接，运行中的 `tools/list` 提供当前定义。
+- 内置问答与模型评测供测试和演示使用。离线回归不覆盖生产 MES 现场验收。
 
 ## MCP-16 查询时效性和长会话可靠性
 
@@ -103,7 +105,7 @@
 
 本次本地验收以 bed91dd 为改动前基线。描述测试和 MCP-02E 相关回归共 444 项、9 项子测试通过，HTTPX 离线守卫记录 0 次外连尝试。未执行真实 MES 事务，未重新运行全仓库测试。
 
-## MCP-02 当前进度
+## MCP-02 实施记录
 
 R001–R028 已完成默认发现调整，未改动原工具及事务实现。外部 HTTP 默认 standard。legacy 和 full 均可恢复完整发现。名称发现与授权独立，历史客户端仍能直接按原名调用。按名查旧工具元数据也保留。需要先列出旧名称的客户端请按 [README](../../README.md) 切换配置并刷新缓存。
 
@@ -130,7 +132,11 @@ R029 工序、R030 工艺规范、R031 产品、R032 工单均已完成。新调
 .\venv\Scripts\python.exe -m pytest -p scripts.offline_test_guard tests -q
 ```
 
-## 从哪里开始
+## MCP-01 外部工具盘点与迁移决策（历史基线）
+
+2026-12-15 · 基线 `bfe935e`。当时盘点 453 个外部工具，收敛 32 个名称后标准目录展示 421 个。只有 Excel 预览兼容函数确认直接转发。6 个 PATCH 已禁用，21 个 OData 名称属于键路径兼容。130 条对照关系不能直接当作删除清单。
+
+### 原始盘点入口
 
 | 文件 | 粒度 | 用途 |
 |---|---:|---|
@@ -143,7 +149,7 @@ R029 工序、R030 工艺规范、R031 产品、R032 工单均已完成。新调
 
 例如搜索 `update_mfgorder_by_odata_key`，从 04 的 relations 跳到 02 查同对象的键格式差别，再用 01 的 required、parameters、reference_files 判断旧调用是否要改。对 `get_catalog_item` 这类入口，必须继续按 scope 筛选，不能全局替换。
 
-## 建议执行顺序
+### 当时的建议执行顺序
 
 | 顺序 | 数量 | 默认目录推演 | 操作与退出条件 |
 |---|---:|---:|---|
@@ -168,7 +174,7 @@ R029 工序、R030 工艺规范、R031 产品、R032 工单均已完成。新调
 - **高风险误解**。rebuild_workflow_route 会清空重建，局部调整先查 prepare_workflow_route_change。record_mfgorder_completion 只记本应用收尾，不关闭 MES 工单。load_tool_group 返回名称，外部客户端不能据此假设 tools/list 已改变。
 - **参数覆盖属于兼容行为**。[既有测试](../../tests/test_modeling_updates.py#L113) 明确断言 JSON 覆盖显式同名字段。后续若拒绝冲突，应先提供迁移说明和严格模式测试，避免直接破坏历史调用。
 
-## 口径与证据
+### 口径与证据
 
 按策略分组，quality 107、resource 61、container 55、reference 40、material 36、mfgorder 30、spec 29、workflow 23、collection 20、operation 16、product 13、query 12、excel 6、system 5。策略标记 read 323、update 92、create 19、delete 19。准备计划、核验本地记录、提交 MES 的效果须另查描述和实现。Agent 默认可见 424，隐藏 29，包括 21 个兼容键、6 个禁用 PATCH、stage_modeling_file 和 create_document_with_file。旧版[工具索引](../mcp-tool-index.md)记录 434 个，不用作本次分母。
 
