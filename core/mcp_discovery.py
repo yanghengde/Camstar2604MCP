@@ -19,6 +19,7 @@ GROUPS = {
 }
 BOOTSTRAP = frozenset({"get_capabilities", "search_camstar_read_tools", "load_tool_group", "get_mcp_server_status"})
 OPTIONS = {
+    "adaptive": {"type":"boolean","description":"按自然语言跨组推荐，附候选输入定义和业务目录。仅发现，默认只读。"},
     "brief": {"type": "boolean", "description": "true 仅返回分组计数或简短候选。"},
     "query": {"type": "string", "minLength": 1, "maxLength": 200, "description": "保留原任务的对象和动作（预览、准备、执行、核验），省略具体编号和结果格式，可与 group 组合。"},
     "include_writes": {"type": "boolean", "default": False, "description": "候选包含写操作，不授权执行。"},
@@ -33,8 +34,10 @@ def options(args, compact):
     controls = {key: args.pop(key) for key in OPTIONS if key in args}
     if not compact and not controls:
         return None
-    if any(type(controls.get(k, False)) is not bool for k in ("brief", "include_writes")):
-        raise InputError("brief 和 include_writes 必须是布尔值。")
+    if any(type(controls.get(k, False)) is not bool for k in ("brief", "include_writes","adaptive")):
+        raise InputError("brief、include_writes 和 adaptive 必须是布尔值。")
+    if controls.get("adaptive") and "query" not in controls:
+        raise InputError("自适应发现需要 query。")
     brief = controls.pop("brief", True)
     if not brief and controls:
         raise InputError("搜索与分页参数仅用于 brief=true。")
@@ -107,6 +110,7 @@ BOUNDARIES = {
 # Short selection and argument cues for clients which bind tools dynamically.
 # Preserve all original descriptions and the legacy/full profiles.
 CALL_HINTS = {
+    "get_container_trace": "直接父子追溯默认 section=all，兼顾当前关系和历史变化。仅明确只查当前关系时用 current_family。",
     "get_resource_history": "查设备事件变化，数量和单位明细改用 get_resource_throughput_history。",
     "get_resource_throughput_history": "按设备名称和持久 ID 核对吞吐数量及原始单位。",
     "get_container_inspection_tasks": "沿用容器持久 ID。按 has_more 和 next_offset 连续翻页，剩余量看 remaining_required。",
@@ -214,7 +218,7 @@ def rank(names, query, group=None, include_writes=False):
     return [item[2] for item in sorted(ranked)]
 
 
-def summary(registered, group, query="", include_writes=False, limit=5, offset=0):
+def summary(registered, group, query="", include_writes=False, limit=5, offset=0, adaptive=False):
     if group is not None and group not in GROUPS:
         raise InputError("未知分组，请从以下分组选择 " + ", ".join(GROUPS))
     base = {"registered_tool_count": len(registered), "mes_write_performed": False}
@@ -223,7 +227,11 @@ def summary(registered, group, query="", include_writes=False, limit=5, offset=0
         return {**base, "groups": [{"group": k, "label": label, "read": counts[k, True],
                                    "write": counts[k, False]} for k, label in GROUPS.items()],
                 "next": "按 group 或 query 搜索，写操作加 include_writes=true。仅发现，不授权或执行。"}
-    names = rank(registered, query, group, include_writes)
+    if adaptive:
+        from core.mcp_adaptive import candidates, memberships
+        names = candidates(registered, query, group, include_writes)
+    else:
+        names = rank(registered, query, group, include_writes)
     rows = []
     for name in names[offset:offset+limit]:
         tool, policy = registered[name], TOOL_POLICIES[name]
@@ -238,6 +246,8 @@ def summary(registered, group, query="", include_writes=False, limit=5, offset=0
                                    if "required" in option]
         if name in PLAN_EXECUTORS:
             row["executor"] = PLAN_EXECUTORS[name]
+        if adaptive:
+            row.update(roles=memberships(name), inputSchema=tool.parameters, description=tool.description)
         rows.append(row)
     end = offset + len(rows)
     return {**base, "tools": rows, "offset": offset, "limit": limit, "total": len(names),

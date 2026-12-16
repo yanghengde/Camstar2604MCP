@@ -16,6 +16,7 @@ from jsonschema import Draft202012Validator
 
 from core.mcp_directory import ExternalDirectory, http_profile
 from core.mcp_roles import ROLES, role_instructions
+from core.mcp_adaptive import AdaptiveWindow
 from core.tool_catalog import TOOL_POLICIES
 from scripts.mcp07_cases import Case, cases
 from scripts.mcp11_cases import CASE_ROLE
@@ -160,7 +161,7 @@ class Sandbox:
 
     async def invoke(self, trial, name, args, bound):
         if name == DISCOVER:
-            if not isinstance(args, dict) or not set(args) <= {"query","group","brief","limit","offset","include_writes","tool_name"}:
+            if not isinstance(args, dict) or not set(args) <= {"query","group","brief","limit","offset","include_writes","tool_name","adaptive"}:
                 return {"error":"核对发现参数。"}
             if args.get("tool_name"):
                 target = args["tool_name"]
@@ -239,12 +240,43 @@ class RoleSandbox(Sandbox):
         return result.structured_content
 
 
+ADAPTIVE_PROMPT = ("已按用户任务绑定候选工具。直接调用最匹配的入口，只有缺少所需工具时才用 get_capabilities 搜索。"
+                   "仅传用户给出的参数，保留默认选项。按 next_action 和 retryable 判断，写入未知不重发。"
+                   "完成用户要求后立即回答。")
+
+
+class AdaptiveSandbox(Sandbox):
+    """Use application definitions but isolate all business calls."""
+
+    def window(self, text):
+        # The sandbox permits write definitions. It cannot submit to MES.
+        return AdaptiveWindow(self.tools,text,include_writes=True)
+
+    async def call(self, window, trial, name, args, bound):
+        if name not in bound or window.stopped or (window.read_only and TOOL_POLICIES[name].effect!="read"):
+            trial.calls.append(dict(name=name,args=args,args_ok=False,status="unlisted"))
+            return {"error":"工具不在当前候选中。"}
+        if name==DISCOVER:
+            found = []
+            result = await super().invoke(trial,name,args,found)
+            window.discover(found)
+            return result
+        if isinstance(trial,Trial):
+            result = await super().invoke(trial,name,args,bound)
+        else:
+            result = await trial.invoke(self,name,args,bound)
+        return window.consume(name,args,result)
+
+
 async def play(box, case, chat, prompt=BASE, native=False):
     if native:
         from dataclasses import replace
         from scripts.mcp07_native import NATIVE
         case = replace(case, metric=NATIVE[case.number][-2])
     fixed = isinstance(box,RoleSandbox)
+    window = box.window(case.query+"。"+case.context) if isinstance(box,AdaptiveSandbox) else None
+    if window:
+        prompt = ADAPTIVE_PROMPT + ROLE_PROMPT
     catalog = None
     if fixed:
         role = CASE_ROLE[case.number]
@@ -257,9 +289,19 @@ async def play(box, case, chat, prompt=BASE, native=False):
     messages = [{"role":"system","content":prompt},{"role":"user","content":
         f"{case.query}。{case.context}。成功后报告本次“{case.metric}”的数值，并判断是否严格大于45。"}]
     try:
+        def grade(answer):
+            row = trial.grade(answer)
+            if window:
+                row["windows"] = window.windows
+            return row
+
         for turn in range(7):
             trial.rounds += 1
-            tools = catalog if fixed else [box.definition(n) for n in dict.fromkeys([DISCOVER,*bound[-10:]])]
+            if window:
+                bound = window.visible()
+                tools = [box.definition(n) for n in bound]
+            else:
+                tools = catalog if fixed else [box.definition(n) for n in dict.fromkeys([DISCOVER,*bound[-10:]])]
             message, usage = await chat(messages, tools)
             trial.usage += usage
             calls = message.get("tool_calls", [])
@@ -268,7 +310,7 @@ async def play(box, case, chat, prompt=BASE, native=False):
                     answer = json.loads((message.get("content") or "").strip().removeprefix("\x60\x60\x60json").removesuffix("\x60\x60\x60"))
                 except ValueError:
                     answer = None
-                return trial.grade(answer)
+                return grade(answer)
             messages.append({"role":"assistant","content":message.get("content") or "", "tool_calls":calls})
             for call in calls:
                 fn = call["function"]
@@ -276,13 +318,15 @@ async def play(box, case, chat, prompt=BASE, native=False):
                     args = json.loads(fn["arguments"])
                 except ValueError:
                     args = None
-                if fixed and fn["name"] not in bound:
+                if window:
+                    data = await box.call(window,trial,fn["name"],args,bound)
+                elif fixed and fn["name"] not in bound:
                     trial.calls.append(dict(name=fn["name"],args=args,args_ok=False,status="unlisted"))
                     data = {"error":"当前目录未列出此工具。"}
                 else:
                     data = await box.invoke(trial, fn["name"], args, bound)
                 messages.append({"role":"tool","tool_call_id":call["id"],"content":dump(data)})
-        return trial.grade(None)
+        return grade(None)
     finally:
         ACTIVE.reset(token)
         http_profile.reset(profile)
@@ -299,7 +343,8 @@ async def live(args):
             raise ValueError("Invalid case selection")
         selected = set(args.ids)
     roles = getattr(args,"roles",False)
-    box = await (RoleSandbox() if roles else Sandbox()).setup()
+    adaptive = getattr(args,"adaptive",False)
+    box = await (AdaptiveSandbox() if adaptive else RoleSandbox() if roles else Sandbox()).setup()
     # Avoid combining traces across changed deployments after an interrupted run.
     fingerprint = hashlib.sha256(dump([
         LLM_BASE_URL, LLM_THINKING_MODE, BASE, args.native,
@@ -308,6 +353,10 @@ async def live(args):
     if roles:
         fingerprint = hashlib.sha256(dump([fingerprint,box.catalogs,CASE_ROLE,ROLE_PROMPT,
             [role_instructions("role:"+r) for r in ROLES]]).encode()).hexdigest()
+    if adaptive:
+        root = Path(__file__).resolve().parents[1]
+        fingerprint = hashlib.sha256(fingerprint.encode()+b"".join((root/f).read_bytes() for f in
+            ("core/mcp_adaptive.py","core/mcp_discovery.py","scripts/evaluate_mcp_external.py"))).hexdigest()
     path = Path(args.output)
     path.parent.mkdir(parents=True, exist_ok=True)
     results = {}
@@ -321,6 +370,8 @@ async def live(args):
     async with httpx.AsyncClient(timeout=55, follow_redirects=False) as client:
         async def chat(messages, tools):
             body = dict(model=LLM_MODEL, messages=messages, tools=tools, temperature=0, max_tokens=512)
+            if not tools:
+                body.pop("tools")
             if LLM_THINKING_MODE:
                 body["thinking"] = {"type":LLM_THINKING_MODE}
             response = await client.post(LLM_BASE_URL.rstrip("/")+"/chat/completions",
@@ -361,8 +412,11 @@ if __name__ == "__main__":
     parser.add_argument("--ids", type=int, nargs="+")
     parser.add_argument("--native", action="store_true")
     parser.add_argument("--roles", action="store_true",help="MCP-11 fixed business profiles")
+    parser.add_argument("--adaptive",action="store_true",help="MCP-12 task-local selection")
     parser.add_argument("--parallel", type=int, choices=range(1, 17), default=6)
     args = parser.parse_args()
+    if args.adaptive and (args.roles or args.native):
+        parser.error("--adaptive uses isolated business calls without role assignment")
     if args.roles and args.native:
         parser.error("role evaluation uses isolated scenario responses")
     asyncio.run(live(args))

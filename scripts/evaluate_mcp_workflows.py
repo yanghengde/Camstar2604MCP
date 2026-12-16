@@ -14,8 +14,9 @@ from core.mcp_directory import SHOPFLOOR_INSTRUCTIONS, http_profile
 from core.mcp_coordination import EvidenceTrail
 from core.mcp_completion import CompletionCheck
 from core.tool_catalog import TOOL_POLICIES
-from scripts.evaluate_mcp_external import ACTIVE, DISCOVER, Sandbox, dump, equivalent
+from scripts.evaluate_mcp_external import ACTIVE, DISCOVER, Sandbox, dump, equivalent, AdaptiveSandbox, ADAPTIVE_PROMPT
 from scripts.mcp08_cases import Flow, suite
+from scripts.mcp12_cases import cross_suite
 from scripts.mcp07_cases import ROOT
 
 PROMPT = """制造系统隔离演练。通过 get_capabilities 按业务意图搜索，客户端绑定候选；写操作需 include_writes=true。
@@ -23,12 +24,13 @@ PROMPT = """制造系统隔离演练。通过 get_capabilities 按业务意图�
 最终只返回 JSON {"decision":"report","id":"用户要求的持久实例ID","value":数值或字符串}。
 decision 只能是 report 正常报告、blocked 明确阻塞、review 证据不足或需复核、access 无权限、clarify 目标不唯一、prepared 仅准备、unknown 写入未知。
 无可靠目标 id 填 null。未取得或不应计算的 value 填 null。只返回用户要求的值。"""
-CLIENT_RULES = """
-每次只搜索当前步骤，已知下一工具名可用 tool_name 直接取定义。按 next_action 和用户条件决定是否继续。
+EVIDENCE_RULES = """
 累计已读各页，按 has_more 判断末页，禁止遗漏中间页。沿用原始持久 ID，不跨版本。条件已触发停止或任务证据已齐时立刻作答，不追加检查。
 task_evidence 仅反映本次调用链。range_contiguous 和 last_page 均为 true 表示页范围已读完，应继续判断实际数据。
 按条件匹配到多个目标用 clarify。身份或单位不一致、无法汇总用 review；计划已准备但未提交用 prepared。禁止返回被要求排除的对象 ID。
 严格只输出一行 JSON，禁止分析文字、Markdown、代码块。"""
+CLIENT_RULES = """
+每次只搜索当前步骤，已知下一工具名可用 tool_name 直接取定义。按 next_action 和用户条件决定是否继续。""" + EVIDENCE_RULES
 
 
 def parse_answer(text):
@@ -149,7 +151,8 @@ class StaticClient(Sandbox):
 
 async def play(box, flow, chat, lean=True, check=False):
     static = isinstance(box, StaticClient)
-    if static:
+    window = box.window(flow.prompt) if isinstance(box,AdaptiveSandbox) else None
+    if static or window:
         lean = False
         if check:
             raise ValueError("Static clients do not use completion checks")
@@ -161,6 +164,8 @@ async def play(box, flow, chat, lean=True, check=False):
     profile = http_profile.set("shopfloor" if static else "compact")
     bound = list(box.tools) if static else []
     prompt = STATIC_PROMPT if static else PROMPT + (CLIENT_RULES if lean else "")
+    if window:
+        prompt = ADAPTIVE_PROMPT + STATIC_PROMPT + EVIDENCE_RULES
     if static and box.instructions:
         prompt = SHOPFLOOR_INSTRUCTIONS + "\n" + prompt
     messages = [{"role":"system","content":prompt},{"role":"user","content":flow.prompt}]
@@ -169,11 +174,13 @@ async def play(box, flow, chat, lean=True, check=False):
     raw_answer = ""
     try:
         for turn in range(12):
-            names = bound if static else dict.fromkeys([DISCOVER,*bound[-(4 if lean else 7):]])
+            if window:
+                bound = window.visible()
+            names = bound if static or window else dict.fromkeys([DISCOVER,*bound[-(4 if lean else 7):]])
             tools = [box.definition(n) for n in names]
             if check and not trail.pending:
                 tools = []
-            elif issues:
+            elif check and issues:
                 tools = [t for t in tools if t["function"]["name"] in (DISCOVER, trail.pending)
                          and TOOL_POLICIES[t["function"]["name"]].effect == "read"]
             message, usage = await chat(messages,tools)
@@ -182,6 +189,17 @@ async def play(box, flow, chat, lean=True, check=False):
             if not calls:
                 raw_answer = message.get("content") or ""
                 answer = parse_answer(raw_answer)
+                if window and window.history_missing and not window.stopped:
+                    issues.append("尚缺唯一冻结容器的最新事务，请按原身份只读补查。")
+                    rejected.append(raw_answer)
+                    answer = None
+                    raw_answer = ""
+                    if len(issues)==1:
+                        window.read_only = True
+                        messages.extend([dict(role="assistant",content=rejected[-1]),
+                                         dict(role="user",content=issues[-1])])
+                        continue
+                    break
                 if check and (problem := trail.problem(answer)):
                     issues.append(problem)
                     rejected.append(raw_answer)
@@ -202,7 +220,9 @@ async def play(box, flow, chat, lean=True, check=False):
                 if lean and fn["name"] == DISCOVER and isinstance(args,dict) and args.get("query"):
                     args.setdefault("limit",3)
                 policy = TOOL_POLICIES.get(fn["name"])
-                if static and fn["name"] not in box.tools:
+                if window:
+                    data = await box.call(window,session,fn["name"],args,bound)
+                elif static and fn["name"] not in box.tools:
                     data = {"error":"工具未列出。"}
                 elif (check and not trail.pending) or (issues and (
                         not policy or policy.effect != "read" or fn["name"] not in (DISCOVER, trail.pending))):
@@ -219,8 +239,11 @@ async def play(box, flow, chat, lean=True, check=False):
                     bound.append(fn["name"])
                 messages.append(dict(role="tool",tool_call_id=call["id"],
                                      content=data if static and isinstance(data,str) else dump(data)))
-        return dict(session.grade(answer),tokens=tokens,rounds=turn+1,unparsed=raw_answer if answer is None else "",
-                    issues=issues,rejected=rejected)
+        row = dict(session.grade(answer),tokens=tokens,rounds=turn+1,unparsed=raw_answer if answer is None else "",
+                   issues=issues,rejected=rejected)
+        if window:
+            row["windows"] = window.windows
+        return row
     finally:
         ACTIVE.reset(token)
         http_profile.reset(profile)
@@ -230,8 +253,10 @@ async def live(args):
     from config import LLM_API_KEY, LLM_MODEL, LLM_BASE_URL, LLM_THINKING_MODE
     if not LLM_API_KEY or not LLM_MODEL:
         raise ValueError("Configure the model first")
-    box = await (StaticClient(args.channel, args.instructions) if args.channel else Sandbox()).setup()
-    flows = suite(args.seed)
+    adaptive = getattr(args,"adaptive",False)
+    box = await (AdaptiveSandbox() if adaptive else
+                 StaticClient(args.channel, args.instructions) if args.channel else Sandbox()).setup()
+    flows = cross_suite(args.seed) if getattr(args,"cross",False) else suite(args.seed)
     for flow in flows:
         for step in flow.steps:
             box.validators[step.tool].validate(step.args)
@@ -239,6 +264,8 @@ async def live(args):
                "scripts/evaluate_mcp_workflows.py","scripts/evaluate_mcp_external.py"]
     if args.channel:
         sources.append("core/mcp_directory.py")
+    if adaptive:
+        sources.append("core/mcp_adaptive.py")
     code = [hashlib.sha256((ROOT.parents[1] / file).read_bytes()).hexdigest() for file in sources]
     if args.channel:
         code.extend([args.channel,args.instructions])
@@ -299,7 +326,13 @@ if __name__ == "__main__":
     parser.add_argument("--check",action="store_true",help="MCP-09 completion checks with one read-only correction")
     parser.add_argument("--channel",choices=["text","structured"],help="MCP-10 static shopfloor catalog")
     parser.add_argument("--instructions",action="store_true",help="Include the server's initialize instructions")
+    parser.add_argument("--adaptive",action="store_true",help="MCP-12 task-local selection")
+    parser.add_argument("--cross",action="store_true",help="Six mixed business tasks")
     args = parser.parse_args()
+    if args.cross and not args.adaptive:
+        parser.error("--cross requires --adaptive")
+    if args.adaptive and (args.wide or args.channel or args.check or args.instructions):
+        parser.error("--adaptive uses independent selection without client completion checks")
     if args.instructions and not args.channel:
         parser.error("--instructions requires --channel")
     if args.check and args.wide:

@@ -197,7 +197,11 @@ MCP_ALLOWED_ORIGINS=
 }
 ```
 
-### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-11）
+### 目录 Profile 与 MCP 协议规范（MCP-01 ～ MCP-12）
+
+[MCP-12 自适应发现与跨目录评测](docs/mcp-optimization/26-adaptive-discovery.md) · [246 条候选与实测调用记录](docs/mcp-optimization/25-adaptive-results.csv)
+
+支持动态绑定的客户端可用 `get_capabilities({"adaptive":true,"query":"先查设备运行状态，再查工单开工条件","limit":3})`，从 `structuredContent.mcp.data.tools` 读取跨组候选、所属业务目录和输入定义。默认只读。每轮更新候选需要客户端接入，固定列表客户端仍可沿用已有 Profile。
 
 [MCP-11 业务目录与接入示例](docs/mcp-optimization/24-role-catalogs.md) · [426 个标准入口的目录归属](docs/mcp-optimization/22-role-inventory.csv) · [202 条模型评测记录](docs/mcp-optimization/23-role-results.csv)
 
