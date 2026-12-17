@@ -1,4 +1,5 @@
 """Sampling-lot reads and creation plans. No container start or lot disposition."""
+from typing import Literal
 import json
 from decimal import Decimal
 from pydantic import StrictInt,StrictBool
@@ -28,8 +29,12 @@ async def lot_record(name='',instance_id=None):
 
 
 @mcp.tool
-async def get_sampling_lot_details(lot_name:str='',lot_instance_id:str|None=None,container_offset:int=0,sample_offset:int=0,limit:int=20)->str:
+async def get_sampling_lot_details(lot_name:str='',lot_instance_id:str|None=None,container_offset:int=0,sample_offset:int=0,limit:int=20,
+        view: Literal["raw", "full", "related", "deep"] = "raw")->str:
     """只读SamplingLot（MfgLot派生类型8587）详情、成员容器及LotSampleData两个独立分页。显示MES状态/计数/计划引用，不判定批合格、不执行返工/报废，不把抽样批当普通Container。limit<=100，偏移分别从0起。"""
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_sampling_lot_details, locals())
     try:
         reads.paging(container_offset,limit);reads.paging(sample_offset,limit)
         lot=await lot_record(lot_name,lot_instance_id)

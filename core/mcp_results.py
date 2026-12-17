@@ -6,6 +6,7 @@ import re
 from fastmcp.exceptions import ValidationError
 from fastmcp.tools.base import ToolResult
 
+from core.detail_contract import pending, read_state
 from core.tool_catalog import TOOL_POLICIES
 from core.mcp_coordination import continuation
 from core.user_errors import diagnostic_text
@@ -28,6 +29,9 @@ _CONTRACT = _object(
     retryable={"type": "boolean", "description": "仅明确的暂时性只读失败可为 true。"},
     next_action=_TEXT,
 )
+
+
+_CONTRACT["properties"]["coverage"] = {"type": "object", "description": "当前查询范围和取数状态，未知完整性不得当作全量。"}
 
 
 def output_schema(original):
@@ -179,7 +183,7 @@ def project(name, raw, args, fields, kind=None):
                   or text.startswith(("❌", "Error:", "HTTP 4", "HTTP 5")))
     complete = obj.get("complete") if type(obj.get("complete")) is bool else None
     pages = _pages(obj, args, fields)
-    if (trimmed or obj.get("truncated") is True or obj.get("requested_sections_complete") is False
+    if ((read and pending(obj)) or trimmed or obj.get("truncated") is True or obj.get("requested_sections_complete") is False
             or obj.get("page_complete") is False or any(p["has_more"] or p["next"] for p in pages.values())):
         complete = False
     retryable = False
@@ -207,6 +211,9 @@ def project(name, raw, args, fields, kind=None):
     action = continuation(name, obj, pages, status, error, action)
     contract = dict(status=status, data=data, complete=complete, pages=pages, error=error,
                     retryable=retryable, next_action=action)
+    if read:
+        contract["coverage"] = {"scope": "current_response", "result": read_state(data, failed, complete),
+                                "verified_complete": complete is True}
     # Saved read plans consume validation reports as normal protocol results.
     report = name == "execute_camstar_read_plan" and obj.get("stage") == "plan_validation"
     return ToolResult(content=raw.content, structured_content={**original, "mcp": contract},

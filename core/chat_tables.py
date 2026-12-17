@@ -488,13 +488,68 @@ def publish(username: str, session_id: str, call_id: str, tool: str, raw: str, s
         return None
 
 
+def detail_snapshot(tool: str, raw: str) -> dict | None:
+    from tools.detail_views import LABELS
+    label = LABELS.get(tool) or LABELS.get(tool.removesuffix("_details"))
+    if not label:
+        return None
+    result = json.loads(raw)
+    if not isinstance(result, dict) or not isinstance(result.get("coverage"), dict) or "root_null_fields" not in result["coverage"]:
+        return None
+    data = result["data"]
+    coverage = result["coverage"]
+    sections = coverage["sections"]
+    statuses = {"empty": "空列表", "null": "接口空值", "failed": "读取失败",
+                "partial": "分页片段", "identity_mismatch": "身份不符", "not_returned": "未返回"}
+    rows = []
+
+    def add(group, path, value, state):
+        if isinstance(value, dict) and value:
+            for k, v in value.items():
+                add(group, f"{path}.{k}", v, state)
+        elif isinstance(value, list) and value:
+            for i, v in enumerate(value, 1):
+                add(group, f"{path}[{i}]", v, state)
+        else:
+            parts = [value]
+            if isinstance(value, str) and len(value) > 1000:
+                parts = [value[i:i+1000] for i in range(0, len(value), 1000)]
+            for i, part in enumerate(parts, 1):
+                rows.append({"分组": group, "字段": path if len(parts) == 1 else f"{path} ({i}/{len(parts)})",
+                             "值": part, "读取状态": statuses.get(state, "已返回")})
+
+    statuses.update(not_requested="未请求", unsupported="不支持")
+    for key, value in data.items():
+        if key not in sections and key not in coverage["root_null_fields"]:
+            add("主属性", key, value, "returned")
+    for key, state in sections.items():
+        add(key, key, data.get(key), state)
+    for key, status in coverage.get("supplementary", {}).items():
+        add(key, key, result[key], status)
+    for name, status in coverage.get("relations", {}).items():
+        child = result.get("related", {}).get(name, {}).get("result")
+        add(name, name, child, status)
+    for key in coverage["root_null_fields"]:
+        add("主属性", key, None, "null")
+    notes = list(result.get("warnings", []))
+    if len(rows) > MAX_TABLE_ROWS:
+        notes.insert(0, f"仅展示前 {MAX_TABLE_ROWS} 行。")
+    return {"tool": tool, "title": f"{label}详情 · {data.get('Name', '')}",
+            "subtitle": "本次读取的字段及关联分组，接口空值不代表未配置",
+            "columns": [{"key": k, "label": k} for k in ("分组", "字段", "值", "读取状态")],
+            "rows": rows[:MAX_TABLE_ROWS], "total_rows": len(rows), "note": " ".join(notes),
+            "complete": result["complete"] and len(rows) <= MAX_TABLE_ROWS}
+
+
 async def publish_async(username: str, session_id: str, call_id: str, tool: str, raw: str, staged: dict | None = None) -> dict | None:
     """Optional table snapshot must never block or fail a completed tool call."""
     if not ENABLE_CHAT_TABLES:
         return None
-    if staged is None and tool not in ("execute_camstar_read_plan", "get_container_history"):
-        return None
     try:
+        if staged is None and tool not in ("execute_camstar_read_plan", "get_container_history"):
+            staged = detail_snapshot(tool, raw)
+            if staged is None:
+                return None
         payload = staged if staged is not None else build_from_tool(tool, raw)
         if not payload:
             return None

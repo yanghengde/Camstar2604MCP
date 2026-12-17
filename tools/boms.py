@@ -1,4 +1,5 @@
 """BOM reads and named-line comparisons; no inventory or demand arithmetic."""
+from typing import Literal
 import json
 
 from tools import mcp
@@ -38,7 +39,7 @@ async def materials(ctx, entity, ref, offset=0, limit=50):
         raise ValueError('展开响应对象 ID 与已解析对象不一致。')
     if entity == 'BOMs' and any(expanded.get(k) != obj.get(k) for k in ('Name', 'Revision')):
         raise ValueError('展开响应的 BOM 名称/版本不一致。')
-    view = json.loads(read_envelope(raw_json(expanded), f'{entity}/{obj["InstanceID"]}', offset, limit, ['MaterialList']))
+    view = json.loads(read_envelope(raw_json({**expanded, **obj, "MaterialList": expanded.get("MaterialList")}), f'{entity}/{obj["InstanceID"]}', offset, limit, ['MaterialList']))
     rows = expanded.get('MaterialList')
     if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
         view['complete'] = False
@@ -48,8 +49,12 @@ async def materials(ctx, entity, ref, offset=0, limit=50):
 
 @mcp.tool
 async def get_bom_details(name: str = '', revision: str = '', instance_id: str | None = None,
-                          use_ror: bool = False, offset: int = 0, limit: int = 50) -> str:
+                          use_ror: bool = False, offset: int = 0, limit: int = 50,
+        view: Literal["raw", "full", "related", "deep"] = "raw") -> str:
     """按 ID、名称+版本或显式 use_ror 读取 BOM 及 MaterialList。保留数量/单位/工序原始字段；分页 complete=false 时不是全量。"""
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_bom_details, locals())
     out = output('Modeling/BOMs')
     try:
         out.update(await materials(ReadContext(max_requests=4), 'BOMs', bom_ref(name, revision, instance_id, use_ror), offset, limit))

@@ -149,10 +149,10 @@ DETAIL_CASES = [
         "scheduling": "SchedulingDetail",
         "wip_messages": "WIPMsgDefMgr",
         "documents": "AttachDocumentDetails,ChangeHistory",
-        "full": "SchedulingDetail,DisallowedTxns,WIPMsgDefMgr,AttachDocumentDetails,ChangeHistory",
+        "full": "SchedulingDetail,DisallowedTxns,WIPMsgDefMgr,AttachDocumentDetails,ChangeHistory,TDAList",
     }),
-    (products, "product", "Products", {"attributes": "Attributes"}),
-    (mfgorders, "mfgorder", "MfgOrders", {"materials": "MaterialList", "attributes": "Attributes",
+    (products, "product", "Products", {"attributes": "Attributes", "full": "Attributes"}),
+    (mfgorders, "mfgorder", "MfgOrders", {"full": "MaterialList,Attributes,MfgOrderExecutedTask,MfgOrderExecutedTaskList", "materials": "MaterialList", "attributes": "Attributes",
         "executed_tasks": "MfgOrderExecutedTask,MfgOrderExecutedTaskList"}),
 ]
 
@@ -179,10 +179,10 @@ def test_standard_detail_views_and_legacy_names(server, monkeypatch):
             assert {"required": ["instance_id"]} in schema["anyOf"]
             view = schema["properties"]["view"]
             assert view["default"] == "raw"
-            assert set(view["enum"]) == {"raw", "summary", *expansions}
+            assert set(view["enum"]) == {"raw", "summary", "related", "deep", *expansions}
             old_meta = json.loads(call(client, "get_capabilities", tool_name=old))["tool"]
             assert old_meta["input_schema"]["properties"]["view"]["default"] == "summary"
-            assert set(old_meta["input_schema"]["properties"]["view"]["enum"]) == {"summary", *expansions}
+            assert set(old_meta["input_schema"]["properties"]["view"]["enum"]) == {"summary", "related", "deep", *expansions}
             raw = AsyncMock(return_value='{"Name":"old","nullable":null}')
             monkeypatch.setattr(module, "request", raw)
             for kwargs in ({}, {"view": "raw"}):
@@ -191,6 +191,13 @@ def test_standard_detail_views_and_legacy_names(server, monkeypatch):
                 raw.assert_awaited_once_with("GET", f"/api/{entity}/ID")
             for selected, expand in {"summary": "", **expansions}.items():
                 fields = expand.split(",") if expand else []
+                expected = [expand]
+                if selected == "full":
+                    expected.insert(0, "")
+                    if entity == "Specs":
+                        extra = ",".join(expansions[k] for k in ("rules", "documents", "labels", "signatures", "timers"))
+                        expected.append(extra)
+                        fields.extend(extra.split(","))
                 read.return_value = json.dumps({"Name": "test", "nullable": None, "flag": False,
                                                 **{f: [1, 2, 3] for f in fields}})
                 args = {"key": "A/B #?", "view": selected}
@@ -198,8 +205,9 @@ def test_standard_detail_views_and_legacy_names(server, monkeypatch):
                     args.update(offset=1, limit=1)
                 read.reset_mock()
                 result = call(client, primary, **args)
-                read.assert_awaited_once_with("GET", f"/api/{entity}/A%2FB%20%23%3F",
-                    params={"$expand": expand} if expand else None, response_formatter=modeling_details.raw_json)
+                from unittest.mock import call as mock_call
+                assert read.await_args_list == [mock_call("GET", f"/api/{entity}/A%2FB%20%23%3F",
+                    params={"$expand": e} if e else None, response_formatter=modeling_details.raw_json) for e in expected]
                 if not fields:
                     del args["view"]
                 assert result == call(client, old, **args)
@@ -219,7 +227,7 @@ def test_view_validation_and_incomplete_results(monkeypatch, module, obj, entity
     monkeypatch.setattr(modeling_details, "request", read)
     monkeypatch.setattr(module, "request", read)
     get = getattr(module, "get_" + obj)
-    selected, field = next(iter(expansions.items()))
+    selected, field = next((k, v) for k, v in expansions.items() if k != "full")
     for args in [("id", "bad", 0, 50), (" ", selected, 0, 1), ("id", selected, -1, 1),
                  ("id", selected, 0, 0), ("id", selected, 0, 201), ("id", "raw", 1, 50)]:
         assert asyncio.run(get(*args)).startswith("Error")

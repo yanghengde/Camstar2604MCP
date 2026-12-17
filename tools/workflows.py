@@ -5,6 +5,7 @@ Swagger: /api/Workflows
 Each API endpoint corresponds to a @mcp.tool.
 """
 
+from typing import Literal
 import json
 from typing import Optional
 
@@ -51,13 +52,20 @@ async def list_workflows(
 
 
 @mcp.tool
-async def get_workflow(key: str) -> str:
+async def get_workflow(key: str, view: Literal["raw", "full", "related", "deep"] = "raw",
+                       offset: int = 0, limit: int = 100) -> str:
     """
+    工艺路线 Workflow 详情用 full，跨对象关联用 deep 查询直接步骤、分支和两层工艺结构。offset 和 limit 仅对直接步骤分页。
     Get a single Workflow using the InstanceID returned by list_workflows.
     Do not concatenate name:revision: some servers treat it as a literal name.
     GET /api/Workflows/{key}
     Returns Workflow fields; empty Steps-Expanded does not prove no steps exist.
     """
+    if offset < 0 or not 1 <= limit <= 100 or (view == "raw" and (offset or limit != 100)):
+        return "Error: workflow step pagination requires a detail view, offset >= 0, limit 1..100."
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_workflow, locals())
     return await request("GET", f"/api/Workflows/{key}")
 
 

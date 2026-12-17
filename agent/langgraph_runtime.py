@@ -152,6 +152,12 @@ async def _agent_node(state: AgentState) -> dict[str, Any]:
     preparation_started = time.perf_counter()
     try:
         messages = state.get('messages', [])
+        from agent.detail_reads import next_detail_call
+        planned = next_detail_call(messages, _openai_tools)
+        if planned:
+            return {"messages": messages + [{"role": "assistant", "tool_calls": [planned]}],
+                    "loop_count": loops, "pending_tool_calls": [planned], "approved_plan": "",
+                    "final_reply": "", "stop_reason": ""}
         selected_tools = select_tools(_openai_tools, messages)
         directory = state.get('capability_directory', '')
         if not directory and int(state.get('read_failures', 0)) < MAX_READ_FAILURES:

@@ -55,7 +55,7 @@ async def get_spec(
     offset: int = 0, limit: int = 50,
 ) -> str:
     """查询单个工艺规范。用 list_specs 返回的 InstanceID，名称加版本并非所有部署都支持。
-    省略 view 或 raw 沿用原始根对象返回；view=full 一次返回主属性及排程工时(SchedulingDetail)、BOP覆盖(BillOfProcessAssignments)、事务挂接(TxnMap)、WIP消息(WIPMsgDefMgr)和变更历史(ChangeHistory)。
+    省略 view 或 raw 沿用原始根对象返回；view=full 一次返回主属性及排程工时(SchedulingDetail)、BOP覆盖(BillOfProcessAssignments)、事务挂接(TxnMap)、WIP消息(WIPMsgDefMgr)、变更历史(ChangeHistory)、规则、附件、参数、标签、签名与计时器。full 的 coverage 区分空列表、空值和未读取分组，检查 complete 与 pages。
     summary 仅主属性，scheduling 工时节拍，overrides BOP覆盖，rules 业务规则/自动挂起/关联动作，wip_messages WIP消息，documents 附件/参数/TDA，transactions 事务，labels 标签，signatures 电子签名，timers 起止计时器。
     非 raw 视图返回 data、complete、pages、missing_fields、warnings。关联列表本地分页从 offset=0 开始，limit=1..200。
     complete=false 时不可视为全量，缺失或 null 不代表未配置。

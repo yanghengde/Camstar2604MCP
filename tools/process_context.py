@@ -43,7 +43,6 @@ class ReadContext:
         get_params = {"$expand": expand} if expand else None
         if instance_id and not use_ror:
             resolved_id = instance_id
-            data = await self.get(entity, resolved_id, params=get_params)
         else:
             if not name or (revisioned and not use_ror and not revision):
                 raise ValueError(f"{entity} 缺少可唯一定位的 ID 或名称/版本。")
@@ -58,10 +57,15 @@ class ReadContext:
             resolved_id = rows[0].get("InstanceID")
             if not resolved_id:
                 raise ValueError(f"{entity} 匹配结果缺少 InstanceID。")
-            data = await self.get(entity, resolved_id, params=get_params)
-        if expand and "," in expand and isinstance(data, dict) and "Name" not in data:
-            root_data = await self.get(entity, resolved_id)
-            data = {**root_data, **data}
+        root_data = await self.get(entity, resolved_id) if expand and "," in expand else None
+        data = await self.get(entity, resolved_id, params=get_params)
+        if root_data is not None:
+            if any(root_data.get(k) is not None and data.get(k) is not None and root_data[k] != data[k]
+                   for k in ("InstanceID", "Name", "Revision")):
+                raise ValueError(f"{entity} 展开结果与主对象身份冲突。")
+            fields = set(expand.split(","))
+            data = {**root_data, **{k: v for k, v in data.items()
+                                   if k in fields or root_data.get(k) is None or "nextlink" in k.lower()}}
         if (name and data.get("Name") != name) or (revisioned and not use_ror and revision and data.get("Revision") != revision):
             raise ValueError(f"{entity} 返回对象与引用名称/版本不一致。")
         if use_ror and data.get("IsRevOfRcd") is not True:

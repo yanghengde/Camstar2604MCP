@@ -122,110 +122,117 @@ async def legacy_chat_stream(username: str, message: str, session_id: str = None
             break
 
         try:
-            llm_start_time = time.time()
-            preparation_started = time.perf_counter()
-            selected_tools = select_tools(openai_tools, chat_messages)
-            if not directory:
-                directory_started = time.time()
-                directory = await read_capability_directory(chat_messages, selected_tools, get_tool_func)
+            from agent.detail_reads import next_detail_call
+            planned = next_detail_call(chat_messages, openai_tools)
+            if planned:
+                tool_calls_dict = {0: planned}
+                full_content = reasoning_content = ""
+                has_started_stream = False
+            else:
+                llm_start_time = time.time()
+                preparation_started = time.perf_counter()
+                selected_tools = select_tools(openai_tools, chat_messages)
+                if not directory:
+                    directory_started = time.time()
+                    directory = await read_capability_directory(chat_messages, selected_tools, get_tool_func)
+                    if directory:
+                        yield f"data: {json.dumps({'type': 'step', 'func': 'get_capabilities', 'args': '{}'}, ensure_ascii=False)}\n\n"
+                        await durable_io(record_perf, 'Tool_Execute', time.time() - directory_started,
+                            username, actual_session_id, {'tool': 'get_capabilities', 'source': 'local_prefetch', 'prompt': message})
+                quick_reply = render_capability_overview(message, directory) if directory else None
+                if quick_reply is not None:
+                    chat_messages.append({'role': 'assistant', 'content': quick_reply})
+                    await durable_io(save_user_session, username, actual_session_id)
+                    await durable_io(record_perf, 'Capability_Overview', time.time() - llm_start_time,
+                        username, actual_session_id, {'source': 'live_registry_renderer', 'model_calls': 0, 'prompt': message})
+                    yield f"data: {json.dumps({'type': 'done', 'reply': quick_reply}, ensure_ascii=False)}\n\n"
+                    break
+                model_messages, context_metrics = budget_history(chat_messages)
+                tool_names = {m.get('name') for m in chat_messages[-8:] if m.get('role') == 'tool'}
+                try:
+                    learned = await asyncio.to_thread(build_runtime_experience_context, message,
+                        tool_names, username, actual_session_id)
+                except Exception as exc:
+                    logger.warning('Learned context unavailable: %s', type(exc).__name__)
+                    learned = ''
+                # Keep prior-turn prefix invariant for provider KV cache; place per-turn rules
+                # immediately before the active user turn and mid-turn context at the tail.
+                turn_start = max((i for i, m in enumerate(model_messages) if m.get('role') == 'user'), default=len(model_messages))
+                turn_rules = [
+                    {"role": "system", "content": deduplicate_runtime_rules(
+                        model_messages, routing_instructions(selected_tools, chat_messages) + "\n" + BUSINESS_PRESENTATION_RULE)},
+                ]
+                from agent.memory import session_auto_confirm, AUTO_CONFIRM_INSTRUCTION
+                if not ENABLE_OPERATION_CONFIRMATION:
+                    turn_rules.append({'role': 'system', 'content': OPERATION_CONFIRMATION_DISABLED_RULE})
+                elif session_auto_confirm(username, actual_session_id):
+                    turn_rules.append({'role': 'system', 'content': AUTO_CONFIRM_INSTRUCTION})
+                model_messages[turn_start:turn_start] = turn_rules
+                if learned:
+                    model_messages.append({'role': 'system', 'content': learned})
                 if directory:
-                    yield f"data: {json.dumps({'type': 'step', 'func': 'get_capabilities', 'args': '{}'}, ensure_ascii=False)}\n\n"
-                    await durable_io(record_perf, 'Tool_Execute', time.time() - directory_started,
-                        username, actual_session_id, {'tool': 'get_capabilities', 'source': 'local_prefetch', 'prompt': message})
-            quick_reply = render_capability_overview(message, directory) if directory else None
-            if quick_reply is not None:
-                chat_messages.append({'role': 'assistant', 'content': quick_reply})
-                await durable_io(save_user_session, username, actual_session_id)
-                await durable_io(record_perf, 'Capability_Overview', time.time() - llm_start_time,
-                    username, actual_session_id, {'source': 'live_registry_renderer', 'model_calls': 0, 'prompt': message})
-                yield f"data: {json.dumps({'type': 'done', 'reply': quick_reply}, ensure_ascii=False)}\n\n"
-                break
-            model_messages, context_metrics = budget_history(chat_messages)
-            tool_names = {m.get('name') for m in chat_messages[-8:] if m.get('role') == 'tool'}
-            try:
-                learned = await asyncio.to_thread(build_runtime_experience_context, message,
-                    tool_names, username, actual_session_id)
-            except Exception as exc:
-                logger.warning('Learned context unavailable: %s', type(exc).__name__)
-                learned = ''
-            # Keep prior-turn prefix invariant for provider KV cache; place per-turn rules
-            # immediately before the active user turn and mid-turn context at the tail.
-            turn_start = max((i for i, m in enumerate(model_messages) if m.get('role') == 'user'), default=len(model_messages))
-            turn_rules = [
-                {"role": "system", "content": deduplicate_runtime_rules(
-                    model_messages, routing_instructions(selected_tools, chat_messages) + "\n" + BUSINESS_PRESENTATION_RULE)},
-            ]
-            from agent.memory import session_auto_confirm, AUTO_CONFIRM_INSTRUCTION
-            if not ENABLE_OPERATION_CONFIRMATION:
-                turn_rules.append({'role': 'system', 'content': OPERATION_CONFIRMATION_DISABLED_RULE})
-            elif session_auto_confirm(username, actual_session_id):
-                turn_rules.append({'role': 'system', 'content': AUTO_CONFIRM_INSTRUCTION})
-            model_messages[turn_start:turn_start] = turn_rules
-            if learned:
-                model_messages.append({'role': 'system', 'content': learned})
-            if directory:
-                model_messages.append({'role': 'system', 'content': capability_context(directory)})
-            model_messages.append({'role': 'system', 'content': BUSINESS_RESPONSE_CHECK})
-            llm_tools = compact_openai_tools(selected_tools)
-            metrics = InferenceMetrics()
-            model_started = time.perf_counter()
-            extra_llm = llm_extra_options()
-            response_stream = await oai_client.chat.completions.create(
-                model=LLM_MODEL,
-                messages=model_messages,
-                tools=llm_tools,
-                tool_choice="auto",
-                stream=True,
-                **stream_options(),
-                **extra_llm,
-            )
+                    model_messages.append({'role': 'system', 'content': capability_context(directory)})
+                model_messages.append({'role': 'system', 'content': BUSINESS_RESPONSE_CHECK})
+                llm_tools = compact_openai_tools(selected_tools)
+                metrics = InferenceMetrics()
+                model_started = time.perf_counter()
+                extra_llm = llm_extra_options()
+                response_stream = await oai_client.chat.completions.create(
+                    model=LLM_MODEL,
+                    messages=model_messages,
+                    tools=llm_tools,
+                    tool_choice="auto",
+                    stream=True,
+                    **stream_options(),
+                    **extra_llm,
+                )
             
-            tool_calls_dict = {}
-            full_content = ""
-            reasoning_content = ""
-            has_started_stream = False
+                tool_calls_dict = {}
+                full_content = ""
+                reasoning_content = ""
+                has_started_stream = False
             
-            async for chunk in response_stream:
-                metrics.observe(chunk)
-                if len(chunk.choices) == 0:
-                    continue
-                delta = chunk.choices[0].delta
-                reasoning_content += getattr(delta, "reasoning_content", None) or ""
+                async for chunk in response_stream:
+                    metrics.observe(chunk)
+                    if len(chunk.choices) == 0:
+                        continue
+                    delta = chunk.choices[0].delta
+                    reasoning_content += getattr(delta, "reasoning_content", None) or ""
                 
-                # 推送流式文本
-                if delta.content:
-                    if not has_started_stream:
-                        yield f"data: {json.dumps({'type': 'stream_start'}, ensure_ascii=False)}\n\n"
-                        has_started_stream = True
-                    full_content += delta.content
-                    # Streaming per chunk
-                    yield f"data: {json.dumps({'type': 'stream_chunk', 'content': delta.content}, ensure_ascii=False)}\n\n"
+                    # 推送流式文本
+                    if delta.content:
+                        if not has_started_stream:
+                            yield f"data: {json.dumps({'type': 'stream_start'}, ensure_ascii=False)}\n\n"
+                            has_started_stream = True
+                        full_content += delta.content
+                        # Streaming per chunk
+                        yield f"data: {json.dumps({'type': 'stream_chunk', 'content': delta.content}, ensure_ascii=False)}\n\n"
                 
-                # 拼接工具调用
-                if delta.tool_calls:
-                    for tc in delta.tool_calls:
-                        idx = tc.index
-                        if idx not in tool_calls_dict:
-                            tool_calls_dict[idx] = {
-                                "id": tc.id,
-                                "type": "function",
-                                "function": {
-                                    "name": tc.function.name or "",
-                                    "arguments": tc.function.arguments or ""
+                    # 拼接工具调用
+                    if delta.tool_calls:
+                        for tc in delta.tool_calls:
+                            idx = tc.index
+                            if idx not in tool_calls_dict:
+                                tool_calls_dict[idx] = {
+                                    "id": tc.id,
+                                    "type": "function",
+                                    "function": {
+                                        "name": tc.function.name or "",
+                                        "arguments": tc.function.arguments or ""
+                                    }
                                 }
-                            }
-                        else:
-                            if tc.function.name:
-                                tool_calls_dict[idx]["function"]["name"] += tc.function.name
-                            if tc.function.arguments:
-                                tool_calls_dict[idx]["function"]["arguments"] += tc.function.arguments
+                            else:
+                                if tc.function.name:
+                                    tool_calls_dict[idx]["function"]["name"] += tc.function.name
+                                if tc.function.arguments:
+                                    tool_calls_dict[idx]["function"]["arguments"] += tc.function.arguments
 
-            llm_duration = time.time() - llm_start_time
-            await durable_io(record_perf,"LLM_Inference", llm_duration, username, actual_session_id, {"model": LLM_MODEL, "prompt": message, "streamed": True, **metrics.result(), **context_metrics, **selection_metrics(llm_tools, len(openai_tools)),
-                'thinking_mode': (extra_llm.get('extra_body', {}).get('thinking', {}).get('type') or 'default'),
-                'preparation_seconds': model_started - preparation_started,
-                'model_stream_seconds': time.perf_counter() - model_started,
-                'model_message_chars': sum(len(str(m.get('content', ''))) for m in model_messages)})
+                llm_duration = time.time() - llm_start_time
+                await durable_io(record_perf,"LLM_Inference", llm_duration, username, actual_session_id, {"model": LLM_MODEL, "prompt": message, "streamed": True, **metrics.result(), **context_metrics, **selection_metrics(llm_tools, len(openai_tools)),
+                    'thinking_mode': (extra_llm.get('extra_body', {}).get('thinking', {}).get('type') or 'default'),
+                    'preparation_seconds': model_started - preparation_started,
+                    'model_stream_seconds': time.perf_counter() - model_started,
+                    'model_message_chars': sum(len(str(m.get('content', ''))) for m in model_messages)})
         except asyncio.CancelledError:
             print(f"[WARN] [中止] 用户取消了请求 [@{username}]")
             raise

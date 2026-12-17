@@ -257,8 +257,12 @@ async def build_reference(args, marker):
 
 
 @mcp.tool
-async def get_sampling_reference_definition(reference_kind: Kind, name: Name, instance_id: str | None = None) -> str:
+async def get_sampling_reference_definition(reference_kind: Kind, name: Name, instance_id: str | None = None,
+        view: Literal["raw", "full", "related", "deep"] = "raw") -> str:
     """只读AQL等级或检验水平完整有界表，最多50行；按名称和可选ID确认，含冻结、明细ID及ChangeCount。二者是命名对象，没有Revision/Status。AQL的SampleSize保留原始字符串；不计算公式、默认标准表、最终MES样本要求或质量结论。"""
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_sampling_reference_definition, locals())
     try:
         state = await read_state(reference_kind, name, instance_id)
         return q.encode({'found': state is not None, 'complete': True, 'data': state, 'quality_verdict': None})

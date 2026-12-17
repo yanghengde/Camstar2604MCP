@@ -37,7 +37,7 @@ async def _inquiry(service: str, body: dict, fields: list[str] | None = None,
 
 @mcp.tool
 async def get_container_details(container_name: str, container_instance_id: str | None = None,
-                                view: Literal["info", "status"] = "status") -> str:
+                                view: Literal["info", "status", 'full', 'related', 'deep'] = "status") -> str:
     """Read Container through fixed Query inquiries. Use returned TOP-LEVEL
     container_instance_id for subsequent Container references/movement. For status,
     its source is data.ContainerStatusDetails.Container.InstanceId; the adjacent
@@ -46,6 +46,9 @@ async def get_container_details(container_name: str, container_instance_id: str 
     not permission to replace an invalid ID or retry writes. No Shopfloor mutation.
     Missing fields remain unknown. This Query server rejects Level in ContainerRef.
     """
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_container_details, locals())
     if not container_name.strip() or view not in {"info", "status"}:
         return "Error: container_name is required and view must be info or status."
     service = "ContainerInfoInquiry" if view == "info" else "ViewContainerStatus"

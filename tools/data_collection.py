@@ -105,8 +105,11 @@ async def definition(ctx, ref, kind, offset, limit):
 async def get_data_collection_details(name: str = '', revision: str = '', instance_id: str | None = None,
                                        use_ror: bool = False, kind: Literal['user', 'point', 'base'] = 'user',
                                        offset: int = 0, limit: int = 50,
-                                       view: Literal['details', 'change_impact'] = 'details') -> str:
+                                       view: Literal['details', 'change_impact', 'full', 'related', 'deep'] = 'details') -> str:
     """只读采集定义。按 ID、名称和版本或 ROR 定位。details 分页展开 user 采集点或 point 分组。change_impact 核对固定版本、ROR 引用、历史和未决计划，类型不明时选 kind=base。不会提交变更。"""
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_data_collection_details, locals())
     try:
         if kind not in {'user', 'point', 'base'} or offset < 0 or not 1 <= limit <= 200:
             raise ValueError('kind=user/point/base，offset>=0，limit=1..200。')

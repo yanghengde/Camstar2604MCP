@@ -290,8 +290,11 @@ async def list_quality_references(kind:ReferenceKind,name_contains:str='',offset
 @mcp.tool
 async def get_quality_reference_details(kind:ReferenceKind,name:str='',revision:str='',instance_id:str|None=None,
                                        use_ror:bool=False,include_details:bool=False,
-                                       view:Literal['details','where_used']='details',native_query:bool=False)->str:
+                                       view:Literal['details','where_used', 'full', 'related', 'deep']='details',native_query:bool=False)->str:
     """spc_control 原生查询传 native_query=true 与 instance_id，仅核实身份。只读质量配置详情。where_used 支持 defect_reason 和 rework_reason 直接引用反查。抽检计划/测试需明确版本、ID或显式ROR。include_details 可展开 SPC 图参数及损失原因组直接成员、子组和默认类型。"""
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_quality_reference_details, locals())
     try:
         if native_query:
             from tools.catalog_restricted_reads import spc
@@ -358,8 +361,12 @@ async def list_nonconformance_reports(container_name:str='',container_instance_i
 
 
 @mcp.tool
-async def get_nonconformance_report(name:str='',instance_id:str|None=None,include_native_signature_context:bool=False)->str:
+async def get_nonconformance_report(name:str='',instance_id:str|None=None,include_native_signature_context:bool=False,
+        view: Literal["raw", "full", "related", "deep"] = "raw")->str:
     """读取明确NCR当前记录与完整失败码。可明确include_native_signature_context=true，以验证证书的HTTPS只读核对NCRUpdate通用多签/协签契约及原生要求；不采集口令、不产生计划/业务提交。契约缺项返回阻塞，ready_for_execution恒false。"""
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_nonconformance_report, locals())
     try:
         if include_native_signature_context:
             from core.signature_channel import verified_channel
@@ -410,8 +417,12 @@ async def object_details(name='',instance_id=None):
 
 
 @mcp.tool
-async def get_quality_object_details(name:str='',instance_id:str|None=None)->str:
+async def get_quality_object_details(name:str='',instance_id:str|None=None,
+        view: Literal["raw", "full", "related", "deep"] = "raw")->str:
     """固定Query/QualityObjectInquiry读取质量事件/CAR/CAPA等详情。名称/ID核对后返回状态、分类、组织、责任人和审批信息；不把查询当成开启/关闭/放行，不推断角色许可。"""
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_quality_object_details, locals())
     try:return encode({'data':await object_details(name,instance_id),'complete':True,'scope':'quality_object_inquiry','quality_verdict':None})
     except (ValueError,TypeError,KeyError,AttributeError) as error:return encode({'complete':False,'error':str(error)})
 

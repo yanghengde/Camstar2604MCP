@@ -198,7 +198,7 @@ get_specs_count,,,,,
 get_transaction_reversal_context,"object_kind, object_id, object_name",,,,
 get_uom,,key / instance_id / name,,,
 get_uom_conversion,"from_uom, to_uom",,,,
-get_workflow,,key / instance_id / name + revision / name + use_ror=true,,,
+get_workflow,,key / instance_id / name + revision / name + use_ror=true,,"offset, limit",100
 get_workflow_import_plan,plan_id,,,,
 get_workflow_step,"workflow_id, step_name",,,,
 get_workflow_structure,workflow_id,,,,

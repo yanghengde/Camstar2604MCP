@@ -232,6 +232,12 @@ def external_definition(tool):
                 hint += "默认精简分组，brief=false 查原始目录。客户端可按精确名称调用未列出的工具。"
             else:
                 hint += "brief=true 仅看分组计数或候选。"
+    if profile not in ("legacy", "full") and "deep" in schema.get("properties", {}).get("view", {}).get("enum", []):
+        view_schema = dict(schema["properties"]["view"])
+        view_schema["description"] = ("full 查本对象完整详情，related 只列详情和直接引用，"
+                                      "deep 主动跨对象取数。未展开的关联不在本次完整性范围内。")
+        schema = {**schema, "properties": {**schema["properties"], "view": view_schema}}
+        hint += " 本对象详情选 full，跨对象深入查询选 deep，直接引用选 related。核对 coverage、complete 和 pages。"
     description = f"{title}。{hint}\n{source}"
     if (profile == "shopfloor" or profile.startswith("role:")) and listed_in_profile(name,profile):
         output = output_schema(None)

@@ -7,7 +7,7 @@
 工单,生产工单现在能否开工,check_mfgorder_readiness,0,1,2,1,check_mfgorder_readiness | list_mfgorders | request_mfgorder_selection_values
 工单,检查这张工单能否收尾,get_mfgorder_completion_readiness,0,4,3,1,get_mfgorder_completion_readiness | check_mfgorder_readiness | get_spc_native_readiness
 工单,批量查工单开工日期和完工日期,run_camstar_read_template,0,36,34,1,run_camstar_read_template | check_mfgorder_readiness | get_mfgorder_completion_readiness
-工单,查询单个工单的建模属性,get_mfgorder,0,2,1,1,get_mfgorder | get_operation | get_spec
+工单,查询单个工单的建模属性,get_mfgorder,0,2,1,1,get_mfgorder | get_operation | get_workflow
 设备,查看这台设备的档案和主数据,get_resource_details,0,3,3,1,get_resource_details | prepare_resource_change | prepare_resource_activation
 设备,检查设备运行状态和累计吞吐,get_resource_operational_state,0,11,11,1,get_resource_operational_state | get_mfgorder_execution | get_resource_throughput_history
 设备,设备过去的吞吐历史,get_resource_throughput_history,0,1,1,1,get_resource_throughput_history | get_resource_operational_state | prepare_resource_throughput

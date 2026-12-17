@@ -188,8 +188,12 @@ async def _uom_usage(instance_id, *, scope='direct'):
 
 
 @mcp.tool
-async def get_uom(key: str, include_usage: bool = False, usage_scope: Literal['direct','extended'] = 'direct') -> str:
+async def get_uom(key: str, include_usage: bool = False, usage_scope: Literal['direct','extended'] = 'direct',
+        view: Literal["raw", "full", "related", "deep"] = "raw") -> str:
     """按名称或 InstanceID 查询单位。include_usage=true 核对直接引用，usage_scope=extended 追加产品、BOM、物料清单、配方、采集、设备等对象。每项分别报告查询失败。"""
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_uom, locals())
     try:
         key = _name(key)
         raw = await request('GET', '/api/UOMs/' + quote(key, safe=''), response_formatter=raw_json)

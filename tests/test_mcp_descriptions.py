@@ -29,10 +29,10 @@ def test_all_ambiguities_are_covered():
     assert CHOICE_HINTS.keys() <= TITLES.keys()
     assert PLAN_EXECUTORS.keys() == {n for n in TITLES if n.startswith("prepare_")}
     assert set(PLAN_EXECUTORS.values()) <= TITLES.keys()
-    # Exclude a field and a revise_catalog_item action, both present in schemas.
+    # Exclude schema fields and a revise_catalog_item action, both present in schemas.
     for hint in CHOICE_HINTS.values():
         links = re.findall(r"\b(?:get|prepare|execute|preview|request|list|update|count|inspect|verify|check|revise|hold|release|create|record|reconcile)_[a-z_]+\b", hint)
-        assert set(links) - {"record_id", "create_revision"} <= TITLES.keys(), hint
+        assert set(links) - {"record_id", "create_revision", "check_existing"} <= TITLES.keys(), hint
 
 
 def test_http_definitions_are_isolated_and_consistent(server):

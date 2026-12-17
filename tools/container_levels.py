@@ -6,6 +6,7 @@ Swagger: Modeling /api/ContainerLevels
 Complete ContainerLevel modeling tools; never move Containers.
 """
 
+from typing import Literal
 from typing import Optional
 import json
 import re
@@ -61,7 +62,8 @@ async def list_container_levels(
 
 
 @mcp.tool
-async def get_container_level(key: str, expand: Optional[str] = None) -> str:
+async def get_container_level(key: str, expand: Optional[str] = None,
+        view: Literal["raw", "full", "related", "deep"] = "raw") -> str:
     """
     Get one Container Level by name or instance ID.
     GET Modeling /api/ContainerLevels/{key}
@@ -69,6 +71,9 @@ async def get_container_level(key: str, expand: Optional[str] = None) -> str:
     Use this to validate level_name and inspect containerNumberingRule before
     container_start.
     """
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_container_level, locals())
     if not key.strip():
         return raw_json({'error':'须提供层级名称或实际ID。'})
     kwargs = {'response_formatter': raw_json}

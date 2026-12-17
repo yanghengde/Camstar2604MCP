@@ -80,8 +80,11 @@ async def _list_configuration(entity, result_key, name, offset, limit, *, revisi
 
 @mcp.tool
 async def get_resource_group_details(name: str = '', instance_id: str | None = None,
-                                     view: Literal['details', 'where_used'] = 'details') -> str:
+                                     view: Literal['details', 'where_used', 'full', 'related', 'deep'] = 'details') -> str:
     """按精确名称或 InstanceID 读取单个资源组配置，返回原生字段和直接关联。where_used 反查工艺规范、工作中心等直接引用。"""
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_resource_group_details, locals())
     out = result('Modeling/ResourceGroups')
     try:
         if view == 'where_used':
@@ -103,8 +106,11 @@ async def get_resource_group_details(name: str = '', instance_id: str | None = N
 @mcp.tool
 async def get_resource_details(name: str = '', instance_id: str | None = None,
                                include_maintenance: bool = False,
-                               view: Literal['details', 'deletion_impact'] = 'details') -> str:
+                               view: Literal['details', 'deletion_impact', 'full', 'related', 'deep'] = 'details') -> str:
     """按名称或 InstanceID 读取设备。details 保留原始配置，可展开 PMStatus。deletion_impact 只读检查设备引用和删除影响，始终核对保养、历史及未决计划，不授权或执行删除。"""
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_resource_details, locals())
     if view == 'deletion_impact':
         from tools.resource_impact import inspect_resource
         return raw_json(await inspect_resource(name, instance_id))
@@ -130,6 +136,8 @@ async def get_resource_details(name: str = '', instance_id: str | None = None,
             fail(out, '资源响应包含后续页。')
         if include_maintenance:
             detail = await ctx.get('Resources', data['InstanceID'], {'$expand': 'PMStatus'})
+            if detail.get('InstanceID') and detail['InstanceID'] != data['InstanceID']:
+                raise ValueError('维护状态与设备实例不一致，未合并。')
             out['maintenance'] = detail.get('PMStatus')
             if not isinstance(out['maintenance'], list) or _has_next_link(detail):
                 fail(out, '维护状态未完整返回。')

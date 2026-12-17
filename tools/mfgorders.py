@@ -317,7 +317,7 @@ async def get_mfgorder(
     offset: int = 0, limit: int = 50,
 ) -> str:
     """查询单个生产订单。使用 InstanceID，返回 Product、Qty 和 OrderStatus。执行任务记录不能证明完工数量。
-    省略 view 或 raw 沿用原始根对象返回。summary 返回非空主属性及引用，materials 用料、attributes 属性、executed_tasks 已执行任务。
+    省略 view 或 raw 沿用原始根对象返回。summary 返回非空主属性及引用，materials 用料、attributes 属性、executed_tasks 已执行任务，full 合并主属性和以上三组明细。full 的 coverage 区分空列表、空值和未读取分组，检查 complete 与 pages。
     非 raw 视图返回 data、complete、pages、missing_fields、warnings。关联列表本地分页从 offset=0 开始，limit=1..200。
     complete=false 时不可视为全量，缺失或 null 不代表未配置。
     """

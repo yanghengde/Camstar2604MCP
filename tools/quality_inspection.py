@@ -1,4 +1,5 @@
 """Container AQL inspection: explicit deltas, fixed tasks and guarded submission plans."""
+from typing import Literal
 import json
 import re
 from decimal import Decimal,InvalidOperation
@@ -224,8 +225,12 @@ async def test_definition(name,revision,instance_id=None):
 
 
 @mcp.tool
-async def get_inspection_test_definition(sample_test_name:str,sample_test_revision:str)->str:
+async def get_inspection_test_definition(sample_test_name:str,sample_test_revision:str,
+        view: Literal["raw", "full", "related", "deep"] = "raw")->str:
     """只读固定版本SampleTest及最多20个SampleDataPoint完整定义：类型、单位、上下限、作业说明、拒收原因和扣量/事件配置。不是普通DataCollectionDef，不自动选原因、默认数值或判定放行。外部采样类型3暂不支持执行。"""
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_inspection_test_definition, locals())
     try:return encode({'definition':await test_definition(sample_test_name,sample_test_revision),'complete':True,'quality_verdict':None})
     except (ValueError,TypeError,KeyError,AttributeError) as error:return encode({'complete':False,'error':str(error)})
 

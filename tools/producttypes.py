@@ -5,6 +5,7 @@ Swagger: /api/ProductTypes
 每个 API 端点均对应一个 @mcp.tool。
 """
 
+from typing import Literal
 import json
 from typing import Optional
 
@@ -50,12 +51,16 @@ async def list_producttypes(
 
 
 @mcp.tool
-async def get_producttype(key: str) -> str:
+async def get_producttype(key: str,
+        view: Literal["raw", "full", "related", "deep"] = "raw") -> str:
     """
     Get a single ProductType by its key (instanceID or name).
     GET /api/ProductTypes/{key}
     Returns the full ProductTypeEntity object.
     """
+    if view in ("full", "related", "deep"):
+        from tools.detail_views import read_view
+        return await read_view(get_producttype, locals())
     return await request("GET", f"/api/ProductTypes/{key}")
 
 
