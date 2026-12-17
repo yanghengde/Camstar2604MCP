@@ -612,7 +612,7 @@ async def _execute_tool_node(state: AgentState) -> dict[str, Any]:
             username, session_id, tool_message["tool_call_id"], func_name, result, staged_table
         )
         if table:
-            if snapshot:
+            if staged_table is not None:
                 tool_message["content"] = table_notice(result, table)
             writer({"type": "table", "table": table})
         if movement_failed(result):

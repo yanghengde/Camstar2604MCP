@@ -321,7 +321,9 @@ async def step_execution_history(parameters):
         for s in matched_steps[:5]
     ) + (f' 等 {len(matched_steps)} 个工步实例' if len(matched_steps) > 5 else '')
 
-    if formatted_rows:
+    from core.mcp_directory import http_profile
+    stage_web_table = http_profile.get() is None and chat_tables.ENABLE_CHAT_TABLES
+    if formatted_rows and stage_web_table:
         chat_tables.stage({
             'title': table_title,
             'subtitle': f"去重容器 {distinct_containers} 个 · 总执行 {total_txns} 次 · 所属路线：{wf_summary}",
@@ -365,15 +367,15 @@ async def step_execution_history(parameters):
         'total_detail_rows': total_detail_rows,
         'preview_count': min(preview_limit, len(formatted_rows)),
         'preview_rows': formatted_rows[:preview_limit],
-        'detail_table_attached': bool(formatted_rows),
-        'detail_table_stored_rows': len(formatted_rows),
-        'detail_table_complete': detail_complete,
+        'detail_table_attached': bool(formatted_rows) and stage_web_table,
+        'detail_table_stored_rows': len(formatted_rows) if stage_web_table else 0,
+        'detail_table_complete': detail_complete if stage_web_table else False,
         'mes_write_performed': False,
         'source': 'step_execution_history v1 (SQL pushdown aggregate + paged table)',
         'warnings': [
             '统计基于数据库侧直接聚合（COUNT/COUNT DISTINCT），不受500行明细上限限制；非事务快照，包含已关闭容器。',
             ('仅统计未冲销记录（ReversalStatus=1）。' if not include_reversed else '包含全部冲销状态记录。'),
-            '完整明细已通过页面交互表格卡片提供分页查看、搜索与 CSV 导出，文字回复只需展示统计摘要与少量示例，无需把全部明细铺成超长文本。',
+            'preview_rows 仅包含前 preview_limit 条预览行；如需检索或缩小范围，请调整 preview_limit 或按 start_gmt/end_gmt/txn_types 筛选。',
         ],
     }
 
@@ -420,7 +422,8 @@ async def active_order_progress(parameters):
                          step=step, count=count, order_id=g['MfgOrderId'], step_id=g['WorkflowStepId']))
     total = sum(o['containers'] for o in orders.values())
     note = '按未完工工单关联的活动且未完工容器统计。工单开工量仅供核对，容器数不是产品完工量。'
-    if rows:
+    from core.mcp_directory import http_profile
+    if rows and http_profile.get() is None:
         chat_tables.stage(dict(title='活动工单 · 在制容器分布',
             subtitle=f'{len(orders)} 张工单 · {total} 个在制容器', note=note,
             tool='run_camstar_read_template', complete=True, total_rows=len(rows), rows=rows,

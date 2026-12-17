@@ -370,7 +370,7 @@ async def legacy_chat_stream(username: str, message: str, session_id: str = None
                 staged_table = snapshot
             table = await chat_tables.publish_async(username, actual_session_id, tool_call['id'], func_name, str(result), staged_table)
             if table:
-                if snapshot:
+                if staged_table is not None:
                     result = table_notice(result, table)
                 yield f"data: {json.dumps({'type': 'table', 'table': table}, ensure_ascii=False)}\n\n"
             diagnostic = tool_diagnostic(result)

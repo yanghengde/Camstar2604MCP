@@ -171,9 +171,28 @@ def test_step_execution_history_stages_full_table_and_returns_compact_preview(mo
     assert out["detail_table_attached"] is True
     assert out["detail_table_stored_rows"] == 80
     assert out["detail_table_complete"] is True
+    assert all("页面交互表格卡片" not in w for w in out["warnings"])
     assert staged is not None
     assert len(staged["rows"]) == 80
     assert staged["total_rows"] == 80
+
+    # External MCP HTTP profile must stay host-agnostic and never stage Web tables.
+    from core.mcp_directory import http_profile
+
+    async def invoke_external_mcp():
+        token = http_profile.set("standard")
+        try:
+            chat_tables.reset_staged()
+            result = await templates.step_execution_history({"step_name": "010-CELL-INSP", "preview_limit": 5})
+            return result, chat_tables.pop_staged()
+        finally:
+            http_profile.reset(token)
+
+    ext_out, ext_staged = asyncio.run(invoke_external_mcp())
+    assert ext_out["detail_table_attached"] is False
+    assert ext_out["detail_table_stored_rows"] == 0
+    assert ext_staged is None
+    assert all("页面交互表格卡片" not in w for w in ext_out["warnings"])
 
 
 def test_table_store_pagination_search_sort_and_csv_export(tmp_path):

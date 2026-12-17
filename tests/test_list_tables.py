@@ -103,7 +103,15 @@ def test_order_progress_snapshot_auto_pages_all_containers(tmp_path, monkeypatch
     store = chat_tables.TableStore(tmp_path / "tables.sqlite3")
     meta = store.save("u", "s", "c1", payload)
     assert meta["complete"] and meta["stored_rows"] == 80
-    assert "80 条" in table_notice(first_raw, meta)
+    partial_notice = json.loads(table_notice(first_raw, meta))["web_table"]
+    assert "80 条" in partial_notice
+    assert "仅为首批记录" in partial_notice
+    assert "条件筛选或调用下游工具追查" in partial_notice
+
+    full_raw = asyncio.run(read("MO-100076435", offset=0, limit=200))
+    full_notice = json.loads(table_notice(full_raw, meta))["web_table"]
+    assert "已覆盖全部记录" in full_notice
+    assert "条件筛选" not in full_notice
     # Explicit partial request should not auto-fetch full snapshot
     assert asyncio.run(
         list_snapshot("get_mfgorder_progress", {"mfgorder_name": "MO-100076435"}, first_raw, "只看前10个容器", lambda _: read)

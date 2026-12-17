@@ -270,10 +270,33 @@ async def list_snapshot(name, args, raw, question, lookup):
                 columns=[dict(key=k, label=LABELS.get(k, k)) for k in keys[:chat_tables.MAX_COLUMNS]])
 
 
+def _raw_row_count(parsed):
+    if not isinstance(parsed, dict):
+        return None
+    for key in ("containers", "value", "preview_rows"):
+        items = parsed.get(key)
+        if isinstance(items, list):
+            return len(items)
+    return None
+
+
 def table_notice(raw, table):
     status = "已取全" if table["complete"] else "仅部分结果，请明确提示未取全"
-    notice = (f"网页已附可翻页、搜索、导出的清单，共载入 {table['stored_rows']} 条，{status}。"
-            "上方工具数据为首批记录。本清单已在网页显示，只回复简短结论和必要限制，不要输出重复的 Markdown 表格、逐行清单或再次请求后续页。")
+    parsed = None
     if str(raw).lstrip().startswith("{"):
-        return json.dumps({**json.loads(raw), "web_table": notice}, ensure_ascii=False)
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            parsed = None
+    returned = _raw_row_count(parsed)
+    all_in_batch = bool(table["complete"]) and returned is not None and returned >= table["stored_rows"]
+    if all_in_batch:
+        tail = "上方工具数据已覆盖全部记录，直接回复简短结论和必要限制，不要输出重复的 Markdown 表格、逐行清单或再次请求后续页。"
+    else:
+        tail = ("上方工具数据仅为首批记录；若只需展示或导出清单，直接回复简短结论和必要限制，"
+                "不要输出重复的 Markdown 表格、逐行清单或为展示而翻页；"
+                "若需对超出首批范围的记录做条件筛选或调用下游工具追查，可按需继续翻页或使用专项筛选查询。")
+    notice = f"网页已附可翻页、搜索、导出的清单，共载入 {table['stored_rows']} 条，{status}。{tail}"
+    if isinstance(parsed, dict):
+        return json.dumps({**parsed, "web_table": notice}, ensure_ascii=False)
     return f"{raw}\n\n{notice}"

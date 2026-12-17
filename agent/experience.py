@@ -254,20 +254,24 @@ def get_experience_status() -> dict[str, int]:
     }
 
 
+_CONTAINER_START_EXPLICIT_RE = re.compile(
+    r"container[\s_-]*start|容器启动|启动\s*container|批量建箱|新建容器|创建容器",
+    re.I,
+)
+_CONTAINER_START_ACTION_RE = re.compile(
+    r"(?:生成|创建|新建|启动|开工|投产|下发|批量|建箱|\bstart\b|\bcreate\b|\bgenerate\b).{0,16}"
+    r"(?:序列号|自动编号|\bcontainer\b|容器)"
+    r"|(?:序列号|自动编号|\bcontainer\b|容器).{0,16}"
+    r"(?:生成|创建|新建|启动|开工|投产|下发|建箱|\bstart\b|\bcreate\b|\bgenerate\b)",
+    re.I,
+)
+
+
 def _is_container_start_context(message: str, tool_names: set[str]) -> bool:
     if "container_start" in tool_names:
         return True
-    normalized = message.casefold()
-    keywords = (
-        "container start",
-        "container_start",
-        "序列号",
-        "容器启动",
-        "启动container",
-        "启动 container",
-        "自动编号",
-    )
-    return any(keyword in normalized for keyword in keywords)
+    text = message or ""
+    return bool(_CONTAINER_START_EXPLICIT_RE.search(text) or _CONTAINER_START_ACTION_RE.search(text))
 
 
 def _read_skill_reference(name: str) -> str:
