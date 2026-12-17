@@ -60,7 +60,7 @@ def test_contracts_from_wire(server):
         assert not spec.is_valid({"instance_id": "bad"})
         exact = json.loads(call(client, "get_capabilities", tool_name="get_spec"))["tool"]
         assert exact["input_schema"] == tools["get_spec"]
-        assert tools["get_mfgorder_progress"]["properties"]["limit"]["maximum"] == 20
+        assert tools["get_mfgorder_progress"]["properties"]["limit"]["maximum"] == 200
         assert "offset" not in tools["get_sampling_lot_details"]["properties"]
         assert "offset" not in tools["list_export_import_queue"]["properties"]
     assert not strict_inputs.get()
@@ -204,7 +204,7 @@ def test_page_aliases(server, monkeypatch):
             call(client, "get_container_history", container_name="C", history_source="inquiry", **args)
             assert history.await_args.args[1]["resultsetStartRow"] == args.get("start_row", 1)
         rejected(client, "get_container_history", container_name="C", start_row=1, offset=1)
-        rejected(client, "get_mfgorder_progress", mfgorder_name="MO", limit=21)
+        rejected(client, "get_mfgorder_progress", mfgorder_name="MO", limit=201)
         assert history.await_count == 3
     assert asyncio.run(normalize_arguments("request_selection_values", {"offset": 10},
                                           {"choice_offset": {}})) == {"choice_offset": 10}

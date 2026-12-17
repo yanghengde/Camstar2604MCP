@@ -52,3 +52,59 @@ def test_short_overview_has_searchable_snapshot(monkeypatch):
     raw = json.dumps({"total": 1, "value": [{"Name": "WF", "Revision": "1"}]})
     payload = asyncio.run(list_snapshot("list_workflows", {}, raw, "工艺路线概览", None))
     assert payload["complete"] and payload["total_rows"] == 1
+
+
+def test_order_progress_snapshot_auto_pages_all_containers(tmp_path, monkeypatch):
+    monkeypatch.setattr(chat_tables, "ENABLE_CHAT_TABLES", True)
+    containers = [
+        {
+            "name": f"BOX-{i:04d}",
+            "instance_id": f"{i:016x}",
+            "current": {
+                "Product": {"Name": "WM-900A", "Revision": "A"},
+                "Workflow": {"Name": "WF-WM-900A", "Revision": "A"},
+                "Step": {"Name": "SP-PACKING-001" if i == 1 else "SP-STAMPING-001"},
+                "Qty": 1,
+                "StatusName": "Active",
+                "InProcess": True,
+                "OnHold": False,
+                "InRework": False,
+                "LastMoveDate": "2026-09-24T12:36:26+08:00",
+            },
+        }
+        for i in range(1, 81)
+    ]
+    calls = []
+
+    async def read(mfgorder_name, offset=0, limit=50, include_history=False):
+        calls.append((offset, limit, include_history))
+        chunk = containers[offset:offset + limit]
+        has_more = offset + limit < len(containers)
+        return json.dumps({
+            "order": {"Name": mfgorder_name},
+            "containers": chunk,
+            "page": {
+                "offset": offset, "limit": limit, "has_more": has_more,
+                "next_offset": offset + limit if has_more else None, "total_count": 80,
+            },
+        })
+
+    first_raw = asyncio.run(read("MO-100076435", offset=0, limit=50))
+    payload = asyncio.run(
+        list_snapshot("get_mfgorder_progress", {"mfgorder_name": "MO-100076435"}, first_raw, "帮我全部列出来", lambda _: read)
+    )
+    assert calls == [(0, 50, False), (50, 200, False)]
+    assert payload["complete"] is True
+    assert payload["total_rows"] == 80
+    assert len(payload["rows"]) == 80
+    assert payload["rows"][0]["name"] == "BOX-0001"
+    assert payload["rows"][0]["step"] == "SP-PACKING-001"
+    assert payload["rows"][-1]["name"] == "BOX-0080"
+    store = chat_tables.TableStore(tmp_path / "tables.sqlite3")
+    meta = store.save("u", "s", "c1", payload)
+    assert meta["complete"] and meta["stored_rows"] == 80
+    assert "80 条" in table_notice(first_raw, meta)
+    # Explicit partial request should not auto-fetch full snapshot
+    assert asyncio.run(
+        list_snapshot("get_mfgorder_progress", {"mfgorder_name": "MO-100076435"}, first_raw, "只看前10个容器", lambda _: read)
+    ) is None

@@ -1,4 +1,5 @@
 """Fixed Query Inquiry wrappers. No arbitrary CDO or event execution."""
+from contextvars import ContextVar
 from typing import Literal
 import json
 import re
@@ -7,6 +8,8 @@ from config import CAMSTAR_QUERY_BASE_URL
 from core.http_client import request
 from tools import mcp
 from tools.modeling_details import raw_json, read_envelope
+
+_verified_container_ref: ContextVar[dict | None] = ContextVar("verified_container_ref", default=None)
 
 
 def _container(name: str, instance_id: str | None) -> dict:
@@ -93,11 +96,16 @@ async def get_container_history(container_name: str, container_instance_id: str 
     if not container_name.strip() or start_row < 1 or not 1 <= limit <= 100 or history_source not in {"auto", "inquiry", "mainline"}:
         return "Error: container_name required, start_row>=1, limit=1..100."
     if history_source == "mainline":
-        status = await get_container_details(container_name, container_instance_id)
-        try:
-            ref = json.loads(status).get("data", {}).get("ContainerStatusDetails", {}).get("Container")
-        except (ValueError, AttributeError):
-            ref = None
+        cached = _verified_container_ref.get()
+        if (isinstance(cached, dict) and cached.get("Name") == container_name.strip()
+                and container_instance_id and cached.get("InstanceId") == container_instance_id.strip()):
+            ref = cached
+        else:
+            status = await get_container_details(container_name, container_instance_id)
+            try:
+                ref = json.loads(status).get("data", {}).get("ContainerStatusDetails", {}).get("Container")
+            except (ValueError, AttributeError):
+                ref = None
         return await _mainline_history(ref, container_name, container_instance_id, start_row, limit)
     raw = await _inquiry("ContainerHistoryInquiry", {
         "container": _container(container_name, container_instance_id),

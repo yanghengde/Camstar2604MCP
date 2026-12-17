@@ -120,7 +120,7 @@ class EvidenceTrail:
         rows = data.get("containers" if orders else "tasks")
         page = data.get("page") if orders else data
         offset = args.get("offset",0)
-        limit = args.get("limit",10)
+        limit = args.get("limit",50 if orders else 10)
         scope = {k:v for k,v in args.items() if k != "offset"}
         ref = data.get("order" if orders else "container")
         if isinstance(ref,dict):

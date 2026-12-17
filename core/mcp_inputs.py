@@ -44,7 +44,7 @@ ARRAY_ITEMS = {
 # visible so a model need not discover them via a failed request.
 PAGE_LIMITS = {
     "search_camstar_read_tools": 10, "get_container_inspection_tasks": 20,
-    "get_mfgorder_progress": 20, "get_spec_documents": 20, "get_spec_transaction_requirements": 20,
+    "get_mfgorder_progress": 200, "get_spec_documents": 20, "get_spec_transaction_requirements": 20,
     "get_bom_change_plan": 50, "get_container_trace": 50, "get_current_sampling_status": 50,
     "get_spec_usage": 50, "list_approval_date_delegations": 50, "get_mfg_operation_comments": 50,
     "list_export_import_queue": 50, "list_production_reasons": 100,

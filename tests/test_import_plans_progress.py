@@ -73,6 +73,98 @@ def test_progress_reassignment_and_query_failure(monkeypatch):
     result=json.loads(asyncio.run(progress.get_mfgorder_progress('MO')))
     assert result['error'] and not result['complete']
 
+
+def test_progress_sql_batch_single_query_with_total_count_and_distribution(monkeypatch):
+    identifier = '0006548000000002'
+    monkeypatch.setattr(progress.ReadContext, 'resolve', AsyncMock(return_value={'Name': 'MO-80', 'InstanceID': identifier, 'Qty': 80}))
+    monkeypatch.setattr(progress, '_sort_distribution', AsyncMock())
+    details_mock = AsyncMock(side_effect=AssertionError('must not call ViewContainerStatus on SQL fast path'))
+    monkeypatch.setattr(progress, 'get_container_details', details_mock)
+
+    def make_row(i, step='SP-STAMPING-001', total=80):
+        return {
+            'ContainerId': f'{i:016x}', 'ContainerName': f'BOX-{i:04d}', 'MfgOrderId': identifier,
+            'Status': '1', 'Qty': '1', 'CurrentHoldCount': '1' if i == 1 else '0',
+            'ProductId': '0001000000000001', 'ProductName': 'WM-900A', 'ProductRevision': 'A',
+            'UOMId': '0002000000000001', 'UOMName': 'PCS',
+            'WorkflowStepId': '0003000000000001', 'WorkflowStepName': step,
+            'WorkflowId': '0004000000000001', 'WorkflowName': 'WF-WM-900A', 'WorkflowRevision': 'A',
+            'SpecId': '0005000000000001', 'SpecName': step, 'SpecRevision': 'A',
+            'OperationId': '0006000000000001', 'OperationName': 'OP-1',
+            'InProcess': 'true', 'InRework': 'false', 'LastMoveDateGMT': '2026-09-24T04:36:26',
+            'TotalCount': str(total),
+        }
+
+    # 1) All 80 containers returned in a single call (limit=200)
+    all_rows = [make_row(1, 'SP-PACKING-001')] + [make_row(i) for i in range(2, 81)]
+    sql_mock = AsyncMock(return_value=json.dumps(all_rows))
+    monkeypatch.setattr(progress, 'request', sql_mock)
+    res_all = json.loads(asyncio.run(progress.get_mfgorder_progress('MO-80', limit=200)))
+    assert sql_mock.await_count == 1
+    assert res_all['returned_container_count'] == 80
+    assert res_all['page']['total_count'] == 80
+    assert res_all['page']['has_more'] is False
+    assert res_all['container_list_complete'] is True
+    assert res_all['containers'][0]['current']['OnHold'] is True
+    assert res_all['containers'][1]['current']['OnHold'] is False
+    assert res_all['containers'][0]['current']['StatusName'] == 'Active'
+    assert res_all['containers'][0]['current']['LastMoveDate'] == '2026-09-24T12:36:26+08:00'
+    assert sum(d['container_count'] for d in res_all['order_step_distribution']) == 80
+    details_mock.assert_not_awaited()
+
+    # 2) Partial page (limit=50 out of 80) still returns exact total_count and full order_step_distribution
+    calls = []
+
+    async def paged_sql(method, path, **kwargs):
+        sql = kwargs['body']['queryText']
+        calls.append(sql)
+        if 'GROUP BY' in sql:
+            return json.dumps([
+                {'WorkflowName': 'WF-WM-900A', 'WorkflowRevision': 'A', 'WorkflowStepName': 'SP-PACKING-001', 'ContainerCount': '1'},
+                {'WorkflowName': 'WF-WM-900A', 'WorkflowRevision': 'A', 'WorkflowStepName': 'SP-STAMPING-001', 'ContainerCount': '79'},
+            ])
+        return json.dumps(all_rows[:51])
+
+    monkeypatch.setattr(progress, 'request', paged_sql)
+    res_page = json.loads(asyncio.run(progress.get_mfgorder_progress('MO-80', limit=50)))
+    assert res_page['returned_container_count'] == 50
+    assert res_page['page']['total_count'] == 80
+    assert res_page['page']['has_more'] is True
+    assert res_page['page']['next_offset'] == 50
+    assert sum(d['container_count'] for d in res_page['page_step_distribution']) == 50
+    assert sum(d['container_count'] for d in res_page['order_step_distribution']) == 80
+    assert res_page['distribution_scope'] == 'current_page_only'
+
+
+def test_progress_sql_batch_history_avoids_n_plus_1(monkeypatch):
+    identifier = '0006548000000002'
+    monkeypatch.setattr(progress.ReadContext, 'resolve', AsyncMock(return_value={'Name': 'MO-2', 'InstanceID': identifier}))
+    monkeypatch.setattr(progress, '_sort_distribution', AsyncMock())
+    monkeypatch.setattr(progress, 'get_container_details', AsyncMock(side_effect=AssertionError('unexpected')))
+    monkeypatch.setattr(progress, 'get_container_history', AsyncMock(side_effect=AssertionError('unexpected')))
+
+    sql_calls = []
+
+    async def batch_sql(method, path, **kwargs):
+        sql = kwargs['body']['queryText']
+        sql_calls.append(sql)
+        if 'FROM HistoryMainline' in sql:
+            return json.dumps([
+                {'HistoryMainlineId': 'h1', 'ContainerId': '0000000000000001', 'TxnDate': '2026-09-24', 'TxnTypeName': 'MoveStd'},
+            ])
+        return json.dumps([
+            {'ContainerId': '0000000000000001', 'ContainerName': 'BOX-1', 'MfgOrderId': identifier,
+             'Status': '1', 'Qty': '1', 'CurrentHoldCount': '0', 'TotalCount': '2'},
+            {'ContainerId': '0000000000000002', 'ContainerName': 'BOX-2', 'MfgOrderId': identifier,
+             'Status': '1', 'Qty': '1', 'CurrentHoldCount': '0', 'TotalCount': '2'},
+        ])
+
+    monkeypatch.setattr(progress, 'request', batch_sql)
+    res = json.loads(asyncio.run(progress.get_mfgorder_progress('MO-2', limit=50, include_history=True)))
+    assert len(sql_calls) == 2
+    assert len(res['containers'][0]['recent_history']['data']['Histories']) == 1
+    assert res['containers'][1]['recent_history']['data']['Histories'] == []
+
 def test_execution_uses_stored_plan_and_is_single_use(monkeypatch,tmp_path):
     from tools import workflow_steps
     mapping=setup_plan(monkeypatch,tmp_path)

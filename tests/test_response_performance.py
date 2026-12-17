@@ -158,7 +158,7 @@ def test_order_enrichment_is_bounded_ordered_and_checks_identity_before_history(
         return '{"complete":false,"data":{"Histories":[]}}'
     monkeypatch.setattr(progress, 'get_container_details', details)
     monkeypatch.setattr(progress, 'get_container_history', history)
-    result = json.loads(asyncio.run(progress.get_mfgorder_progress('MO', limit=6)))
+    result = json.loads(asyncio.run(progress.get_mfgorder_progress('MO', limit=6, include_history=True)))
     assert peak == 3
     assert [r['name'] for r in result['containers']] == [r['ContainerName'] for r in rows]
     assert result['containers'][0]['current']['StatusName'] == 'Closed'

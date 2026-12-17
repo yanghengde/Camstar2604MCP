@@ -121,7 +121,7 @@ get_mfgorder,,key / instance_id / name,,"offset, limit",200
 get_mfgorder_completion_readiness,mfgorder_name,,,,
 get_mfgorder_execution,mfgorder_name,,,"offset, limit",100
 get_mfgorder_production_summary,mfgorder_name,,,,
-get_mfgorder_progress,mfgorder_name,,,"offset, limit",20
+get_mfgorder_progress,mfgorder_name,,,"offset, limit",200
 get_mfgorder_task_history,mfgorder_name,,,,
 get_mfgorder_task_plan,plan_id,,,,
 get_mfgorder_tasks,mfgorder_name,,,"offset, limit",100
