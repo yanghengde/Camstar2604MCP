@@ -707,7 +707,7 @@ async function loadHistory() {
         }
         if (message.role === 'user') {
             if (pendingTables.length) {
-                for (const tbl of pendingTables) globalThis.ChatTables?.append(tbl);
+                globalThis.ChatTables?.appendBatch(pendingTables);
                 pendingTables = [];
             }
             lastUserQuestion = message.content || '';
@@ -723,10 +723,8 @@ async function loadHistory() {
             } else {
                 const bubble = appendMessage('agent', message.content);
                 const wrapper = bubble.parentElement;
-                if (pendingTables.length) {
-                    for (const tbl of pendingTables) globalThis.ChatTables?.append(tbl, wrapper);
-                    pendingTables = [];
-                }
+                globalThis.ChatTables?.appendBatch(pendingTables, wrapper);
+                pendingTables = [];
                 const fb = feedbackMap[String(msgIndex)] || null;
                 attachAgentFooter(wrapper, {
                     text: message.content,
@@ -742,7 +740,7 @@ async function loadHistory() {
         }
     }
     if (pendingTables.length) {
-        for (const tbl of pendingTables) globalThis.ChatTables?.append(tbl);
+        globalThis.ChatTables?.appendBatch(pendingTables);
     }
     if (data.run) {
         let runAnswerIndex = -1, runFeedback = null;
@@ -807,10 +805,8 @@ async function observeRun(run, token, work, updateSummary, savedMeta = null) {
     let lastAgentWrapper = null, lastAgentText = '', pendingTables = [];
     function mountTablesAndFooter(wrapper, text) {
         if (!wrapper) return;
-        if (pendingTables.length) {
-            for (const tbl of pendingTables) globalThis.ChatTables?.append(tbl, wrapper);
-            pendingTables = [];
-        }
+        globalThis.ChatTables?.appendBatch(pendingTables, wrapper);
+        pendingTables = [];
         attachAgentFooter(wrapper, {
             text,
             messageIndex: typeof savedMeta?.messageIndex === 'number' ? savedMeta.messageIndex : -1,
@@ -910,7 +906,7 @@ async function observeRun(run, token, work, updateSummary, savedMeta = null) {
                 }
                 if (lastAgentWrapper) mountTablesAndFooter(lastAgentWrapper, lastAgentText);
                 else if (pendingTables.length) {
-                    for (const tbl of pendingTables) globalThis.ChatTables?.append(tbl);
+                    globalThis.ChatTables?.appendBatch(pendingTables);
                     pendingTables = [];
                 }
             }

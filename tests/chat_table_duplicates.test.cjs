@@ -37,3 +37,28 @@ test('removes the duplicate export control together with its table and preserves
     await removeMirrors({node,page:1}, snapshot, {aborted:false});
     assert.deepEqual(removed,['button','table']);
 });
+
+test('tab selection preserves independent panels; workbook export ignores paging and search', async () => {
+    let request;
+    const ctx = {
+        owner:'demo', session:'s', questionFor:()=> '查询路线和规范',
+        fetch: async (path, options) => { request = {path, body:JSON.parse(options.body)}; },
+        downloadFile: async () => {}
+    };
+    vm.runInNewContext(src.slice(src.indexOf('    function selectTab'), src.indexOf('    function renderTabs')),ctx);
+    const entries = ['route','spec'].map(id => ({
+        id, node:{hidden:false}, tab:{setAttribute(k,v){this[k]=v;}},
+        q:'sample', page:3
+    }));
+    const group = {entries};
+    ctx.selectTab(group,entries[1]);
+    assert.equal(entries[0].node.hidden,true);
+    assert.equal(entries[1].tab['aria-selected'],'true');
+    ctx.selectTab(group,entries[0]);
+    assert.equal(entries[0].page,3);
+    assert.equal(entries[1].q,'sample');
+    await ctx.exportGroup(group,{}, {});
+    assert.equal(request.path, '/api/chat/tables/workbook');
+    assert.deepEqual(request.body.sheets,[{table_id:'route'},{table_id:'spec'}]);
+    assert.equal(request.body.question,'查询路线和规范');
+});

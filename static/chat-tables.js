@@ -147,9 +147,8 @@
             renderTable(card, data);
             if (!card.checkedCopies) {
                 // Optional cleanup must not affect the working interactive card.
-                removeMirrors(card, data, controller.signal).then(() => {
-                    if (!controller.signal.aborted) card.checkedCopies = true;
-                }).catch(() => { /* Keep the original text on snapshot errors. */ });
+                await removeMirrors(card, data, controller.signal).catch(() => {});
+                if (!controller.signal.aborted) card.checkedCopies = true;
             }
         } catch (err) {
             if (token === generation && err.name !== 'AbortError') {
@@ -218,6 +217,122 @@
         card.wrap.replaceChildren(table);
     }
 
+    const groups = new WeakMap();
+    let nextPanel = 0;
+
+    function groupFor(wrapper) {
+        if (!groups.has(wrapper)) groups.set(wrapper, {wrapper, entries: [], pending: 0});
+        return groups.get(wrapper);
+    }
+
+    function selectTab(group, selected) {
+        for (const entry of group.entries) {
+            const active = entry === selected;
+            entry.node.hidden = !active;
+            entry.tab.setAttribute('aria-selected', String(active));
+            entry.tab.tabIndex = active ? 0 : -1;
+        }
+        group.selected = selected;
+    }
+
+    async function exportGroup(group, button, status) {
+        button.disabled = true;
+        status.textContent = '正在生成工作簿…';
+        const sheets = group.entries.map(entry => entry.id ? {table_id: entry.id} : {
+            title: entry.title.slice(0, 200),
+            rows: Array.from(entry.table.rows, r => Array.from(r.cells, c => c.textContent.trim()))
+        });
+        try {
+            const response = await fetch('/api/chat/tables/workbook', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: owner, session_id: session, sheets,
+                    question: questionFor(group.wrapper)})
+            });
+            await downloadFile(response, '全部查询结果.xlsx');
+            status.textContent = '';
+        } catch (error) {
+            status.textContent = '无法导出全部结果。' + error.message;
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    function renderTabs(group) {
+        if (group.entries.length < 2) return;
+        if (!group.tabs) {
+            const bar = el('div', 'answer-table-bar');
+            const tabs = el('div', 'answer-table-tabs');
+            tabs.setAttribute('role', 'tablist');
+            tabs.setAttribute('aria-label', '本次回答的表格');
+            const button = el('button', 'chat-table-btn chat-table-export', '导出全部 Excel');
+            button.type = 'button';
+            button.title = '每个页签一个工作表，包含所有已载入记录，不受搜索或分页影响';
+            const status = el('div', 'answer-export-status');
+            status.setAttribute('role', 'status');
+            button.addEventListener('click', () => exportGroup(group, button, status));
+            bar.append(tabs, button);
+            group.entries[0].node.before(bar, status);
+            group.tabs = tabs;
+            group.button = button;
+        }
+        group.button.disabled = group.pending > 0;
+        for (const entry of group.entries) {
+            if (entry.tab) continue;
+            const tab = el('button', 'answer-table-tab', entry.title);
+            tab.type = 'button';
+            tab.id = 'answer-tab-' + ++nextPanel;
+            tab.setAttribute('role', 'tab');
+            entry.node.id = 'answer-panel-' + nextPanel;
+            tab.setAttribute('aria-controls', entry.node.id);
+            entry.node.setAttribute('role', 'tabpanel');
+            entry.node.setAttribute('aria-labelledby', tab.id);
+            if (entry.count != null) tab.append(el('span', 'answer-tab-count', String(entry.count)));
+            tab.addEventListener('click', () => selectTab(group, entry));
+            tab.addEventListener('keydown', event => {
+                const i = group.entries.indexOf(entry), n = group.entries.length;
+                const next = {ArrowLeft: (i + n - 1) % n, ArrowRight: (i + 1) % n, Home: 0, End: n - 1}[event.key];
+                if (next == null) return;
+                event.preventDefault();
+                selectTab(group, group.entries[next]);
+                group.selected.tab.focus();
+            });
+            entry.tab = tab;
+            group.tabs.append(tab);
+        }
+        selectTab(group, group.selected || group.entries[0]);
+    }
+
+    function finish(wrapper) {
+        const group = groupFor(wrapper);
+        if (group.pending || !wrapper.isConnected) return;
+        const plain = [...wrapper.querySelectorAll('.agent-bubble:not(.answer-inline-panel) .table-scroll > table')];
+        if (plain.length + group.entries.length < 2) return;
+        for (const table of plain) {
+            const wrap = table.parentElement;
+            const button = wrap.previousElementSibling;
+            const heading = button?.classList.contains('answer-export') ? button.previousElementSibling : button;
+            const title = heading?.matches('h1,h2,h3,h4,h5,h6') ? heading.textContent.trim() :
+                table.caption?.textContent || '明细表 ' + (group.entries.length + 1);
+            if (heading?.matches('h1,h2,h3,h4,h5,h6')) heading.remove();
+            const node = el('section', 'chat-table-card agent-bubble answer-inline-panel');
+            if (button?.classList.contains('answer-export')) node.append(button);
+            node.append(wrap);
+            wrapper.insertBefore(node, wrapper.querySelector(':scope > .msg-footer'));
+            group.entries.push({node, title, table, count: table.tBodies[0]?.rows.length});
+        }
+        renderTabs(group);
+    }
+
+    function appendBatch(items, wrapper) {
+        if (!wrapper && items.length) {
+            wrapper = el('div', 'msg-wrapper agent-wrapper');
+            panel().append(wrapper);
+        }
+        for (const item of items) append(item, wrapper);
+        if (wrapper) finish(wrapper);
+    }
+
+
     function append(meta, targetContainer) {
         if (!enabled || !meta || !meta.id || cards.has(meta.id)) return;
         const container = targetContainer || panel();
@@ -249,7 +364,7 @@
 
         const sizeSelect = el('select', 'chat-table-select');
         sizeSelect.setAttribute('aria-label', '每页条数');
-        for (const size of [20, 50, 100]) {
+        for (const size of [10, 20, 50, 100]) {
             const opt = document.createElement('option');
             opt.value = String(size);
             opt.textContent = `每页 ${size} 条`;
@@ -289,7 +404,7 @@
             prevBtn,
             nextBtn,
             page: 1,
-            pageSize: 20,
+            pageSize: 10,
             totalPages: 1,
             q: '',
             sortBy: '',
@@ -352,7 +467,18 @@
         exportBtn.addEventListener('click', () => download('csv'));
         excelBtn.addEventListener('click', () => download('xlsx'));
 
-        loadPage(card);
+        if (!targetContainer) {
+            loadPage(card);
+            return;
+        }
+        const group = groupFor(container);
+        group.entries.push({id:meta.id, node, title:h3.textContent, count:meta.stored_rows});
+        group.pending++;
+        renderTabs(group);
+        loadPage(card).finally(() => {
+            group.pending--;
+            finish(container);
+        });
     }
 
     function reset(username, sessionId) {
@@ -370,5 +496,5 @@
         enabled = flag !== false;
     }
 
-    globalThis.ChatTables = { append, reset, configure, downloadFile, questionFor };
+    globalThis.ChatTables = { append, appendBatch, reset, configure, downloadFile, questionFor };
 })();

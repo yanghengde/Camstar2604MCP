@@ -205,13 +205,17 @@ def _filter_and_sort(rows: list[dict], columns: list[dict], q: str = "", sort_by
 def excel_bytes(headers, rows, question="", context=""):
     """Keep identifiers and untrusted formulas as literal text."""
     from openpyxl import Workbook
+    book = Workbook()
+    book.active.title = "查询结果"
+    _fill_sheet(book.active, headers, rows, question, context)
+    return _workbook_bytes(book)
+
+
+def _fill_sheet(sheet, headers, rows, question, context):
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
     from openpyxl.utils import get_column_letter
 
-    book = Workbook()
-    sheet = book.active
-    sheet.title = "查询结果"
     sheet.freeze_panes = "A3"
     summary = " ".join(question.split())
     summary = re.sub(r"^(?:麻烦你|请你|请)?帮我(?=查询|列出|统计|查一下)", "", summary)
@@ -246,6 +250,9 @@ def excel_bytes(headers, rows, question="", context=""):
     text_width = sum(2 if ord(ch) > 127 else 1 for ch in title)
     sheet.row_dimensions[1].height = min(400, 12 + 22 * (1 + text_width // max(1, int(sum(widths) * 0.8))))
     sheet.auto_filter.ref = f"A2:{get_column_letter(len(headers))}{sheet.max_row}"
+
+
+def _workbook_bytes(book):
     buf = io.BytesIO()
     book.save(buf)
     return buf.getvalue()
@@ -364,6 +371,46 @@ class TableStore:
             "columns": payload["columns"],
             "rows": filtered[start:start + page_size],
         }
+
+    def export_workbook(self, username, session_id, sources, question):
+        """Resolve every stored snapshot in the same session. Never export a partial workbook."""
+        from openpyxl import Workbook
+        book = Workbook()
+        book.remove(book.active)
+        names = set()
+        cells = 0
+        for source in sources:
+            if source.get("table_id"):
+                payload = self.get(username, session_id, source["table_id"])
+                if payload is None:
+                    raise LookupError("表格不存在或已过期")
+                title = payload["title"]
+                context = title + (" · 部分结果" if not payload["complete"] else "")
+                columns = payload["columns"]
+                headers = [col["label"] for col in columns]
+                rows = [[row[col["key"]] for col in columns] for row in payload["rows"]]
+            else:
+                title = source["title"] or "问答明细"
+                context = title + " · 回答中展示的记录"
+                records = source["rows"]
+                width = max(map(len, records), default=0)
+                if not width or width > 256 or len(records) > 10001:
+                    raise ValueError("问答表格为空或超过导出上限")
+                headers = records[0] + [""] * (width - len(records[0]))
+                rows = records[1:]
+            cells += (len(rows) + 1) * len(headers)
+            if cells > 600000:
+                raise ValueError("合并导出超过 60 万个单元格，请分表导出")
+            base = re.sub(r"[\x00-\x1f\\/*?:\[\]]", "_", title).strip(" '") or "查询结果"
+            name = base[:31].rstrip(" '")
+            number = 1
+            while name.casefold() in names:
+                number += 1
+                suffix = f" ({number})"
+                name = base[:31-len(suffix)] + suffix
+            names.add(name.casefold())
+            _fill_sheet(book.create_sheet(name), headers, rows, question, context)
+        return _workbook_bytes(book)
 
     def export_xlsx(self, username, session_id, key, q="", sort_by="", sort_dir="desc", question=""):
         payload = self.get(username, session_id, key)

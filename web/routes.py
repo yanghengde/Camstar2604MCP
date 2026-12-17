@@ -191,6 +191,44 @@ async def table_page(
 XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
+class WorkbookSheet(BaseModel):
+    table_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")
+    title: str = Field(default="", max_length=200)
+    rows: list[list[str]] | None = None
+
+
+class AnswerWorkbook(BaseModel):
+    username: str
+    session_id: str
+    question: str = Field(default="", max_length=500)
+    sheets: list[WorkbookSheet] = Field(min_length=1, max_length=50)
+
+
+@router.post("/api/chat/tables/workbook")
+async def export_answer_workbook(req: AnswerWorkbook):
+    from core.chat_tables import STORE, MAX_BYTES
+    if (req.username != CAMSTAR_USERNAME
+            or req.session_id not in user_memories.get(req.username, {}).get("sessions", {})):
+        raise HTTPException(404, "对话不存在。")
+    sources = []
+    for item in req.sheets:
+        if bool(item.table_id) == (item.rows is not None):
+            raise HTTPException(422, "每个工作表须指定唯一数据来源。")
+        if item.table_id and not ENABLE_CHAT_TABLES:
+            raise HTTPException(404, "表格服务未启用。")
+        sources.append(item.model_dump())
+    if sum(len(v.encode("utf-8")) for item in req.sheets for row in item.rows or [] for v in row) > MAX_BYTES:
+        raise HTTPException(422, "问答表格超过导出大小上限。")
+    try:
+        content = await durable_io(STORE.export_workbook, req.username, req.session_id, sources, req.question)
+    except LookupError:
+        raise HTTPException(404, "部分表格不可用，请刷新后重试。") from None
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+    return Response(content=content, media_type=XLSX_TYPE, headers={
+        "Content-Disposition": "attachment; filename=results.xlsx; filename*=UTF-8''" + quote("全部查询结果.xlsx")})
+
+
 class AnswerTable(BaseModel):
     username: str
     session_id: str
