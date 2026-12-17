@@ -434,3 +434,210 @@ async def active_order_progress(parameters):
                 scope=note, active_orders=len(orders), linked_containers=total,
                 unmatched_containers=unmatched, completed_order_containers=closed,
                 orders=list(orders.values()))
+
+
+async def product_wip_progress(parameters):
+    """Exact SQL-pushed WIP/container statistics and interactive table for a Product."""
+    from core import chat_tables, read_catalog as catalog
+    from core.mcp_directory import http_profile
+
+    allowed = {'product_name', 'product_revision', 'include_closed', 'timezone', 'preview_limit'}
+    if not isinstance(parameters, dict) or set(parameters) - allowed:
+        raise ValueError('product_wip_progress仅接受product_name/product_revision/include_closed/timezone/preview_limit。')
+    product_name = parameters.get('product_name')
+    if not isinstance(product_name, str) or not product_name.strip() or len(product_name) > 100 or '\x00' in product_name:
+        raise ValueError('product_name须为1..100字符的明确产品名称。')
+    product_name = product_name.strip()
+    product_revision = parameters.get('product_revision')
+    if product_revision is not None:
+        if not isinstance(product_revision, str) or not product_revision.strip() or len(product_revision) > 100 or '\x00' in product_revision:
+            raise ValueError('product_revision须为1..100字符。')
+        product_revision = product_revision.strip()
+    include_closed = bool(parameters.get('include_closed', False))
+    zone_name = parameters.get('timezone', 'Asia/Shanghai')
+    if not isinstance(zone_name, str) or len(zone_name) > 100:
+        raise ValueError('timezone须为明确IANA时区。')
+    zone = ZoneInfo(zone_name)
+    preview_limit = parameters.get('preview_limit', 20)
+    if type(preview_limit) is not int or not 1 <= preview_limit <= 50:
+        raise ValueError('preview_limit须为1..50整数。')
+
+    prod_where = [f"pb.ProductName={read_plan.literal(product_name)}"]
+    if product_revision:
+        prod_where.append(f"p.ProductRevision={read_plan.literal(product_revision)}")
+    matched_products = await catalog.sql_rows(
+        "SELECT TOP 51 p.ProductId, pb.ProductName, p.ProductRevision "
+        "FROM Product p "
+        "INNER JOIN ProductBase pb ON pb.ProductBaseId = p.ProductBaseId "
+        "WHERE " + " AND ".join(prod_where) + " ORDER BY p.ProductRevision ASC, p.ProductId ASC"
+    )
+    if len(matched_products) > 50:
+        raise ValueError('同名产品匹配超过50个版本，请指定product_revision缩小范围。')
+    if not matched_products:
+        return {
+            'template': 'product_wip_progress', 'complete': True, 'found': False,
+            'product_name': product_name, 'product_revision': product_revision,
+            'matched_products': [],
+            'summary': {'total_containers': 0, 'active_containers': 0, 'held_containers': 0, 'distinct_orders': 0},
+            'by_order_step': [], 'total_detail_rows': 0, 'preview_count': 0, 'preview_rows': [],
+            'detail_table_attached': False, 'detail_table_stored_rows': 0, 'detail_table_complete': False,
+            'mes_write_performed': False, 'source': 'product_wip_progress v1 (SQL aggregate)',
+        }
+
+    product_ids = [r['ProductId'] for r in matched_products if r.get('ProductId')]
+    where_parts = ['c.ProductId IN (' + ','.join(read_plan.literal(pid) for pid in product_ids) + ')']
+    if not include_closed:
+        where_parts.append('c.Status=1 AND (c.ProductionComplete IS NULL OR c.ProductionComplete=0)')
+    where_sql = ' AND '.join(where_parts)
+
+    agg_rows = await catalog.sql_rows(
+        "SELECT COUNT(*) AS total_containers, "
+        "SUM(CASE WHEN c.Status = 1 THEN 1 ELSE 0 END) AS active_containers, "
+        "SUM(CASE WHEN COALESCE(c.CurrentHoldCount, 0) > 0 THEN 1 ELSE 0 END) AS held_containers, "
+        "COUNT(DISTINCT c.MfgOrderId) AS distinct_orders "
+        f"FROM Container c WHERE {where_sql}"
+    )
+    agg = agg_rows[0] if agg_rows else {}
+    total_containers = _safe_int(agg.get('total_containers'))
+    active_containers = _safe_int(agg.get('active_containers'))
+    held_containers = _safe_int(agg.get('held_containers'))
+    distinct_orders = _safe_int(agg.get('distinct_orders'))
+
+    breakdown_rows = await catalog.sql_rows(
+        "SELECT TOP 200 mo.MfgOrderName, wb.WorkflowName, w.WorkflowRevision, ws.WorkflowStepName, "
+        "COUNT(*) AS container_count, "
+        "SUM(CASE WHEN COALESCE(c.CurrentHoldCount, 0) > 0 THEN 1 ELSE 0 END) AS held_count "
+        "FROM Container c "
+        "LEFT JOIN MfgOrder mo ON mo.MfgOrderId = c.MfgOrderId "
+        "LEFT JOIN CurrentStatus cs ON cs.CurrentStatusId = c.CurrentStatusId "
+        "LEFT JOIN WorkflowStep ws ON ws.WorkflowStepId = cs.WorkflowStepId "
+        "LEFT JOIN Workflow w ON w.WorkflowId = ws.WorkflowId "
+        "LEFT JOIN WorkflowBase wb ON wb.WorkflowBaseId = w.WorkflowBaseId "
+        f"WHERE {where_sql} "
+        "GROUP BY mo.MfgOrderName, wb.WorkflowName, w.WorkflowRevision, ws.WorkflowStepName "
+        "ORDER BY COUNT(*) DESC, mo.MfgOrderName ASC, ws.WorkflowStepName ASC"
+    )
+    by_order_step = [
+        {
+            'mfg_order': row.get('MfgOrderName') or '(未关联工单)',
+            'workflow': (
+                f"{row['WorkflowName']}:{row['WorkflowRevision']}"
+                if row.get('WorkflowName') and row.get('WorkflowRevision')
+                else (row.get('WorkflowName') or '')
+            ),
+            'step': row.get('WorkflowStepName') or '(未匹配工步)',
+            'container_count': _safe_int(row.get('container_count')),
+            'held_count': _safe_int(row.get('held_count')),
+        }
+        for row in breakdown_rows
+    ]
+
+    max_rows = chat_tables.MAX_TABLE_ROWS
+    raw_details = await catalog.sql_rows(
+        f"SELECT TOP {max_rows + 1} "
+        "c.ContainerId, c.ContainerName, mo.MfgOrderName, pb.ProductName, p.ProductRevision, "
+        "c.Status, c.Qty, u.UOMName, COALESCE(c.CurrentHoldCount, 0) AS CurrentHoldCount, "
+        "ws.WorkflowStepName, wb.WorkflowName, w.WorkflowRevision, "
+        "cs.InProcess, cs.InRework, cs.LastMoveDateGMT "
+        "FROM Container c "
+        "LEFT JOIN MfgOrder mo ON mo.MfgOrderId = c.MfgOrderId "
+        "LEFT JOIN Product p ON p.ProductId = c.ProductId "
+        "LEFT JOIN ProductBase pb ON pb.ProductBaseId = p.ProductBaseId "
+        "LEFT JOIN UOM u ON u.UOMId = c.UOMId "
+        "LEFT JOIN CurrentStatus cs ON cs.CurrentStatusId = c.CurrentStatusId "
+        "LEFT JOIN WorkflowStep ws ON ws.WorkflowStepId = cs.WorkflowStepId "
+        "LEFT JOIN Workflow w ON w.WorkflowId = ws.WorkflowId "
+        "LEFT JOIN WorkflowBase wb ON wb.WorkflowBaseId = w.WorkflowBaseId "
+        f"WHERE {where_sql} "
+        "ORDER BY mo.MfgOrderName ASC, c.ContainerId ASC"
+    )
+    detail_complete = len(raw_details) <= max_rows
+    formatted_rows = [
+        {
+            'container_name': r.get('ContainerName') or r.get('ContainerId') or '',
+            'mfg_order': r.get('MfgOrderName') or '',
+            'product': (
+                f"{r['ProductName']}:{r['ProductRevision']}"
+                if r.get('ProductName') and r.get('ProductRevision')
+                else (r.get('ProductName') or '')
+            ),
+            'status': _format_status(r.get('Status')),
+            'qty': r.get('Qty') if r.get('Qty') is not None else '',
+            'uom': r.get('UOMName') or '',
+            'step': r.get('WorkflowStepName') or '',
+            'workflow': (
+                f"{r['WorkflowName']}:{r['WorkflowRevision']}"
+                if r.get('WorkflowName') and r.get('WorkflowRevision')
+                else (r.get('WorkflowName') or '')
+            ),
+            'on_hold': '是' if _safe_int(r.get('CurrentHoldCount')) > 0 else '否',
+            'in_process': '是' if str(r.get('InProcess')).lower() in ('1', 'true') else ('否' if str(r.get('InProcess')).lower() in ('0', 'false') else ''),
+            'last_move_time': _display_optional_gmt(r.get('LastMoveDateGMT'), zone) or '',
+        }
+        for r in raw_details[:max_rows]
+    ]
+    columns = [
+        {'key': 'container_name', 'label': '容器号'},
+        {'key': 'mfg_order', 'label': '工单'},
+        {'key': 'product', 'label': '产品'},
+        {'key': 'status', 'label': '状态'},
+        {'key': 'qty', 'label': '数量'},
+        {'key': 'uom', 'label': '单位'},
+        {'key': 'step', 'label': '当前工步'},
+        {'key': 'workflow', 'label': '工艺路线'},
+        {'key': 'on_hold', 'label': '冻结'},
+        {'key': 'in_process', 'label': '已进站'},
+        {'key': 'last_move_time', 'label': '最近移站时间'},
+    ]
+    label = f"{product_name}:{product_revision}" if product_revision else product_name
+    scope_label = '全部关联容器（含关闭）' if include_closed else '活动且未完工在制容器'
+    stage_web_table = http_profile.get() is None and chat_tables.ENABLE_CHAT_TABLES
+    if formatted_rows and stage_web_table:
+        chat_tables.stage({
+            'title': f"{label} · 产品容器分布明细",
+            'subtitle': f"共 {total_containers} 个容器 · 涉及 {distinct_orders} 张工单 · 冻结 {held_containers} 个（{scope_label}）",
+            'note': (
+                f"已完整载入全部 {len(formatted_rows)} 条明细（时区 {zone_name}）；支持搜索、排序、分页和导出。"
+                if detail_complete
+                else f"总计 {total_containers} 条，表格快照已载入前 {len(formatted_rows)} 条（时区 {zone_name}）；如需精确缩小范围请指定 product_revision 或按工单查询。"
+            ),
+            'tool': 'run_camstar_read_template',
+            'complete': detail_complete,
+            'total_rows': total_containers,
+            'columns': columns,
+            'rows': formatted_rows,
+        })
+
+    return {
+        'template': 'product_wip_progress',
+        'complete': True,
+        'found': True,
+        'product_name': product_name,
+        'product_revision': product_revision,
+        'scope': scope_label,
+        'matched_products': [
+            {'product_id': p.get('ProductId'), 'product_name': p.get('ProductName'), 'product_revision': p.get('ProductRevision')}
+            for p in matched_products
+        ],
+        'summary': {
+            'total_containers': total_containers,
+            'active_containers': active_containers,
+            'held_containers': held_containers,
+            'distinct_orders': distinct_orders,
+            'include_closed': include_closed,
+            'timezone': zone_name,
+        },
+        'by_order_step': by_order_step,
+        'total_detail_rows': total_containers,
+        'preview_count': min(preview_limit, len(formatted_rows)),
+        'preview_rows': formatted_rows[:preview_limit],
+        'detail_table_attached': bool(formatted_rows) and stage_web_table,
+        'detail_table_stored_rows': len(formatted_rows) if stage_web_table else 0,
+        'detail_table_complete': detail_complete if stage_web_table else False,
+        'mes_write_performed': False,
+        'source': 'product_wip_progress v1 (SQL pushdown aggregate + paged table)',
+        'warnings': [
+            '统计基于数据库侧直接聚合（COUNT/SUM/COUNT DISTINCT），不受500行明细上限限制；容器数不等同于产品完工量。',
+            'preview_rows 仅包含前 preview_limit 条预览行；跨查询不保证事务快照。',
+        ],
+    }

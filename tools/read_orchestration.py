@@ -14,6 +14,20 @@ class ActiveOrderParameters(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
 
 
+class ProductWipParameters(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    product_name: str = Field(min_length=1, max_length=100,
+        description='明确产品名称（ProductName），例如 WM-900A。')
+    product_revision: str | None = Field(default=None, min_length=1, max_length=100,
+        description='可选产品版本；省略时覆盖该产品全部版本。')
+    include_closed: bool = Field(default=False,
+        description='是否包含已关闭或已完工容器；默认false仅查活动且未完工在制容器。')
+    timezone: str = Field(default='Asia/Shanghai', min_length=1, max_length=100,
+        description='结果显示的IANA时区；GMT原值始终保留。')
+    preview_limit: int = Field(default=20, ge=1, le=50,
+        description='直接返回给模型的预览行数（1..50）。')
+
+
 class OrderDatesParameters(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     order_names: list[str] = Field(min_length=1, max_length=20,
@@ -88,7 +102,7 @@ async def search_camstar_read_tools(query: str, limit: int = 5) -> str:
         return raw_json({'complete': True, 'source': 'live MCP registry + explicit read policies',
             'tools': [{'name': t.name, 'description': t.description, 'input_schema': t.parameters,
                        'orchestration_allowed': t.name in catalog.READ_TOOLS} for t in matches],
-            'templates': ['order_dates', 'step_execution_history', 'active_order_progress'], 'mes_write_performed': False})
+            'templates': ['order_dates', 'step_execution_history', 'active_order_progress', 'product_wip_progress'], 'mes_write_performed': False})
     except (ValueError, TypeError) as exc:
         return raw_json({'complete': False, 'error': str(exc), 'mes_write_performed': False})
 
@@ -111,6 +125,8 @@ async def get_camstar_read_metadata(kind: Literal['overview', 'dataset', 'entity
                       'templates': {
                           'active_order_progress': {'parameters': ['scope=wip'],
                               'scope': '按活动且未完工容器关联未完工工单，统计各工步容器数。'},
+                          'product_wip_progress': {'parameters': ['product_name', 'product_revision', 'include_closed', 'timezone', 'preview_limit'],
+                              'scope': '按产品名称/可选版本在数据库侧聚合在制或全部关联容器数、冻结数、工单与工步分布，并输出预览明细'},
                           'order_dates': {'parameters': ['order_names', 'timezone'],
                               'scope': '工单计划/原生生产日期 + 全部当前关联容器最早FactoryStartDateGMT，含关闭容器'},
                           'step_execution_history': {'parameters': ['step_name', 'workflow_name', 'txn_types', 'start_gmt', 'end_gmt', 'include_reversed', 'view', 'timezone', 'preview_limit'],
@@ -167,24 +183,27 @@ async def execute_camstar_read_plan(plan: read_plan.ReadPlan) -> str:
 
 @mcp.tool
 async def run_camstar_read_template(
-    template: Literal['order_dates', 'step_execution_history', 'active_order_progress'],
-    parameters: OrderDatesParameters | StepExecutionHistoryParameters | ActiveOrderParameters,
+    template: Literal['order_dates', 'step_execution_history', 'active_order_progress', 'product_wip_progress'],
+    parameters: OrderDatesParameters | StepExecutionHistoryParameters | ActiveOrderParameters | ProductWipParameters,
 ) -> str:
     """一次调用已验证的只读模板，不需要编写SQL或多轮探索。
     active_order_progress参数{"scope":"wip"}，查询当前活动工单的生产进度与容器分布，按实际在制容器关联工单，不依赖登记开工量。
+    product_wip_progress参数{"product_name":"WM-900A"}，可选product_revision/include_closed/timezone/preview_limit，数据库侧聚合该产品在制或全部关联容器、冻结数及工单/工步分布。
     order_dates参数{"order_names":["MO-1","MO-2"],"timezone":"Asia/Shanghai"}，最多20工单，
     返回计划开工、MES生产开工/完成、全部当前关联容器数量、最早实际首箱开工（含关闭容器）。
     step_execution_history参数{"step_name":"010-CELL-INSP","view":"containers"}，可选workflow_name/txn_types/start_gmt/end_gmt/include_reversed/timezone/preview_limit，
-    数据库侧精确统计该工步去重容器数、总执行次数、事务类型分布，返回预览行并自动附带页面分页/搜索/导出明细表（最多2000行）。
+    数据库侧精确统计该工步去重容器数、总执行次数、事务类型分布并返回预览行。
     复用同一只读执行器；无写入，无生产结果缓存。
     """
     try:
-        from tools.read_templates import order_dates, step_execution_history
+        from tools.read_templates import order_dates, product_wip_progress, step_execution_history
         if isinstance(parameters, BaseModel):
             parameters = parameters.model_dump(exclude_none=True)
         if template == 'active_order_progress':
             from tools.read_templates import active_order_progress
             return raw_json(await active_order_progress(parameters))
+        if template == 'product_wip_progress':
+            return raw_json(await product_wip_progress(parameters))
         if template == 'order_dates':
             return raw_json(await order_dates(parameters))
         if template == 'step_execution_history':
