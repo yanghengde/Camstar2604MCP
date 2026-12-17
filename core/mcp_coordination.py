@@ -1,4 +1,5 @@
 """Evidence-sensitive next steps for standard external results. Never dispatch calls."""
+from core.mcp_inputs import page_default_limit
 from core.tool_descriptions import PLAN_EXECUTORS
 
 
@@ -120,7 +121,7 @@ class EvidenceTrail:
         rows = data.get("containers" if orders else "tasks")
         page = data.get("page") if orders else data
         offset = args.get("offset",0)
-        limit = args.get("limit",50 if orders else 10)
+        limit = args.get("limit",page_default_limit(name))
         scope = {k:v for k,v in args.items() if k != "offset"}
         ref = data.get("order" if orders else "container")
         if isinstance(ref,dict):

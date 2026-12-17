@@ -11,7 +11,7 @@ from fastmcp.server.middleware import Middleware
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS, TOOL_POLICIES
 from core.mcp_discovery import BOOTSTRAP, CALL_HINTS, GROUPS, OPTIONS, discovery_options, options
 from core.tool_descriptions import CHOICE_HINTS, PLAN_EXECUTORS, TITLES
-from core.mcp_inputs import normalize_arguments, standard_definition, strict_inputs
+from core.mcp_inputs import normalize_arguments, page_default_limit, page_max_limit, standard_definition, strict_inputs
 from core.mcp_results import exception_result, output_schema, project
 from core.mcp_roles import ROLES, ROLE_HINTS, role_names, role_instructions
 
@@ -60,8 +60,11 @@ SHOPFLOOR = frozenset({
     "execute_container_split", "get_container_transfer_plan", "reconcile_container_transfer_plan",
 })
 
+_ORDER_PROGRESS_DEFAULT_LIMIT = page_default_limit("get_mfgorder_progress")
+_ORDER_PROGRESS_MAX_LIMIT = page_max_limit("get_mfgorder_progress")
+
 _FLOOR_HINTS = {
-    "get_mfgorder_progress": "offset 从 0 开始，limit 1..200（默认 50，include_history 默认 false）。按 has_more 连续读完再按持久 ID 判断唯一性。同名不同 ID 分开。include_history=false 只关闭本次内嵌历史，不影响后续独立查询。",
+    "get_mfgorder_progress": f"offset 从 0 开始，limit 1..{_ORDER_PROGRESS_MAX_LIMIT}（默认 {_ORDER_PROGRESS_DEFAULT_LIMIT}，include_history 默认 false）。按 has_more 连续读完再按持久 ID 判断唯一性。同名不同 ID 分开。include_history=false 只关闭本次内嵌历史，不影响后续独立查询。",
     "get_container_history": "按原名称和持久 ID 查最新事务用 start_row=1、limit=1。首条 TxnId 为流水号，ContainerId 为容器 ID。按同一来源续页。",
     "get_container_details": "默认 status。仅顶层 container_instance_id 是持久 ID，状态行 InstanceID 不可用。冻结时停止移动与拆批。",
     "get_product_process": "沿工单绑定产品 ID 查实际路线，先核对版本及完整性，再用步骤 resolved_spec_id 查规范文档。",
@@ -79,7 +82,7 @@ _NATIVE_HINTS = {
     "get_resource_details": "档案用 name 或 instance_id。保养详情加 include_maintenance。运行和累计量用 get_resource_operational_state。",
     "get_container_inspection_history": "查抽检计划、样本和拒收累计、状态及事务。累计非增量，关联不证明成功，未知提交不解锁。",
     "get_spec_transaction_requirements": "按规范版本及事务名或 CDO ID 查静态采集、签名、标签、计时和关联配置。映射分别分页，匿名未匹配报未知。不能证明动态要求或执行许可。",
-    "get_mfgorder_progress": "offset 从 0 起，limit 1..200（默认 50）。按 has_more 读完再按持久 ID 判唯一。include_history=false 仅关内嵌历史。",
+    "get_mfgorder_progress": f"offset 从 0 起，limit 1..{_ORDER_PROGRESS_MAX_LIMIT}（默认 {_ORDER_PROGRESS_DEFAULT_LIMIT}）。按 has_more 读完再按持久 ID 判唯一。include_history=false 仅关内嵌历史。",
     "get_mfgorder_production_summary": "第N张工单取历史中第N个不同的 mfgorder_name，含进度查询，直接调用。查在制用 get_mfgorder_progress。",
     "get_resource_operational_state": "每次查当前状态须重新调用。累计量非吞吐流水，保养激活不代表完成。",
     "get_moveout_diagnostics": "沿用指定历史查询的容器名。核对 AllowMove 和欠检，不授权出站。",

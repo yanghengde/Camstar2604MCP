@@ -1,5 +1,6 @@
 ---
 name: camstar-equipment-maintenance
+scope: runtime
 description: 在 Camstar / Opcenter 中查询设备维护状态，启停预防保养要求，记录和追溯设备点检，处理故障停机、维修交接与复机登记。用于设备级业务，区分资源事务与尚未接入的保养、维修工单。
 ---
 

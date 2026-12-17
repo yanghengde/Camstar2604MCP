@@ -4,6 +4,7 @@ import re
 
 from core import chat_tables
 from core.http_client import BoundSessionChanged
+from core.mcp_inputs import page_max_limit
 from core.tool_descriptions import TITLES
 
 LISTS = {
@@ -169,7 +170,7 @@ async def _order_progress_snapshot(args, raw, question, lookup):
             next_raw = await reader(
                 mfgorder_name=args.get("mfgorder_name") or order_name,
                 offset=next_offset,
-                limit=min(200, limit - len(rows)),
+                limit=min(page_max_limit("get_mfgorder_progress"), limit - len(rows)),
                 include_history=False,
             )
             current_data = _parse_order_page(next_raw)

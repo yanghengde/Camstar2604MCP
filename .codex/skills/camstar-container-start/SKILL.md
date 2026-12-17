@@ -1,5 +1,6 @@
 ---
 name: camstar-container-start
+scope: runtime
 description: Safely validate and start one or more Siemens Opcenter Camstar Containers. Use for Container Start, serial-number generation, automatic numbering, explicit serial ranges, and batch Container creation; do not use for moving or reworking existing Containers.
 ---
 

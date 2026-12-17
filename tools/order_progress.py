@@ -9,11 +9,12 @@ from tools.process_context import ReadContext
 from tools.container_inquiry import _verified_container_ref, get_container_details, get_container_history
 from tools.modeling_details import raw_json
 from core.http_client import request
+from core.mcp_inputs import page_default_limit, page_max_limit
 from config import CAMSTAR_QUERY_BASE_URL, READ_QUERY_CONCURRENCY
 from tools.workflow_steps import _read_steps
 
-DEFAULT_LIMIT = 50
-MAX_LIMIT = 200
+DEFAULT_LIMIT = page_default_limit("get_mfgorder_progress")
+MAX_LIMIT = page_max_limit("get_mfgorder_progress")
 _STATUS_NAMES = {
     1: "Active",
     2: "Closed",

@@ -53,6 +53,30 @@ PAGE_LIMITS = {
     "list_factory_hierarchy": 500,
 }
 
+# Single source of truth for default page sizes shared by tools, EvidenceTrail, and hints.
+PAGE_DEFAULTS = {
+    "search_camstar_read_tools": 5,
+    "get_container_inspection_tasks": 10,
+    "get_mfgorder_progress": 50,
+    "get_spec_documents": 20,
+    "get_spec_transaction_requirements": 20,
+}
+
+
+def page_max_limit(name: str, fallback: int = 100) -> int:
+    return PAGE_LIMITS.get(name, fallback)
+
+
+def page_default_limit(name: str, fallback: int = 10) -> int:
+    return PAGE_DEFAULTS.get(name, fallback)
+
+
+def page_contract(name: str, default_fallback: int = 10, max_fallback: int = 100) -> dict[str, int]:
+    return {
+        "default_limit": page_default_limit(name, default_fallback),
+        "max_limit": page_max_limit(name, max_fallback),
+    }
+
 
 def _describe(prop, text):
     return {**prop, "description": (text + " " + prop.get("description", "")).rstrip()}

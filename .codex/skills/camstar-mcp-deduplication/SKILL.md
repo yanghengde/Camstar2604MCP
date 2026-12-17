@@ -1,5 +1,6 @@
 ---
 name: camstar-mcp-deduplication
+scope: dev
 description: 在 CamstarModelingMCP 中新增、补齐、审查或合并 MCP 工具时，检查业务语义和注册重复。适用于 REST、OData 键、WCF/SOAP、原生维护服务及组合查询的封装。
 ---
 

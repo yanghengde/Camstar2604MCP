@@ -5,7 +5,11 @@ import re
 from core.tool_catalog import TOOL_POLICIES
 from core.catalog_reads import PROJECTED, QUALITY_SELECTIONS
 from core.maintenance_catalog import REVIEW_SERVICES
+from core.mcp_inputs import page_default_limit, page_max_limit
 from agent.prompts import MODELING_UPDATE_RULE, MOVEMENT_RULE, CONTAINER_LEVEL_RULE
+
+_ORDER_PROGRESS_DEFAULT_LIMIT = page_default_limit("get_mfgorder_progress")
+_ORDER_PROGRESS_MAX_LIMIT = page_max_limit("get_mfgorder_progress")
 
 BUSINESS_MODELING_TERMS = (
     r"业务流程|业务规则|计划规则|活动(?:工作流|流程|规格|规范)|规则处理器|(?:动作|操作)(?:规则|类别|定义)|切换规则"
@@ -129,7 +133,7 @@ ROUTING_SECTIONS = [
     (('quality',), '参数原始走势图用get_spc_parameter_trend：先get_container_collection_history(parameter_name=明确参数名)定位原始历史ID/GMT，再按GMT先后选择同参数/定义版本/单位/过程的完整首末区间，最多100点。scope_kind默认container同一容器；仅明确跨容器过程范围时选process，不能为凑连续窗口跨容器补点。不要求基线或控制限，不为画图编造控制配置。值、GMT和未冲销排除记录均保留；存在排除记录不等于已核实当前排除/恢复状态。该趋势无控制限、不判异、不登记、不放行；明确要求控制图/判异时仍用原SPC分析及其独立基线/控制配置门禁。'),
     (('container', 'mfgorder', 'query', 'product', 'workflow', 'spec', 'operation', 'resource'),
      '批量/跨对象只读优先共享查询层：search_camstar_read_tools跨组发现工具，get_camstar_read_metadata查看现场字段/类型及受控计划schema。工单开工/日期优先run_camstar_read_template(template=order_dates,parameters={order_names:[明确工单名],timezone:Asia/Shanghai})，覆盖已关闭容器并分别返回计划/工单生产/实际首箱日期，不用Modeling Containers空数组判断未开工。查询某工步经历过多少容器、执行次数或历史明细优先run_camstar_read_template(template=step_execution_history,parameters={step_name:明确工步名,view:containers或transactions})，由数据库侧精确聚合且自动在页面附带分页/搜索/导出明细表，文字回复只需展示精确汇总与少量示例，不把海量行手写铺满聊天。其它组合查询execute_camstar_read_plan用dataset/aggregate/call/select/group/join，大表统计优先op=aggregate做SQL下推汇总（支持count/distinct_count/min/max/sum）。数据集字段与API字段分开，不猜StartDate/DueDate等名称。上游不完整禁止汇总，零内部模型回合不等于零HTTP请求。不以InstanceID排序冒充创建时间排序，生产写入仍走原专用工具。'),
-    (('mfgorder',), 'list_mfgorders（GET /api/MfgOrders）仅稳定返回InstanceID/Name/Description/IsFrozen等摘要字段，集合查询中Qty/OrderStatus/Product/日期通常为null，且MfgOrderEntity无Quantity/PlannedQty/Status/Workflow/ProductRevision属性、Containers不可expand。查询当前活动工单、在制工单生产进度或跨工单容器分布时，直接调用run_camstar_read_template(template="active_order_progress",parameters={"scope":"wip"})，不要额外按QtyStarted筛选或改用列表猜测。报告关联工单数、在制容器数、未匹配容器及工步分布，容器数不能推算完工率。指定单张工单进度或列出工单下容器用get_mfgorder_progress（支持limit=1..200，默认50且include_history=false，返回total_count与全单order_step_distribution；需要全部容器时直接传offset=0、limit=200，不要按20逐页盲翻；网页已附完整交互明细表时直接汇总结论，不再重复翻页或手写超长明细表）。仅按明确数量/日期筛选排序时用execute_camstar_read_plan的orders数据集（支持eq/in/is_null/gt/gte/lt/lte）；按工艺路线/产品批量查关联工单可用execute_camstar_read_plan串联workflow_bases/workflows->products->orders数据集一次查询，单工单完整属性用get_mfgorder(key=InstanceID, view="summary")。'),
+    (('mfgorder',), f'list_mfgorders（GET /api/MfgOrders）仅稳定返回InstanceID/Name/Description/IsFrozen等摘要字段，集合查询中Qty/OrderStatus/Product/日期通常为null，且MfgOrderEntity无Quantity/PlannedQty/Status/Workflow/ProductRevision属性、Containers不可expand。查询当前活动工单、在制工单生产进度或跨工单容器分布时，直接调用run_camstar_read_template(template="active_order_progress",parameters={{"scope":"wip"}})，不要额外按QtyStarted筛选或改用列表猜测。报告关联工单数、在制容器数、未匹配容器及工步分布，容器数不能推算完工率。指定单张工单进度或列出工单下容器用get_mfgorder_progress（支持limit=1..{_ORDER_PROGRESS_MAX_LIMIT}，默认{_ORDER_PROGRESS_DEFAULT_LIMIT}且include_history=false，返回total_count与全单order_step_distribution；需要全部容器时直接传offset=0、limit={_ORDER_PROGRESS_MAX_LIMIT}，不要按20逐页盲翻；网页已附完整交互明细表时直接汇总结论，不再重复翻页或手写超长明细表）。仅按明确数量/日期筛选排序时用execute_camstar_read_plan的orders数据集（支持eq/in/is_null/gt/gte/lt/lte）；按工艺路线/产品批量查关联工单可用execute_camstar_read_plan串联workflow_bases/workflows->products->orders数据集一次查询，单工单完整属性用get_mfgorder(key=InstanceID, view="summary")。'),
     (('container', 'mfgorder'), '报工先独立Thruput=良品+不良，单次提交后用verify_production_transaction按唯一标记和原生主/明细历史核实。再prepare_production_reject（仅明确要求原生Defect事务时指定variant=Defect，默认ContainerDefect）明确record保留在制或scrap扣量；record分别指定不良件数/检查数/缺陷次数，scrap明确归零关闭/吞吐调整选项。原事务已核实后record_production_report关联原计划保存声明的良品/不良，一个原生计划只入账一次。get_production_reports按工序/单位统计，不把缺陷次数当不良件数。人工工时record_production_labor明确员工/工单/容器/带时区区间及实际分钟，重叠拒绝；要落MES使用prepare_production_labor_submission -> execute_production_labor_submission -> verify_production_labor_submission，以专用CollectData七点定义保存实际分钟，不猜TaskTime单位或执行作业任务。get_production_worktime分别返回人工实报、MES落账情况、唯一真实MoveInHistory配对的MoveHistory自动历时，不相加。'),
     (('container', 'mfgorder'), '已验收分步生产流程：prepare_production_station_transition(action=enter) -> execute_production_station_transition -> verify_production_transaction；再独立吞吐和不良处置；全部剩余加工量为零后沿真实路径action=exit，移入IsLastStep生产完成节点必须明确action=complete。每步独立提交，不是原子批量；原生校验保留。原生MoveOut在当前部署实测Transaction Details错误，失败容器本请求停止，不在其上改事务自动重试。新分步计划也受本请求移动失败和未核实提交保护。新容器空吞吐计数只经execute=false读取原生QtyRemaining，不本地当零、不等于动态写验证。get_mfgorder_production_summary读取原生完工量/日期，同单位时显示CompletedQty比例；ScrapQty不解释为不良件数，不跨工序累计产量。全部容器按工艺到达完工节点后MES规则触发整单生产完成；get_mfgorder_completion_readiness再核查日期/后置过程/在制/未核实提交，record_mfgorder_completion登记本应用收尾，不直接修改订单状态/日期。'),
     ((), "介绍能力时先get_capabilities；概览必须覆盖本次返回的全部非空业务分组，按业务任务归纳，不照搬旧对话或固定工具数量。重点说明当前目录中的质量事件资料/草稿/提交/日志、审批与受控电子签名、抽检/SPC、数据采集、BOM投料、设备资源和文档/开工准备能力；仅列实际返回的入口，逐项保留限制。标题使用“当前能力说明”。每次新的能力问题都重新读取get_capabilities，不用历史回答代替当前目录。能力介绍不展示停留时间、处理时长、历史盘点日期或核查日期，也不复述这些日期的免责声明。按 status_label 和实际业务场景说明已接入与已验收的范围，并在具体扩展项注明待验收、未接入或门禁关闭。freshness.reload_required=true时明确部署修改尚待重新加载，不能把磁盘新代码当作运行能力；能力资料更新不等于现场验收自动通过。Swagger存在不代表可执行，历史说明不替代当前目录；不得笼统说生产容器报废或所有质量对象开启/关闭全部未提供，也不得说所有写入都需逐项确认。"),
@@ -243,6 +247,52 @@ _QUALITY_SUBTOPICS = {
     'loss': re.compile(r'损失|扣量|报废|返工|缺陷|scrap|loss|defect|rework|changeqty|hold|release|冻结|解挂|挂起', re.I),
 }
 
+_RESOURCE_SUBTOPICS = {
+    'change_package': re.compile(r'变更包|changepackage|change_package|changepkg|business_process_move|activity_checklist|目标部署|部署|激活|deploy|activatechangepkg', re.I),
+    'export_import': re.compile(r'导入导出|导出|导入|export_import|model_transfer|exportimport', re.I),
+    'maintenance_repair': re.compile(r'保养|维修|报修|点检|停机|复机|换型|备件|零件|维护类|hv上料|可用性|状态模型|状态转换|设备吞吐|设备采集|删除影响|prepare_resource_(?:change|activation|setup|throughput|collection|repair|part_request|class_activation|hv_setup)|get_resource_(?:operational_state|details)|part_lifecycle|maintenance_class', re.I),
+    'rpt_signal': re.compile(r'rpt|剩余加工时间|signalr|广播|冲销|跨站开工|inline_spc|门户|页面角色权限|reversal|remote_start|page_role_permissions', re.I),
+    'calendar_ops': re.compile(r'日历|班次|shift_window|工厂主数据|资源组|where_used|反查|生产准备备注|工序备注|操作日志|mfg_operation_comment|log_entry', re.I),
+}
+
+_MATERIAL_SUBTOPICS = {
+    'component_issue': re.compile(r'投料|发料|补投|退料|换料|退换料|配料|清零|hv发料|组件缺陷|元件缺陷|component_issue|bulk_component|component_correction|component_distribution|inventory_empty|hv_component|component_defect', re.I),
+    'bom': re.compile(r'\bbom\b|物料清单|用料|替代料|product_bom_binding|bom_change', re.I),
+    'maintenance_catalog': re.compile(r'保养|维修|换型|资源状态码|状态原因组|退回设备动作|称重|载具|工装|maintenancereqs?|maintenanceclasses|maintenancereasons|datereqs|thruputreqs|jobmodels|joborders|jobstages|jobcontrols|setups|scales|carriergroups|toolgroups|assignedmaintreqmaint|resourcemaintreqmaint|maintclassmaintreqmaint', re.I),
+    'electronics_catalog': re.compile(r'电子套件|拼板|\bes_(?:documents|images|schematics|caddocuments|boms|productionboms|jsonpanels|npijobs)\b', re.I),
+    'procedure_route_catalog': re.compile(r'作业指导|任务清单|排程路线|erp路线|工序清单|生产过程|electronicprocedures|tasklists|mfgorderprocedures|schedulingroutes|erproutes|billofprocesses|productionprocesses', re.I),
+    'quality_approval_catalog': re.compile(r'检查表模板|响应集|流程模型|活动模板|分流|审批模板|决策清单|质量字典|spc图定义|spcchartparams|日期委托|checklisttemplates|responsesets|processmodeltemplates|activitytemplates|triagespecs|approvalsheettemplates|approvaldecisionlists|delegationtaskmaint|list_approval_date_delegations', re.I),
+    'business_change_catalog': re.compile(r'业务流程|业务规则|计划规则|变更应用|变更包|businessprocessspecs|businessrules|changemgtspecs|change_package_impact', re.I),
+    'org_reason_catalog': re.compile(r'职业|优先级|生产原因|原因组|缺陷原因|返工原因|移除差异原因|容器组|自动冻结|编号规则|员工|角色|电子签名|培训|销售订单|客户|供应商|发运目的地|打印|邮件|门户|文档查看器|复制|另存为|copy_preview|copy_from|deletion_impact|occupations|prioritycodes|employees|roles|esigrequirements|salesorders|trainingreqgroups|trainingrecordmaint|startreasons|releasereasons|list_production_reasons', re.I),
+}
+
+_CONTAINER_SUBTOPICS = {
+    'progress_history': re.compile(r'进度|序列号|容器列表|工序分布|族谱|追溯|连续追问历史|genealogy|get_container_trace|get_container_details|get_container_history|get_mfgorder_progress|get_mfgorder_execution|get_mfgorder_tasks', re.I),
+    'movement': re.compile(r'过站|移站|进站|出站|移动|movein|moveout|movestd|prepare_production_station_transition|报工|吞吐|thruput|throughput|良品|不良|工时|人时|worktime|labor|整单完工|完工量|production_summary|production_report', re.I),
+    'lifecycle_batch': re.compile(r'批量|冻结|解冻|关闭|重开|改名|重命名|属性|备注|发运|转移|返工|序列化|分切|单元开工|组开工|物料容器开工|批次开工|装箱|拆箱|拆批|合批|计时器|xshare|配方|生产活动|电子套件|拼板|容器任务|检查表|container_batch|relocation|serialization|slitting|start_extension|batch_start|auxiliary|association|recipe|activity|electronics|execute_container_task|execute_checklist', re.I),
+    'container_level': re.compile(r'层级|allowmove|container_level|containerlevel', re.I),
+}
+
+_DOMAIN_SUBTOPICS = {
+    'quality': _QUALITY_SUBTOPICS,
+    'resource': _RESOURCE_SUBTOPICS,
+    'material': _MATERIAL_SUBTOPICS,
+    'container': _CONTAINER_SUBTOPICS,
+}
+
+_EXPLICIT_SECTION_SUBTOPICS = {
+    MOVEMENT_RULE: {'container': {'movement'}},
+    CONTAINER_LEVEL_RULE: {'container': {'container_level'}},
+}
+
+
+def _section_subtopics(domain: str, text: str) -> set[str]:
+    explicit = _EXPLICIT_SECTION_SUBTOPICS.get(text)
+    if explicit is not None and domain in explicit:
+        return explicit[domain]
+    subtopics = _DOMAIN_SUBTOPICS.get(domain, {})
+    return {name for name, pat in subtopics.items() if pat.search(text)}
+
 
 def _routing_context(messages: list[dict]) -> str:
     users = [str(m.get("content", "")) for m in messages if m.get("role") == "user"]
@@ -271,20 +321,33 @@ def _routing_context(messages: list[dict]) -> str:
 def routing_instructions(selected_tools: list[dict], messages: list[dict] | None = None) -> str:
     groups = {TOOL_POLICIES[name].group for tool in selected_tools
               if (name := tool['function']['name']) in TOOL_POLICIES}
-    active_quality = set()
-    if messages and 'quality' in groups:
+    active_by_domain: dict[str, set[str]] = {}
+    if messages:
         context = _routing_context(messages)
-        active_quality = {name for name, pat in _QUALITY_SUBTOPICS.items() if pat.search(context)}
+        for domain, subtopics in _DOMAIN_SUBTOPICS.items():
+            if domain in groups:
+                active = {name for name, pat in subtopics.items() if pat.search(context)}
+                if active:
+                    active_by_domain[domain] = active
     sections = []
     for domains, text in ROUTING_SECTIONS:
         if domains and not groups.intersection(domains):
             continue
-        if active_quality and 'quality' in domains:
-            other_active = (set(domains) - {'quality'}) & (groups - {'quality'})
-            if not other_active:
-                sec_topics = {name for name, pat in _QUALITY_SUBTOPICS.items() if pat.search(text)}
-                if sec_topics and not (sec_topics & active_quality):
-                    continue
+        matched_domains = set(domains) & groups
+        if matched_domains and matched_domains <= active_by_domain.keys():
+            keep = False
+            saw_subtopic = False
+            for domain in matched_domains:
+                sec_topics = _section_subtopics(domain, text)
+                if not sec_topics:
+                    keep = True
+                    break
+                saw_subtopic = True
+                if sec_topics & active_by_domain[domain]:
+                    keep = True
+                    break
+            if saw_subtopic and not keep:
+                continue
         sections.append(text)
     return "\n".join(sections)
 

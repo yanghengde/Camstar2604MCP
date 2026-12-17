@@ -254,24 +254,9 @@ def get_experience_status() -> dict[str, int]:
     }
 
 
-_CONTAINER_START_EXPLICIT_RE = re.compile(
-    r"container[\s_-]*start|容器启动|启动\s*container|批量建箱|新建容器|创建容器",
-    re.I,
-)
-_CONTAINER_START_ACTION_RE = re.compile(
-    r"(?:生成|创建|新建|启动|开工|投产|下发|批量|建箱|\bstart\b|\bcreate\b|\bgenerate\b).{0,16}"
-    r"(?:序列号|自动编号|\bcontainer\b|容器)"
-    r"|(?:序列号|自动编号|\bcontainer\b|容器).{0,16}"
-    r"(?:生成|创建|新建|启动|开工|投产|下发|建箱|\bstart\b|\bcreate\b|\bgenerate\b)",
-    re.I,
-)
-
-
 def _is_container_start_context(message: str, tool_names: set[str]) -> bool:
-    if "container_start" in tool_names:
-        return True
-    text = message or ""
-    return bool(_CONTAINER_START_EXPLICIT_RE.search(text) or _CONTAINER_START_ACTION_RE.search(text))
+    from agent.skills import is_container_start_context
+    return is_container_start_context(message, tool_names)
 
 
 def _read_skill_reference(name: str) -> str:
@@ -289,18 +274,13 @@ def build_runtime_experience_context(
     session_id: str = '',
 ) -> str:
     """Build reviewed, relevant context without changing persisted chat history."""
+    from agent.skills import render_runtime_skills
+
     tool_names = tool_names or set()
     sections: list[str] = []
-    is_start_context = _is_container_start_context(message, tool_names)
-    if is_start_context:
-        contract = _read_skill_reference("start-contract.md")
-        failures = _read_skill_reference("known-failures.md")
-        if contract or failures:
-            sections.append(
-                "The following project rules are verified Container Start "
-                "knowledge. Follow them over generic assumptions:\n"
-                f"{contract}\n{failures}"
-            )
+    skill_context = render_runtime_skills(message, tool_names)
+    if skill_context:
+        sections.append(skill_context)
 
     from agent.learning import runtime_context
     learned = runtime_context(message, tool_names, username, session_id)
