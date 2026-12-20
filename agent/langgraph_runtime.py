@@ -152,6 +152,16 @@ async def _agent_node(state: AgentState) -> dict[str, Any]:
     preparation_started = time.perf_counter()
     try:
         messages = state.get('messages', [])
+        from agent.spc_chat import render
+        direct=await render(messages,state.get('username'),state.get('session_id'))
+        if direct:
+            events,extra,answer=direct
+            for event in events:writer(event)
+            writer({'type':'stream_start'})
+            writer({'type':'stream_chunk','content':answer})
+            writer({'type':'stream_end','audience':'answer'})
+            return dict(messages=messages+extra+[dict(role='assistant',content=answer)],
+                        loop_count=loops,pending_tool_calls=[],approved_plan='',final_reply=answer,stop_reason='complete')
         from agent.detail_reads import next_detail_call
         planned = next_detail_call(messages, _openai_tools)
         if planned:

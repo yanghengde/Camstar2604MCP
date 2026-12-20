@@ -105,6 +105,17 @@ async def legacy_chat_stream(username: str, message: str, session_id: str = None
         yield f"data: {json.dumps({'type': 'title_update', 'title': new_title, 'session_id': actual_session_id}, ensure_ascii=False)}\n\n"
 
 
+    from agent.spc_chat import render
+    direct=await render(chat_messages,username,actual_session_id)
+    if direct:
+        events,extra,answer=direct
+        chat_messages.extend(extra+[dict(role='assistant',content=answer)])
+        await durable_io(save_user_session,username,actual_session_id)
+        for event in events+[dict(type='stream_start'),dict(type='stream_chunk',content=answer),
+                             dict(type='stream_end',audience='answer')]:
+            yield f"data: {json.dumps(event,ensure_ascii=False)}\n\n"
+        return
+
     loops = 0
     turn_create_count = 0
     turn_update_count = 0
