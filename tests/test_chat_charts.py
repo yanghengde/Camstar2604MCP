@@ -195,7 +195,7 @@ def test_browser_history_omits_large_tool_arrays_without_changing_model_memory(m
     monkeypatch.setattr(routes.RUNS,'latest',lambda *a:None)
     projected=asyncio.run(routes.history_endpoint('u','s',True))['messages']
     assert messages==original and len(projected)==len(messages)
-    assert projected[3]==dict(role='tool',tool_call_id='c')
+    assert projected[3]==dict(index=3,role='tool',tool_call_id='c')
     assert projected[2]['tool_calls'][0]['id']=='c' and 'arguments' not in json.dumps(projected)
     assert projected[-1]['content']=='结果' and 'system rules' not in json.dumps(projected)
     assert asyncio.run(routes.history_endpoint('u','s'))['messages']==messages

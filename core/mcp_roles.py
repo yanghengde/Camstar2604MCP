@@ -73,6 +73,7 @@ ROLES = {
     "quality": _tools("""
         get_current_sampling_status get_sampling_lot_details get_sampling_lot_scrap_readiness
         prepare_sampling_lot_scrap prepare_sampling_lot_rework get_quality_approval_history
+        list_spc_data_sources find_spc_trend generate_spc_example
         get_spc_parameter_trend get_spc_native_readiness get_spc_test_chart_display
         get_quality_event_closure_context list_approval_date_delegations get_container_inspection_tasks
         get_container_inspection_history get_container_details get_moveout_diagnostics get_quantity_loss_scope

@@ -14,7 +14,7 @@ from tools.collection_submission import digest
 
 MAX_POINTS = 500
 MAX_BYTES = 512 * 1024
-SUPPORTED = {'analyze_spc_series', 'analyze_spc_history', 'analyze_spc_attributes', 'get_mfgorder_progress', 'get_spc_parameter_trend'}
+SUPPORTED = {'generate_spc_example', 'find_spc_trend', 'analyze_spc_series', 'analyze_spc_history', 'analyze_spc_attributes', 'get_mfgorder_progress', 'get_spc_parameter_trend'}
 
 
 def requested(question):
@@ -73,7 +73,7 @@ def build(tool, raw):
                    'source_digest': digest(data), 'complete': complete, 'tool': tool,
                    'note': '保存当次查询快照；打开历史图表不会重新查询MES。',
                    'panels': [panel('工序分布', rows, 'bar')]}
-    elif tool == 'get_spc_parameter_trend':
+    elif tool in ('get_spc_parameter_trend','find_spc_trend'):
         if (data.get('version') != 'spc-parameter-trend-v1' or data.get('complete') is not True
                 or data.get('data_verified_against_mes') is not True or data.get('source_window_verified') is not True
                 or data.get('source_kind') != 'mes_persisted_direct_collection'
@@ -168,6 +168,11 @@ def build(tool, raw):
             'note': '控制限来自独立基线或明确固定配置；本地信号不代表原生引擎判定、产品合格或放行。'
                 + (' 检查单位：'+unit+'。' if chart in ('p','np','c','u') else '')
                 + (' 存在小期望计数，三西格玛近似需审核。' if data.get('small_expected_counts') else '')}
+    if tool == 'generate_spc_example':
+        if data.get('synthetic') is not True:return None
+        payload['subtitle']='模拟示例 · 固定教学控制限 · 本地SPC分析'
+    if tool == 'find_spc_trend':
+        payload['subtitle']=text(data['discovery']['ContainerName'])+' · MES 原始历史 · 最近窗口，不判异'
     if len(json.dumps(payload, ensure_ascii=False).encode('utf8')) > MAX_BYTES:
         raise ValueError('图表快照超过上限，保留原文字结果。')
     return payload
@@ -217,6 +222,19 @@ class ChartStore:
         payload = json.loads(row[0])
         if digest(payload) != row[1]: raise ValueError('图表快照损坏。')
         return payload
+
+    def recent_spc(self, username, keyword='', limit=6, offset=0):
+        """Search the current owner's original charts. Never accept an owner from tool arguments."""
+        if not self.path.exists():return []
+        if not 1<=limit<=20 or not 0<=offset<=1000000:raise ValueError('历史分页无效')
+        with self.db() as db:
+            rows=db.execute("""SELECT id,session_id,created FROM charts
+                WHERE username=? AND instr(lower(title),lower(?))>0 AND json_valid(payload)
+                AND json_extract(payload,'$.tool') IN ('analyze_spc_history','analyze_spc_series',
+                    'analyze_spc_attributes','get_spc_parameter_trend','generate_spc_example','find_spc_trend')
+                ORDER BY created DESC,id DESC LIMIT ? OFFSET ?""",
+                (username,keyword,limit,offset)).fetchall()
+        return [(created,self.get(username,session,key)) for key,session,created in rows]
 
     def list(self, username, session_id, messages):
         if not self.path.exists(): return []

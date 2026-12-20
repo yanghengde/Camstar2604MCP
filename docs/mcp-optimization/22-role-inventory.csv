@@ -71,6 +71,8 @@ execute_spec_revision,执行规范版本计划,update,compact:spec,0,engineering
 execute_user_query,运行已定义的用户查询,read,compact:query,0,orders
 execute_workflow_import_plan,执行已确认的工作流计划,update,compact:excel,0,engineering
 find_quality_execution_candidates,查找质量事务候选历史,read,compact:quality,0,
+find_spc_trend,查找并绘制 MES 参数趋势,read,compact:quality,0,quality
+generate_spc_example,绘制 SPC 模拟示例图,read,compact:quality,0,quality
 get_bom_change_plan,查询物料清单变更计划,read,compact:material,0,materials
 get_bom_details,查询物料清单明细,read,compact:material,0,materials
 get_camstar_read_metadata,查询只读编排元数据,read,compact:query,0,
@@ -223,11 +225,13 @@ list_operations,列出工序,read,compact:operation,0,
 list_production_reasons,列出生产原因代码,read,compact:reference,0,modeling
 list_products,列出产品,read,compact:product,0,
 list_producttypes,列出产品类型,read,compact:reference,0,modeling
+list_quality_issues,联合查询不合格品、缺陷历史、质量事件与抽检拒收,read,compact:quality,0,
 list_quality_objects,列出质量业务对象,read,compact:quality,0,
 list_quality_references,列出质量参考配置,read,compact:quality,0,
 list_query_services,列出查询服务,read,compact:query,0,
 list_resource_groups,列出资源组,read,compact:resource,0,maintenance
 list_resources,列出设备资源,read,compact:resource,0,maintenance
+list_spc_data_sources,全局查询 SPC 参数序列,read,compact:quality,0,quality
 list_specs,列出工艺规范,read,compact:spec,0,
 list_uoms,列出计量单位,read,compact:reference,0,"materials,modeling"
 list_workflow_steps,列出工作流步骤,read,compact:workflow,0,engineering
