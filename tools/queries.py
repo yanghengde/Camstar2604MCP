@@ -10,6 +10,7 @@ from typing import Optional
 from urllib.parse import quote
 
 from config import CAMSTAR_QUERY_BASE_URL
+from core import schema_cognition
 from core.http_client import (
     build_url,
     get_client,
@@ -534,18 +535,23 @@ async def execute_adhoc_query(
     Execute one read-only ad hoc SELECT through the Query API.
     POST Query /api/AdHoc
 
-    Fallback for queries not covered by reviewed tools/datasets. For known order
-    dates use run_camstar_read_template(order_dates) directly; for batch joins or
-    aggregation prefer execute_camstar_read_plan. Do not rediscover schema on
-    every request or request unbounded rows that will be trimmed.
+    Fallback for queries not covered by reviewed tools/datasets, or to verify
+    generated SQL with SELECT TOP. Before writing SQL across unfamiliar tables,
+    call get_camstar_read_metadata(kind="schema", name="业务关键词或精确表名")
+    to retrieve real Designer tables, columns, JOIN paths, enums, and business
+    semantics instead of guessing schema or scanning unbounded history tables.
 
-    For safety this MCP accepts exactly one SELECT statement and rejects SQL
-    comments, SELECT INTO, and write/execution keywords. parameters_json uses
-    the same formats as execute_advanced_query.
+    For safety this MCP accepts exactly one SELECT statement, rejects SQL
+    comments, SELECT INTO, write/execution keywords, and unbounded full-table
+    scans on high-volume history/audit tables. parameters_json uses the same
+    formats as execute_advanced_query.
     """
     query_error = _validate_read_only_query(query_text)
     if query_error:
         return query_error
+    safety_error = schema_cognition.check_adhoc_sql_safety(query_text)
+    if safety_error:
+        return safety_error
     parameters, parameters_error = _parse_parameters_json(parameters_json)
     if parameters_error:
         return parameters_error
