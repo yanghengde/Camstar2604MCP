@@ -191,6 +191,7 @@ TOOL_POLICIES = {
     'preview_sampling_table_lookup': ToolPolicy('quality'),
     'list_quality_references': ToolPolicy('quality'),
     'get_quality_reference_details': ToolPolicy('quality'),
+    'list_quality_issues': ToolPolicy('quality'),
     'list_nonconformance_reports': ToolPolicy('quality'),
     'get_nonconformance_report': ToolPolicy('quality'),
     'list_quality_objects': ToolPolicy('quality'),

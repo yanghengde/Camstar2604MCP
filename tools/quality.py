@@ -12,7 +12,9 @@ from tools.container_inquiry import get_container_details
 from core.http_client import request
 from config import CAMSTAR_QUERY_BASE_URL,CAMSTAR_SHOPFLOOR_BASE_URL
 
-ReferenceKind=Literal['ncr_failure','ncr_cause','ncr_resolution','ncr_type','quality_resolution','disposition',
+NCR_ALIASES={'ncr_failure_type':'ncr_type','ncr_failure_code':'ncr_failure',
+             'ncr_cause_code':'ncr_cause','ncr_resolution_code':'ncr_resolution'}
+ReferenceKind=Literal['ncr_failure_type','ncr_failure_code','ncr_cause_code','ncr_resolution_code','ncr_failure','ncr_cause','ncr_resolution','ncr_type','quality_resolution','disposition',
     'failure_mode','failure_severity','failure_action','organization','classification','subclassification','priority','delegation_reason',
     'sampling_plan','sample_test','sample_data_point','aql_level','loss_reason','loss_reason_group','inspection_level','auto_hold','spc_control','spc_chart','hold_reason','release_reason','defect_reason','rework_reason']
 REFERENCES={
@@ -268,6 +270,8 @@ async def resolve_reference(kind,name):
 async def list_quality_references(kind:ReferenceKind,name_contains:str='',offset:int=0,limit:int=20,native_query:bool=False)->str:
     """spc_control 需 native_query=true 执行原生身份查询，权限或持久化拒绝不作空列表。只读质量原因/失败/解决代码、组织分类、处置、抽检计划/测试、自动冻结和SPC配置。固定实体白名单；多取1条判后页。列出原因不证明适用于当前事务；不自动挑选原因，不计算质量结论。"""
     try:
+        kind=NCR_ALIASES.get(kind,kind)
+        if kind not in REFERENCES:raise ValueError('未知参考类型，NCR 使用 ncr_failure、ncr_type、ncr_cause 或 ncr_resolution。')
         paging(offset,limit);entity,revisioned,_=REFERENCES[kind]
         if native_query:
             from tools.catalog_restricted_reads import spc
@@ -292,6 +296,7 @@ async def get_quality_reference_details(kind:ReferenceKind,name:str='',revision:
                                        use_ror:bool=False,include_details:bool=False,
                                        view:Literal['details','where_used', 'full', 'related', 'deep']='details',native_query:bool=False)->str:
     """spc_control 原生查询传 native_query=true 与 instance_id，仅核实身份。只读质量配置详情。where_used 支持 defect_reason 和 rework_reason 直接引用反查。抽检计划/测试需明确版本、ID或显式ROR。include_details 可展开 SPC 图参数及损失原因组直接成员、子组和默认类型。"""
+    kind=NCR_ALIASES.get(kind,kind)
     if view in ("full", "related", "deep"):
         from tools.detail_views import read_view
         return await read_view(get_quality_reference_details, locals())
@@ -338,6 +343,51 @@ async def get_quality_reference_details(kind:ReferenceKind,name:str='',revision:
     except (ValueError,TypeError,KeyError,AttributeError) as error:return encode({'complete':False,'error':str(error)})
 
 
+async def quality_detail_page(source,offset,limit):
+    if source=='defects':
+        sql=("SELECT d.ContainerDefectHistoryDetailId,d.ContainerId,c.ContainerName,d.DefectCount,"
+             "d.ReasonCodeId,r.DefectReasonName,d.TxnId FROM ContainerDefectHistoryDetail d "
+             "LEFT JOIN Container c ON c.ContainerId=d.ContainerId "
+             "LEFT JOIN ContainerDefectReason r ON r.DefectReasonId=d.ReasonCodeId")
+        key='ContainerDefectHistoryDetailId'
+    else:
+        sql=("SELECT d.ContainerSampleDataId,d.ContainerId,c.ContainerName,d.CompletedSamples,d.Rejects,"
+             "d.AllowedRejects,d.SampleTestId FROM ContainerSampleData d "
+             "LEFT JOIN Container c ON c.ContainerId=d.ContainerId WHERE d.Rejects>0")
+        key='ContainerSampleDataId'
+    rows=await sql_rows(sql+f' ORDER BY d.{key} DESC OFFSET {offset} ROWS FETCH NEXT {limit+1} ROWS ONLY',limit+1)
+    if any(not valid_id(r.get(key)) for r in rows) or len({r[key] for r in rows})!=len(rows):
+        raise ValueError('质量明细标识缺失或重复。')
+    more=len(rows)>limit
+    return dict(rows=rows[:limit],has_more=more,next_offset=offset+limit if more else None,
+                complete=not offset and not more)
+
+
+@mcp.tool
+async def list_quality_issues(source:Literal['all','defects','ncr','events','rejects']='all',
+                              offset:int=0,limit:int=20)->str:
+    """全局查询不合格品、缺陷历史、NCR、质量事件和有拒收的抽检任务。无需容器。各来源独立分页，按 source 和 next_offset 续查。拒收是任务累计数，不代表整批拒收，各来源不可相加。"""
+    sources=('defects','ncr','events','rejects')
+    try:
+        paging(offset,limit)
+        if source!='all' and source not in sources:raise ValueError('未知质量来源。')
+    except ValueError as exc:return encode(dict(error=str(exc),complete=False))
+    results={}
+    for key in sources if source=='all' else (source,):
+        try:
+            if key in ('ncr','events'):
+                reader=list_nonconformance_reports if key=='ncr' else list_quality_objects
+                page=json.loads(await reader(offset=offset,limit=limit))
+            else:
+                page=await quality_detail_page(key,offset,limit)
+            results[key]=page
+        except (ValueError,TypeError,KeyError,AttributeError,TimeoutError) as exc:
+            results[key]=dict(error=str(exc) or '查询超时',complete=False)
+    return encode(dict(sources=results,failed_sources=[k for k,v in results.items() if 'error' in v],
+                       more_sources=[k for k,v in results.items() if v.get('has_more')],
+                       note='各来源独立分页。拒收为抽检任务累计数，不跨来源合计。'))
+
+
 @mcp.tool
 async def list_nonconformance_reports(container_name:str='',container_instance_id:str|None=None,ncr_status:int|None=None,offset:int=0,limit:int=20)->str:
     """只读有界NCR不合格报告列表，可按明确容器和原始NCRStatus码筛选。固定SQL字段已核对部署元数据；返回原码，不猜状态枚举。多取1条，不把当前页称为全部记录。"""
@@ -353,7 +403,7 @@ async def list_nonconformance_reports(container_name:str='',container_instance_i
         query+=f' ORDER BY CreationDateGMT DESC,NonconformanceReportId OFFSET {offset} ROWS FETCH NEXT {limit+1} ROWS ONLY'
         rows=await sql_rows(query,limit+1)
         if any(not valid_id(r.get('NonconformanceReportId')) or expected_cid is not None and r.get('ContainerId')!=expected_cid
-                or ncr_status is not None and r.get('NCRStatus')!=ncr_status for r in rows):raise ValueError('NCR记录ID/筛选身份不匹配。')
+                or ncr_status is not None and str(r.get('NCRStatus'))!=str(ncr_status) for r in rows):raise ValueError('NCR记录ID/筛选身份不匹配。')
         if len({r['NonconformanceReportId'] for r in rows})!=len(rows):raise ValueError('NCR列表重复，分页不可确认。')
         more=len(rows)>limit
         return encode({'rows':rows[:limit],'has_more':more,'next_offset':offset+limit if more else None,'page_complete':True,'complete':False,'status_mapping':'raw_unverified'})
@@ -393,8 +443,8 @@ async def list_quality_objects(category:int|None=None,status:int|None=None,offse
         query='SELECT Id,[Type],QualityObjectType,Category,Status,Organization,Owner,[Role],PriorityLevel,TriageComplete,ReportedDateGMT FROM QualityObject'
         query+=(' WHERE '+' AND '.join(where) if where else '')+f' ORDER BY ReportedDateGMT DESC,Id OFFSET {offset} ROWS FETCH NEXT {limit+1} ROWS ONLY'
         rows=await sql_rows(query,limit+1)
-        if any(not valid_id(r.get('Id')) or category is not None and r.get('Category')!=category
-                or status is not None and r.get('Status')!=status for r in rows):raise ValueError('质量对象ID/筛选不匹配。')
+        if any(not valid_id(r.get('Id')) or category is not None and str(r.get('Category'))!=str(category)
+                or status is not None and str(r.get('Status'))!=str(status) for r in rows):raise ValueError('质量对象ID/筛选不匹配。')
         if len({r['Id'] for r in rows})!=len(rows):raise ValueError('质量对象列表重复，分页不可确认。')
         more=len(rows)>limit
         return encode({'rows':rows[:limit],'has_more':more,'next_offset':offset+limit if more else None,'page_complete':True,'complete':False,'scope':'quality_object_view'})

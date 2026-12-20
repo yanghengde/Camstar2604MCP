@@ -42,6 +42,7 @@ def setup(monkeypatch,tmp_path):
     monkeypatch.setattr(p.reads,'resolve_reference',reference)
     async def container(*a,**kw):return {'name':'C','instanceId':CID},copy.deepcopy(state['status'])
     monkeypatch.setattr(p.reads,'container_identity',container)
+    monkeypatch.setattr(p,'ncr_factory',AsyncMock(return_value={'name':'Factory','instanceId':RID}))
     async def preview(*a,**kw):
         state['counter']+=1;data=echo(kw['body'])
         if 'ServiceDetail' in kw['params'].get('$expand',''):data.setdefault('ServiceDetail',{})
