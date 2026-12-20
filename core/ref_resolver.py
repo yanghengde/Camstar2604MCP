@@ -16,7 +16,6 @@ from typing import Any
 
 from core import read_catalog as catalog
 from core import read_plan
-from core import schema_cognition
 
 STATIC_CACHE_TTL = 600.0
 MAX_DISTINCT_IDS = 200
@@ -333,73 +332,22 @@ async def _batch_lookup(kind: str, ids: list[str]) -> dict[str, str]:
     return {}
 
 
-async def _batch_lookup_dynamic(spec: dict[str, str], ids: list[str]) -> dict[str, str]:
-    """Batch resolve a Designer-indexed FK column not covered by static FIELD_TO_KIND."""
-    unique = list(dict.fromkeys(ids))[:MAX_DISTINCT_IDS]
-    if not unique:
-        return {}
-    in_clause = ",".join(read_plan.literal(i) for i in unique)
-    t_tbl = spec["target_table"]
-    pk_col = spec["pk_column"]
-    name_col = spec.get("name_column") or ""
-    base_tbl = spec.get("base_table") or ""
-    base_pk = spec.get("base_pk_column") or ""
-    base_name = spec.get("base_name_column") or ""
-    rev_col = spec.get("revision_column") or ""
-
-    if base_tbl and base_pk and base_name:
-        rev_select = f", t.{read_plan.bracket(rev_col)}" if rev_col else ""
-        sql = (
-            f"SELECT t.{read_plan.bracket(pk_col)}, b.{read_plan.bracket(base_name)}{rev_select} "
-            f"FROM {read_plan.bracket(t_tbl)} t "
-            f"LEFT JOIN {read_plan.bracket(base_tbl)} b "
-            f"ON b.{read_plan.bracket(base_pk)} = t.{read_plan.bracket(base_pk)} "
-            f"WHERE t.{read_plan.bracket(pk_col)} IN ({in_clause})"
-        )
-        rows = await catalog.sql_rows(sql)
-        return {
-            str(r[pk_col]).strip().lower(): _fmt_rev(r.get(base_name), r.get(rev_col) if rev_col else "")
-            for r in rows
-            if r.get(pk_col) and r.get(base_name)
-        }
-    if name_col:
-        sql = (
-            f"SELECT {read_plan.bracket(pk_col)}, {read_plan.bracket(name_col)} "
-            f"FROM {read_plan.bracket(t_tbl)} "
-            f"WHERE {read_plan.bracket(pk_col)} IN ({in_clause})"
-        )
-        rows = await catalog.sql_rows(sql)
-        return {
-            str(r[pk_col]).strip().lower(): str(r[name_col]).strip()
-            for r in rows
-            if r.get(pk_col) and r.get(name_col)
-        }
-    return {}
-
-
 async def resolve_for_rows(rows: list[dict[str, Any]], timeout: float = RESOLVE_TIMEOUT_SECONDS) -> dict[str, dict[str, str]]:
     """Return {column_name: {raw_id_lower: display_name}} for all known FK columns in *rows*."""
     if not rows or not isinstance(rows, list):
         return {}
     by_kind: dict[str, set[str]] = {}
     col_kinds: dict[str, str] = {}
-    dynamic_specs: dict[str, dict[str, str]] = {}
     for row in rows:
         if not isinstance(row, dict):
             continue
         for col, val in row.items():
             base = _base_column(col)
             kind = FIELD_TO_KIND.get(base)
-            valid = _valid_id(val)
             if not kind:
-                if not valid or col in _ALWAYS_HIDDEN_INTERNAL_KEYS:
-                    continue
-                dyn = schema_cognition.resolve_dynamic_fk(base)
-                if not dyn:
-                    continue
-                kind = "dyn:" + dyn["target_table"]
-                dynamic_specs[kind] = dyn
+                continue
             col_kinds[col] = kind
+            valid = _valid_id(val)
             if valid:
                 by_kind.setdefault(kind, set()).add(valid)
     if not by_kind:
@@ -409,8 +357,6 @@ async def resolve_for_rows(rows: list[dict[str, Any]], timeout: float = RESOLVE_
 
     async def safe_lookup(k: str) -> tuple[str, dict[str, str]]:
         try:
-            if k in dynamic_specs:
-                return k, await _batch_lookup_dynamic(dynamic_specs[k], sorted(by_kind[k]))
             return k, await _batch_lookup(k, sorted(by_kind[k]))
         except Exception:
             return k, {}

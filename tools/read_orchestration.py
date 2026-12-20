@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 from tools import mcp
 from tools.modeling_details import raw_json
-from core import read_catalog as catalog, read_plan, schema_cognition
+from core import read_catalog as catalog, read_plan
 from core.mcp_directory import external_definition, http_profile, listed_in_profile
 
 
@@ -108,14 +108,12 @@ async def search_camstar_read_tools(query: str, limit: int = 5) -> str:
 
 
 @mcp.tool
-async def get_camstar_read_metadata(kind: Literal['overview', 'dataset', 'entity', 'tool', 'schema'] = 'overview',
+async def get_camstar_read_metadata(kind: Literal['overview', 'dataset', 'entity', 'tool'] = 'overview',
         name: str = '', refresh: bool = False) -> str:
-    """共享只读契约目录：overview列出数据集/审核工具/模板/业务口径与全表索引状态，无MES调用；
+    """共享只读契约目录：overview列出数据集/审核工具/模板/业务口径，无MES调用；
     dataset读取已审核物理表的现场列名/类型；entity读指定Modeling实体现场Swagger；
-    tool返回指定已注册只读工具真实参数；schema基于本地Designer全表认知索引按精确表名或业务关键词
-    召回相关表、列、JOIN路径、枚举、业务口径护栏与官方SQL参考（用于跨表长尾查询或直接生成准确SQL）。
-    只缓存元数据6小时，按环境隔离，refresh强制刷新。元数据失败不回退过期副本，不缓存生产结果，不含凭据。
-    API字段与SQL字段是两个命名空间。
+    tool返回指定已注册只读工具真实参数。只缓存元数据6小时，按环境隔离，refresh强制刷新。
+    元数据失败不回退过期副本，不缓存生产结果，不含凭据。API字段与SQL字段是两个命名空间。
     """
     try:
         if kind == 'overview':
@@ -134,18 +132,12 @@ async def get_camstar_read_metadata(kind: Literal['overview', 'dataset', 'entity
                           'step_execution_history': {'parameters': ['step_name', 'workflow_name', 'txn_types', 'start_gmt', 'end_gmt', 'include_reversed', 'view', 'timezone', 'preview_limit'],
                               'scope': '按工步名数据库侧聚合统计去重容器数、总执行次数、事务类型分布，并输出预览与页面分页/导出明细表（最多2000行）'},
                       },
-                      'semantics': catalog.SEMANTICS,
-                      'schema_cognition': schema_cognition.index_status(),
-                      'plan_schema': read_plan.PLAN_SCHEMA,
+                      'semantics': catalog.SEMANTICS, 'plan_schema': read_plan.PLAN_SCHEMA,
                       'source': 'reviewed read definitions; availability verified on dataset/entity use'}
         elif kind == 'dataset':
             result = await catalog.dataset_metadata(name, refresh)
         elif kind == 'entity':
             result = await catalog.entity_metadata(name, refresh)
-        elif kind == 'schema':
-            if refresh:
-                schema_cognition.clear_cache()
-            result = schema_cognition.search_schema_subgraph(name) if name.strip() else schema_cognition.index_status()
         else:
             from core.tool_catalog import TOOL_POLICIES
             policy = TOOL_POLICIES.get(name)

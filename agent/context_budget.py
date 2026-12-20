@@ -63,15 +63,6 @@ def _project_completed_read(message, name, raw):
             if isinstance(meta, dict) and 'plan_schema' in meta:
                 compact_meta = {**meta, 'plan_schema': '(已完成轮次已省略，需要时重新调用 get_camstar_read_metadata)'}
                 candidate = json.dumps({**data, 'metadata': compact_meta}, ensure_ascii=False, separators=(',', ':'))
-            elif isinstance(meta, dict) and meta.get('mode') in ('schema_subgraph', 'table_detail'):
-                compact_meta = {
-                    'mode': meta.get('mode'),
-                    'query': meta.get('query'),
-                    'table': meta.get('table'),
-                    'matched_tables': meta.get('matched_tables'),
-                    'note': '(已完成轮次的 Designer 表结构子图已折叠，需要时重新调用 get_camstar_read_metadata(kind="schema"))',
-                }
-                candidate = json.dumps({**data, 'metadata': compact_meta}, ensure_ascii=False, separators=(',', ':'))
         elif name == 'search_camstar_read_tools' and len(raw) > 2000:
             data = json.loads(raw)
             tools = data.get('tools') if isinstance(data, dict) else None
