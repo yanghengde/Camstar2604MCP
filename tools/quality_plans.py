@@ -98,6 +98,21 @@ async def failure_refs(names):
     return refs
 
 
+async def ncr_factory(cid, explicit):
+    if explicit:
+        row=await reads.ReadContext(3).resolve('Factories',{'Name':reads.text(explicit)},revisioned=False)
+        name,fid=row.get('Name'),row.get('InstanceID')
+    else:
+        if not reads.valid_id(cid):raise ValueError('容器ID无效。')
+        rows=await reads.sql_rows("SELECT TOP 2 f.FactoryId,f.FactoryName FROM Container c "
+            "JOIN CurrentStatus s ON c.CurrentStatusId=s.CurrentStatusId JOIN Factory f ON s.FactoryId=f.FactoryId "
+            f"WHERE c.ContainerId='{cid}'",2)
+        if len(rows)!=1:raise ValueError('容器当前工厂未唯一确定，创建 NCR 需提供 factory_name。')
+        name,fid=rows[0].get('FactoryName'),rows[0].get('FactoryId')
+    if not reads.valid_id(fid) or not name:raise ValueError('工厂身份未确认。')
+    return {'name':name,'instanceId':fid}
+
+
 async def build_ncr(args,marker):
     if args.get('action')=='quality_close':
         from tools.quality_ncr_closure import build_quality_close
@@ -115,7 +130,12 @@ async def build_ncr(args,marker):
     if action=='create':
         if not args.get('container_name'):raise ValueError('创建NCR必须明确容器。')
         ref,container_status=await reads.container_identity(args['container_name'],args.get('container_instance_id'))
+        # ViewContainerStatus allocates a new detail ID on each read.
+        # Keep the persistent Container.InstanceID and every business field bound.
+        container_status={k:v for k,v in container_status.items() if k!='InstanceID'}
         references['container']=ref;body.update(container=ref,nonconformanceName=name,ncrFailureCodes=await failure_refs(codes))
+        body['factory']=await ncr_factory(ref['instanceId'],args.get('factory_name'))
+        references['factory']=body['factory']
         service='NCRCreate';detail=body
         if any(args.get(k) is not None for k in ('cause_code_name','resolution_code_name','investigation_comments','corrective_comments','preventive_comments')):
             raise ValueError('创建NCR只接受失败类型/代码和NCR备注；调查/纠正/预防/解决信息用明确更新计划。')
@@ -372,13 +392,14 @@ async def prepare_nonconformance_report(action:Literal['create','update','close'
         ncr_comment:str|None=None,investigation_comments:str|None=None,corrective_comments:str|None=None,preventive_comments:str|None=None,
         require_native_esign:bool=False,native_signature_assignments:Annotated[list[NativeSignatureAssignment]|None,Field(max_length=5)]=None,
         report_id:str|None=None,label_definition:str|None=None,label_revision:str|None=None,
-        print_queue:str|None=None,label_history_id:str|None=None,print_reason:str|None=None)->str:
+        print_queue:str|None=None,label_history_id:str|None=None,print_reason:str|None=None,factory_name:str|None=None)->str:
     """NCR 单张 print_label、reprint_label 须提供原报告名和 report_id、容器名及 ID、label_definition、label_revision、print_queue、print_reason。补印另传 label_history_id。
-    准备NCRCreate/NCRUpdate/NCRClose计划。创建需名称、容器和失败码；更新省略failure_codes保留完整清单；关闭需解决代码。关联变化阻止执行。
+    准备NCRCreate/NCRUpdate/NCRClose计划。创建需名称、容器和失败码，使用当前工厂或明确 factory_name；系统可能自动编号，执行后用 inspect_quality_transaction 读取真实编号；更新省略failure_codes保留完整清单；关闭需解决代码。关联变化阻止执行。
     通用多签/协签仅受限Open未升级NCRUpdate，明确require_native_esign=true及每项原requirement_detail_id、signer_name，可明确cosigner_name和cosign_reason_name。
     先get_nonconformance_report(include_native_signature_context=true)读取要求。必须实际暴露ESigPasswordCapture具体口令子类型及固定LoadESigDetails契约，并核实原生认证参数映射；当前原生映射保护门禁未开放，保存的标准REST契约亦不支持，不生成签名执行计划。
     原ESigRoleGroup授权、数量和唯一主签署人均核对；口令只在独立本机页面由指定人员亲自输入确认，一次性、短期、仅内存。签名暂存不是原生验证成功，unknown不重试。不支持事件审批多签或委托。
     """
+    if factory_name is not None and action!='create':return encode({'error':'仅新建 NCR 可指定工厂。'})
     if action in ('print_label','reprint_label'):
         if require_native_esign or any(v is not None for v in (failure_codes,failure_type_name,cause_code_name,
                 resolution_code_name,ncr_comment,investigation_comments,corrective_comments,preventive_comments,
@@ -393,6 +414,7 @@ async def prepare_nonconformance_report(action:Literal['create','update','close'
         failure_type_name=failure_type_name,cause_code_name=cause_code_name,resolution_code_name=resolution_code_name,ncr_comment=ncr_comment,
         investigation_comments=investigation_comments,corrective_comments=corrective_comments,preventive_comments=preventive_comments,
         require_native_esign=require_native_esign,native_signature_assignments=[x.model_dump() for x in native_signature_assignments] if native_signature_assignments is not None else None)
+    if factory_name is not None:args['factory_name']=factory_name
     return await prepare('ncr',args)
 
 
@@ -919,6 +941,9 @@ async def inspect_quality_transaction(plan_id:str,plan_digest:str)->str:
                     'history_evidence':json.loads(await get_container_inspection_history(snap['name'],snap['target_id'])),
                     'verified_success':False,'state_changed':False,'retry_allowed':False,
                     'note':'检验状态、累计数或关联标记不证明本次提交成功；须人工最终证据核实。'})
+            if snap.get('service')=='NCRCreate':
+                evidence=await ncr_creation_evidence(snap)
+                return encode(dict(**evidence,verified_success=False,state_changed=False,retry_allowed=False))
             current=await reads.find_record(snap['kind'],snap['name']);history=None
             if current:
                 key='NonconformanceReportId' if snap['kind']=='ncr' else 'CAPAId'
@@ -932,8 +957,8 @@ async def inspect_quality_transaction(plan_id:str,plan_digest:str)->str:
 async def review_quality_transaction(plan_id:str,plan_digest:str,action:Literal['recover','resolve','resolve_history','resolve_rejection'],evidence_reference:str,
         review_note:str,conclusion:Literal['committed','not_committed','unknown']='unknown')->str:
     """须确认的本地质量事务审计。recover把已停的in_flight转为unknown；resolve登记人工最终证据。
-    resolve_history对已覆盖的数量损失、整批处置、计数检验扣量及关联事件核对原生TxnId和全部最终效果，conclusion=committed。新版本SPC仅核对注释或明确报告违例的完整登记及原始点保持，不认证引擎、控制限、报告来源或放行。
-    resolve_rejection仅对关联事件原生明确编号配置/字面值语法/服务权限拒绝，完整原响应与原检验/组织配置及事件/历史均重读核对，conclusion=not_committed、evidence_reference=native:原错误码；不是按HTTP错误或无历史通用解锁。
+    resolve_history支持 NCRCreate（先 inspect_quality_transaction 获取真实报告编号和 TxnId），对已覆盖的数量损失、整批处置、计数检验扣量及关联事件核对原生TxnId和全部最终效果，conclusion=committed。新版本SPC仅核对注释或明确报告违例的完整登记及原始点保持，不认证引擎、控制限、报告来源或放行。
+    resolve_rejection支持 NCRCreate 缺少 Factory 的明确拒绝（native:13500597），以及关联事件原生明确编号配置/字面值语法/服务权限拒绝，完整原响应与原检验/组织配置及事件/历史均重读核对，conclusion=not_committed、evidence_reference=native:原错误码；不是按HTTP错误或无历史通用解锁。
     证据不足保留占用；结案不授权重放原计划、绕过权限或更改账号。"""
     try:
         if action not in ('recover','resolve','resolve_history','resolve_rejection') or conclusion not in ('committed','not_committed','unknown'):raise ValueError('审计动作/结论无效。')
@@ -944,7 +969,7 @@ async def review_quality_transaction(plan_id:str,plan_digest:str,action:Literal[
                 raise ValueError('历史结案须指定committed及16位原生事务ID。')
             return encode(await resolve_verified_history(plan_id,plan_digest,evidence_reference,review_note))
         if action=='resolve_rejection':
-            if conclusion!='not_committed'or evidence_reference not in ('native:13501022','native:2424841','native:13369354'):raise ValueError('仅支持明确生产事件编号配置/字面值语法/服务权限拒绝取证。')
+            if conclusion!='not_committed'or evidence_reference not in ('native:13501022','native:2424841','native:13369354','native:13500597'):raise ValueError('仅支持明确生产事件配置/权限或 NCR 缺失工厂拒绝取证。')
             from tools.quality_inspection_event_rejection import resolve
             return encode(await resolve(plan_id,plan_digest,review_note,evidence_reference))
         with attempt_lock(PLAN_DB,plan_id),db_connect() as db:
@@ -960,6 +985,34 @@ async def review_quality_transaction(plan_id:str,plan_digest:str,action:Literal[
     except (ValueError,TypeError,KeyError,AttributeError,AttemptBusy) as error:return encode({'state_changed':False,'error':str(error)})
 
 
+async def ncr_creation_evidence(snap,txn_id=None):
+    import re
+    # The server can replace NonconformanceName with a generated number.
+    body=snap['body']
+    marker=body['comments']
+    if (snap['kind']!='ncr' or snap['action']!='create' or snap['environment']!=environment()
+        or not re.fullmatch(r'MCP-QUAL:[a-f0-9]{32}',marker)):
+        raise ValueError('NCR 创建环境或标记不匹配。')
+    rows=await reads.sql_rows("SELECT TOP 2 h.HistoryMainlineId,h.TxnId,h.TxnServiceName,h.ReversalStatus,"
+        "d.HistoryId,d.ContainerId FROM HistoryMainline h LEFT JOIN NCRCreateHistory d "
+        "ON h.HistoryMainlineId=d.HistoryMainlineId AND h.TxnId=d.TxnId WHERE h.Comments="+reads.literal(marker),2)
+    if len(rows)!=1:raise ValueError('NCR 创建历史未唯一匹配，禁止重复提交。')
+    h=rows[0]
+    if (h['TxnServiceName']!='NCRCreate' or str(h['ReversalStatus'])!='1'
+        or not all(reads.valid_id(h[k]) for k in ('HistoryId','HistoryMainlineId','TxnId'))
+        or txn_id is not None and h['TxnId']!=txn_id or h['ContainerId']!=body['container']['instanceId']):
+        raise ValueError('NCR 事务历史或容器不匹配。')
+    row=await reads.find_record('ncr',instance_id=h['HistoryId'])
+    if (not row or row['ContainerId']!=h['ContainerId'] or str(row['ChangeCount'])!='1'
+        or (row.get('NCRComment') or '')!=(body.get('ncrComment') or '')
+        or (row.get('NCRFailureTypeId') or '')!=body.get('ncrFailureType',{}).get('instanceId','')):
+        raise ValueError('NCR 记录与创建请求不一致。')
+    codes=await reads.ncr_failure_assignments(h['HistoryId'])
+    if [(x['NCRFailureCodesId'],x['NCRFailureCodeName']) for x in codes]!=[(x['instanceId'],x['name']) for x in body['ncrFailureCodes']]:
+        raise ValueError('NCR 失效代码不一致。')
+    return dict(current_record=row,history_evidence=h,failure_code_assignments=codes)
+
+
 async def resolve_verified_history(plan_id, plan_digest, txn_id, review_note):
     from tools.quality_history import attempted_plan
     from tools.quality_transaction_audit import verified_evidence
@@ -967,7 +1020,11 @@ async def resolve_verified_history(plan_id, plan_digest, txn_id, review_note):
         snap, state, attempt = attempted_plan(plan_id,plan_digest,allow_manual=True)
         if state != 'unknown':
             raise ValueError('须先恢复原执行日志至unknown，才能依据历史结案。')
-        evidence = await verified_evidence(snap,attempt,txn_id)
+        if snap.get('service')=='NCRCreate':
+            if not attempt['finished']:raise ValueError('原尝试尚未结束。')
+            evidence=await ncr_creation_evidence(snap,txn_id)
+        else:
+            evidence = await verified_evidence(snap,attempt,txn_id)
         with db_connect() as db:
             db.execute('BEGIN IMMEDIATE')
             row = db.execute('SELECT digest,payload,state,created,outcome FROM plans WHERE id=?',(plan_id,)).fetchone()

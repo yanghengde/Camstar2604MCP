@@ -94,7 +94,7 @@ GROUP_TERMS = {
 GROUP_TERMS['quality'] += r'|' + QUALITY_MODELING_TERMS
 GROUP_TERMS['quality'] += r'|纠正措施请求|解决car|resolvecar|变更事件类别|变更事件流程|法规报告|决策树|changecategory|changeprocess|失效原因|失效措施|失效记录|事件批次|事件处置|事件交叉引用|updateevent|自动冻结|containerautoholdreqs?|损失原因|lossreasons?'
 GROUP_TERMS['container'] += r'|containermaint|xshare|容器备注|配方任务|配方指令|配方称配|物料称配|executerecipetask|recipedispense|原生缺陷登记|defect事务|主数量序列化|次数量序列化|单元开工|组开工|物料容器开工|分切|groupstart|unitstart|materialcontainerstart|slitting|下一活动|活动流转|活动状态|activitynext|activitysetstatus|生产活动|活动开始|活动完成|结束加工|活动加工结束|activity(?:start|complete|endprocessing)|批量(?:容器)?(?:改名|重命名|冻结|解冻|关闭|重开|发运|非标准移站)|movenonstds|holds|releases|closes|库存转移|转移返工|返工转移|生产批次|批量开工|batchstart|serialize|inventorytransfer|transferrework|容器重开|重开容器|容器改名|容器重命名|容器属性|containerattrmaint|containerrename|容器任务|生产任务|execute_?task|execute_container_task'
-GROUP_TERMS['quality'] += r'|检查表|checklist'
+GROUP_TERMS['quality'] += r'|检查表|checklist|不合格品|缺陷|检验拒收|抽检拒收|失效代码'
 GROUP_TERMS['reference'] += r'|' + PRODUCTION_REASON_TERMS
 for domain in ('quality', 'material', 'reference'):
     GROUP_TERMS[domain] += r'|组件缺陷|元件缺陷|component_?defect'
@@ -511,6 +511,11 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
         base.add("get_container_collection_history")
     if parameter_trend:
         base.update({'get_spc_parameter_trend', 'get_container_collection_history'})
+    if re.search(r'ncr|不合格|失效代码',context,re.I) and wants_write:
+        base.update({'get_catalog_contract','create_catalog_item','prepare_nonconformance_report',
+                     'list_quality_references','inspect_quality_transaction'})
+        if re.search(r'工厂|基础数据|自动补',context):
+            base.add('create_factory_modeling_object')
     if not groups:
         base.update({"list_workflows", "list_specs", "list_products", "list_mfgorders"})
     selected = []
