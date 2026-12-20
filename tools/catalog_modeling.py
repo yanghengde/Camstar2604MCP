@@ -2745,6 +2745,8 @@ async def get_catalog_contract(
                             deletion_profile_required=True,submission_state='not_submitted')
                 return raw_json(info)
             return await typed.handle(entity,operation,concrete_entity,preflight,preview=True)
+        if entity in ('NCRFailureCodes','NCRCauseCodes','NCRFailureTypes','NCRResolutionCodes') and operation=='create' and native_scope is not None:
+            raise ValueError('NCR 字典请用 get_catalog_contract(entity="'+entity+'", operation="create", keyed=false)，省略 native_scope 和 maintenance，再用 create_catalog_item。')
         if native_scope is not None:
             if not maintenance or direct_definition:
                 raise ValueError('native_scope 只用于原生维护契约。')

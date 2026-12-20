@@ -51,16 +51,44 @@ async def proof(snap,outcome):
         native_error_code=code,basis='Exact original native pre-name numbering validation/expression rejection, unchanged original inspection/configuration and bounded absence checks; not a generic absence-of-history conclusion.')
 
 
+async def ncr_factory_proof(snap,outcome):
+    q=p.reads
+    body=snap['body']
+    marker=body.get('comments','')
+    if (snap.get('kind')!='ncr' or snap.get('action')!='create' or snap.get('service')!='NCRCreate'
+        or snap.get('environment')!=p.environment() or snap.get('before') is not None or 'factory' in body
+        or body.get('nonconformanceName')!=snap['name'] or not re.fullmatch(r'MCP-QUAL:[a-f0-9]{32}',marker)
+        or outcome.get('http_status')!=400 or outcome.get('response_truncated') is not False
+        or outcome.get('submission_attempted') is not True or outcome.get('error') or outcome.get('interrupted')):
+        raise ValueError('未匹配缺少工厂的 NCR 创建尝试。')
+    reply=json.loads(outcome['raw_response'])
+    code='13500597'
+    if (reply.get('ErrorCode')!=code or reply.get('InnerError') or
+        reply.get('Details')!=[dict(ErrorCode=code,Message='Field "Factory" requires input.',Target=None)]):
+        raise ValueError('未匹配明确的 Factory 必填拒绝。')
+    ref=body['container']
+    current,status=await q.container_identity(ref['name'],ref['instanceId'])
+    status.pop('InstanceID',None)
+    if (current!=ref or status!=snap['container_status'] or await q.find_record('ncr',snap['name'])
+        or await q.sql_rows('SELECT TOP 1 HistoryMainlineId FROM HistoryMainline WHERE Comments='+q.literal(marker),1)):
+        raise ValueError('容器变化或已存在报告/历史，保留未知状态。')
+    return dict(native_error_code=code,container=current,marker=marker,report=snap['name'],history=[],record=None)
+
+
 async def resolve(plan_id,fingerprint,note,reference):
     with attempt_lock(p.PLAN_DB,plan_id):
         with p.db_connect()as db:
             row=db.execute('SELECT digest,payload,state,created,outcome FROM plans WHERE id=?',(plan_id,)).fetchone()
             attempt=db.execute('SELECT attempt_id,started,finished FROM attempts WHERE plan_id=?',(plan_id,)).fetchone()
         snap=p.checked(row,fingerprint)
-        if not e.supported(snap)or row[2]!='unknown'or not attempt or attempt[2]is None:raise ValueError('仅核对已结束的原关联事件尝试。')
-        outcome=json.loads(row[4]);evidence=await proof(snap,outcome)
+        ncr=reference=='native:13500597'
+        if (not ncr and not e.supported(snap))or row[2]!='unknown'or not attempt or attempt[2]is None:raise ValueError('仅核对已结束的原尝试。')
+        verify=ncr_factory_proof if ncr else proof
+        outcome=json.loads(row[4])
+        if ncr and outcome.get('attempt_id')!=attempt[0]:raise ValueError('尝试编号不匹配。')
+        evidence=await verify(snap,outcome)
         if reference!='native:'+evidence['native_error_code']:raise ValueError('拒绝证据引用与原生错误码不一致。')
-        if await proof(snap,outcome)!=evidence:raise ValueError('原生拒绝取证期间发生变化。')
+        if await verify(snap,outcome)!=evidence:raise ValueError('原生拒绝取证期间发生变化。')
         with p.db_connect()as db:
             db.execute('BEGIN IMMEDIATE')
             if db.execute('SELECT digest,payload,state,created,outcome FROM plans WHERE id=?',(plan_id,)).fetchone()!=row or db.execute('SELECT attempt_id,started,finished FROM attempts WHERE plan_id=?',(plan_id,)).fetchone()!=attempt:raise ValueError('原计划或尝试变化。')
