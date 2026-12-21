@@ -58,3 +58,12 @@ def test_new_name_lock_other_source(env):
  node['id']='0000000000000002'
  other=prepare()
  assert not run(p.execute_container_split(other['plan_id'],other['plan_digest']))['submitted'];assert write.call_count==1
+
+
+def test_single_uom_split_allows_null_qty2_when_zero(env):
+ node,_,_=env
+ node['status']['Qty2']=None;node['status']['UOM2']=None
+ r=run(p.prepare_container_split('S','NEW',4,0))
+ assert r.get('plan_id') and r['quantity_effect']['Qty']['after_if_accepted']=='6'
+ assert r['quantity_effect']['Qty2']['before'] is None
+ assert 'error' in run(p.prepare_container_split('S','NEW2',4,1))

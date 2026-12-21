@@ -2495,12 +2495,22 @@ async def list_catalog_items(
 
 @mcp.tool
 async def get_catalog_item(
-    entity: DetailEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | catalog_deletion.guarded.Entity | typed_delete.Entity, name: str = '', revision: str | None = None, instance_id: str | None = None,
+    entity: Literal["Workflows"] | DetailEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | catalog_deletion.guarded.Entity | typed_delete.Entity, name: str = '', revision: str | None = None, instance_id: str | None = None,
     include_details: bool = False, detail_fields: list[str] | None = None,
     view: Literal['details', 'deletion_impact', 'where_used', 'copy_preview', 'change_package_impact', 'full', 'related', 'deep'] = 'details',
     concrete_entity: str | None = None,
 ) -> str:
     """details 和受限基类 deletion_impact 可用 concrete_entity 指定具体类型。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。读取目录实体详情。组及邮件分发用 include_details=true 展开直接成员或收件人，外部地址仅返回索引。copy_preview 预览可复制的基础字段，change_package_impact 统计变更包明细与锁记录。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查员工、角色、分流规范、文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。容器缺陷原因、返工原因、AQLLevels 和 InspectionLevels 仅支持 deletion_impact。deletion_impact 只读检查目录引用。受限目标传名称和 ID，版本对象另传 revision，不执行删除。"""
+    if entity == "Workflows":
+        if (view != "details" or not name or not revision or include_details
+                or detail_fields is not None or concrete_entity):
+            return raw_json({"error":"Workflow identity requires exact name and revision only."})
+        rows = await _find(entity, name, revision)
+        if (len(rows) != 1 or rows[0].get("Name") != name or rows[0].get("Revision") != revision
+                or not rows[0].get("InstanceID") or (instance_id and rows[0]["InstanceID"] != instance_id)):
+            return raw_json({"error":"Missing or ambiguous Workflow identity."})
+        return raw_json({"entity":entity, "scope":"identity_only",
+                         "data":{k:rows[0].get(k) for k in ("Name","Revision","InstanceID","IsRevOfRcd","IsFrozen")}})
     if view in ("full", "related", "deep"):
         from tools.detail_views import read_view
         return await read_view(get_catalog_item, locals())

@@ -85,6 +85,10 @@ async def validate_collection_values(values: dict, name: str = '', revision: str
                 valid = isinstance(value, str)
             elif kind == 7:
                 valid = isinstance(value, bool)
+                if p.get('BooleanTrue') is not None:
+                    check['boolean_true'] = p.get('BooleanTrue')
+                if p.get('BooleanFalse') is not None:
+                    check['boolean_false'] = p.get('BooleanFalse')
             elif kind == 6:
                 valid = timestamp_valid(value)
             else:

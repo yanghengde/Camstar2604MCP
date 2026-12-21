@@ -148,6 +148,8 @@ async def preview_workflow_copy(source_name: str, source_revision: str, target_n
         if not target_name.strip() or not target_revision.strip():
             raise ValueError("目标名称和版本必填")
         ctx = ReadContext()
+        if source_name.strip().casefold() == target_name.strip().casefold():
+            raise ValueError("POST cannot create a second revision under the same name. Use revise_catalog_item Workflows create_revision with complete steps.")
         source_id, source = await plans._existing(ctx, source_name, source_revision)
         if not source_id:
             raise ValueError("来源路线不存在")

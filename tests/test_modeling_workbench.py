@@ -52,7 +52,7 @@ def setup_copy(monkeypatch, tmp_path, source=None, target=None):
 
 def test_copy_preview_creates_frozen_single_use_plan(monkeypatch, tmp_path):
     write = setup_copy(monkeypatch, tmp_path)
-    result = json.loads(asyncio.run(m.preview_workflow_copy("WF", "A", "WF", "B")))
+    result = json.loads(asyncio.run(m.preview_workflow_copy("WF", "A", "WF-COPY", "B")))
     assert result["executable"]
     saved = json.loads(asyncio.run(plans.get_workflow_import_plan(result["plan_id"])))
     assert saved["plan_digest"] == plans._digest(saved["plan"])
@@ -68,7 +68,7 @@ def test_copy_never_silently_drops_unsupported_configuration(monkeypatch, tmp_pa
     if mode == "advanced":
         source["workflows"]["id"]["gates"] = [{"Name": "gate"}]
     setup_copy(monkeypatch, tmp_path, source, ("other", {}) if mode == "existing" else None)
-    result = json.loads(asyncio.run(m.preview_workflow_copy("WF", "A", "WF", "B")))
+    result = json.loads(asyncio.run(m.preview_workflow_copy("WF", "A", "WF-COPY", "B")))
     assert not result["executable"] and result["error"]
 
 
@@ -118,7 +118,7 @@ def test_check_resolves_spec_operation_and_surfaces_read_failure(monkeypatch):
 
 def test_uncertain_import_action_is_reported_per_row(monkeypatch, tmp_path):
     setup_copy(monkeypatch, tmp_path)
-    preview = json.loads(asyncio.run(m.preview_workflow_copy('WF','A','WF','B')))
+    preview = json.loads(asyncio.run(m.preview_workflow_copy('WF','A','WF-COPY','B')))
     workflow = preview['plan']['workflows'][0]
     monkeypatch.setattr(plans, 'request', AsyncMock(return_value='Error: Request timed out'))
     with pytest.raises(ValueError):
@@ -126,3 +126,19 @@ def test_uncertain_import_action_is_reported_per_row(monkeypatch, tmp_path):
     result = json.loads(asyncio.run(plans.get_workflow_import_plan(preview['plan_id'])))
     assert '结果未知' in result['row_results'][0]['state']
     assert result['outcome']['actions'][0]['steps'] == [{'action':'add','name':'A'}]
+
+
+def test_same_name_revision_is_not_a_copy():
+    result = json.loads(asyncio.run(m.preview_workflow_copy("WF", "A", "wf", "B")))
+    assert not result["executable"] and "create_revision" in result["error"]
+
+
+def test_workflow_catalog_exact_identity(monkeypatch):
+    from tools import catalog_modeling as c
+    row = dict(Name="WF", Revision="A", InstanceID="0005aa8000000116", Steps=["not exposed"])
+    monkeypatch.setattr(c, "_find", AsyncMock(return_value=[row]))
+    result = json.loads(asyncio.run(c.get_catalog_item("Workflows","WF","A")))
+    assert result["data"]["InstanceID"] == row["InstanceID"] and "Steps" not in result["data"]
+    assert "error" in json.loads(asyncio.run(c.get_catalog_item("Workflows","WF","B")))
+    assert "error" in json.loads(asyncio.run(c.get_catalog_item("Workflows","WF","A",instance_id="other")))
+

@@ -145,6 +145,19 @@ async def _read_level(key, fields=()):
     if (not isinstance(obj, dict) or obj.get('error') or obj.get('ErrorCode') or _has_next_link(obj)
             or obj.get('InstanceID') != key or not isinstance(obj.get('Name'), str) or not obj['Name'].strip()):
         raise ValueError('层级身份或响应完整性未核实。')
+    if expand and obj.get('IsFrozen') is None:
+        base_raw = await request('GET', '/api/ContainerLevels/' + key, response_formatter=raw_json)
+        try:
+            base = json.loads(base_raw)
+        except (ValueError, TypeError):
+            raise ValueError('层级基础字段读取失败：' + str(base_raw)) from None
+        if (not isinstance(base, dict) or base.get('error') or base.get('ErrorCode') or _has_next_link(base)
+                or base.get('InstanceID') != key or base.get('Name') != obj['Name']):
+            raise ValueError('层级基础字段身份或完整性未核实。')
+        for nav in expand:
+            if nav in obj:
+                base[nav] = obj[nav]
+        obj = base
     if 'allowMove' in fields and ('AllowMove' not in obj or obj['AllowMove'] is not None and type(obj['AllowMove']) is not bool):
         raise ValueError('AllowMove 当前值未明确返回。')
     return obj

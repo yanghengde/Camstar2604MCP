@@ -219,3 +219,14 @@ def test_plan_pages_do_not_crop_stored_execution(fixture):
         original = json.loads(bm.load_row(db,plan['plan_id'])[1])['snapshot']
     assert len(original['before']['MaterialList']) == 30
     assert bm.digest(original) == plan['plan_digest']
+
+
+def test_revise_readonly_product_display_and_bulk_default(fixture):
+    row = fixture['MaterialList'][0]
+    row.update(isProductDescription='Display', ES_ResolveRequireBulkUID=False)
+    snap = run(bm.build_bom('revise', 'B', '2', {}, '1'))
+    line = snap['body']['materialList'][0]
+    assert 'isProductDescription' not in line and 'ES_ResolveRequireBulkUID' not in line
+    row['ES_ResolveRequireBulkUID'] = True
+    with pytest.raises(ValueError, match='ES_ResolveRequireBulkUID'):
+        run(bm.build_bom('revise', 'B', '2', {}, '1'))

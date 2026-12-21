@@ -14,24 +14,36 @@ from config import CAMSTAR_QUERY_BASE_URL
 
 async def verify_history(snap):
     from tools.production_reporting import sql_number
-    body=snap['body'];marker=body.get('comments');cid=body['container']['instanceId'];did=body['dataCollectionDef']['instanceId']
+    body=snap['body'];marker=body.get('comments');cref=shared._snap_container(snap);cid=cref.get('instanceId');did=body['dataCollectionDef']['instanceId']
     if not isinstance(marker,str) or not re.fullmatch(r'MCP-COL:[0-9a-f]{32}',marker):raise ValueError('旧计划没有唯一提交标记，仅可人工核实。')
     if not shared.valid_id(cid) or not shared.valid_id(did):raise ValueError('快照ID无效。')
-    sql=("SELECT TOP 2 HistoryMainlineId,TxnId,ContainerId,TxnType,Comments,SpecId,ReversalStatus FROM HistoryMainline "
-         f"WHERE ContainerId='{cid}' AND Comments='{marker}' ORDER BY TxnDate DESC,HistoryMainlineId")
+    grouped=snap.get('path')=='/api/CollectDataPoints' or (body.get('parametricData') or {}).get('@odata.type')=='#shopfloor.DPCollection'
+    is_cdp=snap.get('path')=='/api/CollectDataPoints'
+    expected_txn_type=8147 if is_cdp else 2200
+    if is_cdp:
+        sql=("SELECT TOP 2 m.HistoryMainlineId,m.TxnId,COALESCE(NULLIF(m.ContainerId,''),h.HistoryId) AS ContainerId,"
+             "m.TxnType,m.Comments,m.SpecId,m.ReversalStatus FROM HistoryMainline m "
+             "JOIN CollectDataPointsHistory h ON h.HistoryMainlineId=m.HistoryMainlineId "
+             f"WHERE (m.ContainerId='{cid}' OR h.HistoryId='{cid}') AND m.Comments='{marker}' ORDER BY m.TxnDate DESC,m.HistoryMainlineId")
+    else:
+        sql=("SELECT TOP 2 HistoryMainlineId,TxnId,ContainerId,TxnType,Comments,SpecId,ReversalStatus FROM HistoryMainline "
+             f"WHERE ContainerId='{cid}' AND Comments='{marker}' ORDER BY TxnDate DESC,HistoryMainlineId")
     headers=json.loads(await request('POST','/api/AdHoc',base_url=CAMSTAR_QUERY_BASE_URL,body={'queryText':sql},response_formatter=raw_json,retry_read_only=True))
     if not isinstance(headers,list) or len(headers)!=1:raise ValueError('唯一提交标记未匹配唯一历史主事务。')
     header=headers[0];txn=header.get('TxnId');spec=snap.get('spec') or {}
-    if (header.get('ContainerId')!=cid or header.get('Comments')!=marker or sql_number(header.get('TxnType'),'采集历史类型',integer=True)!=2200
+    spec_ok=(not header.get('SpecId')) if is_cdp else (shared.valid_id(spec.get('InstanceID')) and header.get('SpecId')==spec['InstanceID'])
+    if is_cdp and header.get('SpecId'):
+        spec_ok=shared.valid_id(spec.get('InstanceID')) and header.get('SpecId')==spec['InstanceID']
+    if (header.get('ContainerId')!=cid or header.get('Comments')!=marker or sql_number(header.get('TxnType'),'采集历史类型',integer=True)!=expected_txn_type
             or sql_number(header.get('ReversalStatus'),'采集历史冲销状态',integer=True)!=1
             or not shared.valid_id(txn) or not shared.valid_id(header.get('HistoryMainlineId'))
-            or not shared.valid_id(spec.get('InstanceID')) or header.get('SpecId')!=spec['InstanceID']):raise ValueError('历史事务类型/工序/容器/标记未匹配。')
-    grouped=body['parametricData'].get('@odata.type')=='#shopfloor.DPCollection'
+            or not spec_ok):raise ValueError('历史事务类型/工序/容器/标记未匹配。')
     if grouped:
         from tools.collection_group_history import group_rows
         rows=await group_rows(cid,txn,0,1000)
+        groups_body=body['serviceDetails'] if snap.get('path')=='/api/CollectDataPoints' else body['parametricData']['dpCollectionGroups']
         expected={(g['group']['instanceId'],p['point']['instanceId'],s['cellName']):s['dataValue']
-                  for g in body['parametricData']['dpCollectionGroups'] for p in g['serviceDetails'] for s in p['samples']}
+                  for g in groups_body for p in g['serviceDetails'] for s in p['samples']}
         observed={}
         for row in rows:
             key=(row.get('GroupId'),row.get('PointId'),row.get('CellName'))
@@ -41,7 +53,7 @@ async def verify_history(snap):
         from tools.collection_history import get_container_collection_history
         rows=[]
         for offset in (0,100,200):
-            page=json.loads(await get_container_collection_history(body['container']['name'],cid,txn,offset,100))
+            page=json.loads(await get_container_collection_history(cref['name'],cid,txn,offset,100))
             if page.get('error') or page.get('page_complete') is not True:raise ValueError('用户采集历史未完整返回。')
             rows.extend(page['rows'])
             if not page.get('has_more'):break
@@ -53,11 +65,12 @@ async def verify_history(snap):
             if key in observed:raise ValueError('采集历史点重复。')
             observed[key]=row.get('DataValue')
     types={c['point_instance_id']:c['data_type'] for c in snap['validation']['checks']}
+    checks={c['point_instance_id']:c for c in snap['validation']['checks']}
     from tools.collection_reconciliation import same_value
     if not rows or set(observed)!=set(expected):raise ValueError('历史采集点/样本与完整提交计划不一致。')
     for key,wanted in expected.items():
         pid=key[1] if grouped else key
-        if not same_value(wanted,observed[key],types[pid]):raise ValueError('采集历史值与提交值不一致。')
+        if not same_value(wanted,observed[key],types[pid],checks.get(pid)):raise ValueError('采集历史值与提交值不一致。')
     for row in rows:
         pid=row.get('PointId' if grouped else 'DataPointId')
         check=next((c for c in snap['validation']['checks'] if c['point_instance_id']==pid),{})
@@ -65,8 +78,9 @@ async def verify_history(snap):
         expected_unit=unit.get('InstanceId') or unit.get('InstanceID')
         if expected_unit and row.get('UOMId')!=expected_unit:
             raise ValueError('采集历史单位与原计划明确单位不符。')
-        if (row.get('DataCollectionDefId')!=did or row.get('TxnId')!=txn or row.get('ContainerId')!=cid
-                or row.get('HistoryMainlineId')!=header['HistoryMainlineId'] or sql_number(row.get('TxnType'),'采集明细事务类型',integer=True)!=2200
+        def_ok=(row.get('DataCollectionDefId') in ('',None,did)) if is_cdp else (row.get('DataCollectionDefId')==did)
+        if (not def_ok or row.get('TxnId')!=txn or row.get('ContainerId')!=cid
+                or row.get('HistoryMainlineId')!=header['HistoryMainlineId'] or sql_number(row.get('TxnType'),'采集明细事务类型',integer=True)!=expected_txn_type
                 or sql_number(row.get('DataType'),'采集明细类型',integer=True)!=types.get(pid)):raise ValueError('采集历史定义、数据类型或事务父链不一致。')
     return {'header':header,'rows':rows,'request_marker':marker,'verified_at':time.time()}
 

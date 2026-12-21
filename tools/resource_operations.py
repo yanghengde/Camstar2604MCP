@@ -55,7 +55,7 @@ async def read_resource(resource_name, instance_id=None):
 async def operational(resource):
     rid=identifier(resource['InstanceID'])
     rows=await query_rows('SELECT r.ResourceId,r.ResourceName,r.ChangeCount AS ResourceChangeCount,r.IsFrozen,'
-        'r.ParentResourceId,r.MaintenanceClassId,r.ResourceStatusModelId,r.ProductionStatusId,'
+        'r.ParentResourceId,r.FactoryLevel,r.MaintenanceClassId,r.ResourceStatusModelId,r.ProductionStatusId,'
         'p.ChangeCount AS StatusChangeCount,p.Availability,p.StatusId,p.ReasonId,p.ResourceState,p.SetupId,'
         'p.ProductId,p.Run,p.TotalThruputQty,p.TotalThruputQty2,p.UOMId,p.UOM2Id,p.LastThruputDateGMT,'
         'p.ActiveMfgOrderId,p.MfgOrderId,p.LastRevTxnId,'
@@ -80,8 +80,12 @@ async def maintenance_rows(rid, req_id=None):
 def runtime_allowed(resource, state):
     if resource.get('IsFrozen') is not False or resource.get('InstanceLocked') is True or sql_boolean(state.get('IsFrozen'),'设备冻结'):
         raise ValueError('设备已冻结/锁定或冻结状态未知。')
-    if state.get('ParentResourceId') or sql_number(state.get('ChildCount'),'子设备数',integer=True):
-        raise ValueError('本入口仅支持独立资源；层级设备的级联影响须另行配置和验收。')
+    if sql_number(state.get('ChildCount'),'子设备数',integer=True):
+        raise ValueError('本入口仅支持独立资源或末级设备；含子设备的层级节点级联影响须另行配置和验收。')
+    if state.get('ParentResourceId'):
+        level = state.get('FactoryLevel') if state.get('FactoryLevel') not in (None, '') else resource.get('FactoryLevel')
+        if str(level) != '3':
+            raise ValueError('本入口仅支持独立资源或工厂层级树末级设备(FactoryLevel=3)；非末级层级节点须另行配置和验收。')
     identifier(state.get('ProductionStatusId'))
 
 
@@ -1106,11 +1110,12 @@ async def verify_collection_history(snap,h):
         expected={(g['group']['instanceId'],p['point']['instanceId'],s['cellName']):s['dataValue'] for g in body['parametricData']['dpCollectionGroups'] for p in g['serviceDetails'] for s in p['samples']}
         key=lambda r:(r['GroupId'],r['PointId'],r['CellName']); types={c['point_instance_id']:c['data_type'] for c in snap['validation']['checks']}
     if len(rows)!=len(expected): raise ValueError('资源采集持久点/样本数量不符。')
+    checks={c['point_instance_id']:c for c in snap['validation']['checks']}
     got={}
     for row in rows:
         k=key(row); pid=row.get('DataPointId',row.get('PointId')); kind=sql_number(row.get('DataType'),'采集数据类型',integer=True)
         if k in got or k not in expected or row.get('TxnId')!=txn or row.get('HistoryId')!=hid or row.get('HistoryMainlineId')!=mid or row.get('DataCollectionDefId')!=did or kind!=types.get(pid):
             raise ValueError('资源采集历史身份/事务/类型不符。')
-        if not same_value(expected[k],row.get('DataValue'),kind): raise ValueError('实际采集值不符。')
+        if not same_value(expected[k],row.get('DataValue'),kind,checks.get(pid)): raise ValueError('实际采集值不符。')
         got[k]=row
     return rows

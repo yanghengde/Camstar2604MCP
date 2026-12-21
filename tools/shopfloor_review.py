@@ -101,6 +101,8 @@ async def reversal(kind,key,name):
     service={'container':'ContainerTxnRev','resource':'ResourceTxnRev'}[kind]
     result=dict(service=service,subject=row,can_execute=False,
                 note='仅核对最后可冲销事务及全部关联主历史。未还原或删除对象。')
+    if kind=='container' and str(row.get('Status'))=='2':
+        return dict(result,history=[],reversible=False,note='容器已关闭（Status=2），不支持冲销；无需重试。')
     if not row['LastRevTxnId']:
         return dict(result,history=[])
     tx=r.identifier(row['LastRevTxnId'])
