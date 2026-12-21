@@ -294,6 +294,16 @@ async def read_binding_spec(spec_name, revision):
     return root
 
 
+def stable_binding_spec(spec):
+    # Camstar generates a new temporary SpecChanges CDO for every read.
+    # Keep the actual Spec ID, TxnMap and any unrecognized reference shape.
+    temp = spec.get("ES_InstanceID")
+    if (isinstance(temp, dict) and set(temp) == {"InstanceId", "CDOTypeName"}
+            and temp["CDOTypeName"] == "SpecChanges" and temp["InstanceId"] != spec.get("InstanceID")):
+        return {k: v for k, v in spec.items() if k != "ES_InstanceID"}
+    return spec
+
+
 async def build_binding(spec_name, spec_revision, kind, definition_name, definition_revision,
                         action='bind', required=True, sequence=1):
     if kind not in ENTITIES or action not in ('bind','unbind'):raise ValueError('关联类型/操作无效。')
@@ -301,7 +311,7 @@ async def build_binding(spec_name, spec_revision, kind, definition_name, definit
     definition_name,definition_revision=name(definition_name),name(definition_revision)
     field_value('IsRequired',required);field_value('Sequence',sequence)
     definition=await read_definition(kind,definition_name,definition_revision)
-    before=await read_binding_spec(spec_name,spec_revision)
+    before=stable_binding_spec(await read_binding_spec(spec_name,spec_revision))
     if before.get('IsFrozen') is not False:raise ValueError('工序冻结状态未知或已冻结。')
     rows=copy.deepcopy(before['TxnMap']);indices=[]
     for i,row in enumerate(rows):

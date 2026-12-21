@@ -98,3 +98,21 @@ def test_unknown_is_not_an_empty_window(responses, case, stage):
         pages[-1] = {**CAL, 'MfgCalendarShifts': []}
     result = call()
     assert not result['complete'] and result['unknown'] == [stage]
+
+def test_site_offset_only_for_naive_assignment_times(responses, monkeypatch):
+    monkeypatch.setenv("CAMSTAR_CALENDAR_UTC_OFFSET", "+08:00")
+    responses[0][1]["MfgCalendarShifts"] = [
+        assignment(1, "2026-12-13T20:00:00", "2026-12-14T08:00:00")]
+    result = call()
+    assert result["complete"] and result["selected"][0]["cross_date"]
+    assert result["selected"][0]["start"] == "2026-12-13T20:00:00+08:00"
+    assert "error" in call(shift_start="2026-12-13T00:00:00")
+
+def test_null_calendar_projection_is_confirmed_by_detail(responses):
+    pages, http = responses
+    factory = pages[3]["value"][0]
+    pages.insert(4, dict(factory))
+    factory["MfgCalendar"] = None
+    result = call()
+    assert result["complete"] and result["factories"] == [{"name":"F", "id":"3"*16}]
+    assert http.await_count == 6

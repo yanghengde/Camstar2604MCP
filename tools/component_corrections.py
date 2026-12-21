@@ -1,11 +1,12 @@
 """Native mode-5 material removal/replacement on the shared component plan store."""
 import asyncio
+import copy
 import json
 import time
 import uuid
 
 from config import CAMSTAR_SHOPFLOOR_BASE_URL
-from core.http_client import request
+from core.http_client import request as _default_request, request
 from core.modeling_payload import normalize_modeling_payload
 from tools.boms import encode
 from tools.component_issue import get_component_requirement
@@ -125,7 +126,16 @@ async def replacement_source(mode, replacement, unit, qty, old_source, target_id
     return fields, None
 
 
+_NATIVE_CONTRACT_CACHE: dict[tuple[str, str], tuple[float, dict, dict]] = {}
+_NATIVE_CONTRACT_TTL = 1800.0
+
+
 async def native_contract(service):
+    cache_key = (CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/'), service)
+    if request is _default_request:
+        cached = _NATIVE_CONTRACT_CACHE.get(cache_key)
+        if cached and (time.monotonic() - cached[0]) < _NATIVE_CONTRACT_TTL:
+            return copy.deepcopy(cached[1]), copy.deepcopy(cached[2])
     path = f'/api/{service}'
     raw = await request('GET', f'/swagger/{service}/swagger.json',
                         base_url=CAMSTAR_SHOPFLOOR_BASE_URL, response_formatter=raw_json)
@@ -133,7 +143,10 @@ async def native_contract(service):
         doc = json.loads(raw)
         op = doc['paths'][path]['post']
         schemas = doc['components']['schemas']
-        return request_body_schema(op, schemas, 'POST', path), schemas
+        body_schema = request_body_schema(op, schemas, 'POST', path)
+        if request is _default_request:
+            _NATIVE_CONTRACT_CACHE[cache_key] = (time.monotonic(), copy.deepcopy(body_schema), copy.deepcopy(schemas))
+        return body_schema, schemas
     except (ValueError, KeyError, TypeError) as exc:
         raise ValueError(f'无法确认现场 {service} 请求契约。') from exc
 
@@ -183,8 +196,10 @@ async def correction_snapshot(action, container_name, product_name, product_revi
     line = reference(row.get('BOMLineItem'), parent=True)
     unit = reference(row.get('UOM'))
     mode = row.get('IssueControl')
+    from tools.component_issue_plans import bom_parent_allowed
     if (reference(data.get('ParentContainer')) != target or original['name'] != product_name.strip()
-            or original['revision'] != product_revision.strip() or line['parent']['instanceId'] != order['instanceId']
+            or original['revision'] != product_revision.strip()
+            or not await bom_parent_allowed(row.get('BOMLineItem'), line['parent']['instanceId'], order['instanceId'], status.get('Product'))
             or type(mode) is not int or mode not in (1, 2, 3, 4, 5)
             or any(quantity(row.get(f)) != 0 for f in (
                 'Qty2Required', 'NetQty2Required', 'Qty2Issued', 'ActualQty2Issued', 'ActualQtyIssued'))):

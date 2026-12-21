@@ -185,7 +185,7 @@ async def line_changes(items, before, creating, dependencies):
         if op == 'add':
             if found: raise ValueError('新增明细名称已存在：' + line_name)
             if not {'product', 'quantity', 'issue_control', 'unit'} <= set(item):
-                raise ValueError('新增明细须明确product、quantity、unit（可明确null）与issue_control。')
+                raise ValueError('新增明细须明确product、quantity、unit（可明确null）与issue_control（整数1..6，如1=Serialized/2=Bulk/3=LotAndStockPoint/4=StockPointOnly/5=NoIssue）。')
             old = {}; index = None
         elif op in ('update', 'remove'):
             if creating or len(found) != 1: raise ValueError('维护明细不存在/不唯一：' + line_name)
@@ -244,7 +244,8 @@ async def revision_body(expected, dependencies):
     rows = []
     extra = {'AdjustmentType','AdjustmentValue','EffectiveFromDate','EffectiveFromDateGMT','EffectiveThruDate',
              'EffectiveThruDateGMT','ProducingOrder'}
-    derived_defaults = {'IsFrozen': False, 'IsPhantom': False, 'ResolvedAllowAllRevisions': False}
+    derived_defaults = {'IsFrozen': False, 'IsPhantom': False, 'ResolvedAllowAllRevisions': False,
+                        'ES_ResolveRequireBulkUID': False}
     for row in expected['MaterialList']:
         value = {'name': row['Name']}
         for field, raw in row.items():
@@ -258,6 +259,9 @@ async def revision_body(expected, dependencies):
                     ref = {'name': raw['Name'], 'revision': raw['Revision']}
                 else: ref = raw['Name']
                 value[wire(field)] = await reference_payload(key, ref, dependencies)
+            elif field == 'isProductDescription' and isinstance(raw, str):
+                # Read-only display value resolved from the fixed product reference.
+                continue
             elif field != 'Name' and raw not in (None, [], ''):
                 if field == 'IsPhantom' and raw is True and row.get('PhantomBill'):
                     continue

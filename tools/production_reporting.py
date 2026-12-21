@@ -114,9 +114,9 @@ def sql_number(value, label, *, integer=False):
 def sql_boolean(value, label):
     if type(value) is bool:
         return value
-    if value == 'true':
+    if value in ('true', 'True', '1', 1):
         return True
-    if value == 'false':
+    if value in ('false', 'False', '0', 0):
         return False
     raise ValueError(label + '未明确返回true/false。')
 

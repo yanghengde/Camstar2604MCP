@@ -138,20 +138,6 @@ def checked_combine(preview):
     source, target = preview['source'], preview['target']
     if source['id'] == target['id']:
         raise ValueError('来源和目标不能相同。')
-    for node in (source, target):
-        if (not node['family_complete'] or not node['parent_known'] or node['parent_id']
-                or type(node['status'].get('Status')) is not int or node['status']['Status'] != 1):
-            raise ValueError('仅支持已确认无父容器且Active的数量容器。')
-        if any(r.get('ParentContainerId') == node['id'] for r in node['family']):
-            raise ValueError('含子容器的合批未开放。')
-        for field in ('Product','ContainerLevel','UOM','UOM2','Spec'):
-            value = node['status'].get(field)
-            if not isinstance(value,dict) or not value.get('Name') or not (value.get('InstanceId') or value.get('InstanceID')):
-                raise ValueError(f'{field} 缺少明确身份。')
-            if field in ('Product','Spec') and not value.get('Revision'):
-                raise ValueError(f'{field} 缺少明确版本。')
-    if any(source['status'][f] != target['status'][f] for f in ('Product','ContainerLevel','UOM','UOM2','Spec')):
-        raise ValueError('产品、层级、单位或工序不一致，当前窄范围合批不支持。')
     body = preview['request_preview']['body']
     details = body.get('fromContainerDetails')
     if not isinstance(details,list) or len(details)!=1:
@@ -161,12 +147,33 @@ def checked_combine(preview):
     q2=quantity({'status':{'Qty':d.get('qty2')}})
     if q2 is None:
         raise ValueError('必须明确有限非负第二数量。')
-    for field, requested in [('Qty',q),('Qty2',q2)]:
+    single_uom = (
+        q2 == 0
+        and source['status'].get('UOM2') is None and source['status'].get('Qty2') in (None, 0, 0.0)
+        and target['status'].get('UOM2') is None and target['status'].get('Qty2') in (None, 0, 0.0)
+    )
+    req_fields = ('Product','ContainerLevel','UOM','Spec') if single_uom else ('Product','ContainerLevel','UOM','UOM2','Spec')
+    for node in (source, target):
+        if (not node['family_complete'] or not node['parent_known'] or node['parent_id']
+                or type(node['status'].get('Status')) is not int or node['status']['Status'] != 1):
+            raise ValueError('仅支持已确认无父容器且Active的数量容器。')
+        if any(r.get('ParentContainerId') == node['id'] for r in node['family']):
+            raise ValueError('含子容器的合批未开放。')
+        for field in req_fields:
+            value = node['status'].get(field)
+            if not isinstance(value,dict) or not value.get('Name') or not (value.get('InstanceId') or value.get('InstanceID')):
+                raise ValueError(f'{field} 缺少明确身份。')
+            if field in ('Product','Spec') and not value.get('Revision'):
+                raise ValueError(f'{field} 缺少明确版本。')
+    if any(source['status'][f] != target['status'][f] for f in ('Product','ContainerLevel','UOM','UOM2','Spec')):
+        raise ValueError('产品、层级、单位或工序不一致，当前窄范围合批不支持。')
+    qty_checks = [('Qty', q)] if single_uom else [('Qty', q), ('Qty2', q2)]
+    for field, requested in qty_checks:
         a,b=quantity(source,field),quantity(target,field)
         if a is None or b is None or a<requested:
             raise ValueError('数量未知或来源余额不足。')
     close = d.get('closeWhenEmpty')
-    if close is True and quantity(source)==q and quantity(source,'Qty2')!=q2:
+    if close is True and not single_uom and quantity(source)==q and quantity(source,'Qty2')!=q2:
         raise ValueError('主数量将归零、第二数量仍有余额，不能请求空后关闭。')
     if type(close) is not bool or body != {'container':ref(target),'closeWhenEmpty':close,
             'fromContainerDetails':[{'fromContainer':ref(source),'qty':d['qty'],'qty2':d['qty2'],

@@ -1,5 +1,6 @@
 """Read-only manufacturing calendar inspection. No maintenance events."""
 from datetime import datetime
+import os
 import re
 
 from tools.modeling_details import _has_next_link
@@ -45,11 +46,21 @@ async def directory(ctx, entity):
     return bounded(page, 'value')
 
 
+def assignment_timestamp(value):
+    """Only source timestamps may use the configured site offset."""
+    if isinstance(value, str) and re.fullmatch(
+            r'\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d{1,6}0?)?)?', value):
+        offset = os.getenv("CAMSTAR_CALENDAR_UTC_OFFSET", "").strip()
+        if re.fullmatch(r"[+-](?:0\d|1[0-3]):[0-5]\d|[+-]14:00", offset):
+            return timestamp(value + offset)
+    return timestamp(value)
+
+
 def analyze(rows, shifts, start, end):
     by_id = {identity(s): named(s) for s in shifts}
     intervals = []
     for row in rows:
-        a, b = (timestamp(row[k]).astimezone(start.tzinfo) for k in ('ShiftStart', 'ShiftEnd'))
+        a, b = (assignment_timestamp(row[k]).astimezone(start.tzinfo) for k in ('ShiftStart', 'ShiftEnd'))
         if b <= a:
             raise ValueError('排班起止无效。')
         if a >= end or b <= start:
@@ -83,7 +94,7 @@ async def inspect_window(ref, shift_start, shift_end):
     start, end = timestamp(shift_start), timestamp(shift_end)
     if start.utcoffset() != end.utcoffset() or start >= end:
         raise ValueError('窗口两端须使用相同 UTC 偏移且开始早于结束。')
-    ctx = ReadContext(6)
+    ctx = ReadContext(6 + LIMIT)
     out = {'view': 'shift_window', 'complete': False, 'unknown': [],
            'shift_start': start.isoformat(), 'shift_end': end.isoformat(),
            'note': '按开始时间左闭右开，carry_in 仅供核对。时间重叠需结合班组复核。只读，未执行 CheckShiftAction。'}
@@ -115,7 +126,13 @@ async def inspect_window(ref, shift_start, shift_end):
         for factory in visible:
             link = factory['MfgCalendar']
             if link is None:
-                continue
+                # The collection endpoint can project a null link even for bound factories.
+                detail = await ctx.get('Factories', identity(factory))
+                if named(detail) != named(factory):
+                    raise ValueError('Factory identity changed during calendar lookup')
+                link = detail['MfgCalendar']
+                if link is None:
+                    continue
             matches = identity(link) == target['id']
             if link.get('Name') is not None and (link['Name'] == target['name']) != matches:
                 raise ValueError('工厂日历引用不一致。')
