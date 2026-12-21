@@ -26,11 +26,11 @@ def setup(monkeypatch,tmp_path):
     monkeypatch.setattr(cg,'get_container_details',AsyncMock(return_value=json.dumps({'data':{'Container':{'Name':'C','InstanceId':CID}}})))
     context={'spec':{'InstanceID':SID},'static_mappings_complete':True,'mappings':[{'definition':definition}]}
     monkeypatch.setattr(cg,'get_container_collection_requirements',AsyncMock(return_value=json.dumps(context)))
-    response={'Container':{'Name':'C','InstanceId':CID},'DataCollectionDef':{'Name':'D','Revision':'1','InstanceId':DID},
-        'ParametricDataDefType':8373,'ParametricData':{'CDOTypeId':8373,'DPCollectionGroups':[
+    response={'TrackableObject':{'Name':'C','InstanceId':CID},'DataCollectionDef':{'Name':'D','Revision':'1','InstanceId':DID},
+        'Submit':'true','ServiceDetails':[
             {'Group':{'Name':'G','InstanceId':GID,'Parent':{'InstanceId':DID}},'ServiceDetails':[
                 {'Point':{'Name':'P','InstanceId':PID,'Parent':{'InstanceId':GID}},'Samples':[
-                    {'CellName':'1','DataValue':'1'},{'CellName':'2','DataValue':'2'}]}]}]}}
+                    {'CellName':'1','DataValue':'1'},{'CellName':'2','DataValue':'2'}]}]}]}
     request=AsyncMock(side_effect=lambda *a,**k:json.dumps(response))
     monkeypatch.setattr(cg,'request',request)
     return definition,response,request
@@ -45,7 +45,31 @@ def test_group_plan_and_repreview_digest(setup):
     refreshed=result(cs._preview(**saved['arguments'],save_plan=False))
     assert cs.digest(cs.snapshot(refreshed))==ready['plan_digest']
     assert saved['snapshot']['body']['comments'].startswith('MCP-COL:')
-    assert saved['snapshot']['body']['parametricData']['dpCollectionGroups'][0]['serviceDetails'][0]['samples'][1]['dataValue']=='2'
+    assert saved['snapshot']['path']=='/api/CollectDataPoints'
+    assert saved['snapshot']['body']['serviceDetails'][0]['serviceDetails'][0]['samples'][1]['dataValue']=='2'
+
+
+def test_group_repreview_ignores_transient_service_ids(setup):
+    response=setup[1]
+    group=response['ServiceDetails'][0]
+    point=group['ServiceDetails'][0]
+    group['InstanceId']='001fd60000000002'
+    group['Parent']={'InstanceId':'0020b50000000003'}
+    point['InstanceId']='001fd50000000002'
+    point['Parent']={'InstanceId':'001fd60000000002'}
+    point['Samples'][0]['InstanceId']='001fd40000000002'
+    point['Samples'][0]['Parent']={'InstanceId':'001fd50000000002'}
+    ready=preview();assert ready['executable'] and ready['plan_id']
+    # Simulate Camstar 2410 allocating fresh transient CDO IDs on re-preview
+    group['InstanceId']='001fd60000000004'
+    group['Parent']={'InstanceId':'0020b50000000007'}
+    point['InstanceId']='001fd50000000004'
+    point['Parent']={'InstanceId':'001fd60000000004'}
+    point['Samples'][0]['InstanceId']='001fd40000000009'
+    point['Samples'][0]['Parent']={'InstanceId':'001fd50000000004'}
+    saved=result(cs.get_collection_submission_plan(ready['plan_id']))['plan']
+    refreshed=result(cs._preview(**saved['arguments'],save_plan=False))
+    assert cs.digest(cs.snapshot(refreshed))==ready['plan_digest']
 
 
 @pytest.mark.parametrize('values',[{}, {'G':{'P':[1]}},{'G':{'P':[True,2]}},{'G':{'other':[1,2]}},{'other':{'P':[1,2]}},{'G':{'P':[float('nan'),2]}}])
@@ -54,23 +78,23 @@ def test_invalid_group_values_prevent_preview(setup,values):
     setup[2].assert_not_awaited()
 
 
-@pytest.mark.parametrize('change',['sample','point_parent','group_parent','duplicate_point','nextlink','wrong_type'])
+@pytest.mark.parametrize('change',['sample','point_parent','group_parent','duplicate_point','nextlink','wrong_submit'])
 def test_group_echo_mismatch_prevents_plan(setup,change):
-    response=setup[1];group=response['ParametricData']['DPCollectionGroups'][0];point=group['ServiceDetails'][0]
+    response=setup[1];group=response['ServiceDetails'][0];point=group['ServiceDetails'][0]
     if change=='sample':point['Samples'][0]['DataValue']='99'
     elif change=='point_parent':point['Point']['Parent']['InstanceId']=CID
     elif change=='group_parent':group['Group']['Parent']['InstanceId']=CID
     elif change=='duplicate_point':group['ServiceDetails'].append(copy.deepcopy(point))
     elif change=='nextlink':group['ServiceDetails@odata.nextLink']='next'
-    else:response['ParametricDataDefType']=7273
+    else:response['Submit']='false'
     assert not preview()['executable']
     with cs.db_connect() as db:assert db.execute('SELECT count(*) FROM plans').fetchone()[0]==0
 
 
 def history(setup,monkeypatch,ready):
     saved=result(cs.get_collection_submission_plan(ready['plan_id']))['plan'];snap=saved['snapshot']
-    header={'HistoryMainlineId':HID,'TxnId':TXN,'ContainerId':CID,'TxnType':2200,'Comments':snap['body']['comments'],'SpecId':SID,'ReversalStatus':'1'}
-    rows=[{'DPCollectionSampleHistoryId':f'{i+20:016x}','HistoryMainlineId':HID,'TxnId':TXN,'ContainerId':CID,'TxnType':2200,
+    header={'HistoryMainlineId':HID,'TxnId':TXN,'ContainerId':CID,'TxnType':8147,'Comments':snap['body']['comments'],'SpecId':SID,'ReversalStatus':'1'}
+    rows=[{'DPCollectionSampleHistoryId':f'{i+20:016x}','HistoryMainlineId':HID,'TxnId':TXN,'ContainerId':CID,'TxnType':8147,
            'DataCollectionDefId':DID,'GroupId':GID,'PointId':PID,'DataType':9,'CellName':str(i+1),'DataValue':str(i+1)} for i in range(2)]
     monkeypatch.setattr(cv,'request',AsyncMock(side_effect=lambda *a,**k:json.dumps([header])))
     monkeypatch.setattr(gh,'group_rows',AsyncMock(return_value=rows))

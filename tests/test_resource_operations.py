@@ -217,3 +217,22 @@ def test_resource_history_rejects_invalid_filters_before_io(base,monkeypatch):
     assert 'error'in decode(r.get_resource_collection_history('R',txn_id="' OR 1=1"))
     assert 'error'in decode(r.get_resource_throughput_history('R',offset=-1))
     request.assert_not_awaited()
+
+
+def test_runtime_allowed_accepts_leaf_factory_level_3_equipment_only():
+    res = {'IsFrozen': False, 'InstanceLocked': False, 'FactoryLevel': 3}
+    st = {'IsFrozen': 'false', 'ParentResourceId': '0005d28000000038', 'ChildCount': '0', 'FactoryLevel': '3', 'ProductionStatusId': SID}
+    r.runtime_allowed(res, st)
+    with pytest.raises(ValueError):
+        r.runtime_allowed({**res, 'FactoryLevel': 2}, {**st, 'FactoryLevel': '2'})
+    with pytest.raises(ValueError):
+        r.runtime_allowed(res, {**st, 'ChildCount': '1'})
+
+
+def test_same_value_accepts_configured_boolean_labels():
+    from tools.collection_reconciliation import same_value
+    check = {'boolean_true': 'PASS', 'boolean_false': 'FAIL'}
+    assert same_value('true', 'PASS', 7, check) is True
+    assert same_value('false', 'FAIL', 7, check) is True
+    assert same_value('true', 'FAIL', 7, check) is False
+    assert same_value('true', 'PASS', 7) is False

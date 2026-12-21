@@ -70,3 +70,14 @@ def test_combine_cannot_close_with_remaining_second_quantity(env):
  result=run(p.prepare_container_combination('B','A',10,3,close_when_empty=True))
  assert '第二数量仍有余额' in result['error']
  req.assert_not_awaited()
+
+
+def test_single_uom_combine_allows_null_qty2_when_zero(env):
+ data,preview,_=env
+ for k in ('source','target'):
+  data[k]['status']['Qty2']=None;data[k]['status']['UOM2']=None
+ data['request_preview']['body']['closeWhenEmpty']=True
+ data['request_preview']['body']['fromContainerDetails'][0].update(qty=10,qty2=0,closeWhenEmpty=True)
+ preview.return_value=json.dumps(data)
+ r=run(p.prepare_container_combination('B','A',10,0,close_when_empty=True))
+ assert r.get('plan_id') and r.get('plan_digest')

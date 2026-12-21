@@ -19,13 +19,14 @@ async def group_rows(container_id,txn_id,offset,limit):
         's.TxnId,p.PointId,p.DataType,p.Name AS PointName,p.MinimumSamples AS PointMinimumSamples,'
         'p.InnerLowerLimit,p.InnerUpperLimit,p.OuterLowerLimit,p.OuterUpperLimit,p.UOMId,'
         'g.GroupId,g.Name AS GroupName,g.MinimumSamples AS GroupMinimumSamples,'
-        'h.DataPointCollectionId AS DataCollectionDefId,h.HistoryMainlineId,m.ContainerId,m.TxnDate,m.TxnType '
+        'h.DataPointCollectionId AS DataCollectionDefId,h.HistoryMainlineId,'
+        "COALESCE(NULLIF(m.ContainerId,''),h.HistoryId) AS ContainerId,m.TxnDate,m.TxnType "
         'FROM DPCollectionSampleHistory s JOIN DPCollectionPointHistory p '
         'ON s.DPCollectionPointsHistoryId=p.DPCollectionPointHistoryId AND s.TxnId=p.TxnId '
         'JOIN DPCollectionGroupHistory g ON p.DPCollectionGroupHistoryId=g.DPCollectionGroupHistoryId AND p.TxnId=g.TxnId '
         'JOIN CollectDataPointsHistory h ON g.CollectDataPointsHistoryId=h.CollectDataPointsHistoryId AND g.TxnId=h.TxnId '
         'JOIN HistoryMainline m ON h.HistoryMainlineId=m.HistoryMainlineId '
-        f"WHERE m.ContainerId='{container_id}' ")
+        f"WHERE (m.ContainerId='{container_id}' OR h.HistoryId='{container_id}') ")
     if txn_id is not None:query+=f"AND s.TxnId='{txn_id}' "
     query+=f'ORDER BY m.TxnDate DESC,s.DPCollectionSampleHistoryId OFFSET {offset} ROWS FETCH NEXT {limit+1} ROWS ONLY'
     rows=json.loads(await request('POST','/api/AdHoc',base_url=CAMSTAR_QUERY_BASE_URL,body={'queryText':query},response_formatter=raw_json,retry_read_only=True))

@@ -59,6 +59,28 @@ async def validate_grouped_collection_values(values:dict,name:str='',revision:st
     except (ValueError,TypeError,KeyError,AttributeError) as error:return encode({'static_valid':False,'executable':False,'error':str(error)})
 
 
+def _strip_transient(item):
+    if not isinstance(item, dict):
+        return item
+    return {k: v for k, v in item.items() if k not in ('InstanceId', 'InstanceID', 'Parent')}
+
+
+def _stable_group_echo(groups):
+    stable = []
+    for group in groups:
+        g = _strip_transient(group)
+        if isinstance(g.get('ServiceDetails'), list):
+            details = []
+            for pt in g['ServiceDetails']:
+                p = _strip_transient(pt)
+                if isinstance(p.get('Samples'), list):
+                    p['Samples'] = [_strip_transient(s) for s in p['Samples']]
+                details.append(p)
+            g['ServiceDetails'] = details
+        stable.append(g)
+    return stable
+
+
 async def preview_groups(container_name,values,name,revision,instance_id,use_ror,container_instance_id,save_plan,request_marker=''):
     from tools import collection_submission as shared
     out={'complete':False,'executable':False,'transaction_executed':False,'stage':'grouped_server_preview',
@@ -76,27 +98,28 @@ async def preview_groups(container_name,values,name,revision,instance_id,use_ror
         matching=[m for m in context.get('mappings',[]) if m.get('definition',{}).get('definition',{}).get('InstanceID')==target['InstanceID']]
         if (context.get('error') or context.get('static_mappings_complete') is not True or len(matching)!=1
                 or matching[0]['definition'].get('complete') is not True):raise ValueError('当前工序CollectData与分组定义映射未完整核实。')
-        body={'container':{'name':ref['Name'],'instanceId':cid},
+        body={'trackableObject':{'instanceId':cid},
               'dataCollectionDef':{'name':target['Name'],'revision':target['Revision'],'instanceId':target['InstanceID']},
-              'parametricData':{'@odata.type':'#shopfloor.DPCollection','dpCollectionGroups':groups}}
+              'serviceDetails':groups,'submit':True}
         if save_plan and not request_marker:request_marker='MCP-COL:'+uuid.uuid4().hex
         if request_marker:
             import re
             if not re.fullmatch(r'MCP-COL:[0-9a-f]{32}',request_marker):raise ValueError('采集关联标记无效。')
             body['comments']=request_marker
-        params={'execute':'false','$select':'Container,DataCollectionDef,ParametricDataDefType',
-                '$expand':'ParametricData($expand=shopfloor.DPCollection/DPCollectionGroups($expand=ServiceDetails($expand=Samples)))'}
-        out['request_preview']={'method':'POST','path':'/api/CollectData','params':params,'body':body}
-        result=json.loads(await request('POST','/api/CollectData',base_url=CAMSTAR_SHOPFLOOR_BASE_URL,body=body,params=params,response_formatter=raw_json))
+        params={'execute':'false','$select':'TrackableObject,DataCollectionDef,Submit,Comments',
+                '$expand':'ServiceDetails($select=Group,Name,MinimumSamples;$expand=ServiceDetails($select=Point,Name,DataType,MinimumSamples;$expand=Samples))'}
+        out['container']={'name':ref['Name'],'instanceId':cid}
+        out['request_preview']={'method':'POST','path':'/api/CollectDataPoints','params':params,'body':body}
+        result=json.loads(await request('POST','/api/CollectDataPoints',base_url=CAMSTAR_SHOPFLOOR_BASE_URL,body=body,params=params,response_formatter=raw_json))
         data=result.get('data',result)
         if (result.get('error') or data.get('error') or data.get('ErrorCode') or _has_next_link(result)
-                or shared.identifier(data.get('Container'))!=cid or data.get('Container',{}).get('Name')!=ref['Name']
+                or shared.identifier(data.get('TrackableObject'))!=cid or data.get('TrackableObject',{}).get('Name')!=ref['Name']
                 or shared.identifier(data.get('DataCollectionDef'))!=target['InstanceID']
                 or data.get('DataCollectionDef',{}).get('Name')!=target['Name']
                 or data.get('DataCollectionDef',{}).get('Revision')!=target['Revision']
-                or str(data.get('ParametricDataDefType'))!='8373'):raise ValueError('分组预览容器/定义/类型不匹配。')
-        summary=data.get('ParametricData') or {};returned=summary.get('DPCollectionGroups')
-        if str(summary.get('CDOTypeId'))!='8373' or not isinstance(returned,list) or len(returned)!=len(groups) or _has_next_link(summary):raise ValueError('分组预览展开不完整。')
+                or not shared.true(data.get('Submit'))):raise ValueError('分组预览容器/定义/提交标记不匹配。')
+        returned=data.get('ServiceDetails')
+        if not isinstance(returned,list) or len(returned)!=len(groups) or _has_next_link(data):raise ValueError('分组预览展开不完整。')
         wanted={g['group']['instanceId']:g for g in groups};seen=set()
         for group in returned:
             gid=shared.identifier(group.get('Group'));expected=wanted.get(gid)
@@ -113,7 +136,7 @@ async def preview_groups(container_name,values,name,revision,instance_id,use_ror
                 if not isinstance(samples,list) or len(samples)!=len(ep['samples']):raise ValueError('样本回显数量不一致。')
                 echo=[{'cellName':s.get('CellName'),'dataValue':s.get('DataValue')} for s in samples]
                 if echo!=ep['samples']:raise ValueError('样本标识、顺序或值与请求不同。')
-        out.update(server_echo_verified=True,server_points=returned,executable=True,static_mapping_verified=True,
+        out.update(server_echo_verified=True,server_points=_stable_group_echo(returned),executable=True,static_mapping_verified=True,
                    note='分组采集通过非执行回显校验；现场提交/分组历史验收待完成，不代表质量合格。')
         if save_plan:
             snap=shared.snapshot(out);key=uuid.uuid4().hex;fingerprint=shared.digest(snap)

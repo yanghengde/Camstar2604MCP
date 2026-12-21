@@ -22,7 +22,29 @@ from tools.container_inquiry import get_container_details, get_container_history
 from tools.modeling_details import raw_json
 from core.http_client import request
 from core.transfer_attempt_lock import attempt_lock, AttemptBusy
-from config import CAMSTAR_SHOPFLOOR_BASE_URL
+from config import CAMSTAR_SHOPFLOOR_BASE_URL, CAMSTAR_QUERY_BASE_URL
+
+
+async def bom_parent_allowed(raw_bom_line, parent_id, order_id, product_ref):
+    if parent_id == order_id:
+        return True
+    raw_parent = raw_bom_line.get('Parent') if isinstance(raw_bom_line, dict) else None
+    is_product_bom = (
+        (isinstance(raw_bom_line, dict) and raw_bom_line.get('CDOTypeName') == 'ProductMaterialListItem')
+        or (isinstance(raw_parent, dict) and raw_parent.get('CDOTypeName') == 'BOM')
+    )
+    if not is_product_bom:
+        return False
+    pid = (product_ref.get('InstanceId') or product_ref.get('InstanceID')) if isinstance(product_ref, dict) else None
+    if not (isinstance(pid, str) and re.fullmatch(r'[0-9a-fA-F]{16}', pid)
+            and isinstance(parent_id, str) and re.fullmatch(r'[0-9a-fA-F]{16}', parent_id)):
+        return False
+    rows = json.loads(await request(
+        'POST', '/api/AdHoc', base_url=CAMSTAR_QUERY_BASE_URL,
+        body={'queryText': f"SELECT TOP 1 BOMId FROM Product WHERE ProductId='{pid}'"},
+        response_formatter=raw_json, retry_read_only=True,
+    ))
+    return isinstance(rows, list) and len(rows) == 1 and rows[0].get('BOMId') == parent_id
 
 PLAN_DB = Path(__file__).resolve().parents[1]/'data/component_issue_plans.sqlite3'
 CONTEXT_FIELDS = ('Container','Product','MfgOrder','Spec','Operation','Step','UOM',
@@ -235,9 +257,10 @@ async def external_preview(container_name, product_name, product_revision, qty, 
     body = build_external_issue(requirement, qty, mode, external_lot, external_stock_point,
                                 selection_only=True, return_evidence=evidence, substitution=substitution)
     line = body['serviceDetails'][0]
+    raw_bom_line = requirement['data']['IssueDetails'].get('BOMLineItem')
     if (body['container'] != target or requirement['data'].get('ObjectName') != product_name.strip()
             or line['product']['name'] != product_name.strip() or line['product']['revision'] != product_revision.strip()
-            or line['bomLineItem']['parent']['instanceId'] != order['instanceId']):
+            or not await bom_parent_allowed(raw_bom_line, line['bomLineItem']['parent']['instanceId'], order['instanceId'], current.get('Product'))):
         raise ValueError('目标、固定产品版本、匹配来源或工单需求行不一致。')
     reason = None
     if quantity(qty) < quantity(line['qtyRequired']):
@@ -345,9 +368,10 @@ async def preview(container_name, product_name, product_revision, qty, container
         reason = choose(options, issue_difference_reason.strip())
     body = build_quantity_issue(requirement, qty, reason, return_evidence, qty2=qty2, substitution=substitution)
     line = body['serviceDetails'][0]
+    raw_bom_line = requirement['data']['IssueDetails'].get('BOMLineItem')
     if (body['container'] != target or line['product']['name'] != product_name.strip()
             or line['product']['revision'] != product_revision.strip()
-            or line['bomLineItem']['parent']['instanceId'] != order['instanceId']):
+            or not await bom_parent_allowed(raw_bom_line, line['bomLineItem']['parent']['instanceId'], order['instanceId'], current.get('Product'))):
         raise ValueError('目标、固定产品版本或需求行所属工单不匹配；不支持替代料/BOM跨对象推断。')
     # Query IssueDetails.InstanceID is ephemeral. Bind business rules, never that ID.
     constraints = {k: v for k, v in requirement['data']['IssueDetails'].items()

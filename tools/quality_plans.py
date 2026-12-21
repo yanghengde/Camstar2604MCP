@@ -151,6 +151,9 @@ async def build_ncr(args,marker):
             else:detail['ncrFailureCodes']=await failure_refs(codes)
         elif codes is not None:raise ValueError('关闭不接受失败码替换；请先明确更新。')
         if action=='close' and not args.get('resolution_code_name'):raise ValueError('关闭NCR必须明确解决代码。')
+        if action=='close' and args.get('factory_name') is not None:
+            body['factory']=await ncr_factory(before.get('ContainerId'),args.get('factory_name'))
+            references['factory']=body['factory']
     for argument,kind,field in [('failure_type_name','ncr_type','ncrFailureType'),('cause_code_name','ncr_cause','ncrCauseCode'),('resolution_code_name','ncr_resolution','ncrResolutionCode')]:
         value=args.get(argument)
         if value is not None:
@@ -399,7 +402,7 @@ async def prepare_nonconformance_report(action:Literal['create','update','close'
     先get_nonconformance_report(include_native_signature_context=true)读取要求。必须实际暴露ESigPasswordCapture具体口令子类型及固定LoadESigDetails契约，并核实原生认证参数映射；当前原生映射保护门禁未开放，保存的标准REST契约亦不支持，不生成签名执行计划。
     原ESigRoleGroup授权、数量和唯一主签署人均核对；口令只在独立本机页面由指定人员亲自输入确认，一次性、短期、仅内存。签名暂存不是原生验证成功，unknown不重试。不支持事件审批多签或委托。
     """
-    if factory_name is not None and action!='create':return encode({'error':'仅新建 NCR 可指定工厂。'})
+    if factory_name is not None and action not in ('create','close'):return encode({'error':'仅新建或关闭 NCR 可指定工厂。'})
     if action in ('print_label','reprint_label'):
         if require_native_esign or any(v is not None for v in (failure_codes,failure_type_name,cause_code_name,
                 resolution_code_name,ncr_comment,investigation_comments,corrective_comments,preventive_comments,

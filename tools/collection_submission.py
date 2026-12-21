@@ -36,10 +36,18 @@ def digest(value):
 
 
 def snapshot(preview):
-    return {'environment': CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/'),
+    snap = {'environment': CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/'),
             'body': preview['request_preview']['body'], 'spec': preview['context'].get('spec'),
             'mappings': preview['context'].get('mappings'),
             'validation': preview['validation'], 'server_points': preview['server_points']}
+    if preview['request_preview'].get('path') == '/api/CollectDataPoints':
+        snap['path'] = '/api/CollectDataPoints'
+        snap['container'] = preview.get('container')
+    return snap
+
+
+def _snap_container(snap):
+    return snap.get('container') or snap.get('body', {}).get('container') or {}
 
 
 def confirmation_summary(plan_id, plan_digest):
@@ -246,10 +254,11 @@ async def collect_locked(plan_id, plan_digest):
         assert_no_pending_changes(snap)
         checks = snap['validation']['checks']
         bound_values = {check['point']:check['value'] for check in checks}
-        expected_arguments = {'container_name':snap['body']['container']['name'],
-                              'container_instance_id':snap['body']['container']['instanceId'],
+        cref = _snap_container(snap)
+        expected_arguments = {'container_name':cref['name'],
+                              'container_instance_id':cref['instanceId'],
                               'instance_id':snap['body']['dataCollectionDef']['instanceId'],'values':bound_values}
-        if snap['body']['parametricData'].get('@odata.type')=='#shopfloor.DPCollection':
+        if snap.get('path') == '/api/CollectDataPoints' or (snap['body'].get('parametricData') or {}).get('@odata.type')=='#shopfloor.DPCollection':
             bound_values=snap['validation']['values']
             expected_arguments.update(values=bound_values,collection_kind='point')
         if snap['body'].get('comments'):expected_arguments['request_marker']=snap['body']['comments']
@@ -268,8 +277,8 @@ async def collect_locked(plan_id, plan_digest):
         if current != row:
             return encode({'error':'领取前存储计划已变化或已使用。','submitted':False})
         unresolved = db.execute("SELECT payload FROM plans WHERE state IN ('in_flight','unknown')").fetchall()
-        target = stored['snapshot']['body']['container']['instanceId']
-        if any(json.loads(item[0])['snapshot']['body']['container']['instanceId'] == target
+        target = _snap_container(stored['snapshot']).get('instanceId')
+        if any(_snap_container(json.loads(item[0])['snapshot']).get('instanceId') == target
                and json.loads(item[0])['snapshot']['environment'] == stored['snapshot']['environment']
                for item in unresolved):
             return encode({'error': '该容器存在未核实的采集提交；须先人工核对，不能新建计划绕过重试限制。', 'submitted': False})
@@ -286,7 +295,8 @@ async def collect_locked(plan_id, plan_digest):
                'attempt_id':attempt_id,'retry_allowed':False,
                'note': '不自动重试。没有可验证的事务关联标识时，历史回读不能证明本次提交成功。'}
     try:
-        raw = await request('POST', '/api/CollectData', base_url=CAMSTAR_SHOPFLOOR_BASE_URL,
+        endpoint = stored['snapshot'].get('path') or '/api/CollectData'
+        raw = await request('POST', endpoint, base_url=CAMSTAR_SHOPFLOOR_BASE_URL,
                             body=stored['snapshot']['body'], params={'execute': 'true'}, response_formatter=raw_json)
         outcome['response'] = raw
         # No tested response-to-history correlation contract yet. Preserve unknown even for HTTP 200.

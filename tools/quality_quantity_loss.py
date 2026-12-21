@@ -49,8 +49,12 @@ class Dependencies:
             root = expanded
         if await token() != first: raise ValueError('读取数量处置配置期间发生变化。')
         pair = (entity, key)
+        digest_root = {
+            k: v for k, v in root.items()
+            if not (k == 'ES_InstanceID' and isinstance(v, dict) and str(v.get('CDOTypeName') or '').endswith('Changes'))
+        }
         state = {'entity': entity, 'InstanceID': key, 'Name': q.text(root.get('Name')), 'Revision': root.get('Revision'),
-                 'ChangeCount': first, 'content_digest': p.digest(root)}
+                 'ChangeCount': first, 'content_digest': p.digest(digest_root)}
         if pair in self.states and self.states[pair] != state: raise ValueError('数量处置配置读取不一致。')
         self.states[pair] = state; self.refs.append((entity, copy.deepcopy(ref), pair))
         return root

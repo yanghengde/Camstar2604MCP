@@ -18,11 +18,15 @@ async def split_snapshot(container_name, new_container_name, qty, qty2, close_wh
             or type(source['status'].get('Status')) is not int or source['status']['Status']!=1
             or any(r.get('ParentContainerId')==source['id'] for r in source['family'])):
         raise ValueError('仅支持无父子关系且Active的数量容器。')
-    for field,value in [('Qty',qty),('Qty2',qty2)]:
+    single_uom = (source['status'].get('UOM2') is None and source['status'].get('Qty2') in (None, 0, 0.0)
+                  and Decimal(str(qty2)) == 0)
+    qty_pairs = [('Qty', qty)] if single_uom else [('Qty', qty), ('Qty2', qty2)]
+    for field,value in qty_pairs:
         before=quantity(source,field)
         if before is None or before<Decimal(str(value)):
             raise ValueError('来源主/第二数量未知或余额不足。')
-    for field in ('UOM','UOM2','Product','ContainerLevel','Spec'):
+    required_fields = ('UOM','Product','ContainerLevel','Spec') if single_uom else ('UOM','UOM2','Product','ContainerLevel','Spec')
+    for field in required_fields:
         value=source['status'].get(field)
         if not isinstance(value,dict) or not value.get('Name') or not (value.get('InstanceId') or value.get('InstanceID')):
             raise ValueError(f'{field} 未明确，不能生成执行计划。')
@@ -55,7 +59,9 @@ async def split_snapshot(container_name, new_container_name, qty, qty2, close_wh
         number=Decimal(str(actual))
         if isinstance(actual,bool) or not number.is_finite() or number!=Decimal(str(expected)):
             raise ValueError('拆批数量回显不匹配。')
+    qty_effect = {'Qty': {'before': str(quantity(source, 'Qty')), 'after_if_accepted': str(quantity(source, 'Qty') - Decimal(str(qty)))}}
+    qty_effect['Qty2'] = ({'before': None, 'after_if_accepted': None} if single_uom
+                          else {'before': str(quantity(source, 'Qty2')), 'after_if_accepted': str(quantity(source, 'Qty2') - Decimal(str(qty2)))})
     return {'environment':CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/'),'operation':'Split','body':body,
             'parent':source,'children':[],'reserved_names':[target],
-            'quantity_effect':{f:{'before':str(quantity(source,f)), 'after_if_accepted':str(quantity(source,f)-Decimal(str(v)))}
-                               for f,v in [('Qty',qty),('Qty2',qty2)]}}
+            'quantity_effect':qty_effect}

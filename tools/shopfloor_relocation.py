@@ -68,7 +68,7 @@ async def batch(ctx, a):
                               f"OrderStatusId FROM MfgOrder WHERE MfgOrderId='{oid}'")
     if (len(rows)!=1 or rows[0]['MfgOrderId']!=oid or rows[0]['MfgOrderName']!=order['Name']
             or rows[0]['ProductionCompleteDateGMT'] or rows[0]['UOMId']!=detail['uom']['instanceId']
-            or number(rows[0]['QtyStarted'])+number(qty)>number(rows[0]['Qty'])):
+            or number(rows[0]['QtyStarted'] or 0)+number(qty)>number(rows[0]['Qty'])):
         raise ValueError('工单身份、未完工状态、单位或剩余数量未通过核对。')
     deps = {'order':rows[0]}
     names = [detail['containerName']]
@@ -180,6 +180,10 @@ async def snapshot(a):
     if service in p.EXTENDED_SERVICES and normalized!=body:
         raise ValueError('扩展容器事务字段与当前契约不一致。')
     body = normalized
+    if service == 'GroupStart' and isinstance(body.get('details', {}).get('childContainers'), list):
+        for child in body['details']['childContainers']:
+            if isinstance(child, dict):
+                child.setdefault('@odata.type', '#shopfloor.UnitStartDetails')
     required = set(schema.get('required',()))
     empty = service in ('EmptyCarrier','EmptyMaterialContainer')
     if empty and schema['properties']['serviceDetails'].get('readOnly') is True:

@@ -8,13 +8,24 @@ from tools import collection_submission as submission
 from tools.collection_history import get_container_collection_history
 
 
-def same_value(expected, actual, kind):
+def same_value(expected, actual, kind, check=None):
     if actual is None or isinstance(actual, bool):
         return False
     if kind == 4:
         return isinstance(actual, str) and actual == expected
     if kind == 7:
-        return isinstance(actual,str) and actual.lower() in ('true','false') and actual.lower()==expected.lower()
+        if not isinstance(actual, str):
+            return False
+        exp = str(expected).lower()
+        if exp not in ('true', 'false'):
+            return False
+        if actual.lower() == exp:
+            return True
+        if isinstance(check, dict):
+            label = check.get('boolean_true' if exp == 'true' else 'boolean_false')
+            if isinstance(label, str) and label and actual == label:
+                return True
+        return False
     if kind == 6:
         from tools.collection_validation import timestamp_valid,timestamp_ticks
         return timestamp_valid(expected) and timestamp_valid(actual) and timestamp_ticks(expected)==timestamp_ticks(actual)
@@ -56,6 +67,7 @@ async def reconcile_collection_submission(plan_id: str, txn_id: str) -> str:
         container = body['container']
         expected = {d['dataPoint']['instanceId']: d for d in body['parametricData']['dataPointDetails']}
         types = {c['point_instance_id']: c['data_type'] for c in snap['validation']['checks']}
+        checks = {c['point_instance_id']: c for c in snap['validation']['checks']}
         rows, seen = [], set()
         offset = 0
         for _ in range(3):
@@ -103,7 +115,7 @@ async def reconcile_collection_submission(plan_id: str, txn_id: str) -> str:
                     reasons.append('point_name_mismatch')
                 if str(item.get('DataType')) != str(types[pid]):
                     reasons.append('type_mismatch')
-                if not same_value(wanted['dataValue'], item.get('DataValue'), types[pid]):
+                if not same_value(wanted['dataValue'], item.get('DataValue'), types[pid], checks.get(pid)):
                     reasons.append('value_mismatch')
             mainlines.add(item.get('HistoryMainlineId'))
             groups.add(item.get('DataPointHistoryId'))

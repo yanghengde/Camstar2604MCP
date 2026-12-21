@@ -155,3 +155,13 @@ def test_runtime_and_configuration_cross_guards(setup):
 def test_new_mutations_require_app_confirmation():
     for name in ['execute_data_collection_change','reconcile_data_collection_change','review_data_collection_change','verify_collection_submission']:
         assert TOOL_POLICIES[name].always_confirm
+
+
+def test_binding_skips_only_generated_changes_cdo():
+    spec = dict(InstanceID="target", TxnMap=[], ES_InstanceID=dict(InstanceId="temp", CDOTypeName="SpecChanges"))
+    stable = cm.stable_binding_spec(spec)
+    assert stable == dict(InstanceID="target", TxnMap=[])
+    assert cm.stable_binding_spec(dict(spec, InstanceID="other")) != stable
+    assert cm.stable_binding_spec(dict(spec, TxnMap=[{"Sequence":2}])) != stable
+    spec["ES_InstanceID"]["CDOTypeName"] = "Spec"
+    assert cm.stable_binding_spec(spec) == spec

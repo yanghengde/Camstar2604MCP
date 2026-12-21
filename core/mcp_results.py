@@ -197,7 +197,12 @@ def project(name, raw, args, fields, kind=None):
         status = "unknown" if code == "OUTCOME_UNKNOWN" else "error"
         message = str(obj.get("error") or obj.get("message") or (text if not obj else code))
         if code == "OUTCOME_UNKNOWN" and not obj.get("error"):
-            message = "未确认事务最终结果。"
+            extra = obj.get("readback_error") or obj.get("mes_response")
+            if isinstance(extra, str) and extra.strip():
+                flat = " ".join(part.strip() for part in extra.splitlines() if part.strip())
+                message = f"未确认事务最终结果。{flat}"
+            else:
+                message = "未确认事务最终结果。"
         elif code == "TRANSIENT_READ":
             message = "只读服务暂不可用、限流或超时。"
         error = {"code": code, "message": diagnostic_text(message.split("\n", 1)[0])[:300]}
@@ -228,10 +233,32 @@ def exception_result(name, exc, args, fields):
         kind, message = "invalid", "参数校验失败，请核对工具定义。"
         from pydantic import ValidationError as ArgumentError
         if isinstance(exc.__cause__, ArgumentError):
-            invalid = {str(e["loc"][0]) for e in exc.__cause__.errors(include_input=False)
-                       if e["loc"] and e["loc"][0] in fields}
-            if invalid:
-                message += "请检查 " + "、".join(sorted(invalid)) + "。"
+            errs = exc.__cause__.errors(include_input=False)
+            invalid = {str(e["loc"][0]) for e in errs if e["loc"] and e["loc"][0] in fields}
+            extra = {
+                str(e["loc"][0]) for e in errs
+                if e["loc"] and e.get("type") in ("extra_forbidden", "unexpected_keyword_argument")
+                and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", str(e["loc"][0]))
+            }
+            missing = {
+                str(e["loc"][0]) for e in errs
+                if e["loc"] and e.get("type") == "missing" and e["loc"][0] in fields
+            }
+            literals = []
+            for e in errs:
+                if e["loc"] and e["loc"][0] in fields and e.get("type") == "literal_error":
+                    exp = str((e.get("ctx") or {}).get("expected") or "").strip()
+                    if exp and len(exp) <= 160:
+                        literals.append(f"{e['loc'][0]} 可选值：{exp}")
+            if missing:
+                message += "缺少必填参数：" + "、".join(sorted(missing)) + "。"
+            if invalid - missing:
+                message += "请检查 " + "、".join(sorted(invalid - missing)) + "。"
+            if literals:
+                message += "；".join(sorted(set(literals))) + "。"
+            if extra:
+                allowed = "、".join(sorted(str(k) for k in fields)[:16])
+                message += f"不支持的参数：{'、'.join(sorted(extra))}。" + (f"可用参数：{allowed}。" if allowed else "")
     elif isinstance(exc, TimeoutError) or isinstance(exc.__cause__, TimeoutError):
         kind, message = "timeout", "调用超时。"
     else:
