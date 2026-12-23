@@ -7,18 +7,34 @@
 | 模块 | 归一化操作 | 已映射 | 审批适配 | 仅契约 | 仅草稿 | 未映射 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Modeling | 5,112 | 4,857 | 215 | 28 | 0 | 12 |
-| Shopfloor | 1,837 | 1,453 | 0 | 306 | 21 | 57 |
+| Shopfloor | 1,837 | 1,458 | 0 | 306 | 16 | 57 |
 | Query | 221 | 148 | 73 | 0 | 0 | 0 |
-| 合计 | 7,170 | 6,458 | 288 | 334 | 21 | 69 |
+| 合计 | 7,170 | 6,463 | 288 | 334 | 16 | 69 |
 
-上轮按[批次记录](swagger-batches.md)连续复核。覆盖表的范围列记录各未开放操作的原因。306 个 Shopfloor 根 POST 中 234 个有受限执行链（76.47%），剩余 21 个仅草稿、51 个未映射，见 [72 个待处理主事务](swagger-shopfloor-pending.csv)。
+上轮按[批次记录](swagger-batches.md)连续复核。覆盖表的范围列记录各未开放操作的原因。306 个 Shopfloor 根 POST 中 239 个有受限执行链（78.10%），剩余 16 个仅草稿、51 个未映射，见 [67 个待处理主事务](swagger-shopfloor-pending.csv)。
 
 - 现场目录有 Modeling 780 组、Shopfloor 306 组、Query 75 组。Modeling 使用 P5 的 586 组、ES-01/02 的 49 组快照及 145 组新契约。Shopfloor 使用 P6 的 249 组、ES-03 的 26 组及 31 组新契约，另复核 P6 中 87 组。Query 全部取自现场。合计 338 份现场契约、823 组快照。匿名 Swagger GET 沿用项目现场配置，未校验服务器证书。快照行未逐一向现场重新请求。
 - 同一模块、分组、HTTP 方法与路径为一项，普通键和 OData 括号键合并。原始 Query 294 条路径归并后是 221 项。工具数量不能直接换算覆盖率。已映射指有受限调用链，不代表所有事件、字段、权限或业务结果均已验证。审批适配、仅契约和仅草稿单列。
 - 注册检查核对 FastMCP 名称、显式策略、Agent 函数和关键参数。464 个注册工具，标准外部目录排除 32 个兼容入口。CSV 的默认隐藏列指 Agent 策略。静态映射依赖既有逐项评审及服务分派表，不能证明现场执行成功。
 - 上一轮现场业务抽查读取 Feeders、CIOBindings、isDevices、FeederPlans 的列表和计数。列表均为空，详情、候选值和 PUT 使用模拟验证。未向现场提交业务事务、候选 POST 或写入。
 
-## 剩余 427 项复核
+## 72 个主事务的设计器复核
+
+[现场设计器清单](shopfloor-root-designer.csv)记录 72 个服务的原状态、CDO 编号、父类及抽象标志。现场只读查询 CDODefinition 返回 29 个抽象服务、43 个非抽象服务。21 个草稿中有 5 个接入现有 prepare_electronics_transaction、execute_production_station_transition 和 verify_production_transaction。未增加 MCP 工具。51 个未映射服务继续按子类、专用入口或审批要求处理，未把父类转派计作根 POST。
+
+| 服务 | 按设计器限制输入 | 提交后核验 |
+| --- | --- | --- |
+| FeederContainer | 689963062、689963063 确认 resource 为供料器。currentContainer 只作计划前置条件，请求省略新旧容器。绑定仍走 ContainerFeeder | 设备主历史、旧容器 ID、新容器为空、供料器与容器两端解除 |
+| isAssignUnassignLocation | 702546335 按已有库位决定释放。只传 container，限有明确位置及容量的关联，库存移除仍由 isRemoveInventory 处理 | LocationUnassigned 历史、容器库位与明细清空、原位置容量增加 1 |
+| isOrderStatusChange | 689963532、702546095 核对 isSelectedOrder 与当前状态。仅允许工单报告工厂模型中唯一可达的 Started，不开放 Finished | 排程版本增加、目标状态 ID 匹配，工单、产线、顺序与备注未变 |
+| isDefect | 689963559、689963330 的开放缺陷分支。限独立容器且无当前缺陷，使用新 GUID、非致败且未配置原因邮件的 isDefectReason、isInspectNote、isStatus=0。常规原因码仍用原入口 | 以主历史、容器、GUID、原因、备注、状态比对唯一当前缺陷与历史 |
+| isDefectUpdate | 689963576 明确区分 Update 和 Resolve。只允许 Update，绑定一条当前缺陷及旧历史，按 689963369 的版本替换规则生成两组旧引用，仅接受同一原因的新检查备注 | 必须生成新历史并保留 GUID、原因与开放状态，验证当前记录唯一。禁止合并、解决、删除或换料 |
+
+上述编号为现场 CLFDefinition 的逻辑编号。库位与供料器操作先检查当前绑定，执行时重新核对计划，未知结果不重发。缺陷更新会替换当前版本，确认前应核对计划中的旧引用。现场用测试标识运行了 14 条只读查询，确认 SQL 和字段可解析，未命中业务样本。未提交真实业务写入，现场签名、事件分支执行和成功回执尚未验收。
+
+本轮 822 项相关回归全部通过。覆盖表与上次对比，7,170 个操作键完全一致，无重复，仅上述 5 个根 POST 从仅草稿转为已映射。419 条受限路径均有具体原因。注册目录保持 464 个工具。
+
+## 上轮 427 项复核
 
 逐一检查 [306 份 PUT 契约](shopfloor-put-review.csv)，其中 118 份来自现场补取，188 份来自匹配摘要的快照。运行 scripts/review_shopfloor_put.py 可从原始导出重建，必须提供匹配 SHA-256 的文件。612 条斜杠键和括号键路径归并为 306 项，均与对应根 POST 的请求体相同。路径 key 仅规定 string，模型 instanceID 只读，成功响应只标注 200。没有可证明独立更新、重入或恢复的键语义。get_shopfloor_transaction_context 增加 keyed_put 只读契约，未开放 PUT，也不把这些路径记为已映射。
 
@@ -30,9 +46,9 @@
 | isOrderLineAssignment | isSelectedScheduledOrder.instanceId、lineAssignment.name，仅首次分配未完成的排程行 | 设计器 FieldDefID 201 对应 Resource，702545934 对应排程行。核对资源 ID、排程、工单、顺序、备注、状态和 ChangeCount |
 | isDefectReopen | container 的 name、instanceId，单条 serviceDetails 指定 isOldHistDetail.instanceId 和 isGUID | 现场字段 702546003 指向缺陷历史明细。要求同容器、同 GUID 的最新有效维修记录、状态 1 且不存在当前缺陷。核对新历史及当前记录的状态 0、原因和 GUID |
 
-现场只读查询确认了列和引用类型。测试环境未找到可用的未分配排程行、物料申请明细或已维修样本，未验证实际提交、签名与成功回执。isDefectUpdate 的 isTransactionType 没有声明普通修改与解决缺陷的取值，保留草稿。其余主事务逐项见限制表。其余 46 项沿用下方的导入导出、下载和 Modeling 限制。
+现场只读查询确认了列和引用类型。测试环境未找到可用的未分配排程行、物料申请明细或已维修样本，未验证实际提交、签名与成功回执。当时 Swagger 未声明 isTransactionType 取值，本轮通过设计器确认了 Update 分支。其余主事务逐项见限制表。其余 46 项沿用下方的导入导出、下载和 Modeling 限制。
 
-本轮相关回归 788 项通过，涵盖新增事务的计划、版本变化拒绝、单次提交和历史核验，以及候选、契约、认证目录与工具发现。对比前后归一化键集合一致，7,170 条无重复，464 个工具无新增。仅 3 条草稿转为已映射，306 条未映射转为仅契约。其余 424 条受限操作均有原因。
+上轮相关回归 788 项通过，涵盖新增事务的计划、版本变化拒绝、单次提交和历史核验，以及候选、契约、认证目录与工具发现。对比前后归一化键集合一致，7,170 条无重复，464 个工具无新增。仅 3 条草稿转为已映射，306 条未映射转为仅契约。当时 424 条受限操作均有原因。
 
 ## 上轮调用范围
 
@@ -118,12 +134,12 @@
 
 传 approved_request=摘要 先核对部署身份、有效期、现场契约和请求。确认后以同一参数加 confirm=true 提交。目录中的 .used 文件在发送前排他创建，审批号不可重用。HTTP 200 只标记 http_200_unverified。无论是否收到回执均须按目标核实实际效果，超时不切换协议或路径重发。
 
-## 保留限制的 424 条操作
+## 保留限制的 419 条操作
 
 | 类别 | 条数 | 处理依据 |
 | --- | ---: | --- |
 | Shopfloor 实例 PUT | 306 | 服务键、可重入状态和写后回读未核实。Load 只检查返回的实例标识，不授予更新能力 |
-| Shopfloor 根事务 | 72 | 51 条缺独立业务效果或安全提交依据，另 21 条止于草稿。逐项见[主事务限制](swagger-shopfloor-pending.csv) |
+| Shopfloor 根事务 | 67 | 51 条缺独立业务效果或安全提交依据，另 16 条止于草稿。逐项见[主事务限制](swagger-shopfloor-pending.csv) |
 | 导入导出事件 | 5 | 4 组未声明 GetESigRequirements，ExportImportTxns 也未声明 GetActions |
 | DocAttachmentsTxn 下载 | 1 | Swagger 仅有成功状态，未定义附件内容响应及归属核对方式 |
 | ES 基类和字典扩展 | 28 | 仅契约，缺具体类型或独立的维护目标 |

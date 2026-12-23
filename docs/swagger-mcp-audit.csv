@@ -5380,7 +5380,7 @@ Shopfloor,AddSPCAnnotation,POST /api/AddSPCAnnotation/PerformEvent,已映射,ins
 Shopfloor,AddSPCAnnotation,POST /api/AddSPCAnnotation/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,AddSPCAnnotation,POST /api/AddSPCAnnotation/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,AddSPCAnnotation,PUT /api/AddSPCAnnotation/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,ApprovalTxn,POST /api/ApprovalTxn,未映射,,通过具体业务子类选择入口。,,现场路径
+Shopfloor,ApprovalTxn,POST /api/ApprovalTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,现场路径
 Shopfloor,ApprovalTxn,POST /api/ApprovalTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ApprovalTxn,POST /api/ApprovalTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ApprovalTxn,POST /api/ApprovalTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Factory, include_candidates=true",,现场路径
@@ -5458,13 +5458,13 @@ Shopfloor,BPMoveStd,POST /api/BPMoveStd/PerformEvent,已映射,inspect_shopfloor
 Shopfloor,BPMoveStd,POST /api/BPMoveStd/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,BPMoveStd,POST /api/BPMoveStd/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,BPMoveStd,PUT /api/BPMoveStd/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,BPMoveTxn,POST /api/BPMoveTxn,未映射,,通过具体业务子类选择入口。,,现场路径
+Shopfloor,BPMoveTxn,POST /api/BPMoveTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,现场路径
 Shopfloor,BPMoveTxn,POST /api/BPMoveTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,BPMoveTxn,POST /api/BPMoveTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,BPMoveTxn,POST /api/BPMoveTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Factory, include_candidates=true",,现场路径
 Shopfloor,BPMoveTxn,POST /api/BPMoveTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,BPMoveTxn,PUT /api/BPMoveTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,BPStartTxn,POST /api/BPStartTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,BPStartTxn,POST /api/BPStartTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,BPStartTxn,POST /api/BPStartTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,BPStartTxn,POST /api/BPStartTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,BPStartTxn,POST /api/BPStartTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Workflow, include_candidates=true",,快照
@@ -5488,7 +5488,7 @@ Shopfloor,BroadcastMessageTxn,POST /api/BroadcastMessageTxn/PerformEvent,已映�
 Shopfloor,BroadcastMessageTxn,POST /api/BroadcastMessageTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,BroadcastMessageTxn,POST /api/BroadcastMessageTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,BroadcastMessageTxn,PUT /api/BroadcastMessageTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,BusinessProcessTxn,POST /api/BusinessProcessTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,BusinessProcessTxn,POST /api/BusinessProcessTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,BusinessProcessTxn,POST /api/BusinessProcessTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,BusinessProcessTxn,POST /api/BusinessProcessTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,BusinessProcessTxn,POST /api/BusinessProcessTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Factory, include_candidates=true",,快照
@@ -5512,13 +5512,13 @@ Shopfloor,ChangeCategory,POST /api/ChangeCategory/PerformEvent,已映射,prepare
 Shopfloor,ChangeCategory,POST /api/ChangeCategory/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,ChangeCategory,POST /api/ChangeCategory/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeCategory,PUT /api/ChangeCategory/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ChangeMgtTxn,POST /api/ChangeMgtTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ChangeMgtTxn,POST /api/ChangeMgtTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ChangeMgtTxn,POST /api/ChangeMgtTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeMgtTxn,POST /api/ChangeMgtTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeMgtTxn,POST /api/ChangeMgtTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Factory, include_candidates=true",,快照
 Shopfloor,ChangeMgtTxn,POST /api/ChangeMgtTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeMgtTxn,PUT /api/ChangeMgtTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ChangeMgtTxns,POST /api/ChangeMgtTxns,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ChangeMgtTxns,POST /api/ChangeMgtTxns,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ChangeMgtTxns,POST /api/ChangeMgtTxns/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeMgtTxns,POST /api/ChangeMgtTxns/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeMgtTxns,POST /api/ChangeMgtTxns/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Factory, include_candidates=true",,快照
@@ -5542,19 +5542,19 @@ Shopfloor,ChangeQty,POST /api/ChangeQty/PerformEvent,已映射,inspect_shopfloor
 Shopfloor,ChangeQty,POST /api/ChangeQty/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,ChangeQty,POST /api/ChangeQty/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ChangeQty,PUT /api/ChangeQty/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,ChangeStatusTxn,POST /api/ChangeStatusTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ChangeStatusTxn,POST /api/ChangeStatusTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ChangeStatusTxn,POST /api/ChangeStatusTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeStatusTxn,POST /api/ChangeStatusTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeStatusTxn,POST /api/ChangeStatusTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Factory, include_candidates=true",,快照
 Shopfloor,ChangeStatusTxn,POST /api/ChangeStatusTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeStatusTxn,PUT /api/ChangeStatusTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ChangeStatusTxns,POST /api/ChangeStatusTxns,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ChangeStatusTxns,POST /api/ChangeStatusTxns,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ChangeStatusTxns,POST /api/ChangeStatusTxns/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeStatusTxns,POST /api/ChangeStatusTxns/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeStatusTxns,POST /api/ChangeStatusTxns/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Factory, include_candidates=true",,快照
 Shopfloor,ChangeStatusTxns,POST /api/ChangeStatusTxns/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChangeStatusTxns,PUT /api/ChangeStatusTxns/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ChgContainerAttribute,POST /api/ChgContainerAttribute,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ChgContainerAttribute,POST /api/ChgContainerAttribute,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ChgContainerAttribute,POST /api/ChgContainerAttribute/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChgContainerAttribute,POST /api/ChgContainerAttribute/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ChgContainerAttribute,POST /api/ChgContainerAttribute/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Container, include_candidates=true",,快照
@@ -5698,7 +5698,7 @@ Shopfloor,ComponentReplace,POST /api/ComponentReplace/PerformEvent,已映射,ins
 Shopfloor,ComponentReplace,POST /api/ComponentReplace/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,ComponentReplace,POST /api/ComponentReplace/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ComponentReplace,PUT /api/ComponentReplace/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,CompoundTxn,POST /api/CompoundTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,CompoundTxn,POST /api/CompoundTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,CompoundTxn,POST /api/CompoundTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,CompoundTxn,POST /api/CompoundTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,CompoundTxn,POST /api/CompoundTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Factory, include_candidates=true",,快照
@@ -5734,7 +5734,7 @@ Shopfloor,ContainerRename,POST /api/ContainerRename/PerformEvent,已映射,inspe
 Shopfloor,ContainerRename,POST /api/ContainerRename/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,ContainerRename,POST /api/ContainerRename/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ContainerRename,PUT /api/ContainerRename/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ContainerStatusChange,POST /api/ContainerStatusChange,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ContainerStatusChange,POST /api/ContainerStatusChange,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ContainerStatusChange,POST /api/ContainerStatusChange/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ContainerStatusChange,POST /api/ContainerStatusChange/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ContainerStatusChange,POST /api/ContainerStatusChange/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 ChangeStatusReason, include_candidates=true",,快照
@@ -5746,7 +5746,7 @@ Shopfloor,ContainerStatusChanges,POST /api/ContainerStatusChanges/PerformEvent,�
 Shopfloor,ContainerStatusChanges,POST /api/ContainerStatusChanges/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 ChangeStatusReason, include_candidates=true",,快照
 Shopfloor,ContainerStatusChanges,POST /api/ContainerStatusChanges/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ContainerStatusChanges,PUT /api/ContainerStatusChanges/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ContainerTxn,POST /api/ContainerTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ContainerTxn,POST /api/ContainerTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ContainerTxn,POST /api/ContainerTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ContainerTxn,POST /api/ContainerTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ContainerTxn,POST /api/ContainerTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Container, include_candidates=true",,快照
@@ -5945,7 +5945,7 @@ Shopfloor,ES_ComponentReplace,POST /api/ES_ComponentReplace/PerformEvent,已映�
 Shopfloor,ES_ComponentReplace,POST /api/ES_ComponentReplace/RequestSelectionValues,已映射,get_shopfloor_transaction_context,元件替换,,快照
 Shopfloor,ES_ComponentReplace,POST /api/ES_ComponentReplace/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ES_ComponentReplace,PUT /api/ES_ComponentReplace/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ES_CompoundTxn,POST /api/ES_CompoundTxn,仅草稿,get_shopfloor_transaction_context,复合事务缺少子事务原子性与逐项回执规则。,,快照
+Shopfloor,ES_CompoundTxn,POST /api/ES_CompoundTxn,仅草稿,get_shopfloor_transaction_context,设计器标为抽象服务。复合事务缺少子事务原子性与逐项回执规则。,,快照
 Shopfloor,ES_CompoundTxn,POST /api/ES_CompoundTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ES_CompoundTxn,POST /api/ES_CompoundTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ES_CompoundTxn,POST /api/ES_CompoundTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,组合交易,,快照
@@ -5957,7 +5957,7 @@ Shopfloor,ES_ConfirmInstructionTxn,POST /api/ES_ConfirmInstructionTxn/PerformEve
 Shopfloor,ES_ConfirmInstructionTxn,POST /api/ES_ConfirmInstructionTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,指令确认,,快照
 Shopfloor,ES_ConfirmInstructionTxn,POST /api/ES_ConfirmInstructionTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ES_ConfirmInstructionTxn,PUT /api/ES_ConfirmInstructionTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ES_ContainerTxn,POST /api/ES_ContainerTxn,仅草稿,get_shopfloor_transaction_context,容器事务公共模型，需选择具体容器动作。,,快照
+Shopfloor,ES_ContainerTxn,POST /api/ES_ContainerTxn,仅草稿,get_shopfloor_transaction_context,设计器标为抽象服务。容器事务公共模型，需选择具体容器动作。,,快照
 Shopfloor,ES_ContainerTxn,POST /api/ES_ContainerTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ES_ContainerTxn,POST /api/ES_ContainerTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ES_ContainerTxn,POST /api/ES_ContainerTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,容器交易,,快照
@@ -6035,7 +6035,7 @@ Shopfloor,ES_PassThroughs,POST /api/ES_PassThroughs/PerformEvent,已映射,inspe
 Shopfloor,ES_PassThroughs,POST /api/ES_PassThroughs/RequestSelectionValues,已映射,get_shopfloor_transaction_context,直通复数形式,,快照
 Shopfloor,ES_PassThroughs,POST /api/ES_PassThroughs/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ES_PassThroughs,PUT /api/ES_PassThroughs/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ES_ResourceTxn,POST /api/ES_ResourceTxn,仅草稿,get_shopfloor_transaction_context,设备事务公共模型，需选择具体设备动作。,,快照
+Shopfloor,ES_ResourceTxn,POST /api/ES_ResourceTxn,仅草稿,get_shopfloor_transaction_context,设计器标为抽象服务。设备事务公共模型，需选择具体设备动作。,,快照
 Shopfloor,ES_ResourceTxn,POST /api/ES_ResourceTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ES_ResourceTxn,POST /api/ES_ResourceTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ES_ResourceTxn,POST /api/ES_ResourceTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,资源交易,,快照
@@ -6089,7 +6089,7 @@ Shopfloor,ExecuteMfgOrdertask,POST /api/ExecuteMfgOrdertask/PerformEvent,已映�
 Shopfloor,ExecuteMfgOrdertask,POST /api/ExecuteMfgOrdertask/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,ExecuteMfgOrdertask,POST /api/ExecuteMfgOrdertask/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ExecuteMfgOrdertask,PUT /api/ExecuteMfgOrdertask/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,ExecuteProductionProcess,POST /api/ExecuteProductionProcess,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ExecuteProductionProcess,POST /api/ExecuteProductionProcess,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ExecuteProductionProcess,POST /api/ExecuteProductionProcess/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ExecuteProductionProcess,POST /api/ExecuteProductionProcess/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ExecuteProductionProcess,POST /api/ExecuteProductionProcess/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Container, include_candidates=true",,快照
@@ -6125,13 +6125,13 @@ Shopfloor,ExportImportController,POST /api/ExportImportController/PerformEvent,�
 Shopfloor,ExportImportController,POST /api/ExportImportController/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Employee, include_candidates=true",,快照
 Shopfloor,ExportImportController,POST /api/ExportImportController/{key}/AdvancedPerformEvent,已映射,prepare_export_import_control execute_resource_change,"带键高级事件 Execute / StopProcess, ResumeProcess, RestartProcess",,快照
 Shopfloor,ExportImportController,PUT /api/ExportImportController/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ExportImportTxns,POST /api/ExportImportTxns,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ExportImportTxns,POST /api/ExportImportTxns,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ExportImportTxns,POST /api/ExportImportTxns/AdvancedPerformEvent,未映射,,服务未声明 GetESigRequirements 或缺少对应输出字段，不能复用其他服务的表单事件。,,快照
 Shopfloor,ExportImportTxns,POST /api/ExportImportTxns/PerformEvent,未映射,,服务未声明 GetActions 或缺少对应输出字段，不能复用其他服务的表单事件。,,快照
 Shopfloor,ExportImportTxns,POST /api/ExportImportTxns/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Employee, include_candidates=true",,快照
 Shopfloor,ExportImportTxns,POST /api/ExportImportTxns/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ExportImportTxns,PUT /api/ExportImportTxns/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,FeederContainer,POST /api/FeederContainer,仅草稿,get_shopfloor_transaction_context,未确定绑定方向和解除条件，请先使用已有供料器单容器绑定计划。,,现场路径
+Shopfloor,FeederContainer,POST /api/FeederContainer,已映射,prepare_electronics_transaction execute_production_station_transition,resource currentContainer，仅解除现有供料器绑定。resource.name 指定供料器，currentContainer 的名称及 ID 仅用于核对，不回传。,,现场路径
 Shopfloor,FeederContainer,POST /api/FeederContainer/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,FeederContainer,POST /api/FeederContainer/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,FeederContainer,POST /api/FeederContainer/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
@@ -6143,7 +6143,7 @@ Shopfloor,GenericTxn,POST /api/GenericTxn/PerformEvent,已映射,inspect_shopflo
 Shopfloor,GenericTxn,POST /api/GenericTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Factory, include_candidates=true",,快照
 Shopfloor,GenericTxn,POST /api/GenericTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,GenericTxn,PUT /api/GenericTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,GenericTxns,POST /api/GenericTxns,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,GenericTxns,POST /api/GenericTxns,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,GenericTxns,POST /api/GenericTxns/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,GenericTxns,POST /api/GenericTxns/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,GenericTxns,POST /api/GenericTxns/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Factory, include_candidates=true",,快照
@@ -6191,7 +6191,7 @@ Shopfloor,HoldManagementTxn,POST /api/HoldManagementTxn/PerformEvent,已映射,i
 Shopfloor,HoldManagementTxn,POST /api/HoldManagementTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,HoldManagementTxn,POST /api/HoldManagementTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,HoldManagementTxn,PUT /api/HoldManagementTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,HoldStatusTxn,POST /api/HoldStatusTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,HoldStatusTxn,POST /api/HoldStatusTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,HoldStatusTxn,POST /api/HoldStatusTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,HoldStatusTxn,POST /api/HoldStatusTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,HoldStatusTxn,POST /api/HoldStatusTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 HoldReason, include_candidates=true",,快照
@@ -6287,7 +6287,7 @@ Shopfloor,LogTxn,POST /api/LogTxn/PerformEvent,已映射,inspect_shopfloor_form,
 Shopfloor,LogTxn,POST /api/LogTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 OperatorLog, include_candidates=true",,快照
 Shopfloor,LogTxn,POST /api/LogTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,LogTxn,PUT /api/LogTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,MOMProdDocMaintTxn,POST /api/MOMProdDocMaintTxn,仅草稿,get_shopfloor_transaction_context,缺文档版本、签入锁及附件校验方式。,,现场路径
+Shopfloor,MOMProdDocMaintTxn,POST /api/MOMProdDocMaintTxn,仅草稿,get_shopfloor_transaction_context,复合事务涉及多文档、文档集与产品，缺逐版本签入锁、附件及部分成功核对。,,现场路径
 Shopfloor,MOMProdDocMaintTxn,POST /api/MOMProdDocMaintTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,MOMProdDocMaintTxn,POST /api/MOMProdDocMaintTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,MOMProdDocMaintTxn,POST /api/MOMProdDocMaintTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
@@ -6299,7 +6299,7 @@ Shopfloor,MaintClassActivation,POST /api/MaintClassActivation/PerformEvent,已�
 Shopfloor,MaintClassActivation,POST /api/MaintClassActivation/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,MaintClassActivation,POST /api/MaintClassActivation/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,MaintClassActivation,PUT /api/MaintClassActivation/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,MaintenanceReqTxn,POST /api/MaintenanceReqTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,MaintenanceReqTxn,POST /api/MaintenanceReqTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,MaintenanceReqTxn,POST /api/MaintenanceReqTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,MaintenanceReqTxn,POST /api/MaintenanceReqTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,MaintenanceReqTxn,POST /api/MaintenanceReqTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 MaintenanceReq, include_candidates=true",,快照
@@ -6317,13 +6317,13 @@ Shopfloor,MfgOperation,POST /api/MfgOperation/PerformEvent,已映射,inspect_sho
 Shopfloor,MfgOperation,POST /api/MfgOperation/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,快照
 Shopfloor,MfgOperation,POST /api/MfgOperation/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,MfgOperation,PUT /api/MfgOperation/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,MfgOrderReassign,POST /api/MfgOrderReassign,仅草稿,get_shopfloor_transaction_context,缺在制分配迁移及原单、新单数量一致性校验。,,现场路径
+Shopfloor,MfgOrderReassign,POST /api/MfgOrderReassign,仅草稿,get_shopfloor_transaction_context,可能自动迁移步骤并改写产品及 BOM，缺新旧订单、在制和谱系的联合核对。,,现场路径
 Shopfloor,MfgOrderReassign,POST /api/MfgOrderReassign/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,MfgOrderReassign,POST /api/MfgOrderReassign/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,MfgOrderReassign,POST /api/MfgOrderReassign/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,MfgOrderReassign,POST /api/MfgOrderReassign/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,MfgOrderReassign,PUT /api/MfgOrderReassign/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,MfgOrderStart,POST /api/MfgOrderStart,仅草稿,get_shopfloor_transaction_context,需核实与既有开工流程的差异和新容器唯一回执。,,现场路径
+Shopfloor,MfgOrderStart,POST /api/MfgOrderStart,仅草稿,get_shopfloor_transaction_context,按容器等级、产品和工厂编号规则自动创建父子容器，缺逐级编号与数量回执，不重复封装 ES_BulkStart。,,现场路径
 Shopfloor,MfgOrderStart,POST /api/MfgOrderStart/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,MfgOrderStart,POST /api/MfgOrderStart/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,MfgOrderStart,POST /api/MfgOrderStart/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
@@ -6383,7 +6383,7 @@ Shopfloor,MoveStdChangePkg,POST /api/MoveStdChangePkg/PerformEvent,已映射,ins
 Shopfloor,MoveStdChangePkg,POST /api/MoveStdChangePkg/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,MoveStdChangePkg,POST /api/MoveStdChangePkg/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,MoveStdChangePkg,PUT /api/MoveStdChangePkg/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,MoveTxn,POST /api/MoveTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,MoveTxn,POST /api/MoveTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,MoveTxn,POST /api/MoveTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,MoveTxn,POST /api/MoveTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,MoveTxn,POST /api/MoveTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Container, include_candidates=true",,快照
@@ -6425,7 +6425,7 @@ Shopfloor,NCREscalate,POST /api/NCREscalate/PerformEvent,已映射,inspect_shopf
 Shopfloor,NCREscalate,POST /api/NCREscalate/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,NCREscalate,POST /api/NCREscalate/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,NCREscalate,PUT /api/NCREscalate/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,NCRTxn,POST /api/NCRTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,NCRTxn,POST /api/NCRTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,NCRTxn,POST /api/NCRTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,NCRTxn,POST /api/NCRTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,NCRTxn,POST /api/NCRTxn/RequestSelectionValues,已映射,get_quality_transaction_candidates,候选值 ,,快照
@@ -6569,7 +6569,7 @@ Shopfloor,PrintLabelTxn,POST /api/PrintLabelTxn/PerformEvent,已映射,inspect_s
 Shopfloor,PrintLabelTxn,POST /api/PrintLabelTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 PrinterLabelDefinition, include_candidates=true",,快照
 Shopfloor,PrintLabelTxn,POST /api/PrintLabelTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,PrintLabelTxn,PUT /api/PrintLabelTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,PrintLabelsTxn,POST /api/PrintLabelsTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,PrintLabelsTxn,POST /api/PrintLabelsTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,PrintLabelsTxn,POST /api/PrintLabelsTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,PrintLabelsTxn,POST /api/PrintLabelsTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,PrintLabelsTxn,POST /api/PrintLabelsTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 PrinterLabelDefinition, include_candidates=true",,快照
@@ -6599,7 +6599,7 @@ Shopfloor,PrintQualityObjectLabel,POST /api/PrintQualityObjectLabel/PerformEvent
 Shopfloor,PrintQualityObjectLabel,POST /api/PrintQualityObjectLabel/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,PrintQualityObjectLabel,POST /api/PrintQualityObjectLabel/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,PrintQualityObjectLabel,PUT /api/PrintQualityObjectLabel/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ProcessObjectTxn,POST /api/ProcessObjectTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ProcessObjectTxn,POST /api/ProcessObjectTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ProcessObjectTxn,POST /api/ProcessObjectTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ProcessObjectTxn,POST /api/ProcessObjectTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ProcessObjectTxn,POST /api/ProcessObjectTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 QualityObject, include_candidates=true",,快照
@@ -6749,7 +6749,7 @@ Shopfloor,ResourceThruput,POST /api/ResourceThruput/PerformEvent,已映射,inspe
 Shopfloor,ResourceThruput,POST /api/ResourceThruput/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,ResourceThruput,POST /api/ResourceThruput/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceThruput,PUT /api/ResourceThruput/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,ResourceTxn,POST /api/ResourceTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ResourceTxn,POST /api/ResourceTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ResourceTxn,POST /api/ResourceTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ResourceTxn,POST /api/ResourceTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ResourceTxn,POST /api/ResourceTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Resource, include_candidates=true",,快照
@@ -6785,13 +6785,13 @@ Shopfloor,RouteProcessObject,POST /api/RouteProcessObject/PerformEvent,已映射
 Shopfloor,RouteProcessObject,POST /api/RouteProcessObject/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,RouteProcessObject,POST /api/RouteProcessObject/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,RouteProcessObject,PUT /api/RouteProcessObject/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,SPCTxn,POST /api/SPCTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,SPCTxn,POST /api/SPCTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,SPCTxn,POST /api/SPCTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SPCTxn,POST /api/SPCTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SPCTxn,POST /api/SPCTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 SamplingPlan, include_candidates=true",,快照
 Shopfloor,SPCTxn,POST /api/SPCTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SPCTxn,PUT /api/SPCTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,SamplingLotTxn,POST /api/SamplingLotTxn,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,SamplingLotTxn,POST /api/SamplingLotTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,SamplingLotTxn,POST /api/SamplingLotTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SamplingLotTxn,POST /api/SamplingLotTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SamplingLotTxn,POST /api/SamplingLotTxn/RequestSelectionValues,已映射,get_quality_transaction_candidates,候选值 ,,快照
@@ -6827,7 +6827,7 @@ Shopfloor,Ships,POST /api/Ships/PerformEvent,已映射,inspect_shopfloor_form,ac
 Shopfloor,Ships,POST /api/Ships/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,快照
 Shopfloor,Ships,POST /api/Ships/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,Ships,PUT /api/Ships/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,ShopFloor,POST /api/ShopFloor,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,ShopFloor,POST /api/ShopFloor,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ShopFloor,POST /api/ShopFloor/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ShopFloor,POST /api/ShopFloor/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ShopFloor,POST /api/ShopFloor/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Factory, include_candidates=true",,快照
@@ -6947,7 +6947,7 @@ Shopfloor,UpdateEventData,POST /api/UpdateEventData/PerformEvent,已映射,get_q
 Shopfloor,UpdateEventData,POST /api/UpdateEventData/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,UpdateEventData,POST /api/UpdateEventData/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,UpdateEventData,PUT /api/UpdateEventData/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,UpdateEventDetails,POST /api/UpdateEventDetails,未映射,,通过具体业务子类选择入口。,,快照
+Shopfloor,UpdateEventDetails,POST /api/UpdateEventDetails,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,UpdateEventDetails,POST /api/UpdateEventDetails/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UpdateEventDetails,POST /api/UpdateEventDetails/PerformEvent,已映射,get_quality_event_update_context,"普通事件 Load, purpose=verify_pending_details",,快照
 Shopfloor,UpdateEventDetails,POST /api/UpdateEventDetails/RequestSelectionValues,已映射,get_quality_transaction_candidates,候选值 ,,快照
@@ -7025,13 +7025,13 @@ Shopfloor,XShareAttachDocument,POST /api/XShareAttachDocument/PerformEvent,已�
 Shopfloor,XShareAttachDocument,POST /api/XShareAttachDocument/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,XShareAttachDocument,POST /api/XShareAttachDocument/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,XShareAttachDocument,PUT /api/XShareAttachDocument/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,快照
-Shopfloor,isAssignUnassignLocation,POST /api/isAssignUnassignLocation,仅草稿,get_shopfloor_transaction_context,声明 Assign 和 Unassign，但位置字符串与库存库位的绑定及独立效果未核实。,,现场路径
+Shopfloor,isAssignUnassignLocation,POST /api/isAssignUnassignLocation,已映射,prepare_electronics_transaction execute_production_station_transition,container，仅释放已有位置并归还一个容量单位，确认原库位和位置。禁止混用库存移除、转移。,,现场路径
 Shopfloor,isAssignUnassignLocation,POST /api/isAssignUnassignLocation/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isAssignUnassignLocation,POST /api/isAssignUnassignLocation/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isAssignUnassignLocation,POST /api/isAssignUnassignLocation/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isAssignUnassignLocation,POST /api/isAssignUnassignLocation/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isAssignUnassignLocation,PUT /api/isAssignUnassignLocation/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,isDefect,POST /api/isDefect,仅草稿,get_shopfloor_transaction_context,缺与 ES 缺陷登记的独立判据和防重键。,,现场路径
+Shopfloor,isDefect,POST /api/isDefect,已映射,prepare_electronics_transaction execute_production_station_transition,container serviceDetails，单容器登记一条非致败电子缺陷。传唯一 GUID、原因名称、检查备注、状态 0，不触发原因邮件。,,现场路径
 Shopfloor,isDefect,POST /api/isDefect/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefect,POST /api/isDefect/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefect,POST /api/isDefect/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
@@ -7055,7 +7055,7 @@ Shopfloor,isDefectRepair,POST /api/isDefectRepair/PerformEvent,已映射,inspect
 Shopfloor,isDefectRepair,POST /api/isDefectRepair/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isDefectRepair,POST /api/isDefectRepair/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectRepair,PUT /api/isDefectRepair/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,isDefectUpdate,POST /api/isDefectUpdate,仅草稿,get_shopfloor_transaction_context,isTransactionType 区分普通更新与解决缺陷，现场未声明分支取值或默认值，禁止猜测。,,现场路径
+Shopfloor,isDefectUpdate,POST /api/isDefectUpdate,已映射,prepare_electronics_transaction execute_production_station_transition,container serviceDetails isTransactionType，isTransactionType=Update，只改一条开放缺陷的检查备注，绑定当前缺陷及旧历史，不解决或合并。,,现场路径
 Shopfloor,isDefectUpdate,POST /api/isDefectUpdate/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectUpdate,POST /api/isDefectUpdate/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectUpdate,POST /api/isDefectUpdate/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
@@ -7103,7 +7103,7 @@ Shopfloor,isMaterialRequest,POST /api/isMaterialRequest/PerformEvent,已映射,i
 Shopfloor,isMaterialRequest,POST /api/isMaterialRequest/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isMaterialRequest,POST /api/isMaterialRequest/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialRequest,PUT /api/isMaterialRequest/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge,仅草稿,get_shopfloor_transaction_context,设备、队列已有独立收料入口，第三种效果未核实。,,现场路径
+Shopfloor,isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge,仅草稿,get_shopfloor_transaction_context,设计器说明会向 Valor 发送收料确认，缺外部消息防重键与对端回执。设备和队列已有独立收料。,,现场路径
 Shopfloor,isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
@@ -7115,7 +7115,7 @@ Shopfloor,isMaterialRequestTxn,POST /api/isMaterialRequestTxn/PerformEvent,已�
 Shopfloor,isMaterialRequestTxn,POST /api/isMaterialRequestTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isMaterialRequestTxn,POST /api/isMaterialRequestTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialRequestTxn,PUT /api/isMaterialRequestTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,isMoveStds,POST /api/isMoveStds,仅草稿,get_shopfloor_transaction_context,未核实与既有流转的差异和多容器部分成功回读。,,现场路径
+Shopfloor,isMoveStds,POST /api/isMoveStds,仅草稿,get_shopfloor_transaction_context,普通单件和批量移动已由 ES_Move、ES_Moves 支持，未核实独立效果及部分成功回执。,,现场路径
 Shopfloor,isMoveStds,POST /api/isMoveStds/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMoveStds,POST /api/isMoveStds/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMoveStds,POST /api/isMoveStds/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
@@ -7139,13 +7139,13 @@ Shopfloor,isOrderLineAssignment,POST /api/isOrderLineAssignment/PerformEvent,已
 Shopfloor,isOrderLineAssignment,POST /api/isOrderLineAssignment/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isOrderLineAssignment,POST /api/isOrderLineAssignment/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderLineAssignment,PUT /api/isOrderLineAssignment/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn,仅草稿,get_shopfloor_transaction_context,排程公共入口，已有备注、顺序互换计划。,,现场路径
+Shopfloor,isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn,仅草稿,get_shopfloor_transaction_context,排程公共入口，已有备注、顺序互换、产线分配及状态变更计划。,,现场路径
 Shopfloor,isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderSchedulingTxn,PUT /api/isOrderSchedulingTxn/{key},仅契约,get_shopfloor_transaction_context,keyed_put，键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。,,现场路径
-Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange,仅草稿,get_shopfloor_transaction_context,缺订单状态转移、在制约束及签名规则。,,现场路径
+Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange,已映射,prepare_electronics_transaction execute_production_station_transition,isSelectedOrder resourceStatusCode，仅将未完成且已分配的排程行 isSelectedOrder 按工厂模型转为 Started，禁止完工或清空顺序。,,现场路径
 Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径

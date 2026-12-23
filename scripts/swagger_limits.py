@@ -7,28 +7,28 @@ DRAFT = {
     'ES_CompoundTxn': '复合事务缺少子事务原子性与逐项回执规则。',
     'ES_ContainerTxn': '容器事务公共模型，需选择具体容器动作。',
     'ES_ResourceTxn': '设备事务公共模型，需选择具体设备动作。',
-    'FeederContainer': '未确定绑定方向和解除条件，请先使用已有供料器单容器绑定计划。',
-    'MOMProdDocMaintTxn': '缺文档版本、签入锁及附件校验方式。',
-    'MfgOrderReassign': '缺在制分配迁移及原单、新单数量一致性校验。',
-    'MfgOrderStart': '需核实与既有开工流程的差异和新容器唯一回执。',
+    'MOMProdDocMaintTxn': '复合事务涉及多文档、文档集与产品，缺逐版本签入锁、附件及部分成功核对。',
+    'MfgOrderReassign': '可能自动迁移步骤并改写产品及 BOM，缺新旧订单、在制和谱系的联合核对。',
+    'MfgOrderStart': '按容器等级、产品和工厂编号规则自动创建父子容器，缺逐级编号与数量回执，不重复封装 ES_BulkStart。',
     'ProductConversion': '转换涉及产品版本、数量换算和谱系，缺转换后追溯核对。',
     'ResourceComponentSetup': '需核实与已有上料、换料的差异及设备槽位原状态。',
-    'isAssignUnassignLocation': '声明 Assign 和 Unassign，但位置字符串与库存库位的绑定及独立效果未核实。',
-    'isDefect': '缺与 ES 缺陷登记的独立判据和防重键。',
     'isDefectDelete': '缺删除授权和缺陷维修历史保留规则。',
-    'isDefectUpdate': 'isTransactionType 区分普通更新与解决缺陷，现场未声明分支取值或默认值，禁止猜测。',
     'isLoadUnloadCarrier': '装卸已有载具 WCF，Update 和 Clear Setup 缺槽位范围与清除后回读依据。',
     'isManageInventory': '库存管理公共入口，已有具体的移除和转移计划。',
     'isManageMaterialQueue': '队列管理公共入口，已有具体装卸计划。',
-    'isMaterialRequestAcknowledge': '设备、队列已有独立收料入口，第三种效果未核实。',
+    'isMaterialRequestAcknowledge': '设计器说明会向 Valor 发送收料确认，缺外部消息防重键与对端回执。设备和队列已有独立收料。',
     'isMaterialRequestTxn': '申请公共入口，已有申请与收料计划。',
-    'isMoveStds': '未核实与既有流转的差异和多容器部分成功回读。',
-    'isOrderSchedulingTxn': '排程公共入口，已有备注、顺序互换计划。',
-    'isOrderStatusChange': '缺订单状态转移、在制约束及签名规则。',
+    'isMoveStds': '普通单件和批量移动已由 ES_Move、ES_Moves 支持，未核实独立效果及部分成功回执。',
+    'isOrderSchedulingTxn': '排程公共入口，已有备注、顺序互换、产线分配及状态变更计划。',
 }
 
 
 def annotate(report, rows):
+    reviewed = {r['服务']: r for r in rows('shopfloor-root-designer')}
+    for g, cdo in reviewed.items():
+        root = report['Shopfloor', g, 'POST /api/' + g]
+        if cdo['设计器抽象'] == '是' and root[0] == '已映射':
+            raise ValueError(('Abstract Shopfloor root', g))
     previous = {r['分组']: r['限制'] for r in rows('shopfloor-p6-39')}
     for (area, g, op), row in report.items():
         if row[0] not in ('仅契约', '仅草稿', '未映射'):
@@ -47,6 +47,8 @@ def annotate(report, rows):
                 raise ValueError((g, op))
         elif op == 'POST /api/' + g:
             reason = DRAFT.get(g) or previous[g]
+            if reviewed.get(g, {}).get('设计器抽象') == '是':
+                reason = '设计器标为抽象服务。' + reason
         elif op.startswith('PUT'):
             reason = 'keyed_put，' + row[2]
         elif op.endswith('/Download'):

@@ -3,7 +3,7 @@ from copy import deepcopy
 from uuid import UUID
 
 from core.electronics_services import OPERATIONS_FIELDS
-from tools import production_reporting as p
+from tools import production_reporting as p, electronics_review as review
 from tools.electronics_extension import number, one, quoted, ref_id
 
 ACCEPT = 'isMaterialReqUpdateStatus'
@@ -15,6 +15,7 @@ REQUEST = 'isMaterialRequest'
 RECEIVE = 'isMaterialReqAcknowledge_v2'
 REPAIR = 'isDefectRepair'
 DETAILS = {
+    **review.DETAILS,
     REOPEN: 'isOldHistDetail isGUID',
     SEQUENCE: 'isOrderInstanceID sequence',
     REQUEST: 'product qtyRequested isUOM',
@@ -22,6 +23,7 @@ DETAILS = {
     REPAIR: 'isCurrentDefects isOldHistDetail isRepairNotes isRepairActionDetails',
 }
 LIMITS = {
+    **review.LIMITS,
     ACCEPT: '仅单行队列申请从 Requested(0) 到 Accepted(1)，未取消、未收料，余量等于申请量。',
     ASSIGN: '仅首次为未完成且未分配的排程行指定一个 Resource，禁止覆盖原分配。',
     REOPEN: '仅重开单容器最近一次已修复的缺陷，绑定原维修历史和 GUID，不接受已有活动缺陷。',
@@ -47,6 +49,8 @@ def ident(value):
 def validate(service, body):
     from tools.electronics_transactions import exact, positive
     exact(body, OPERATIONS_FIELDS[service])
+    if service in review.LIMITS:
+        return review.validate(service, body)
     if service == ACCEPT:
         quoted(body['isMaterialRequestStatusName'])
         require(type(body['isMaterialRequestState']) is int and body['isMaterialRequestState'] == 1, LIMITS[service])
@@ -138,6 +142,8 @@ async def material_status(name, expected):
 
 async def preflight(service, body, refs, participants):
     from tools.shopfloor_relocation import resolve
+    if service in review.LIMITS:
+        return await review.preflight(service, body, participants)
     if service == ACCEPT:
         row = await material_status(body['isMaterialRequestStatusName'], 0)
         participants.update(row[k] for k in ('isMaterialRequestStatusId','isMaterialQueueId','isMaterialRequestStatusDetaiId'))
@@ -226,6 +232,8 @@ async def preflight(service, body, refs, participants):
 
 def bind(service, body, deps):
     wire = deepcopy(body)
+    if service in review.LIMITS:
+        return review.bind(service, wire, deps)
     if service in (REQUEST, RECEIVE):
         wire['isMaterialQueue']['instanceId'] = deps['queue']
         line = wire['serviceDetails'][0]
@@ -243,7 +251,9 @@ async def receipt(snap, roots):
     service, body, deps = snap['service'], snap['body'], snap['dependencies']
     txn, hid = ident(roots[0]['TxnId']), ident(roots[0]['HistoryMainlineId'])
     line = body.get('serviceDetails', [None])[0]
-    if service == ACCEPT:
+    if service in review.LIMITS:
+        evidence = await review.receipt(service, body, deps, roots[0], txn, hid)
+    elif service == ACCEPT:
         before = deps['row']
         current = await material_status(body['isMaterialRequestStatusName'], 1)
         history = await one(

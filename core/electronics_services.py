@@ -60,10 +60,16 @@ INVENTORY_FIELDS = {
 }
 
 # Scheduling addresses a scheduled row, material requests address a queue (not ES resource orders).
-OperationsService = Literal['isMaterialReqUpdateStatus', 'isOrderLineAssignment', 'isDefectReopen', 'isOrderChangeComments', 'isOrderChangeSequence', 'isMaterialRequest',
+OperationsService = Literal['FeederContainer', 'isAssignUnassignLocation', 'isOrderStatusChange',
+                            'isDefect', 'isDefectUpdate', 'isMaterialReqUpdateStatus', 'isOrderLineAssignment', 'isDefectReopen', 'isOrderChangeComments', 'isOrderChangeSequence', 'isMaterialRequest',
                             'isMaterialReqAcknowledge_v2', 'isDefectRepair']
 OPERATIONS = frozenset(get_args(OperationsService))
 OPERATIONS_FIELDS = {
+    'FeederContainer': 'resource currentContainer',
+    'isAssignUnassignLocation': 'container',
+    'isOrderStatusChange': 'isSelectedOrder resourceStatusCode',
+    'isDefect': 'container serviceDetails',
+    'isDefectUpdate': 'container serviceDetails isTransactionType',
     'isMaterialReqUpdateStatus': 'isMaterialRequestStatusName isMaterialRequestState',
     'isOrderLineAssignment': 'isSelectedScheduledOrder lineAssignment',
     'isDefectReopen': 'container serviceDetails',

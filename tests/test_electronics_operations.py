@@ -12,7 +12,15 @@ from tools.production_verification import verify_production_transaction
 A,B,C,D,E,F,G,H = [f'{i:016x}' for i in range(1,9)]
 LINE = dict(product=dict(name='P',revision='1'),isUOM=dict(name='EA'),qtyRequested=5)
 GUID = 'BDE4B634-153E-4A31-A453-EEA85FE80532'
+DEFECT = dict(isGUID=GUID, isDefectReason=dict(name='Minor'), isInspectNote='note', isStatus=0)
+HOST = dict(name='PCB',instanceId=A)
 EXAMPLES = {
+    ops.review.ADD: dict(container=HOST,serviceDetails=[DEFECT]),
+    ops.review.EDIT: dict(container=HOST,isTransactionType='Update',serviceDetails=[dict(
+        DEFECT,isCurrentDefects=dict(instanceId=B),isOldHistDetail=dict(instanceId=C))]),
+    ops.review.DETACH: dict(resource=dict(name='Feeder'),currentContainer=HOST),
+    ops.review.RELEASE: dict(container=HOST),
+    ops.review.START: dict(isSelectedOrder=A,resourceStatusCode=dict(name='Started')),
     ops.ACCEPT: dict(isMaterialRequestStatusName='REQ-1',isMaterialRequestState=1),
     ops.ASSIGN: dict(isSelectedScheduledOrder=dict(instanceId=A), lineAssignment=dict(name='Line')),
     ops.REOPEN: dict(container=dict(name='PCB',instanceId=A), serviceDetails=[
@@ -36,7 +44,7 @@ def run(call):
 def test_full_lifecycle(service, monkeypatch, tmp_path):
     monkeypatch.setattr(p,'PLAN_DB',tmp_path/'plans.db')
     async def resolve(ctx,entity,name,revision=None):
-        return dict(name=name, instanceId={'P':C,'Q':D,'EA':E,'Clean':F,'Line':H}[name]), {}
+        return dict(name=name, instanceId={'P':C,'Q':D,'EA':E,'Clean':F,'Line':H,'Feeder':F}[name]), dict(IsFrozen=False,InstanceLocked=False)
     monkeypatch.setattr(relocation,'resolve',resolve)
     monkeypatch.setattr(relocation.lifecycle,'persistent_state',AsyncMock(return_value={
         'ContainerName':'PCB','Status':1,'CurrentHoldCount':0}))
@@ -50,15 +58,42 @@ def test_full_lifecycle(service, monkeypatch, tmp_path):
         after = post.await_count > 0
         if 'FROM HistoryMainline' in query:
             return [dict(TxnId=F,HistoryMainlineId=E,TxnTypeName=service,TxnServiceName=service,
-                         ContainerId=A if service in (ops.REPAIR,ops.REOPEN) else None,
+                         ContainerId=A if 'container' in EXAMPLES[service] else None,
+                         ResourceId=F if service==ops.review.DETACH else None,
                          Comments=post.await_args.kwargs['body']['comments'],isFailed=0,ReversalStatus=1)]
+        if 'FROM MfgOrder o JOIN Factory' in query:
+            return [dict(ToStatusId=H,OldStatus='Ready',ModelVersion=version)]
+        if 'FROM A_ContainerFeederHistory' in query:
+            return [dict(OldContainerId=B if mismatch else A,NewContainerId=None)]
+        if 'CROSS JOIN ResourceDef' in query:
+            return [dict(BoundFeeder='-' if after else F, BoundContainer='-' if after else A,
+                         Links=int(not after),FeederVersion=version)]
+        if 'FROM Container c JOIN isInventoryDetails' in query:
+            return [dict(isInventoryDetailsId=B,isInventoryLocationId=C,isLocationName='Loc',
+                         ChangeCount=version+int(after),isLocationCapacity=int(after))]
+        if 'FROM isInventoryLocationHistory' in query:
+            return [dict(isAssignment='LocationUnassigned',isContainerName='bad' if mismatch else 'PCB')]
+        if 'FROM isDefectReason r' in query:
+            return [dict(isDefectReasonId=E,isDefectReasonName='Minor',ChangeCount=version)]
+        if 'FROM isCurrentDefects d WHERE' in query:
+            return [] if service==ops.review.ADD else [dict(ContainerId=A,isCurrentDefectsId=B,isDefectHistoryDetailId=C,
+                    isGUID=GUID,isStatus=0,isDefectReasonId=E,isInspectNote='original')]
+        if 'FROM Container WHERE' in query:
+            return [dict(ChangeCount=version)]
+        if 'FROM isDefectHistoryDetail WHERE' in query:
+            return [] if service==ops.review.ADD else [dict(isDefectHistoryDetailId=C)]
+        if service in ops.review.DETAILS and 'FROM isDefectHistory h' in query:
+            return [dict(isDefectHistoryDetailId=H,isGUID=GUID,isDefectReasonId=E,
+                         isInspectNote='bad' if mismatch else 'note',isCurrentDefectsId=G)]
+        if service in ops.review.DETAILS and 'FROM isCurrentDefects WHERE' in query:
+            return [dict(isCurrentDefectsId=G)]
         if 'FROM isPreactorScheduledOrders' in query:
             first = A in query
             seq = 1 if first else 2
             if after and service==ops.SEQUENCE:
                 seq=3-seq
             return [dict(ChangeCount=version+int(after),isPreactorScheduleId=C,MfgOrderId=D if first else E,
-                         LineAssignmentId=(H if after else None) if service==ops.ASSIGN else F,Sequence=seq,StatusId=G,MfgOrderName='O',
+                         LineAssignmentId=(H if after else None) if service==ops.ASSIGN else F,Sequence=seq,StatusId=H if service==ops.review.START and after else G,MfgOrderName='O',
                          Comments='Ready' if after and service==ops.COMMENT else 'old')] if not mismatch else []
         if 'FROM isMaterialQueue ' in query:
             return [dict(ChangeCount=version)]
@@ -97,6 +132,17 @@ def test_full_lifecycle(service, monkeypatch, tmp_path):
     plan=run(es.prepare_electronics_transaction(service,fields))
     assert plan.get('state')=='ready',plan
     assert fields==EXAMPLES[service]
+    if service == ops.review.DETACH:
+        assert 'currentContainer' not in plan['request'] and 'newContainer' not in plan['request']
+        assert plan['request']['resource']['instanceId'] == F
+        assert plan['targets_before']['expected'] == HOST
+    elif service == ops.review.EDIT:
+        assert plan['request']['isCurrentDefectsToDelete'] == [dict(instanceId=B)]
+        assert plan['request']['isOldDefectHistoryDetail'] == [dict(instanceId=C)]
+    elif service == ops.review.START:
+        assert plan['request']['resourceStatusCode'] == dict(name='Started', instanceId=H)
+    elif service == ops.review.RELEASE:
+        assert set(plan['request']) == {'container', 'comments'}
     args=plan['plan_id'],plan['plan_digest']
     assert service in p.confirmation_summary(*args)
     version=2
@@ -128,6 +174,11 @@ def test_refuse_overwrite_or_wrong_defect(monkeypatch):
 def test_invalid_operations():
     assert set(EXAMPLES)==es.OPERATIONS
     invalid = deepcopy(EXAMPLES)
+    invalid[ops.review.ADD]['serviceDetails'][0]['isStatus']=1
+    invalid[ops.review.EDIT]['isTransactionType']='Resolve'
+    invalid[ops.review.DETACH]['newContainer']=HOST
+    invalid[ops.review.RELEASE]['isAssignment']='Assign'
+    invalid[ops.review.START]['resourceStatusCode']['name']='Finished'
     invalid[ops.ACCEPT]['isMaterialRequestState']=2
     invalid[ops.ASSIGN]['lineAssignment']['instanceId']=A
     invalid[ops.REOPEN]['serviceDetails'][0]['isGUID']='invalid'
