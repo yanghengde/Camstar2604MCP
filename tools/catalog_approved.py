@@ -42,6 +42,32 @@ TOOLS = dict(create="create_catalog_item",update="update_catalog_item",delete="d
              advanced="perform_catalog_maintenance_event")
 
 
+# Only concrete entity forms with an existing catalog identity read path.
+from tools import catalog_supplement_writes as basic
+
+EXTRA_DELETE = frozenset(g for g, (_, required, _) in catalog_reads.SUPPLEMENT_FORMS.items()
+                         if 'name' in required and not g.endswith('Maint'))
+EXTRA_WRITE = EXTRA_DELETE - basic.ENTITIES - {'CIOListProcessors'}
+ExtraWrite = Literal[tuple(sorted(EXTRA_WRITE))]
+ExtraDelete = Literal[tuple(sorted(EXTRA_DELETE))]
+EXTRA_ROUTES = {
+    (g, action, action != 'create'): (method, '/api/' + g + ('' if action == 'create' else '/{key}'))
+    for action, method, groups in [('create', 'POST', EXTRA_WRITE), ('update', 'PUT', EXTRA_WRITE),
+                                   ('delete', 'DELETE', EXTRA_DELETE)]
+    for g in groups
+}
+
+
+def validate_extra(g, action, cfg):
+    _, required, _ = catalog_reads.SUPPLEMENT_FORMS[g]
+    require(cfg['observer'] == g and bool(cfg['revision']) == ('revision' in required))
+    require(cfg['projection'] == ['Description'])
+    if action != 'delete':
+        body = cfg['body']
+        require(isinstance(body, dict) and set(body) == set(required) | {'description'}
+                and net.text(body['description']))
+
+
 def digest(obj):
     data=json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
     return hashlib.sha256(data.encode()).hexdigest()
@@ -173,7 +199,8 @@ async def observe(client,cfg,a):
 async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=None):
     out=dict(entity=g,submission_state='not_submitted',write_enabled=False)
     try:
-        method,path=ROUTES[g,a,keyed]
+        route_key = g, a, keyed
+        method, path = (EXTRA_ROUTES if route_key in EXTRA_ROUTES else ROUTES)[route_key]
         route=method+' '+path
         out.update(method=method,path=path,tool=TOOLS[a],profile_required=True)
         async with net.client() as client:
@@ -206,6 +233,8 @@ async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=Non
                 require(cfg['key'] is None)
             if execute:
                 require((key,name,revision)==(cfg['key'],cfg['name'],cfg['revision']))
+            if route_key in EXTRA_ROUTES:
+                validate_extra(g, a, cfg)
             validate_body(g,a,cfg,op,schemas,path)
             event=a in ('advanced','event')
             require((cfg['before']==cfg['after'])==event)
@@ -245,6 +274,8 @@ async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=Non
             else:
                 require(not event)
             after=await observe(client,cfg,a)
+            if route_key in EXTRA_ROUTES and a != 'delete':
+                require(after[0]['Description'] == cfg['body']['description'])
             if g=='SetSessionFilterTags' and a in ('create','update'):
                 require(after==[dict(before[0],FilterTagsSession=cfg['body']['filterTagsSession'])])
             require(digest(after)==cfg['after'] and bool(after)==(a!='delete'))

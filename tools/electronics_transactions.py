@@ -14,6 +14,7 @@ from core.http_client import build_url, get_client, get_headers
 from core.electronics_services import (Service, EXECUTABLE, FIELDS, EXTENDED, GUIDANCE,
                                        InventoryService, INVENTORY, INVENTORY_FIELDS,
                                        OperationsService, OPERATIONS, OPERATIONS_FIELDS)
+from tools import shopfloor_events
 from tools import electronics_inventory as inventory, electronics_operations as operations
 from tools import electronics_extension as extension, mcp, production_reporting as p
 from tools.modeling_details import raw_json
@@ -57,6 +58,7 @@ async def context(service, concrete, txn_id, live, fields, draft, include, conta
                   route=dict(service=service, primary_bound=service in p.ELECTRONICS,
                              tools=['prepare_electronics_transaction', 'execute_production_station_transition',
                                     'verify_production_transaction'] if service in p.ELECTRONICS else []))
+    result['form_actions'] = shopfloor_events.INDEX.get(service, {}).get('actions', [])
     models = saved['models']
     if live or include or draft is not None and not offline:
         url = build_url('/swagger/' + service + '/swagger.json', p.CAMSTAR_SHOPFLOOR_BASE_URL)
@@ -291,3 +293,10 @@ async def receipt(snap):
         return await extension.receipt(snap, roots)
     return dict(verified=True, header=roots, receipt_marker=marker, snapshot_digest=p.digest(snap),
                 note='仅核实主事务提交，未逐项验证子板、物料数量或质量结果。')
+
+
+@mcp.tool
+async def inspect_shopfloor_form(service: str, action: shopfloor_events.Action,
+                                instance_id: str | None = None, confirm: bool = False) -> str:
+    """先查 get_shopfloor_transaction_context 的 form_actions。actions 查询空表动作，signature_requirements 查询空表签名要求，load_instance 仅核对服务实例 ID。confirm=true 单次调用，不执行主事务，不证明有权提交。"""
+    return raw_json(await shopfloor_events.run(service, action, instance_id, confirm))

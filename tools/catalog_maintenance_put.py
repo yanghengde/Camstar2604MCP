@@ -31,7 +31,7 @@ def check(svc, op, root, schemas):
         if extra.PACKAGE_TARGETS[svc.name] != svc.entity:
             raise ValueError
         kind = 'RevisionedObjectRef' if svc.revisioned else 'NamedObjectRef'
-    elif svc.entity in events.ROUTES or svc.entity in extra.PUT:
+    elif svc.entity in extra.SUPPLEMENT_EVENTS or svc.entity in events.ROUTES or svc.entity in extra.PUT:
         kind = events.ALL_ROUTES[svc.entity][1]
     else:
         raise ValueError
@@ -53,7 +53,7 @@ def check(svc, op, root, schemas):
                 ref['properties'][k].get('readOnly') or ref['properties'][k]['type'] != typ
                 for k, typ in fields.items()):
             raise ValueError
-    if svc.name in extra.BASES or svc.name in extra.PACKAGE_TARGETS:
+    if svc.entity in extra.SUPPLEMENT_EVENTS or svc.name in extra.BASES or svc.name in extra.PACKAGE_TARGETS:
         return []
     changes = props[EDIT]
     model = schemas[changes['$ref'].rsplit('/', 1)[-1]]
@@ -177,7 +177,7 @@ async def snapshot(svc, target, changes, package, member, *, after=False):
         raise
     if svc.name in extra.BASES:
         bases.check_type(row, svc.entity)
-    if svc.name in extra.BASES or svc.name in extra.PACKAGE_TARGETS or svc.entity == 'ShopFloorSettingses':
+    if svc.entity in extra.SUPPLEMENT_EVENTS or svc.name in extra.BASES or svc.name in extra.PACKAGE_TARGETS or svc.entity == 'ShopFloorSettingses':
         if not CAMSTAR_QUERY_BASE_URL.lower().startswith('https://'):
             raise ValueError
     if (_has_next_link(row) or any(row[k] != v for k, v in target.items())
@@ -263,7 +263,7 @@ async def _handle(entity, key_format, args, preview, schema_name, svc):
                                  native.event_target_echo(reply, target, svc.revisioned))
         if (result['request_evidence'].get('http_status', 200) != 200
                 or not native._acknowledged(reply, method, strict=True) or result['target_echo'] == 'conflict'
-                or ((typed or entity in extra.PACKAGE_SERVICES or entity == 'ShopFloorSettingses') and result['target_echo'] != 'matched')):
+                or ((typed or entity in extra.SUPPLEMENT_EVENTS or entity in extra.PACKAGE_SERVICES or entity == 'ShopFloorSettingses') and result['target_echo'] != 'matched')):
             raise ValueError
         if entity in extra.PACKAGE_TARGETS:
             native.verify_named_echo(reply, target)

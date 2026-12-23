@@ -2724,6 +2724,17 @@ async def get_catalog_contract(
 ) -> str:
     """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。typed_base=true 查看基类原路径限制，删除时须选择 concrete_entity，选择 concrete_entity 后可预查允许的修改或升版。按服务名查询受限原生路径传 maintenance=true 和 native_scope，draft 为空表单 New，identity 为实例 Load，collection_load 为集合高级 Load，package 为单包 PUT，review 仅查未开放路径的限制。独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        if entity in extra.SUPPLEMENT_EVENTS and maintenance and operation == 'update':
+            if (not keyed or any(v is not None for v in (concrete_entity, native_scope, approved_request))
+                    or typed_base or direct_definition or schema_name):
+                raise ValueError('单实例维护仅允许指定一个变更包。')
+            return await maintenance_put.handle(entity, key_format, args=preflight, preview=True)
+        if entity in approved.EXTRA_DELETE and approved_request is not None:
+            if (operation not in ('create', 'update', 'delete') or maintenance or typed_base
+                    or direct_definition or schema_name or key_format != 'path'
+                    or any(v is not None for v in (preflight, concrete_entity, native_scope))):
+                raise ValueError('扩展审批仅接受实体原路径。')
+            return await approved.handle(entity, operation, operation != 'create', approved_request)
         if entity in extra.SUPPLEMENT_EVENTS and maintenance and operation in native.EVENT_OPERATIONS:
             if (any(v is not None for v in (concrete_entity, native_scope, approved_request))
                     or typed_base or direct_definition or schema_name):
@@ -3416,7 +3427,7 @@ async def _profile_write(entity, operation, args):
 
 
 @mcp.tool
-async def create_catalog_item(entity: basic.Entity | approved.Create | WritableCatalogEntity | catalog_changes.Create | dispatch.Base, fields: dict,
+async def create_catalog_item(entity: approved.ExtraWrite | basic.Entity | approved.Create | WritableCatalogEntity | catalog_changes.Create | dispatch.Base, fields: dict,
                               password_secret: str | None = None, copy_from: dict | None = None,
                               connection_profile: str | None = None, concrete_entity: str | None = None,
                               special_profile: str | None = None, direct_definition: bool = False,
@@ -3505,7 +3516,7 @@ async def create_catalog_item(entity: basic.Entity | approved.Create | WritableC
 
 @mcp.tool
 async def update_catalog_item(
-    entity: basic.Entity | approved.Update | WritableCatalogEntity | catalog_changes.Update | dispatch.Base, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
+    entity: approved.ExtraWrite | basic.Entity | approved.Update | WritableCatalogEntity | catalog_changes.Update | dispatch.Base, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
     password_secret: str | None = None, connection_profile: str | None = None, concrete_entity: str | None = None,
     special_profile: str | None = None, direct_definition: bool = False, typed_base: bool = False,
     approved_request: str | None = None,
@@ -3635,7 +3646,7 @@ async def update_catalog_item(
 
 @mcp.tool
 async def delete_catalog_item(
-    entity: approved.Delete | DeletableCatalogEntity | catalog_deletion.Deletable | catalog_deletion.guarded.Entity | typed_delete.Entity,
+    entity: approved.ExtraDelete | approved.Delete | DeletableCatalogEntity | catalog_deletion.Deletable | catalog_deletion.guarded.Entity | typed_delete.Entity,
     instance_id: str, expected_name: str, expected_revision: str | None = None,
     typed_base: bool = False, concrete_entity: str | None = None,
     approved_request: str | None = None,
@@ -3749,7 +3760,7 @@ async def revise_catalog_item(
 
 @mcp.tool
 async def update_catalog_maintenance(
-    entity: approved.Service | MaintenanceEntity | events.Entity | extra.PutEntity | extra.BasePutService | extra.PackageService, instance_id: str, expected_name: str, fields: dict,
+    entity: extra.SupplementEvent | approved.Service | MaintenanceEntity | events.Entity | extra.PutEntity | extra.BasePutService | extra.PackageService, instance_id: str, expected_name: str, fields: dict,
     expected_revision: str | None = None, key_format: native.KeyFormat = 'path', special_profile: str | None = None,
     concrete_entity: str | None = None, native_scope: Literal["package"] | None = None, context: dict | None = None,
     approved_request: str | None = None,
@@ -3776,7 +3787,7 @@ async def update_catalog_maintenance(
             raise ValueError('此服务不接受基类 PUT 分派。')
         if special_profile is not None and entity not in extra.PROFILE:
             raise ValueError('此维护服务不接受 special_profile。')
-        if entity in events.ROUTES or entity in extra.PUT or entity in extra.BASE_PUT:
+        if entity in extra.SUPPLEMENT_EVENTS or entity in events.ROUTES or entity in extra.PUT or entity in extra.BASE_PUT:
             args = dict(instance_id=instance_id, expected_name=expected_name, fields=fields)
             if special_profile is not None:
                 args['special_profile'] = special_profile

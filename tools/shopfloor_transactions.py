@@ -13,6 +13,8 @@ from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS, TOOL_POLICIES
 
 DOCS = Path(__file__).resolve().parents[1] / 'docs'
 SELECTION_SUPPLEMENT = json.loads((DOCS.parent/'core/shopfloor_selection_supplement.json').read_bytes())
+from tools.shopfloor_events import INDEX
+SELECTION_SUPPLEMENT.update({g: row for g, row in INDEX.items() if row.get('selection')})
 BASES = {'抽象','框架父类'}
 
 
@@ -172,6 +174,7 @@ async def inspect(service, concrete_service, txn_id, live_contract, fields, regi
                   limitation=item.get('限制','以具体工具参数及确认策略为准。'),
                   children=[route(n,registered) for n,t in TYPES.items() if t[1]==target],
                   restricted_calls=[], submitted=False, ready_for_execution=False)
+    result['form_actions'] = INDEX.get(target, {}).get('actions', [])
     for op in OPS:
         if op['分组']!=target or op['类别']=='主事务' or not op['代表入口及执行链']:
             continue

@@ -225,7 +225,8 @@ async def audit():
         add("Shopfloor", g, r["方法"]+" "+path, status, names, r["业务"])
 
     supplement = electronics_transactions.supplement()
-    if not (supplement["digests"].keys() | SELECTION_SUPPLEMENT.keys()) <= live["Shopfloor"].keys():
+    from tools.shopfloor_events import INDEX, ROUTES
+    if not (supplement["digests"].keys() | (SELECTION_SUPPLEMENT.keys() - INDEX.keys())) <= live["Shopfloor"].keys():
         raise ValueError("Missing reviewed Shopfloor contracts")
     for area, records in live.items():
         for g, record in records.items():
@@ -261,6 +262,19 @@ async def audit():
                         names = dict(get="get_mfgline", list="list_mfglines", delete="delete_mfgline",
                                      create="create_mfgline", update="update_mfgline", count="get_mfglines_count",
                                      selection_values="request_mfgline_selection_values").get(action, "")
+                    elif g in events_by_service and method == 'PUT' and path == f'/api/{g}/{{key}}':
+                        names = 'update_catalog_maintenance'
+                        entity = events_by_service[g]
+                        if not mapper.accepts(names, entity) or not TOOL_POLICIES[names].always_confirm:
+                            raise ValueError((g, names))
+                        note = f'entity={entity}，单包分配或移除'
+                    elif (g, action, '{key}' in path) in catalog_approved.EXTRA_ROUTES:
+                        names = catalog_approved.TOOLS[action]
+                        if (catalog_approved.EXTRA_ROUTES[g, action, '{key}' in path] != (method, path)
+                                or not mapper.accepts(names, g) or not TOOL_POLICIES[names].always_confirm):
+                            raise ValueError((g, names))
+                        note = '部署端单次审批，核对身份及 Description，删除须再核对 404'
+                        status = '审批适配'
                     elif g in events_by_service and action in ("event","advanced"):
                         entity = events_by_service[g]
                         names = "perform_catalog_maintenance_event"
@@ -281,7 +295,7 @@ async def audit():
                         note = "ObjectToChange, maintenance=" + str(g.endswith("Maint")).lower()
                     elif action in ("list", "get", "count") and mapper.accepts(model.CATALOG[action], g):
                         names, note = model.CATALOG[action], "仅目录身份或计数"
-                    if names:
+                    if names and status != "审批适配":
                         status = "已映射"
                 elif g in supplement["digests"]:
                     if supplement["digests"][g] != record["sha256"]:
@@ -307,6 +321,29 @@ async def audit():
             for prefix in ("","{key}/"):
                 if report["Modeling",service,f"POST /api/{service}/{prefix}{suffix}"][1] != "perform_catalog_maintenance_event":
                     raise ValueError((service, prefix, suffix))
+    for g, form in INDEX.items():
+        record = live['Shopfloor'].get(g) or baseline.get(g)
+        if not record or record['sha256'] != form['sha256']:
+            raise ValueError(('Unreviewed form', g))
+        if form.get('selection') and g not in live['Shopfloor']:
+            op = f'POST /api/{g}/RequestSelectionValues'
+            row = report['Shopfloor', g, op]
+            if row[1]:
+                raise ValueError(('Duplicate candidate', g))
+            row[:3] = ['已映射', 'get_shopfloor_transaction_context',
+                       form['selection'][0] + ', include_candidates=true']
+        for action in form['actions']:
+            suffix, _, event, _ = ROUTES[action]
+            op = f'POST /api/{g}/' + suffix
+            name = 'inspect_shopfloor_form'
+            row = report['Shopfloor', g, op]
+            if (row[1] or not mapper.accepts(name, action, 'action')
+                    or not TOOL_POLICIES[name].always_confirm):
+                raise ValueError((g, op, action))
+            row[:4] = ['已映射', name, f'{action}，仅 {event}，不提交主事务', name]
+    from scripts.swagger_limits import annotate, summary
+    annotate(report, rows)
+    summary(DOCS, report, live, len(registry))
     with (DOCS/"swagger-mcp-audit.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["模块","分组","归一化操作","状态","入口","范围","默认隐藏","契约来源"])
@@ -320,7 +357,7 @@ async def audit():
             if area != "Shopfloor" or op != f"POST /api/{g}" or status == "已映射":
                 continue
             previous = context.get(g, {})
-            limit = previous.get("限制") or "仅草稿和候选。需核对提交语义、权限和回读。"
+            limit = report[area, g, op][2]
             if g == "isMaterialRequestAcknowledge":
                 limit += " 先对照 ES_MaterialRequestAcknowledge 的设备收料与 isMaterialReqAcknowledge_v2 的队列收料，未明确独立效果前不重发。"
             if g == "isLoadUnloadCarrier":

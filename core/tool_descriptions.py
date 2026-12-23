@@ -188,6 +188,7 @@ TITLES = {
     'get_sampling_lot_readiness': '检查抽样批处置条件',
     'get_sampling_lot_scrap_readiness': '检查抽样批报废条件',
     'get_sampling_reference_definition': '查询抽样参考定义',
+    'inspect_shopfloor_form': '核对事务表单动作、签名要求或实例身份',
     'get_shopfloor_transaction_context': '查询现场事务契约和准备条件',
     'get_spc_annotation_context': '查询 SPC 注释上下文',
     'get_spc_native_readiness': '检查原生 SPC 依赖',

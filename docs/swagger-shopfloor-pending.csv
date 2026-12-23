@@ -17,13 +17,13 @@ ContainerStatusChanges,POST /api/ContainerStatusChanges,未映射,Closes | Opens
 ContainerTxn,POST /api/ContainerTxn,未映射,ActivityTxn | Associate | ChangeQty | ChgContainerAttribute | CollectData | CollectSamplingData | Combine | ComponentDistribute | ComponentIssue | ComponentRemove | ComponentReplace | ContainerAttrMaint | ContainerStatusChange | ContainerTxnRev | Defect | Disassociate | ExecuteProductionProcess | HVComponentIssue | HVComponentRemove | HoldStatusTxn | MoveIn | MoveTxn | PauseTaskTimer | RemoteStart | Serialize | Split | Start | StopTimer | Thruput | V4_ChangeAttribute,通过具体业务子类选择入口。,快照
 ContainerTxnRev,POST /api/ContainerTxnRev,未映射,get_transaction_reversal_context,核对最后可冲销事务，缺后继依赖检查、冲销及逆向历史证据。,快照
 ContainersTxn,POST /api/ContainersTxn,未映射,ContainerStatusChanges | HoldStatusTxns | MoveTxns,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
-ES_CompoundTxn,POST /api/ES_CompoundTxn,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,快照
-ES_ContainerTxn,POST /api/ES_ContainerTxn,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,快照
-ES_ResourceTxn,POST /api/ES_ResourceTxn,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,快照
+ES_CompoundTxn,POST /api/ES_CompoundTxn,仅草稿,get_shopfloor_transaction_context,复合事务缺少子事务原子性与逐项回执规则。,快照
+ES_ContainerTxn,POST /api/ES_ContainerTxn,仅草稿,get_shopfloor_transaction_context,容器事务公共模型，需选择具体容器动作。,快照
+ES_ResourceTxn,POST /api/ES_ResourceTxn,仅草稿,get_shopfloor_transaction_context,设备事务公共模型，需选择具体设备动作。,快照
 ExecuteProductionProcess,POST /api/ExecuteProductionProcess,未映射,ExecuteRecipeTask | ExecuteTask,通过具体业务子类选择入口。,快照
 ExportImportController,POST /api/ExportImportController,未映射,prepare_export_import_control execute_resource_change,仅控制已绑定的原任务，不提交控制器根事务。,快照
 ExportImportTxns,POST /api/ExportImportTxns,未映射,Export | ExportImportController | Import,通过具体业务子类选择入口。,快照
-FeederContainer,POST /api/FeederContainer,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
+FeederContainer,POST /api/FeederContainer,仅草稿,get_shopfloor_transaction_context,未确定绑定方向和解除条件，请先使用已有供料器单容器绑定计划。,现场路径
 GenericTxn,POST /api/GenericTxn,未映射,AssignChecklist | AttachDocument | BusinessProcessTxn | CollectDataPoints | CurrentSamplingStatusUpdate | DelegateTask | ExecuteChecklist | MfgOperation,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
 GenericTxns,POST /api/GenericTxns,未映射,DelegateTasks,通过具体业务子类选择入口。,快照
 HoldStatusTxn,POST /api/HoldStatusTxn,未映射,Hold | Release,通过具体业务子类选择入口。,快照
@@ -31,10 +31,10 @@ HoldStatusTxns,POST /api/HoldStatusTxns,未映射,Holds | Releases,通过具体�
 InlineSPCTxn,POST /api/InlineSPCTxn,未映射,get_inline_spc_context,只核对图组和自动处置风险，缺采集绑定、逐图判定和自动挂起回执。,快照
 JobTxn,POST /api/JobTxn,未映射,JobAcknowledge | JobAssign | JobCancel | JobClockOff | JobClockOn | JobComplete | JobCreate | JobProgress,通过具体业务子类选择入口。679478557 根据 AutoCompleteMaintenance 触发 679478556 完成维修，不能作为独立无副作用工单入口,快照
 LogTxn,POST /api/LogTxn,未映射,RecordLogEntry,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
-MOMProdDocMaintTxn,POST /api/MOMProdDocMaintTxn,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
+MOMProdDocMaintTxn,POST /api/MOMProdDocMaintTxn,仅草稿,get_shopfloor_transaction_context,缺文档版本、签入锁及附件校验方式。,现场路径
 MaintenanceReqTxn,POST /api/MaintenanceReqTxn,未映射,MaintClassActivation | ResourceActivation,通过具体业务子类选择入口。,快照
-MfgOrderReassign,POST /api/MfgOrderReassign,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-MfgOrderStart,POST /api/MfgOrderStart,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
+MfgOrderReassign,POST /api/MfgOrderReassign,仅草稿,get_shopfloor_transaction_context,缺在制分配迁移及原单、新单数量一致性校验。,现场路径
+MfgOrderStart,POST /api/MfgOrderStart,仅草稿,get_shopfloor_transaction_context,需核实与既有开工流程的差异和新容器唯一回执。,现场路径
 MfgOrderTxn,POST /api/MfgOrderTxn,未映射,ExecuteMfgOrdertask,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
 ModifyProcessObject,POST /api/ModifyProcessObject,未映射,get_quality_process_object_context,ProcessObjectDetails 为引用，缺少明确修改明细，保留 Load,快照
 MoveTxn,POST /api/MoveTxn,未映射,MoveNonStd | MoveStd | Rework,通过具体业务子类选择入口。,快照
@@ -45,11 +45,11 @@ PartTxn,POST /api/PartTxn,未映射,PartCreate | PartRequest | PartRequestAcknow
 PrintLabelTxn,POST /api/PrintLabelTxn,未映射,PrintContainerLabel | PrintNCRLabel | PrintPELabel | PrintQualityObjectLabel | ReprintLabel,通过具体业务子类选择入口。1167 校验模板及张数，按业务对象使用专用首印或补印入口,快照
 PrintLabelsTxn,POST /api/PrintLabelsTxn,未映射,PrintPELabels,通过具体业务子类选择入口。,快照
 ProcessObjectTxn,POST /api/ProcessObjectTxn,未映射,Assignment | ChangeProcess | CompleteActivity | CompleteProcessObject | DesignateProcessObject | EndCollaboration | ModifyProcessObject | OpenProcessObject | ReorderProcessObject | ReprocessActivity | RouteProcessObject | VoidProcessObject,通过具体业务子类选择入口。,快照
-ProductConversion,POST /api/ProductConversion,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
+ProductConversion,POST /api/ProductConversion,仅草稿,get_shopfloor_transaction_context,转换涉及产品版本、数量换算和谱系，缺转换后追溯核对。,现场路径
 QualityTxn,POST /api/QualityTxn,未映射,AssignChecklistToEvent | CancelApprovalSheet | ChangeCategory | ChangeOwner | CloseQualityObject | CompleteRiskAssessment | CreateCAPA | CreateEvent | DeleteQualityObject | OpenQualityObject | ProcessObjectTxn | RecordDecisionTree | RouteApprovalSheet | SignApproval | TriageQualityObject | UpdateCAPA | UpdateEvent | UpdateEventDetails,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
 RemoteReceive,POST /api/RemoteReceive,未映射,,由跨站移交协调，不能单独根据目标站历史判定源站成功。,快照
 RemoteStart,POST /api/RemoteStart,未映射,get_remote_start_context,仅核对本地工厂、开工历史与 Load，缺源站移交及目标站对账。,快照
-ResourceComponentSetup,POST /api/ResourceComponentSetup,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
+ResourceComponentSetup,POST /api/ResourceComponentSetup,仅草稿,get_shopfloor_transaction_context,需核实与已有上料、换料的差异及设备槽位原状态。,现场路径
 ResourceTxn,POST /api/ResourceTxn,未映射,CollectResourceData | CompleteMaintenance | HVResourceSetup | JobTxn | PartTxn | ResourceSetup | ResourceThruput | ResourceTxnRev,通过具体业务子类选择入口。,快照
 ResourceTxnRev,POST /api/ResourceTxnRev,未映射,get_transaction_reversal_context,核对最后可冲销事务，缺后继依赖检查、冲销及逆向历史证据。,快照
 SPCTxn,POST /api/SPCTxn,未映射,AddSPCAnnotation | InlineSPCTxn | RecordSPCViolation,通过具体业务子类选择入口。,快照
@@ -59,18 +59,18 @@ SignatureApproval,POST /api/SignatureApproval,未映射,get_change_package_conte
 UpdateEventChecklist,POST /api/UpdateEventChecklist,未映射,get_quality_event_closure_context,当前根契约未暴露 executeChecklist，保留 Load 和草稿校验，不替代正式保存,快照
 UpdateEventDetails,POST /api/UpdateEventDetails,未映射,UpdateEventChecklist | UpdateEventCrossRefs | UpdateEventData | UpdateEventDispositions | UpdateEventFailureActions | UpdateEventFailureCauses | UpdateEventFailures | UpdateEventLogs | UpdateEventLots,通过具体业务子类选择入口。,快照
 V4_ChangeAttribute,POST /api/V4_ChangeAttribute,未映射,prepare_container_auxiliary_action execute_production_station_transition,仅支持现行容器用户属性，不能将旧字段直接透传。,快照
-isAssignUnassignLocation,POST /api/isAssignUnassignLocation,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isDefect,POST /api/isDefect,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isDefectDelete,POST /api/isDefectDelete,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isDefectReopen,POST /api/isDefectReopen,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isDefectUpdate,POST /api/isDefectUpdate,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。 先比对 core/carrier_factory_wcf.py 的载具业务效果。,现场路径
-isManageInventory,POST /api/isManageInventory,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isManageMaterialQueue,POST /api/isManageMaterialQueue,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isMaterialReqUpdateStatus,POST /api/isMaterialReqUpdateStatus,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。 先对照 ES_MaterialRequestAcknowledge 的设备收料与 isMaterialReqAcknowledge_v2 的队列收料，未明确独立效果前不重发。,现场路径
-isMaterialRequestTxn,POST /api/isMaterialRequestTxn,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isMoveStds,POST /api/isMoveStds,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isOrderLineAssignment,POST /api/isOrderLineAssignment,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isOrderStatusChange,POST /api/isOrderStatusChange,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
+isAssignUnassignLocation,POST /api/isAssignUnassignLocation,仅草稿,get_shopfloor_transaction_context,分配方向与库存移除、转移的独立效果未核实。,现场路径
+isDefect,POST /api/isDefect,仅草稿,get_shopfloor_transaction_context,缺与 ES 缺陷登记的独立判据和防重键。,现场路径
+isDefectDelete,POST /api/isDefectDelete,仅草稿,get_shopfloor_transaction_context,缺删除授权和缺陷维修历史保留规则。,现场路径
+isDefectReopen,POST /api/isDefectReopen,仅草稿,get_shopfloor_transaction_context,缺已关闭缺陷允许重开的状态及签名规则。,现场路径
+isDefectUpdate,POST /api/isDefectUpdate,仅草稿,get_shopfloor_transaction_context,缺可改明细、并发版本与维修记录关联校验。,现场路径
+isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier,仅草稿,get_shopfloor_transaction_context,需与现有载具 WCF 装卸效果去重。 先比对 core/carrier_factory_wcf.py 的载具业务效果。,现场路径
+isManageInventory,POST /api/isManageInventory,仅草稿,get_shopfloor_transaction_context,库存管理公共入口，已有具体的移除和转移计划。,现场路径
+isManageMaterialQueue,POST /api/isManageMaterialQueue,仅草稿,get_shopfloor_transaction_context,队列管理公共入口，已有具体装卸计划。,现场路径
+isMaterialReqUpdateStatus,POST /api/isMaterialReqUpdateStatus,仅草稿,get_shopfloor_transaction_context,缺状态转移矩阵及部分收料后的余额约束。,现场路径
+isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge,仅草稿,get_shopfloor_transaction_context,设备、队列已有独立收料入口，第三种效果未核实。 先对照 ES_MaterialRequestAcknowledge 的设备收料与 isMaterialReqAcknowledge_v2 的队列收料，未明确独立效果前不重发。,现场路径
+isMaterialRequestTxn,POST /api/isMaterialRequestTxn,仅草稿,get_shopfloor_transaction_context,申请公共入口，已有申请与收料计划。,现场路径
+isMoveStds,POST /api/isMoveStds,仅草稿,get_shopfloor_transaction_context,未核实与既有流转的差异和多容器部分成功回读。,现场路径
+isOrderLineAssignment,POST /api/isOrderLineAssignment,仅草稿,get_shopfloor_transaction_context,缺产线分配标识和排程记录的绑定校验。,现场路径
+isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn,仅草稿,get_shopfloor_transaction_context,排程公共入口，已有备注、顺序互换计划。,现场路径
+isOrderStatusChange,POST /api/isOrderStatusChange,仅草稿,get_shopfloor_transaction_context,缺订单状态转移、在制约束及签名规则。,现场路径

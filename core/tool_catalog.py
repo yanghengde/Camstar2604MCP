@@ -19,6 +19,7 @@ DISABLED_MODELING_PATCH_TOOLS = {
 }
 
 TOOL_POLICIES = {
+    'inspect_shopfloor_form': ToolPolicy('container', 'update', False, True),
     'get_shopfloor_transaction_context': ToolPolicy('system'),
     'prepare_container_start_extension': ToolPolicy('container'),
     'prepare_container_slitting': ToolPolicy('container'),
