@@ -7,9 +7,9 @@
 | 模块 | 归一化操作 | 已映射 | 审批适配 | 仅契约 | 仅草稿 | 未映射 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Modeling | 5,112 | 4,857 | 215 | 28 | 0 | 12 |
-| Shopfloor | 1,837 | 1,458 | 0 | 306 | 16 | 57 |
+| Shopfloor | 1,837 | 1,459 | 0 | 0 | 322 | 56 |
 | Query | 221 | 148 | 73 | 0 | 0 | 0 |
-| 合计 | 7,170 | 6,463 | 288 | 334 | 16 | 69 |
+| 合计 | 7,170 | 6,464 | 288 | 28 | 322 | 68 |
 
 上轮按[批次记录](swagger-batches.md)连续复核。覆盖表的范围列记录各未开放操作的原因。306 个 Shopfloor 根 POST 中 239 个有受限执行链（78.10%），剩余 16 个仅草稿、51 个未映射，见 [67 个待处理主事务](swagger-shopfloor-pending.csv)。
 
@@ -18,7 +18,23 @@
 - 注册检查核对 FastMCP 名称、显式策略、Agent 函数和关键参数。464 个注册工具，标准外部目录排除 32 个兼容入口。CSV 的默认隐藏列指 Agent 策略。静态映射依赖既有逐项评审及服务分派表，不能证明现场执行成功。
 - 上一轮现场业务抽查读取 Feeders、CIOBindings、isDevices、FeederPlans 的列表和计数。列表均为空，详情、候选值和 PUT 使用模拟验证。未向现场提交业务事务、候选 POST 或写入。
 
-## 72 个主事务的设计器复核
+## 本批 306 个带键 PUT 和 1 个附件下载
+
+本批核对 307 项，新增 306 项本地草稿校验、1 项受限下载。没有新增 PUT 写入能力，主事务数量不变。合并回归 1,233 项通过，包含 306 个服务逐项校验、质量活动权限、下载响应边界、目录和既有事务。
+
+### 实例 PUT
+
+[逐服务证据](shopfloor-put-review.csv)合并了 118 份已补取的现场 Swagger、188 份摘要匹配的快照，以及本次读取的现场 Shopfloor OData 元数据和设计器 CDODefinition。306 项均声明唯一键 InstanceID，类型为 Edm.String，非空、只读、系统生成。33 个服务为抽象类型，273 个为非抽象类型。所有服务的 DefaultTableID 和 MaintenanceTypeID 均为 0。这些证据可以识别表单键，无法证明实例可恢复、可持久化或可重复提交。2510+ REST API 手册第 3-2 页列出的 GetListValuesFor 是候选查询，不能据此推定 2604 的实例 PUT 有相同语义。
+
+通过 get_shopfloor_transaction_context 指定 service、put_instance_id 和 request_draft。实例 ID 按现有项目限制为非零 16 位十六进制字符串，不能把容器 ID 或历史事务 ID 直接当作服务实例。默认从[压缩模型](shopfloor-put-models.json.gz)读取，live_contract=true 时用现场 GET 核对摘要。校验不发送 PUT、不查实例存在性、不产生提交计划。返回 keyed_put.validation、request_required 和 response_only_required。禁止只读字段、凭据、额外字段和混用候选查询。EmptyCarrier、EmptyMaterialContainer、PrintContainerLabel、ReprintContainerLabel、ExportImportController 的只读必填字段仅对响应生效。
+
+使用 python -m scripts.review_shopfloor_put --refresh-evidence 读取现场元数据及设计器清单并按原始 Swagger 导出重建校验模型。去掉参数则复用 tmp/put-meta.xml 和 tmp/put-cdos.json。模型保留各服务同名结构的差异。
+
+### 质量活动附件
+
+对照 2510+ REST API 手册第 3-7 至 3-8 页与现场 DocAttachmentsTxn/Download 的请求模型，扩展 get_quality_process_object_context。只在 action=update_attachment 时显式提供 download_attachment_id，定位已授权活动的单个附件。以附件集 ID、唯一文档名和版本调用固定 action=0，返回 Base64 和 SHA-256。下载前后复核成员身份与归属，禁止跨会话、重定向、超限或类型不符的内容。限 256 KiB 以内 PDF、PNG、JPEG，不落盘。实际下载使用可信 TLS，现场未读取业务附件或提交写入，响应行为仅经模拟测试。
+
+## 上轮 72 个主事务的设计器复核
 
 [现场设计器清单](shopfloor-root-designer.csv)记录 72 个服务的原状态、CDO 编号、父类及抽象标志。现场只读查询 CDODefinition 返回 29 个抽象服务、43 个非抽象服务。21 个草稿中有 5 个接入现有 prepare_electronics_transaction、execute_production_station_transition 和 verify_production_transaction。未增加 MCP 工具。51 个未映射服务继续按子类、专用入口或审批要求处理，未把父类转派计作根 POST。
 
@@ -32,11 +48,11 @@
 
 上述编号为现场 CLFDefinition 的逻辑编号。库位与供料器操作先检查当前绑定，执行时重新核对计划，未知结果不重发。缺陷更新会替换当前版本，确认前应核对计划中的旧引用。现场用测试标识运行了 14 条只读查询，确认 SQL 和字段可解析，未命中业务样本。未提交真实业务写入，现场签名、事件分支执行和成功回执尚未验收。
 
-本轮 822 项相关回归全部通过。覆盖表与上次对比，7,170 个操作键完全一致，无重复，仅上述 5 个根 POST 从仅草稿转为已映射。419 条受限路径均有具体原因。注册目录保持 464 个工具。
+该轮 822 项相关回归全部通过。覆盖表与上次对比，7,170 个操作键完全一致，无重复，仅上述 5 个根 POST 从仅草稿转为已映射。419 条受限路径均有具体原因。注册目录保持 464 个工具。
 
 ## 上轮 427 项复核
 
-逐一检查 [306 份 PUT 契约](shopfloor-put-review.csv)，其中 118 份来自现场补取，188 份来自匹配摘要的快照。运行 scripts/review_shopfloor_put.py 可从原始导出重建，必须提供匹配 SHA-256 的文件。612 条斜杠键和括号键路径归并为 306 项，均与对应根 POST 的请求体相同。路径 key 仅规定 string，模型 instanceID 只读，成功响应只标注 200。没有可证明独立更新、重入或恢复的键语义。get_shopfloor_transaction_context 增加 keyed_put 只读契约，未开放 PUT，也不把这些路径记为已映射。
+逐一检查 [306 份 PUT 契约](shopfloor-put-review.csv)，其中 118 份来自现场补取，188 份来自匹配摘要的快照。重建需要提供匹配 SHA-256 的文件。612 条斜杠键和括号键路径归并为 306 项，均与对应根 POST 的请求体相同。路径 key 仅规定 string，模型 instanceID 只读，成功响应只标注 200。没有可证明独立更新、重入或恢复的键语义。get_shopfloor_transaction_context 增加 keyed_put 只读契约，未开放 PUT，也不把这些路径记为已映射。
 
 新增三项根 POST，沿用 prepare_electronics_transaction → execute_production_station_transition → verify_production_transaction。执行前复查依赖版本，按唯一历史标记回读，未知状态禁止重发。
 
@@ -46,7 +62,7 @@
 | isOrderLineAssignment | isSelectedScheduledOrder.instanceId、lineAssignment.name，仅首次分配未完成的排程行 | 设计器 FieldDefID 201 对应 Resource，702545934 对应排程行。核对资源 ID、排程、工单、顺序、备注、状态和 ChangeCount |
 | isDefectReopen | container 的 name、instanceId，单条 serviceDetails 指定 isOldHistDetail.instanceId 和 isGUID | 现场字段 702546003 指向缺陷历史明细。要求同容器、同 GUID 的最新有效维修记录、状态 1 且不存在当前缺陷。核对新历史及当前记录的状态 0、原因和 GUID |
 
-现场只读查询确认了列和引用类型。测试环境未找到可用的未分配排程行、物料申请明细或已维修样本，未验证实际提交、签名与成功回执。当时 Swagger 未声明 isTransactionType 取值，本轮通过设计器确认了 Update 分支。其余主事务逐项见限制表。其余 46 项沿用下方的导入导出、下载和 Modeling 限制。
+现场只读查询确认了列和引用类型。测试环境未找到可用的未分配排程行、物料申请明细或已维修样本，未验证实际提交、签名与成功回执。当时 Swagger 未声明 isTransactionType 取值，本轮通过设计器确认了 Update 分支。其余主事务逐项见限制表。当时另有 46 项导入导出、下载和 Modeling 限制，附件下载已在最新批次接入。
 
 上轮相关回归 788 项通过，涵盖新增事务的计划、版本变化拒绝、单次提交和历史核验，以及候选、契约、认证目录与工具发现。对比前后归一化键集合一致，7,170 条无重复，464 个工具无新增。仅 3 条草稿转为已映射，306 条未映射转为仅契约。当时 424 条受限操作均有原因。
 
@@ -134,14 +150,13 @@
 
 传 approved_request=摘要 先核对部署身份、有效期、现场契约和请求。确认后以同一参数加 confirm=true 提交。目录中的 .used 文件在发送前排他创建，审批号不可重用。HTTP 200 只标记 http_200_unverified。无论是否收到回执均须按目标核实实际效果，超时不切换协议或路径重发。
 
-## 保留限制的 419 条操作
+## 保留限制的 418 条操作
 
 | 类别 | 条数 | 处理依据 |
 | --- | ---: | --- |
-| Shopfloor 实例 PUT | 306 | 服务键、可重入状态和写后回读未核实。Load 只检查返回的实例标识，不授予更新能力 |
+| Shopfloor 实例 PUT | 306 | 仅草稿。已确认键为 InstanceID，未核实实例恢复、可重入条件和写后回读 |
 | Shopfloor 根事务 | 67 | 51 条缺独立业务效果或安全提交依据，另 16 条止于草稿。逐项见[主事务限制](swagger-shopfloor-pending.csv) |
 | 导入导出事件 | 5 | 4 组未声明 GetESigRequirements，ExportImportTxns 也未声明 GetActions |
-| DocAttachmentsTxn 下载 | 1 | Swagger 仅有成功状态，未定义附件内容响应及归属核对方式 |
 | ES 基类和字典扩展 | 28 | 仅契约，缺具体类型或独立的维护目标 |
 | CIOUserQueryMaint | 5 | 与已有 UserQueries 目标重叠 |
 | Modeling 集合 PATCH | 5 | 新增、升版边界不明确 |

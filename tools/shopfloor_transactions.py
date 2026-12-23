@@ -1,6 +1,8 @@
 """Bounded Shopfloor dispatch lookup and read-only transaction evidence."""
 import csv
 import hashlib
+import gzip
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -30,11 +32,57 @@ def put_contract(service):
     row = PUT_REVIEW[service]
     if row['SHA256'] != INDEX[service]['sha256']:
         raise ValueError('实例契约与服务版本不一致。')
-    return dict(method='PUT', path='/api/' + service + '/{key}', key_type=row['key类型'],
+    if (row['EDM键'], row['EDM类型'], row['默认表编号'], row['维护类型编号']) != ('InstanceID', 'Edm.String', '0', '0'):
+        raise ValueError('实例标识或持久化配置已变化。')
+    return dict(edm_key=row['EDM键'], edm_type=row['EDM类型'], designer_abstract=row['抽象']=='true',
+                cdo_id=int(row['CDO编号']), default_table_id=0, maintenance_type_id=0,
+                method='PUT', path='/api/' + service + '/{key}', key_type=row['key类型'],
                 model=row['与根POST相同的模型'], required=row['根必填字段'].split(),
                 instance_id_read_only=row['instanceID只读'] == 'True', source='snapshot',
                 swagger_sha256=row['SHA256'], write_enabled=False,
-                limitation='键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。')
+                limitation='EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。')
+
+
+@lru_cache(maxsize=1)
+def put_models():
+    saved = json.loads(gzip.decompress((DOCS/'shopfloor-put-models.json.gz').read_bytes()))
+    if saved['digests'] != {g: r['SHA256'] for g, r in PUT_REVIEW.items()}:
+        raise ValueError('实例请求模型和契约清单版本不一致。')
+    return saved
+
+
+async def validate_put(service, instance_id, draft, live):
+    from tools.electronics_transactions import reject_secrets
+    from tools.shopfloor_request import check_draft
+    if service not in PUT_REVIEW or not isinstance(instance_id, str) or not re.fullmatch(
+            '[0-9a-fA-F]{16}', instance_id) or instance_id == '0'*16:
+        raise ValueError('须指定已审核服务和非零的 16 位十六进制服务实例 ID。')
+    info = put_contract(service)
+    if not isinstance(draft, dict) or len(json.dumps(draft, allow_nan=False)) > 65536:
+        raise ValueError('请提供受限的请求体。')
+    reject_secrets(draft)
+    if any(k.casefold() == 'instanceid' for k in draft):
+        raise ValueError('InstanceID 为只读路径键，不得写入正文。')
+    try:
+        saved = put_models()
+        models = saved['models'] | saved['overrides'][service]
+        if live:
+            url = build_url(f'/swagger/{service}/swagger.json', CAMSTAR_SHOPFLOOR_BASE_URL)
+            response = await get_client().get(url, headers=get_headers(), follow_redirects=False, timeout=180)
+            response.raise_for_status()
+            if hashlib.sha256(response.content).hexdigest() != info['swagger_sha256']:
+                raise ValueError('现场契约已变化，不能继续核对。')
+            models = response.json()['components']['schemas']
+            info['source'] = 'live_swagger'
+        info['response_only_required'] = [field for field in info['required']
+                                          if models[service]['properties'][field].get('readOnly')]
+        info['request_required'] = [field for field in info['required'] if field not in info['response_only_required']]
+        validation = check_draft(service, draft, models, keyed_put=True)
+    except (httpx.HTTPError, OSError, RecursionError) as exc:
+        raise ValueError('无法校验实例请求，未提交。') from exc
+    info.update(instance_id=instance_id, instance_verified=False, validation=validation,
+                route=info['path'].replace('{key}', instance_id))
+    return dict(requested=service, keyed_put=info, submitted=False, ready_for_execution=False)
 
 
 TYPES = json.loads((DOCS/'shopfloor-cdo-types.json').read_bytes())

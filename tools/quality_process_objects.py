@@ -332,16 +332,25 @@ async def inspect(s):
 
 @mcp.tool
 async def get_quality_process_object_context(action:Literal['update_attachment','collect_points','end_collaboration','reassign','reorder','submit_activity','investigate','disposition','reprocess','open','designate','modify','route','complete','void'],
-        event_name:str,event_id:str,organization_name:str,activity_id:str,include_contract_evidence:bool=False)->str:
-    """核对质量事件流程活动层级、阶段和指定动作权限。modify 仅查询。include_contract_evidence 核对 Swagger 和 EDM 的流程明细引用。"""
+        event_name:str,event_id:str,organization_name:str,activity_id:str,include_contract_evidence:bool=False,
+        download_attachment_id:str|None=None)->str:
+    """核对质量事件流程活动层级、阶段和指定动作权限。modify 仅查询。include_contract_evidence 核对 Swagger 和 EDM 的流程明细引用。update_attachment 可传 download_attachment_id 读取单个活动附件，返回最多 256 KiB 的 PDF、PNG 或 JPEG 的 Base64 和摘要。"""
     a = dict(locals())
     try:
-        with verified_channel():
+        if download_attachment_id is not None and (action != 'update_attachment' or include_contract_evidence):
+            raise ValueError('附件读取仅限指定活动。')
+        with verified_channel() as client:
             b = await source(a)
             headers = auth.capture_headers(SERVICES[action][0])
             actor,mask = await load(a,b,'MCP-QUAL:'+uuid.uuid4().hex,headers)
             await auth.membership(actor,b['organization'],b['role'])
             extra = {}
+            if download_attachment_id is not None:
+                from tools.activity_attachments import download
+                extra['download'] = await download(client, b, download_attachment_id, headers)
+                if headers != auth.capture_headers('DocAttachmentsTxn') or await source(a) != b:
+                    raise ValueError('附件或会话已变化。')
+                await auth.membership(actor,b['organization'],b['role'])
             if include_contract_evidence:
                 if action != 'modify':
                     raise ValueError('仅 modify 支持契约核对。')

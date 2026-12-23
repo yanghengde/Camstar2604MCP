@@ -342,15 +342,27 @@ async def audit():
                     or not TOOL_POLICIES[name].always_confirm):
                 raise ValueError((g, op, action))
             row[:4] = ['已映射', name, f'{action}，仅 {event}，不提交主事务', name]
-    from tools.shopfloor_transactions import PUT_REVIEW, put_contract
+    from tools.shopfloor_transactions import PUT_REVIEW, put_contract, put_models
+    saved_put = put_models()
+    file_row = report['Shopfloor', 'DocAttachmentsTxn', 'POST /api/DocAttachmentsTxn/Download']
+    file_tool = 'get_quality_process_object_context'
+    if (file_row[1] or 'download_attachment_id' not in registry[file_tool]['properties']
+            or not mapper.accepts(file_tool, 'update_attachment', 'action')):
+        raise ValueError('Attachment download dispatch conflict')
+    file_row[:3] = ['已映射', file_tool, 'update_attachment，download_attachment_id 指定当前活动附件，限 256 KiB']
+    if 'put_instance_id' not in registry['get_shopfloor_transaction_context']['properties']:
+        raise ValueError('Missing keyed request validator')
     if PUT_REVIEW.keys() != INDEX.keys():
         raise ValueError('Shopfloor PUT coverage drift')
     for g in PUT_REVIEW:
         info = put_contract(g)
         row = report['Shopfloor', g, 'PUT ' + info['path']]
-        if row[1] or info['model'] != g or not info['instance_id_read_only']:
+        model = saved_put['overrides'][g].get(g, saved_put['models'][g])
+        if (row[1] or info['model'] != g or not info['instance_id_read_only']
+                or model.get('required', []) != info['required'] or not model['properties']['instanceID']['readOnly']):
             raise ValueError(('Shopfloor PUT conflict', g))
-        row[:3] = ['仅契约', 'get_shopfloor_transaction_context', info['limitation']]
+        scope = '设计器抽象服务，' if info['designer_abstract'] else ''
+        row[:3] = ['仅草稿', 'get_shopfloor_transaction_context', scope + 'put_instance_id + request_draft，' + info['limitation']]
     from scripts.swagger_limits import annotate, summary
     annotate(report, rows)
     summary(DOCS, report, live, len(registry))

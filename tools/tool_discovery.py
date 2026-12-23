@@ -415,16 +415,22 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
 async def get_shopfloor_transaction_context(service:str, concrete_service:str|None=None,
         txn_id:str|None=None, live_contract:bool=False, fields:list[str]|None=None,
         request_draft:dict|None=None, include_candidates:bool=False,
-        selection_container_id:str|None=None, candidate_offset:int=0, selection_context:dict[str,str]|None=None, offline:bool=False)->str:
+        selection_container_id:str|None=None, candidate_offset:int=0, selection_context:dict[str,str]|None=None, offline:bool=False,
+        put_instance_id:str|None=None)->str:
     """按 Shopfloor 服务名查询 CDO 子类和 MCP 调用链。可用 concrete_service 指定后代，例如 MoveTxn 下的 Rework。
-    默认仅读本地目录。keyed_put 仅展示已审核的实例契约，禁止据此提交。live_contract=true 核对现场 Swagger 和最多 20 个根字段，txn_id 查询指定原事务的主历史。
+    默认仅读本地目录。put_instance_id 配合 request_draft 单独校验 PUT 路径和正文，默认离线，不验证实例存在，也不执行。live_contract=true 核对现场 Swagger 和最多 20 个根字段，txn_id 查询指定原事务的主历史。
     request_draft 仅在本地按现场契约检查请求，不传口令或签名。include_candidates=true 只查询固定字段候选。ActivityTxn 须提供 selection_container_id。每页 50 项，candidate_offset 使用上页 next_offset。两者自动读取现场 Swagger。
     offline=true 按 P6-40、ES-03 和扩展服务本地快照校验草稿或查询字段，不访问现场。
     专用候选通过 selection_context 提供默认查询返回的 selection_context_fields 所列全部参数。
     不执行 Shopfloor 事务，不生成计划，不认定审批、提交或冲销成功。
     """
-    from tools.shopfloor_transactions import inspect
+    from tools.shopfloor_transactions import inspect, validate_put
     try:
+        if put_instance_id is not None:
+            if (any(v is not None for v in (concrete_service, txn_id, fields, selection_container_id, selection_context))
+                    or candidate_offset or include_candidates or (live_contract and offline)):
+                raise ValueError('实例草稿仅可搭配服务名、请求体及一种契约来源。')
+            return json.dumps(await validate_put(service, put_instance_id, request_draft, live_contract), ensure_ascii=False)
         registered = {t.name:t for t in await mcp.list_tools()}
         result = await inspect(service, concrete_service, txn_id, live_contract, fields, registered, draft=request_draft, include_candidates=include_candidates,
                                container_id=selection_container_id,offset=candidate_offset,selection_context=selection_context,offline=offline)

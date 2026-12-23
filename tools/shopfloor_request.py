@@ -37,11 +37,17 @@ def check_required(value, schema, models, path, depth=0):
             check_required(item,schema['properties'][key],models,path+'.'+key,depth+1)
 
 
-def check_draft(service, draft, models):
+def check_draft(service, draft, models, *, keyed_put=False):
     if not isinstance(draft,dict) or len(json.dumps(draft,ensure_ascii=False))>65536:
         raise ValueError('仅接受有限长度的对象草稿。')
     root = models[service]
-    if service=='ExportImportController':
+    if keyed_put:
+        # In OpenAPI 3 required + readOnly applies to responses only.
+        models = {name: dict(schema, required=[k for k in schema['required']
+                   if not schema['properties'][k].get('readOnly')]) if schema.get('required') else schema
+                  for name, schema in models.items()}
+        root = models[service]
+    elif service=='ExportImportController':
         # Same field override as the existing fixed controller events (Designer 7392/11597).
         field = root['properties']['exportImportType']
         if (field.get('type')!='integer' or field.get('format')!='int32'
