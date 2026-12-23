@@ -227,6 +227,7 @@ hold_container,直接挂起单个容器,True,中,R087 | R112,直接挂起单个�
 import_workflows_from_excel,兼容预览 · 预览 Excel 工作流导入,False,高,R001,兼容预览 · 预览 Excel 工作流导入。仅生成预览计划，不导入工作流。新调用请用 preview_workflow_import。,"file_path, mapping_json",preview_workflow_import,
 inspect_excel_import,识别 Excel 导入模型与字段映射,True,,,识别 Excel 导入模型与字段映射。只读识别 Excel/CSV。intent 传用户目标，business_plan 区分业务场景与必填缺口，check_existing=true 核实已有对象。先反馈分阶段范围、未映射列及待确认项。,file_path,inspect_excel_import,
 inspect_quality_transaction,检查质量事务执行证据,True,中,R125,检查质量事务执行证据。读取已有计划的执行证据，不提交新事务。,"plan_id, plan_digest",inspect_quality_transaction,
+inspect_shopfloor_form,核对事务表单动作、签名要求或实例身份,True,,,核对事务表单动作、签名要求或实例身份。,"service, action",inspect_shopfloor_form,
 inspect_spc_modeling_test,核查 SPC 测试建模结果,True,,,核查 SPC 测试建模结果。,"plan_id, plan_digest",inspect_spc_modeling_test,
 issue_components,提交组件投料或纠正计划,True,,,提交组件投料或纠正计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",issue_components,
 list_approval_date_delegations,列出审批日期委托,True,,,列出审批日期委托。,assigned_employee_id,list_approval_date_delegations,

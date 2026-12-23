@@ -53,6 +53,7 @@ async def collect(resume=False):
             reviewed = set()
             if name == "Shopfloor":
                 reviewed = set(json.loads((ROOT/"core/shopfloor_selection_supplement.json").read_bytes()))
+                reviewed.update(json.loads((DOCS/'swagger-supplement.json').read_bytes())['Shopfloor'])
             missing = sorted((set(groups) - known[name]) | reviewed)
             print(name, len(groups), len(missing), flush=True)
 
@@ -322,7 +323,7 @@ async def audit():
                 if report["Modeling",service,f"POST /api/{service}/{prefix}{suffix}"][1] != "perform_catalog_maintenance_event":
                     raise ValueError((service, prefix, suffix))
     for g, form in INDEX.items():
-        record = live['Shopfloor'].get(g) or baseline.get(g)
+        record = live['Shopfloor'].get(g) or baseline.get(g) or {'sha256': es['digests'].get(g)}
         if not record or record['sha256'] != form['sha256']:
             raise ValueError(('Unreviewed form', g))
         if form.get('selection') and g not in live['Shopfloor']:
@@ -358,10 +359,6 @@ async def audit():
                 continue
             previous = context.get(g, {})
             limit = report[area, g, op][2]
-            if g == "isMaterialRequestAcknowledge":
-                limit += " 先对照 ES_MaterialRequestAcknowledge 的设备收料与 isMaterialReqAcknowledge_v2 的队列收料，未明确独立效果前不重发。"
-            if g == "isLoadUnloadCarrier":
-                limit += " 先比对 core/carrier_factory_wcf.py 的载具业务效果。"
             writer.writerow([g, op, status, previous.get("业务入口") or names, limit, source])
     for area in URLS:
         keys = [k for k in report if k[0] == area]

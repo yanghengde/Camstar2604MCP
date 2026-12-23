@@ -7,16 +7,40 @@
 | 模块 | 归一化操作 | 已映射 | 审批适配 | 仅契约 | 仅草稿 | 未映射 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Modeling | 5,112 | 4,857 | 215 | 28 | 0 | 12 |
-| Shopfloor | 1,837 | 412 | 0 | 0 | 24 | 1,401 |
+| Shopfloor | 1,837 | 1,450 | 0 | 0 | 24 | 363 |
 | Query | 221 | 148 | 73 | 0 | 0 | 0 |
-| 合计 | 7,170 | 5,417 | 288 | 28 | 24 | 1,413 |
+| 合计 | 7,170 | 6,455 | 288 | 28 | 24 | 375 |
 
 本轮按[批次记录](swagger-batches.md)连续复核。覆盖表的范围列记录各未开放操作的原因。306 个 Shopfloor 根 POST 中 231 个有受限执行链（75.49%），剩余 24 个仅草稿、51 个未映射，见 [75 个待处理主事务](swagger-shopfloor-pending.csv)。
 
-- 现场目录有 Modeling 780 组、Shopfloor 306 组、Query 75 组。Modeling 使用 P5 的 586 组、ES-01/02 的 49 组快照及 145 组新契约。Shopfloor 使用 P6 的 249 组、ES-03 的 26 组及 31 组新契约，另复核 P6 中 24 组。Query 全部取自现场。合计 275 份现场契约、886 组快照。匿名 Swagger GET 沿用项目现场配置，未校验服务器证书。快照行未逐一向现场重新请求。
+- 现场目录有 Modeling 780 组、Shopfloor 306 组、Query 75 组。Modeling 使用 P5 的 586 组、ES-01/02 的 49 组快照及 145 组新契约。Shopfloor 使用 P6 的 249 组、ES-03 的 26 组及 31 组新契约，另复核 P6 中 87 组。Query 全部取自现场。合计 338 份现场契约、823 组快照。匿名 Swagger GET 沿用项目现场配置，未校验服务器证书。快照行未逐一向现场重新请求。
 - 同一模块、分组、HTTP 方法与路径为一项，普通键和 OData 括号键合并。原始 Query 294 条路径归并后是 221 项。工具数量不能直接换算覆盖率。已映射指有受限调用链，不代表所有事件、字段、权限或业务结果均已验证。审批适配、仅契约和仅草稿单列。
-- 注册检查核对 FastMCP 名称、显式策略、Agent 函数和关键参数。463 个注册工具，标准外部目录排除 32 个兼容入口。CSV 的默认隐藏列指 Agent 策略。静态映射依赖既有逐项评审及服务分派表，不能证明现场执行成功。
+- 注册检查核对 FastMCP 名称、显式策略、Agent 函数和关键参数。464 个注册工具，标准外部目录排除 32 个兼容入口。CSV 的默认隐藏列指 Agent 策略。静态映射依赖既有逐项评审及服务分派表，不能证明现场执行成功。
 - 上一轮现场业务抽查读取 Feeders、CIOBindings、isDevices、FeederPlans 的列表和计数。列表均为空，详情、候选值和 PUT 使用模拟验证。未向现场提交业务事务、候选 POST 或写入。
+
+## 本轮调用范围
+
+### Shopfloor
+
+[服务清单](../core/shopfloor_forms.json)按服务记录批次、契约 SHA-256、候选字段与允许的表单动作。复用 get_shopfloor_transaction_context 的 include_candidates=true，新增 Factory 120 组、Resource 54 组，只传空表单。现场摘要与审核值不符时停止，不能用候选的新摘要放行旧草稿。
+
+表单 POST 需单独确认。先查 get_shopfloor_transaction_context 返回的 form_actions，再用 inspect_shopfloor_form 预览，核实服务及实例后传 confirm=true。仅允许下表中的单个固定事件，不接收调用方事件名、任意字段或第二事件。该工具默认对 Agent 隐藏。
+
+| action | 新增路径数 | 单次请求及结果范围 |
+| --- | ---: | --- |
+| actions | 257 | PerformEvent 调用 GetActions，仅读取空表 actionDetails 的数量和有限名称 |
+| signature_requirements | 302 | 无键 AdvancedPerformEvent 调用 GetESigRequirements，仅读取空表 eSigRequirement 的数量和有限名称 |
+| load_instance | 305 | 带键 AdvancedPerformEvent 调用 Load，仅比较返回的 instanceID 与指定的 16 位十六进制服务实例标识 |
+
+只在 Swagger 明示事件名、事件槽和对应表单字段时纳入。成功响应没有定义完整结构，回包没有匹配字段时不推断为空或核验成功。空表结果不能证明实际交易的签名、动作权限或可提交性。服务实例键不能从容器号或历史事务号推断。已覆盖的专用事件保持原入口。
+
+### Modeling
+
+72 组原生 PUT 复用 update_catalog_maintenance，先用 get_catalog_contract 传实体名、maintenance=true、operation=update。仅允许 comments 加一个 changePackageToAssign 或单元素 changePackagesToRemove，须核对包、实体、版本、冻结与锁定状态、目标回显及关联变化。
+
+另有 47 个实体各增加创建、更新审批路径，71 个实体增加删除审批路径。复用 create_catalog_item、update_catalog_item、delete_catalog_item。get_catalog_contract 传 approved_request=describe 获取契约摘要。审批清单格式见 [单次审批校验](../tools/catalog_approved.py)。observer 必须为该实体，projection 固定为 ["Description"]。创建和更新的审批 body 仅接受契约必填项及非空 description。部署审批人须核对所有必填业务配置与依赖，删除还须核实引用和恢复方案。调用侧不能提交自定义审批正文。删除须同时核对空结果和实例 404。审批适配均未在现场提交。
+
+新增维护提交、审批请求和表单事件使用可信 TLS，部署须配置可信证书链。现场匿名契约读取的摘要只能用于比对，不能替代证书校验。现场未执行事务、写入、签名或候选查询。
 
 ## 第三轮调度、物料、维修与原生事件
 
@@ -77,6 +101,19 @@
 审批人须先确认该服务的 PUT 语义、目标、请求字段与事后核对方法。在权限隔离的 CAMSTAR_APPROVED_REQUEST_DIR 绝对目录中放置 UTF-8 JSON。字段为 ticket、expires、base_url、username、route、key、contract、body。ticket 为唯一审批号，expires 为 24 小时内的 Unix 秒，base_url 为不带尾斜线的 Query 地址，username 必须匹配部署身份。route 采用字面值 `PUT /api/ContainerInquiry/{key}`，key 与 inquiry_key 必须一致，contract 为已审核的摘要，body 为审批的 JSON 对象。文件名为 tools.catalog_approved.digest 对整个对象计算的摘要加 .json。不要将审批文件、凭据或业务数据提交到仓库。
 
 传 approved_request=摘要 先核对部署身份、有效期、现场契约和请求。确认后以同一参数加 confirm=true 提交。目录中的 .used 文件在发送前排他创建，审批号不可重用。HTTP 200 只标记 http_200_unverified。无论是否收到回执均须按目标核实实际效果，超时不切换协议或路径重发。
+
+## 保留限制的 427 条操作
+
+| 类别 | 条数 | 处理依据 |
+| --- | ---: | --- |
+| Shopfloor 实例 PUT | 306 | 服务键、可重入状态和写后回读未核实。Load 只检查返回的实例标识，不授予更新能力 |
+| Shopfloor 根事务 | 75 | 51 条缺独立业务效果或安全提交依据，另 24 条止于草稿。逐项见[主事务限制](swagger-shopfloor-pending.csv) |
+| 导入导出事件 | 5 | 4 组未声明 GetESigRequirements，ExportImportTxns 也未声明 GetActions |
+| DocAttachmentsTxn 下载 | 1 | Swagger 仅有成功状态，未定义附件内容响应及归属核对方式 |
+| ES 基类和字典扩展 | 28 | 仅契约，缺具体类型或独立的维护目标 |
+| CIOUserQueryMaint | 5 | 与已有 UserQueries 目标重叠 |
+| Modeling 集合 PATCH | 5 | 新增、升版边界不明确 |
+| CIOListProcessors 创建与修改 | 2 | 必填 listExpression 缺少隔离和表达式校验 |
 
 ## 复核与剩余工作
 

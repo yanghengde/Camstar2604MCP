@@ -208,6 +208,7 @@ get_workflows_count,,,,,
 hold_container,"container_name, reason_name",,,,
 inspect_excel_import,file_path,,,,
 inspect_quality_transaction,"plan_id, plan_digest",,,,
+inspect_shopfloor_form,"service, action",,,,
 inspect_spc_modeling_test,"plan_id, plan_digest",,,,
 issue_components,"plan_id, plan_digest",,,,
 list_approval_date_delegations,assigned_employee_id,,,"limit, after_delegation_id",50

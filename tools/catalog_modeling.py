@@ -3447,6 +3447,8 @@ async def create_catalog_item(entity: approved.ExtraWrite | basic.Entity | appro
                 raise ValueError('审批请求不能混用普通写入参数。')
             return await approved.handle(entity,'create',False,approved_request,execute=True,
                                          name=fields['name'],revision=fields.get('revision'))
+        if entity in approved.EXTRA_WRITE:
+            raise ValueError('该扩展新增须提供 approved_request。')
         if direct_definition:
             if entity != base_definition.ENTITY or any(v is not None for v in (
                     concrete_entity, password_secret, copy_from, connection_profile, special_profile)):
@@ -3545,7 +3547,7 @@ async def update_catalog_item(
                 raise ValueError('审批请求不能混用普通写入参数。')
             return await approved.handle(entity,'update',True,approved_request,
                                          execute=True,key=instance_id,name=expected_name,revision=expected_revision)
-        if entity in approved.UPDATE-dispatch.BASES:
+        if entity in approved.EXTRA_WRITE or entity in approved.UPDATE-dispatch.BASES:
             raise ValueError('该修改路径仅接受已审批的单次请求。')
         if typed_base:
             if direct_definition or any(v is not None for v in (password_secret,connection_profile,special_profile)):
@@ -3658,7 +3660,7 @@ async def delete_catalog_item(
                 raise ValueError('审批请求不能混用普通写入参数。')
             return await approved.handle(entity,'delete',True,approved_request,
                                          execute=True,key=instance_id,name=expected_name,revision=expected_revision)
-        if entity in approved.DELETE:
+        if entity in approved.EXTRA_DELETE or entity in approved.DELETE:
             raise ValueError('该路径仅接受已审批的单次请求。')
         if typed_base:
             typed_delete.validate(entity,concrete_entity)

@@ -231,6 +231,8 @@ async def _handle(entity, key_format, args, preview, schema_name, svc):
             if entity in extra.PACKAGE_SERVICES:
                 result.update(verified_tls_required=True, maintenance_entity=entity, identity_entity=svc.entity,
                               native_scope='package', object_changes_enabled=False)
+            if entity in extra.SUPPLEMENT_EVENTS:
+                result.update(verified_tls_required=True, maintenance_entity=svc.name, object_changes_enabled=False)
             if entity in extra.ROUTES:
                 result.update(verified_tls_required=True, maintenance_entity=entity)
             if entity in extra.PROFILE:

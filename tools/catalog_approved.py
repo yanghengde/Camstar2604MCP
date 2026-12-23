@@ -11,6 +11,7 @@ import httpx
 
 from config import CAMSTAR_USERNAME
 from tools import catalog_connections as net, catalog_reads, modeling_maintenance as native
+from tools import catalog_supplement_writes as basic
 from tools.catalog_maintenance_choices import unique
 from tools.modeling_details import raw_json
 
@@ -43,10 +44,26 @@ TOOLS = dict(create="create_catalog_item",update="update_catalog_item",delete="d
 
 
 # Only concrete entity forms with an existing catalog identity read path.
-from tools import catalog_supplement_writes as basic
-
-EXTRA_DELETE = frozenset(g for g, (_, required, _) in catalog_reads.SUPPLEMENT_FORMS.items()
-                         if 'name' in required and not g.endswith('Maint'))
+EXTRA_DELETE = frozenset('''
+CIOBindings CIOBuffers CIOCamstarConnections CIOChannelAdapters
+CIOChannelSources CIODataHandlers CIODataHubAdapters CIODataPointInstances
+CIODataPointTypes CIODatabaseAdapters CIODispatchRules CIOFileAdapters
+CIOFilters CIOFlatFileAdapters CIOFlatPosFileAdapters CIOFunctions
+CIOListProcessors CIOMOMAdapters CIOMSMQAdapters CIOMessageChannels
+CIOMessageMaps CIOMessageTypes CIOOutboundMsgDefs CIOPlugInAdapters
+CIOSMSAdapters CIOScheduleAdapters CIOSerialPortAdapters CIOSettingses
+CIOShopfloorAdapters CIOSystemDispatchRules CIOTemplates CIOWebAPIAdapters
+CIOWebAPIClientAdapters CIOWebServiceAdapters CIOWorkflows ComputerGroups
+Computers CustInventoryTransfers CustomerComplaints FeederBankFamilies
+FeederBankGroups FeederBanks FeederFamilies FeederGroups
+FeederPlans FeederSlots Feeders MaintenanceWorkOrders
+Params ProductConversionPlans SupplierProfiles TDAReasons
+TDAs YieldLimitsTxns cioQueryPortalPages isAutoStartSettingses
+isDefectMappings isDefectReasonGroups isDefectReasons isDefectSeverities
+isDeviceFamilies isDeviceGroups isDevices isInventoryLocationFamilies
+isInventoryLocations isMaterialQueues isOEESettingses isRecipePlans
+isRepairActionGroups isRepairActions isSettingses
+'''.split())
 EXTRA_WRITE = EXTRA_DELETE - basic.ENTITIES - {'CIOListProcessors'}
 ExtraWrite = Literal[tuple(sorted(EXTRA_WRITE))]
 ExtraDelete = Literal[tuple(sorted(EXTRA_DELETE))]
@@ -65,7 +82,7 @@ def validate_extra(g, action, cfg):
     if action != 'delete':
         body = cfg['body']
         require(isinstance(body, dict) and set(body) == set(required) | {'description'}
-                and net.text(body['description']))
+                and net.text(body['description']) and all(body[k] is not None for k in required))
 
 
 def digest(obj):

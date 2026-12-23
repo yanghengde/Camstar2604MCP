@@ -55,7 +55,8 @@ def annotate(report, rows):
         elif op.endswith('/Download'):
             reason = '未核实附件归属授权、文件边界与下载响应校验。'
         else:
-            reason = '未核实独立事件与安全输入。'
+            event = 'GetESigRequirements' if op.endswith('/AdvancedPerformEvent') else 'GetActions'
+            reason = f'服务未声明 {event} 或缺少对应输出字段，不能复用其他服务的表单事件。'
         if not reason:
             raise ValueError((g, op))
         row[2] = reason

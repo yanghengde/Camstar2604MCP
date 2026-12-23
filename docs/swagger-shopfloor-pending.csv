@@ -64,11 +64,11 @@ isDefect,POST /api/isDefect,仅草稿,get_shopfloor_transaction_context,缺与 E
 isDefectDelete,POST /api/isDefectDelete,仅草稿,get_shopfloor_transaction_context,缺删除授权和缺陷维修历史保留规则。,现场路径
 isDefectReopen,POST /api/isDefectReopen,仅草稿,get_shopfloor_transaction_context,缺已关闭缺陷允许重开的状态及签名规则。,现场路径
 isDefectUpdate,POST /api/isDefectUpdate,仅草稿,get_shopfloor_transaction_context,缺可改明细、并发版本与维修记录关联校验。,现场路径
-isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier,仅草稿,get_shopfloor_transaction_context,需与现有载具 WCF 装卸效果去重。 先比对 core/carrier_factory_wcf.py 的载具业务效果。,现场路径
+isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier,仅草稿,get_shopfloor_transaction_context,需与现有载具 WCF 装卸效果去重。,现场路径
 isManageInventory,POST /api/isManageInventory,仅草稿,get_shopfloor_transaction_context,库存管理公共入口，已有具体的移除和转移计划。,现场路径
 isManageMaterialQueue,POST /api/isManageMaterialQueue,仅草稿,get_shopfloor_transaction_context,队列管理公共入口，已有具体装卸计划。,现场路径
 isMaterialReqUpdateStatus,POST /api/isMaterialReqUpdateStatus,仅草稿,get_shopfloor_transaction_context,缺状态转移矩阵及部分收料后的余额约束。,现场路径
-isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge,仅草稿,get_shopfloor_transaction_context,设备、队列已有独立收料入口，第三种效果未核实。 先对照 ES_MaterialRequestAcknowledge 的设备收料与 isMaterialReqAcknowledge_v2 的队列收料，未明确独立效果前不重发。,现场路径
+isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge,仅草稿,get_shopfloor_transaction_context,设备、队列已有独立收料入口，第三种效果未核实。,现场路径
 isMaterialRequestTxn,POST /api/isMaterialRequestTxn,仅草稿,get_shopfloor_transaction_context,申请公共入口，已有申请与收料计划。,现场路径
 isMoveStds,POST /api/isMoveStds,仅草稿,get_shopfloor_transaction_context,未核实与既有流转的差异和多容器部分成功回读。,现场路径
 isOrderLineAssignment,POST /api/isOrderLineAssignment,仅草稿,get_shopfloor_transaction_context,缺产线分配标识和排程记录的绑定校验。,现场路径
