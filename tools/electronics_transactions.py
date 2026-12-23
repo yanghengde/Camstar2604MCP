@@ -42,7 +42,7 @@ def reject_secrets(value):
 
 
 async def context(service, concrete, txn_id, live, fields, draft, include, container_id, offset, inputs, offline):
-    from tools.shopfloor_transactions import describe_contract
+    from tools.shopfloor_transactions import describe_contract, put_contract
     saved = catalog() if service.startswith('ES_') else supplement()
     if service not in saved['digests'] or concrete is not None or txn_id is not None or container_id is not None or inputs is not None:
         raise ValueError('请指定已审核的 Shopfloor 服务。该入口不支持子类、原事务或额外的候选上下文。')
@@ -58,6 +58,7 @@ async def context(service, concrete, txn_id, live, fields, draft, include, conta
                   route=dict(service=service, primary_bound=service in p.ELECTRONICS,
                              tools=['prepare_electronics_transaction', 'execute_production_station_transition',
                                     'verify_production_transaction'] if service in p.ELECTRONICS else []))
+    result['keyed_put'] = put_contract(service)
     result['form_actions'] = shopfloor_events.INDEX.get(service, {}).get('actions', [])
     models = saved['models']
     if live or include or draft is not None and not offline:
@@ -232,7 +233,7 @@ async def snapshot(args):
 
 @mcp.tool
 async def prepare_electronics_transaction(service: Service | InventoryService | OperationsService, fields: dict, comments: str = '') -> str:
-    """按固定字段准备排程备注和顺序互换、队列补料申请与收料、无换料缺陷维修、单容器供料器绑定、库存库位移除或转移、物料队列装卸、开工、投料、换料、收料、测试绑定、地址、指令、流转或质量交易。先查 get_shopfloor_transaction_context 的 plan_fields。
+    """按固定字段准备首次产线分配、缺陷重开、单行物料申请接受、排程备注和顺序互换、队列补料申请与收料、无换料缺陷维修、单容器供料器绑定、库存库位移除或转移、物料队列装卸、开工、投料、换料、收料、测试绑定、地址、指令、流转或质量交易。先查 get_shopfloor_transaction_context 的 plan_fields。
     展示完整计划，确认后用 execute_production_station_transition 单次提交，结果未知禁止重发。"""
     try:
         args = dict(service=service, fields=fields, comments=comments, _receipt_marker='MCP-PROD:' + uuid.uuid4().hex)

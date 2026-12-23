@@ -11,7 +11,12 @@ from tools.production_verification import verify_production_transaction
 
 A,B,C,D,E,F,G,H = [f'{i:016x}' for i in range(1,9)]
 LINE = dict(product=dict(name='P',revision='1'),isUOM=dict(name='EA'),qtyRequested=5)
+GUID = 'BDE4B634-153E-4A31-A453-EEA85FE80532'
 EXAMPLES = {
+    ops.ACCEPT: dict(isMaterialRequestStatusName='REQ-1',isMaterialRequestState=1),
+    ops.ASSIGN: dict(isSelectedScheduledOrder=dict(instanceId=A), lineAssignment=dict(name='Line')),
+    ops.REOPEN: dict(container=dict(name='PCB',instanceId=A), serviceDetails=[
+        dict(isOldHistDetail=dict(instanceId=C), isGUID=GUID)]),
     ops.COMMENT: dict(isSelectedScheduledOrder=dict(instanceId=A),isComments='Ready',isClearComments=False),
     ops.SEQUENCE: dict(serviceDetails=[dict(isOrderInstanceID=A,sequence=2),dict(isOrderInstanceID=B,sequence=1)]),
     ops.REQUEST: dict(isMaterialQueue=dict(name='Q'),serviceDetails=[LINE]),
@@ -31,7 +36,7 @@ def run(call):
 def test_full_lifecycle(service, monkeypatch, tmp_path):
     monkeypatch.setattr(p,'PLAN_DB',tmp_path/'plans.db')
     async def resolve(ctx,entity,name,revision=None):
-        return dict(name=name, instanceId={'P':C,'Q':D,'EA':E,'Clean':F}[name]), {}
+        return dict(name=name, instanceId={'P':C,'Q':D,'EA':E,'Clean':F,'Line':H}[name]), {}
     monkeypatch.setattr(relocation,'resolve',resolve)
     monkeypatch.setattr(relocation.lifecycle,'persistent_state',AsyncMock(return_value={
         'ContainerName':'PCB','Status':1,'CurrentHoldCount':0}))
@@ -45,7 +50,7 @@ def test_full_lifecycle(service, monkeypatch, tmp_path):
         after = post.await_count > 0
         if 'FROM HistoryMainline' in query:
             return [dict(TxnId=F,HistoryMainlineId=E,TxnTypeName=service,TxnServiceName=service,
-                         ContainerId=A if service==ops.REPAIR else None,
+                         ContainerId=A if service in (ops.REPAIR,ops.REOPEN) else None,
                          Comments=post.await_args.kwargs['body']['comments'],isFailed=0,ReversalStatus=1)]
         if 'FROM isPreactorScheduledOrders' in query:
             first = A in query
@@ -53,18 +58,30 @@ def test_full_lifecycle(service, monkeypatch, tmp_path):
             if after and service==ops.SEQUENCE:
                 seq=3-seq
             return [dict(ChangeCount=version+int(after),isPreactorScheduleId=C,MfgOrderId=D if first else E,
-                         LineAssignmentId=F,Sequence=seq,StatusId=G,MfgOrderName='O',
-                         Comments='Ready' if after else 'old')] if not mismatch else []
+                         LineAssignmentId=(H if after else None) if service==ops.ASSIGN else F,Sequence=seq,StatusId=G,MfgOrderName='O',
+                         Comments='Ready' if after and service==ops.COMMENT else 'old')] if not mismatch else []
         if 'FROM isMaterialQueue ' in query:
             return [dict(ChangeCount=version)]
         if 'SELECT TOP 1 d.isMaterialRequestStatusDetaiId' in query:
             return []
         if 'FROM isMaterialRequestStatusDetails' in query and 'SELECT TOP 2 isMaterialRequestStatusDetaiId' in query:
             return [dict(isMaterialRequestStatusDetaiId=H)]
+        if service == ops.ACCEPT and 'FROM isMaterialRequest' in query:
+            return [dict(ChangeCount=version+int(after), HeaderVersion=1, HeaderFrozen=0, IsFrozen=0,
+                         CancelRequest=0, isMaterialRequestStatusId=G, isMaterialQueueId=D,
+                         isMaterialRequestStatusDetaiId=H, isMaterialRequestStatusName='REQ-1',
+                         isMaterialRequestStateId=int(after), ProductId=A if mismatch else C,
+                         isUOMId=E,QtyRequested=5,ReceivedQty=0,RemainingQty=5)]
         if 'FROM isMaterialRequest' in query:
             received = 2 if service==ops.RECEIVE and after else 0
             return [dict(ChangeCount=version, isMaterialRequestStatusId=G, isMaterialQueueId=D,
                          ProductId=A if mismatch else C,isUOMId=E,QtyRequested=5,ReceivedQty=received,RemainingQty=5-received)]
+        if 'FROM isDefectHistoryDetail d' in query:
+            assert C in query and A in query and 'NOT EXISTS' in query
+            return [dict(ChangeCount=version,isGUID=GUID,isDefectReasonId=E)]
+        if 'FROM isDefectHistory h' in query and service == ops.REOPEN:
+            return [dict(isDefectHistoryDetailId=H,isGUID=GUID,isDefectReasonId=D if mismatch else E,
+                         isCurrentDefectsId=G)]
         if 'isCurrentDefects d CROSS JOIN' in query:
             return [dict(ChangeCount=version,isGUID='guid',isDefectReasonId=E)]
         if 'FROM isDefectHistory h' in query:
@@ -98,9 +115,22 @@ def test_full_lifecycle(service, monkeypatch, tmp_path):
     assert post.await_count==1
 
 
+def test_refuse_overwrite_or_wrong_defect(monkeypatch):
+    monkeypatch.setattr(ops, 'schedule', AsyncMock(return_value=dict(
+        LineAssignmentId=F, isPreactorScheduleId=C, MfgOrderId=D)))
+    with pytest.raises(ValueError):
+        asyncio.run(ops.preflight(ops.ASSIGN, EXAMPLES[ops.ASSIGN], {}, set()))
+    monkeypatch.setattr(ops, 'one', AsyncMock(return_value=dict(isGUID='other', isDefectReasonId=D)))
+    with pytest.raises(ValueError):
+        asyncio.run(ops.preflight(ops.REOPEN, EXAMPLES[ops.REOPEN], {}, set()))
+
+
 def test_invalid_operations():
     assert set(EXAMPLES)==es.OPERATIONS
     invalid = deepcopy(EXAMPLES)
+    invalid[ops.ACCEPT]['isMaterialRequestState']=2
+    invalid[ops.ASSIGN]['lineAssignment']['instanceId']=A
+    invalid[ops.REOPEN]['serviceDetails'][0]['isGUID']='invalid'
     invalid[ops.COMMENT]['isClearComments']=True
     invalid[ops.SEQUENCE]['serviceDetails'][1]['isOrderInstanceID']=A
     invalid[ops.REPAIR]['serviceDetails'][0]['isRepairActionDetails']=[]

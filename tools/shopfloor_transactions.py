@@ -14,13 +14,27 @@ from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS, TOOL_POLICIES
 DOCS = Path(__file__).resolve().parents[1] / 'docs'
 SELECTION_SUPPLEMENT = json.loads((DOCS.parent/'core/shopfloor_selection_supplement.json').read_bytes())
 from tools.shopfloor_events import INDEX
-SELECTION_SUPPLEMENT.update({g: row for g, row in INDEX.items() if row.get('selection')})
+SELECTION_SUPPLEMENT.update({g: row.copy() for g, row in INDEX.items() if row.get('selection')})
 BASES = {'抽象','框架父类'}
 
 
 def records(filename):
     with (DOCS / filename).open(encoding='utf-8-sig', newline='') as stream:
         return list(csv.DictReader(stream))
+
+
+PUT_REVIEW = {r['服务']: r for r in records('shopfloor-put-review.csv')}
+
+
+def put_contract(service):
+    row = PUT_REVIEW[service]
+    if row['SHA256'] != INDEX[service]['sha256']:
+        raise ValueError('实例契约与服务版本不一致。')
+    return dict(method='PUT', path='/api/' + service + '/{key}', key_type=row['key类型'],
+                model=row['与根POST相同的模型'], required=row['根必填字段'].split(),
+                instance_id_read_only=row['instanceID只读'] == 'True', source='snapshot',
+                swagger_sha256=row['SHA256'], write_enabled=False,
+                limitation='键只声明为字符串，未定义事务恢复、重入条件和回执。不能用实例加载或根 POST 代替。')
 
 
 TYPES = json.loads((DOCS/'shopfloor-cdo-types.json').read_bytes())
@@ -174,6 +188,7 @@ async def inspect(service, concrete_service, txn_id, live_contract, fields, regi
                   limitation=item.get('限制','以具体工具参数及确认策略为准。'),
                   children=[route(n,registered) for n,t in TYPES.items() if t[1]==target],
                   restricted_calls=[], submitted=False, ready_for_execution=False)
+    result['keyed_put'] = put_contract(target)
     result['form_actions'] = INDEX.get(target, {}).get('actions', [])
     for op in OPS:
         if op['分组']!=target or op['类别']=='主事务' or not op['代表入口及执行链']:

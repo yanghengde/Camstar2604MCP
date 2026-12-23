@@ -13,6 +13,10 @@ from scripts import audit_shopfloor_swagger as legacy
 @pytest.mark.parametrize('service', sorted(forms.INDEX))
 def test_routes(service):
     entry = forms.INDEX[service]
+    info = tx.put_contract(service)
+    assert info['model'] == service and info['path'] == '/api/' + service + '/{key}'
+    assert info['instance_id_read_only'] and not info['write_enabled']
+    assert info['swagger_sha256'] == entry['sha256'] and info['key_type'] == 'string'
     assert len(entry['actions']) == len(set(entry['actions']))
     if entry.get('selection'):
         assert service not in legacy.SELECTION and service not in request.SELECTIONS

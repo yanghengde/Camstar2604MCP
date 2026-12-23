@@ -13,19 +13,16 @@ DRAFT = {
     'MfgOrderStart': '需核实与既有开工流程的差异和新容器唯一回执。',
     'ProductConversion': '转换涉及产品版本、数量换算和谱系，缺转换后追溯核对。',
     'ResourceComponentSetup': '需核实与已有上料、换料的差异及设备槽位原状态。',
-    'isAssignUnassignLocation': '分配方向与库存移除、转移的独立效果未核实。',
+    'isAssignUnassignLocation': '声明 Assign 和 Unassign，但位置字符串与库存库位的绑定及独立效果未核实。',
     'isDefect': '缺与 ES 缺陷登记的独立判据和防重键。',
     'isDefectDelete': '缺删除授权和缺陷维修历史保留规则。',
-    'isDefectReopen': '缺已关闭缺陷允许重开的状态及签名规则。',
-    'isDefectUpdate': '缺可改明细、并发版本与维修记录关联校验。',
-    'isLoadUnloadCarrier': '需与现有载具 WCF 装卸效果去重。',
+    'isDefectUpdate': 'isTransactionType 区分普通更新与解决缺陷，现场未声明分支取值或默认值，禁止猜测。',
+    'isLoadUnloadCarrier': '装卸已有载具 WCF，Update 和 Clear Setup 缺槽位范围与清除后回读依据。',
     'isManageInventory': '库存管理公共入口，已有具体的移除和转移计划。',
     'isManageMaterialQueue': '队列管理公共入口，已有具体装卸计划。',
-    'isMaterialReqUpdateStatus': '缺状态转移矩阵及部分收料后的余额约束。',
     'isMaterialRequestAcknowledge': '设备、队列已有独立收料入口，第三种效果未核实。',
     'isMaterialRequestTxn': '申请公共入口，已有申请与收料计划。',
     'isMoveStds': '未核实与既有流转的差异和多容器部分成功回读。',
-    'isOrderLineAssignment': '缺产线分配标识和排程记录的绑定校验。',
     'isOrderSchedulingTxn': '排程公共入口，已有备注、顺序互换计划。',
     'isOrderStatusChange': '缺订单状态转移、在制约束及签名规则。',
 }
@@ -51,7 +48,7 @@ def annotate(report, rows):
         elif op == 'POST /api/' + g:
             reason = DRAFT.get(g) or previous[g]
         elif op.startswith('PUT'):
-            reason = '未证明 key 对应可修改的事务实例，缺允许重入的状态与提交后回读。'
+            reason = 'keyed_put，' + row[2]
         elif op.endswith('/Download'):
             reason = '未核实附件归属授权、文件边界与下载响应校验。'
         else:

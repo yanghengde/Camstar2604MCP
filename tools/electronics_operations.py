@@ -1,22 +1,30 @@
 """Constrained Shopfloor scheduling, queue replenishment and non-replacement repair."""
 from copy import deepcopy
+from uuid import UUID
 
 from core.electronics_services import OPERATIONS_FIELDS
 from tools import production_reporting as p
-from tools.electronics_extension import number, one, ref_id
+from tools.electronics_extension import number, one, quoted, ref_id
 
+ACCEPT = 'isMaterialReqUpdateStatus'
+ASSIGN = 'isOrderLineAssignment'
+REOPEN = 'isDefectReopen'
 COMMENT = 'isOrderChangeComments'
 SEQUENCE = 'isOrderChangeSequence'
 REQUEST = 'isMaterialRequest'
 RECEIVE = 'isMaterialReqAcknowledge_v2'
 REPAIR = 'isDefectRepair'
 DETAILS = {
+    REOPEN: 'isOldHistDetail isGUID',
     SEQUENCE: 'isOrderInstanceID sequence',
     REQUEST: 'product qtyRequested isUOM',
     RECEIVE: 'product qtyRequested isUOM isMaterialRequestStatusDetailsID receivedQty',
     REPAIR: 'isCurrentDefects isOldHistDetail isRepairNotes isRepairActionDetails',
 }
 LIMITS = {
+    ACCEPT: '仅单行队列申请从 Requested(0) 到 Accepted(1)，未取消、未收料，余量等于申请量。',
+    ASSIGN: '仅首次为未完成且未分配的排程行指定一个 Resource，禁止覆盖原分配。',
+    REOPEN: '仅重开单容器最近一次已修复的缺陷，绑定原维修历史和 GUID，不接受已有活动缺陷。',
     COMMENT: '按排程行 instanceId 修改非空备注，isClearComments=false。',
     SEQUENCE: '仅交换同一排程同一产线两个未完成行的现有正整数顺序。',
     REQUEST: '按启用的非套件队列申请单行固定版本产品，须指定单位，禁止重复未结申请。',
@@ -39,9 +47,16 @@ def ident(value):
 def validate(service, body):
     from tools.electronics_transactions import exact, positive
     exact(body, OPERATIONS_FIELDS[service])
-    if service == COMMENT:
+    if service == ACCEPT:
+        quoted(body['isMaterialRequestStatusName'])
+        require(type(body['isMaterialRequestState']) is int and body['isMaterialRequestState'] == 1, LIMITS[service])
+        return [], []
+    if service in (ASSIGN, COMMENT):
         exact(body['isSelectedScheduledOrder'], 'instanceId')
         ident(body['isSelectedScheduledOrder']['instanceId'])
+        if service == ASSIGN:
+            exact(body['lineAssignment'], 'name')
+            return [], []
         require(body['isClearComments'] is False and len(body['isComments']) <= 255, LIMITS[service])
         return [], []
     lines = body['serviceDetails']
@@ -65,6 +80,12 @@ def validate(service, body):
     else:
         exact(body['container'], 'name instanceId')
         ident(body['container']['instanceId'])
+        if service == REOPEN:
+            exact(line['isOldHistDetail'], 'instanceId')
+            ident(line['isOldHistDetail']['instanceId'])
+            guid = UUID(line['isGUID'])
+            require(guid.int and str(guid) == line['isGUID'].lower(), LIMITS[service])
+            return [body['container']], []
         for field in ('isCurrentDefects', 'isOldHistDetail'):
             exact(line[field], 'instanceId')
             ident(line[field]['instanceId'])
@@ -97,15 +118,43 @@ async def request_row(key):
         "AND COALESCE(d.IsFrozen,0)=0 AND COALESCE(h.IsFrozen,0)=0")
 
 
+async def material_status(name, expected):
+    # Do not filter out cancelled siblings before checking the request cardinality.
+    row = await one(
+        "SELECT TOP 2 h.isMaterialRequestStatusId,h.isMaterialRequestStatusName,h.isMaterialQueueId,"
+        "h.ChangeCount AS HeaderVersion,h.IsFrozen AS HeaderFrozen,d.isMaterialRequestStatusDetaiId,"
+        "d.ChangeCount,d.IsFrozen,d.CancelRequest,d.isMaterialRequestStateId,d.ProductId,d.isUOMId,"
+        "d.QtyRequested,d.ReceivedQty,d.RemainingQty FROM isMaterialRequestStatus h "
+        "JOIN isMaterialRequestStatusDetails d ON d.isMaterialRequestStatusId=h.isMaterialRequestStatusId "
+        f"WHERE h.isMaterialRequestStatusName={quoted(name)}")
+    require(row['isMaterialRequestStatusName'] == name and number(row['isMaterialRequestStateId']) == expected
+            and not any(p.sql_boolean(row[k], k) for k in ('HeaderFrozen', 'IsFrozen', 'CancelRequest'))
+            and number(row['QtyRequested']) == number(row['RemainingQty']) > 0
+            and number(row['ReceivedQty'] or 0) == 0, LIMITS[ACCEPT])
+    for key in ('isMaterialRequestStatusId','isMaterialQueueId','isMaterialRequestStatusDetaiId','ProductId','isUOMId'):
+        ident(row[key])
+    return row
+
+
 async def preflight(service, body, refs, participants):
     from tools.shopfloor_relocation import resolve
-    if service in (COMMENT, SEQUENCE):
-        keys = ([body['isSelectedScheduledOrder']['instanceId']] if service == COMMENT else
+    if service == ACCEPT:
+        row = await material_status(body['isMaterialRequestStatusName'], 0)
+        participants.update(row[k] for k in ('isMaterialRequestStatusId','isMaterialQueueId','isMaterialRequestStatusDetaiId'))
+        return dict(row=row)
+    if service in (COMMENT, SEQUENCE, ASSIGN):
+        keys = ([body['isSelectedScheduledOrder']['instanceId']] if service != SEQUENCE else
                 [r['isOrderInstanceID'] for r in body['serviceDetails']])
         rows = [await schedule(key) for key in keys]
         for key, row in zip(keys, rows):
             participants.update((key, ident(row['isPreactorScheduleId']),
                                  p.digest(['order', ident(row['MfgOrderId']).casefold()])[:16]))
+        if service == ASSIGN:
+            require('LineAssignmentId' in rows[0] and rows[0]['LineAssignmentId'] in (None, ''), LIMITS[service])
+            resource, _ = await resolve(p.ReadContext(3), 'Resources', body['lineAssignment']['name'])
+            rid = ident(resource['instanceId'])
+            participants.add(rid)
+            return dict(keys=keys, rows=rows, resource=rid)
         if service == COMMENT:
             require(rows[0].get('Comments') != body['isComments'], '排程备注未变化。')
         else:
@@ -115,6 +164,25 @@ async def preflight(service, body, refs, participants):
         return dict(keys=keys, rows=rows)
 
     line = body['serviceDetails'][0]
+    if service == REOPEN:
+        cid = ident(body['container']['instanceId'])
+        old = ident(line['isOldHistDetail']['instanceId'])
+        row = await one(
+            "SELECT TOP 2 d.ChangeCount,d.isGUID,d.isDefectReasonId,d.TxnId,m.SystemDateGMT "
+            "FROM isDefectHistoryDetail d JOIN isDefectHistory h ON d.DefectHistoryId=h.isDefectHistoryId "
+            "AND h.TxnId=d.TxnId JOIN HistoryMainline m ON h.HistoryMainlineId=m.HistoryMainlineId "
+            f"AND m.TxnId=h.TxnId WHERE d.ContainerId='{cid}' AND d.isDefectHistoryDetailId='{old}' "
+            "AND m.TxnServiceName='isDefectRepair' AND m.isFailed=0 AND m.ReversalStatus=1 "
+            "AND m.SystemDateGMT IS NOT NULL AND d.isStatus=1 "
+            "AND NOT EXISTS (SELECT 1 FROM isCurrentDefects c WHERE c.isGUID=d.isGUID) "
+            "AND NOT EXISTS (SELECT 1 FROM isDefectHistoryDetail x JOIN isDefectHistory y "
+            "ON x.DefectHistoryId=y.isDefectHistoryId AND x.TxnId=y.TxnId JOIN HistoryMainline z "
+            "ON z.HistoryMainlineId=y.HistoryMainlineId AND z.TxnId=y.TxnId "
+            "WHERE x.isGUID=d.isGUID AND x.isDefectHistoryDetailId<>d.isDefectHistoryDetailId "
+            "AND (z.SystemDateGMT IS NULL OR z.SystemDateGMT>=m.SystemDateGMT))")
+        require(row['isGUID'].lower() == line['isGUID'].lower() and ident(row['isDefectReasonId']), LIMITS[service])
+        participants.add(old)
+        return dict(old=old, row=row)
     if service == REPAIR:
         cid = ident(body['container']['instanceId'])
         defect = ident(line['isCurrentDefects']['instanceId'])
@@ -163,6 +231,8 @@ def bind(service, body, deps):
         line = wire['serviceDetails'][0]
         line['product']['instanceId'] = deps['product']
         line['isUOM']['instanceId'] = deps['unit']
+    elif service == ASSIGN:
+        wire['lineAssignment']['instanceId'] = deps['resource']
     elif service == REPAIR:
         wire['serviceDetails'][0]['isRepairActionDetails'][0]['isRepairAction']['instanceId'] = deps['action']
     return wire
@@ -173,17 +243,54 @@ async def receipt(snap, roots):
     service, body, deps = snap['service'], snap['body'], snap['dependencies']
     txn, hid = ident(roots[0]['TxnId']), ident(roots[0]['HistoryMainlineId'])
     line = body.get('serviceDetails', [None])[0]
-    if service in (COMMENT, SEQUENCE):
+    if service == ACCEPT:
+        before = deps['row']
+        current = await material_status(body['isMaterialRequestStatusName'], 1)
+        history = await one(
+            "SELECT TOP 2 h.isMaterialRequestStatusId,h.isMaterialQueueId,d.ProductId,d.isUOMId,"
+            "d.isMaterialRequestStateId,d.CancelRequest,d.QtyRequested,d.ReceivedQty "
+            "FROM isMaterialRequestTxnHistory h JOIN isMaterialRequestTxnHistDetail d "
+            "ON d.isMaterialRequestTxnHistoryId=h.isMaterialRequestTxnHistoryId "
+            f"WHERE h.HistoryMainlineId='{hid}' AND h.TxnId='{txn}' AND d.TxnId='{txn}'")
+        require(current['isMaterialRequestStatusDetaiId'] == before['isMaterialRequestStatusDetaiId']
+                and number(current['ChangeCount']) > number(before['ChangeCount'])
+                and number(history['isMaterialRequestStateId']) == 1
+                and not p.sql_boolean(history['CancelRequest'], 'CancelRequest')
+                and number(history['ReceivedQty'] or 0) == 0)
+        for item in (history, current):
+            require(all(item[k] == before[k] for k in ('isMaterialRequestStatusId','isMaterialQueueId','ProductId','isUOMId'))
+                    and number(item['QtyRequested']) == number(before['QtyRequested']))
+        evidence = dict(accepted=current, history=history)
+    elif service in (COMMENT, SEQUENCE, ASSIGN):
         rows = [await schedule(key) for key in deps['keys']]
         for idx, (before, after) in enumerate(zip(deps['rows'], rows)):
             require(all(before.get(k) == after.get(k) for k in (
-                'MfgOrderId','isPreactorScheduleId','StatusId','LineAssignmentId','MfgOrderName')))
+                'MfgOrderId','isPreactorScheduleId','StatusId','MfgOrderName')))
+            if service != ASSIGN:
+                require(before.get('LineAssignmentId') == after.get('LineAssignmentId'))
             require(number(after['ChangeCount']) > number(before['ChangeCount']))
-            if service == COMMENT:
+            if service == ASSIGN:
+                require(after['LineAssignmentId'] == deps['resource'] == body['lineAssignment']['instanceId']
+                        and all(before.get(k) == after.get(k) for k in ('Sequence', 'Comments')))
+            elif service == COMMENT:
                 require(after.get('Comments') == body['isComments'] and after.get('Sequence') == before.get('Sequence'))
             else:
                 require(number(after['Sequence']) == body['serviceDetails'][idx]['sequence'])
         evidence = dict(scheduled_rows=rows)
+    elif service == REOPEN:
+        cid = ident(body['container']['instanceId'])
+        require(roots[0].get('ContainerId') == cid)
+        row = await one(
+            "SELECT TOP 2 d.isDefectHistoryDetailId,d.isGUID,d.isDefectReasonId,c.isCurrentDefectsId "
+            "FROM isDefectHistory h JOIN isDefectHistoryDetail d ON d.DefectHistoryId=h.isDefectHistoryId "
+            "JOIN isCurrentDefects c ON c.isDefectHistoryDetailId=d.isDefectHistoryDetailId "
+            "AND c.isGUID=d.isGUID AND c.ContainerId=d.ContainerId AND c.isDefectReasonId=d.isDefectReasonId "
+            f"WHERE h.HistoryMainlineId='{hid}' AND h.TxnId='{txn}' AND d.TxnId='{txn}' "
+            f"AND d.ContainerId='{cid}' AND d.isStatus=0 AND c.isStatus=0")
+        require(ident(row['isDefectHistoryDetailId']) != deps['old'] and ident(row['isCurrentDefectsId'])
+                and row['isGUID'].lower() == deps['row']['isGUID'].lower()
+                and row['isDefectReasonId'] == deps['row']['isDefectReasonId'])
+        evidence = dict(reopened=row)
     elif service == REPAIR:
         cid = ident(body['container']['instanceId'])
         require(roots[0].get('ContainerId') == cid)

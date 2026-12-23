@@ -417,7 +417,7 @@ async def get_shopfloor_transaction_context(service:str, concrete_service:str|No
         request_draft:dict|None=None, include_candidates:bool=False,
         selection_container_id:str|None=None, candidate_offset:int=0, selection_context:dict[str,str]|None=None, offline:bool=False)->str:
     """按 Shopfloor 服务名查询 CDO 子类和 MCP 调用链。可用 concrete_service 指定后代，例如 MoveTxn 下的 Rework。
-    默认仅读本地目录。live_contract=true 核对现场 Swagger 和最多 20 个根字段，txn_id 查询指定原事务的主历史。
+    默认仅读本地目录。keyed_put 仅展示已审核的实例契约，禁止据此提交。live_contract=true 核对现场 Swagger 和最多 20 个根字段，txn_id 查询指定原事务的主历史。
     request_draft 仅在本地按现场契约检查请求，不传口令或签名。include_candidates=true 只查询固定字段候选。ActivityTxn 须提供 selection_container_id。每页 50 项，candidate_offset 使用上页 next_offset。两者自动读取现场 Swagger。
     offline=true 按 P6-40、ES-03 和扩展服务本地快照校验草稿或查询字段，不访问现场。
     专用候选通过 selection_context 提供默认查询返回的 selection_context_fields 所列全部参数。

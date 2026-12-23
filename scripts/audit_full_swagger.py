@@ -342,6 +342,15 @@ async def audit():
                     or not TOOL_POLICIES[name].always_confirm):
                 raise ValueError((g, op, action))
             row[:4] = ['已映射', name, f'{action}，仅 {event}，不提交主事务', name]
+    from tools.shopfloor_transactions import PUT_REVIEW, put_contract
+    if PUT_REVIEW.keys() != INDEX.keys():
+        raise ValueError('Shopfloor PUT coverage drift')
+    for g in PUT_REVIEW:
+        info = put_contract(g)
+        row = report['Shopfloor', g, 'PUT ' + info['path']]
+        if row[1] or info['model'] != g or not info['instance_id_read_only']:
+            raise ValueError(('Shopfloor PUT conflict', g))
+        row[:3] = ['仅契约', 'get_shopfloor_transaction_context', info['limitation']]
     from scripts.swagger_limits import annotate, summary
     annotate(report, rows)
     summary(DOCS, report, live, len(registry))
