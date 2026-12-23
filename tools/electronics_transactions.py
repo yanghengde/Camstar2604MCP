@@ -21,6 +21,11 @@ def catalog():
     return json.loads((Path(__file__).resolve().parents[1] / 'docs/es-03-contract.json').read_bytes())
 
 
+@lru_cache(maxsize=1)
+def supplement():
+    return json.loads((Path(__file__).resolve().parents[1] / 'docs/shopfloor-supplement-contract.json').read_bytes())
+
+
 def reject_secrets(value):
     if isinstance(value, list):
         for item in value:
@@ -34,9 +39,9 @@ def reject_secrets(value):
 
 async def context(service, concrete, txn_id, live, fields, draft, include, container_id, offset, inputs, offline):
     from tools.shopfloor_transactions import describe_contract
-    saved = catalog()
+    saved = catalog() if service.startswith('ES_') else supplement()
     if service not in saved['digests'] or concrete is not None or txn_id is not None or container_id is not None or inputs is not None:
-        raise ValueError('请指定已审核的 ES Shopfloor 服务，原事务核对使用计划号和摘要。')
+        raise ValueError('请指定已审核的 Shopfloor 服务。该入口不支持子类、原事务或额外的候选上下文。')
     if offline and (live or include) or offset and not include:
         raise ValueError('离线模式不能查询现场，分页须启用候选查询。')
     if fields is not None and (not 1 <= len(fields) <= 20 or

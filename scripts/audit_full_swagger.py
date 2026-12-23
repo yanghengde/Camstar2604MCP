@@ -1,0 +1,294 @@
+"""Refresh public directories and contracts absent from the checked-in route inventories."""
+import asyncio
+import csv
+import json
+import re
+import sys
+from pathlib import Path
+
+import httpx
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import config
+from scripts import audit_shopfloor_swagger as shop
+
+CACHE = ROOT / "tmp/full-swagger"
+DOCS = ROOT / "docs"
+URLS = dict(Modeling=config.CAMSTAR_BASE_URL, Shopfloor=config.CAMSTAR_SHOPFLOOR_BASE_URL,
+            Query=config.CAMSTAR_QUERY_BASE_URL)
+
+
+def rows(name):
+    with (DOCS / (name + ".csv")).open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def snapshots():
+    es = json.loads((DOCS/"es-03-contract.json").read_bytes())
+    return {
+        "Modeling": {r["分组"] for r in rows("modeling-p3-groups")} |
+                    {r["group"] for i in (1, 2) for r in rows(f"es-0{i}-routes")},
+        "Shopfloor": {r["分组"] for r in rows("shopfloor-operations-review")} | set(es["digests"]),
+        "Query": set(),
+    }
+
+
+async def collect(resume=False):
+    CACHE.mkdir(parents=True, exist_ok=True)
+    limit = asyncio.Semaphore(4)
+    known = snapshots()
+
+    async def area(name, url):
+        async with httpx.AsyncClient(base_url=url.rstrip("/")+"/", verify=False,
+                                     trust_env=config.CAMSTAR_TRUST_ENV, timeout=180) as client:
+            index = await client.get("swagger/index.html")
+            index.raise_for_status()
+            config_text = re.search(r"var configObject = JSON.parse\('(.*?)'\);", index.text)[1]
+            groups = [x["name"] for x in json.loads(config_text)["urls"]]
+            if not groups or len(groups) != len(set(groups)) or not all(
+                    re.fullmatch(r"[A-Za-z_]\w*", g) for g in groups):
+                raise ValueError(name)
+            (CACHE/f"{name}.json").write_text(json.dumps(groups))
+            reviewed = set()
+            if name == "Shopfloor":
+                reviewed = set(json.loads((ROOT/"core/shopfloor_selection_supplement.json").read_bytes()))
+            missing = sorted((set(groups) - known[name]) | reviewed)
+            print(name, len(groups), len(missing), flush=True)
+
+            async def fetch(g):
+                dest = CACHE/f"{name}-{g}.json"
+                if resume and dest.exists():
+                    return
+                async with limit:
+                    r = await client.get(f"swagger/{g}/swagger.json")
+                    r.raise_for_status()
+                    shop.parse(r.content)
+                    dest.write_bytes(r.content)
+            await asyncio.gather(*(fetch(g) for g in missing))
+
+    await asyncio.gather(*(area(k, v) for k, v in URLS.items()))
+
+
+def normalized(operations):
+    result = {}
+    for method, path, model in operations:
+        key = method + " " + path.replace("({key})", "/{key}")
+        if result.setdefault(key, model) != model:
+            raise ValueError(f"Conflicting request models for {key}")
+    return result
+
+
+def inventory():
+    """Persist route data, never full server schemas or authentication details."""
+    from tools.query_keyed import contract, REVIEWED
+    from tools.catalog_reads import SUPPLEMENT_FORMS
+    known = snapshots()
+    records = {}
+    for area in URLS:
+        groups = set(json.loads((CACHE/f"{area}.json").read_bytes()))
+        if known[area] - groups:
+            raise ValueError(f"{area} groups removed: {known[area]-groups}")
+        records[area] = {}
+        for g in sorted(groups):
+            path = CACHE/f"{area}-{g}.json"
+            if not path.exists() and g in known[area]:
+                continue
+            raw = path.read_bytes()
+            record = shop.parse(raw)
+            if not record["operations"]:
+                raise ValueError(g)
+            if area == "Query" and any(m == "PUT" for m, _, _ in record["operations"]):
+                stamp, _ = contract(json.loads(raw), g)
+                if REVIEWED.get(g) != stamp:
+                    raise ValueError("Query PUT drift: " + g)
+            if area == "Modeling" and g in SUPPLEMENT_FORMS:
+                doc = json.loads(raw)
+                op = doc["paths"][f"/api/{g}/RequestSelectionValues"]["post"]
+                model = op["requestBody"]["content"]["application/json"]["schema"]["$ref"].split("/")[-1]
+                schema = doc["components"]["schemas"][model]
+                ref = schema["properties"]["objectToChange"]["$ref"].split("/")[-1]
+                if ([ref, schema.get("required", []), model] != SUPPLEMENT_FORMS[g]
+                        or not any(p["name"] == "selectionValuesExpression" and p["in"] == "query"
+                                   for p in op["parameters"])):
+                    raise ValueError("Modeling selection drift: " + g)
+            records[area][g] = record
+    with (DOCS/"swagger-supplement.json").open("w", encoding="utf8", newline="") as stream:
+        json.dump(records, stream, ensure_ascii=False, sort_keys=True, indent=1)
+        stream.write("\n")
+
+
+def query_route(g, op):
+    root = "/api/" + g
+    if g == "AdvancedQuery" and op == "POST /api/AdvancedQuery/{key}":
+        return "execute_user_query execute_advanced_query"
+    if g == "AdHoc" and op == "POST /api/AdHoc":
+        return "execute_adhoc_query"
+    if g not in ("AdHoc", "AdvancedQuery"):
+        return {"POST "+root: "execute_query_inquiry",
+                "POST "+root+"/RequestSelectionValues": "request_query_selection_values",
+                "PUT "+root+"/{key}": "update_query_inquiry"}.get(op, "")
+    return ""
+
+
+async def audit():
+    from collections import Counter
+    from agent.llm_client import register_tools
+    from core.tool_catalog import TOOL_POLICIES, DISABLED_MODELING_PATCH_TOOLS
+    from scripts import audit_modeling_p3 as model, validate_modeling_p5_36
+    from tools import catalog_approved, electronics_transactions, catalog_reads, query_keyed
+    from tools.shopfloor_transactions import SELECTION_SUPPLEMENT
+    from core.electronics_services import EXECUTABLE
+
+    registered = await register_tools()
+    mapper = model.Mapper(registered)
+    registry = {t["function"]["name"]: t["function"]["parameters"] for t in registered}
+    if len(registry) != len(registered):
+        raise ValueError("Duplicate MCP registration")
+    validate_modeling_p5_36.reconcile(mapper)
+    live = json.loads((DOCS/"swagger-supplement.json").read_bytes())
+    if not query_keyed.REVIEWED.keys() <= live["Query"].keys():
+        raise ValueError("Missing reviewed Query contracts")
+    if not catalog_reads.SUPPLEMENT_FORMS.keys() <= live["Modeling"].keys():
+        raise ValueError("Missing reviewed Modeling contracts")
+    report = {}
+    baseline = {}
+
+    def add(area, g, op, status, tools="", note="", source="快照"):
+        key = area, g, op
+        if key in report:
+            raise ValueError(key)
+        names = tools.split()
+        if any(n not in registry for n in names):
+            raise ValueError((key, names))
+        if set(names).intersection(DISABLED_MODELING_PATCH_TOOLS):
+            status = "受限"
+        if not names and status in ("已映射", "审批适配"):
+            raise ValueError(key)
+        hidden = " ".join(n for n in names if not TOOL_POLICIES[n].default_visible)
+        report[key] = [status, tools, note, hidden, source]
+
+    for r in rows("modeling-p5-6-coverage"):
+        g, op, action = r["分组"], r["归一化操作"], r["动作"]
+        status, names, note = mapper.match(g, op, action)
+        if status in model.ENTRY:
+            status = "已映射"
+        elif (g, action, "{key}" in op) in catalog_approved.ROUTES:
+            status, names, note = "审批适配", catalog_approved.TOOLS[action], "approved_request"
+        add("Modeling", g, op, status, names, note)
+
+    for i in (1, 2):
+        for r in rows(f"es-0{i}-routes"):
+            g, name = r["group"], r["tool"]
+            if not any(mapper.accepts(name, r[k]) for k in ("entity", "group")):
+                raise ValueError((g, name))
+            status = "仅契约" if name == "get_catalog_contract" else "已映射"
+            add("Modeling", g, r["method"]+" "+r["path"], status, name, r["operation"])
+
+    for r in rows("shopfloor-operations-review"):
+        g = r["分组"]
+        record = baseline.setdefault(g, dict(sha256=r["Swagger SHA256"], operations=[]))
+        for path in r["原始路径"].split():
+            record["operations"].append([r["归一化操作"].split()[0], path, r["请求模型"]])
+    for g, kind, op, _, names, note, *_ in shop.report(baseline, registry):
+        add("Shopfloor", g, op, "已映射" if names else "未映射", names, kind+" "+note)
+
+    es = electronics_transactions.catalog()
+    for r in rows("es-03-routes"):
+        g = r["服务"]
+        if g not in es["digests"]:
+            continue
+        path = r["路径"]
+        names, status = "", "未映射"
+        if path == "/api/"+g and r["方法"] == "POST":
+            names, status = "get_shopfloor_transaction_context", "仅草稿"
+            if g in EXECUTABLE:
+                names, status = "prepare_electronics_transaction execute_production_station_transition", "已映射"
+        elif path.endswith("/RequestSelectionValues") and g in es["selections"]:
+            names, status = "get_shopfloor_transaction_context", "已映射"
+        add("Shopfloor", g, r["方法"]+" "+path, status, names, r["业务"])
+
+    supplement = electronics_transactions.supplement()
+    if not (supplement["digests"].keys() | SELECTION_SUPPLEMENT.keys()) <= live["Shopfloor"].keys():
+        raise ValueError("Missing reviewed Shopfloor contracts")
+    for area, records in live.items():
+        for g, record in records.items():
+            ops = normalized(record["operations"])
+            previous = {k[2] for k in report if k[:2] == (area, g)}
+            if previous:
+                if previous != ops.keys():
+                    raise ValueError((area, g, previous ^ ops.keys()))
+                extra = SELECTION_SUPPLEMENT.get(g, {}) if area == "Shopfloor" else {}
+                if extra and extra["sha256"] != record["sha256"]:
+                    raise ValueError("Shopfloor candidate drift: " + g)
+                for op in ops:
+                    row = report[area, g, op]
+                    row[-1] = "现场路径"
+                    if op.endswith("/RequestSelectionValues") and extra.get("selection"):
+                        if row[1]:
+                            raise ValueError("Duplicate selection: " + g)
+                        row[:3] = ["已映射", "get_shopfloor_transaction_context",
+                                   extra["selection"][0]+", include_candidates=true"]
+                continue
+            for op in ops:
+                method, path = op.split()
+                status, names, note = "未映射", "", ""
+                if area == "Query":
+                    names = query_route(g, op)
+                    if method == "PUT" and g not in query_keyed.REVIEWED:
+                        names = ""
+                    if names:
+                        status = "审批适配" if method == "PUT" else "已映射"
+                elif area == "Modeling":
+                    action = model.action_of(g, method, path)
+                    if g == "MfgLines":
+                        names = dict(get="get_mfgline", list="list_mfglines", delete="delete_mfgline",
+                                     create="create_mfgline", update="update_mfgline", count="get_mfglines_count",
+                                     selection_values="request_mfgline_selection_values").get(action, "")
+                    elif (action == "selection_values" and g in catalog_reads.SUPPLEMENT_FORMS
+                          and mapper.accepts("request_catalog_selection_values", g)):
+                        names = "request_catalog_selection_values"
+                        note = "ObjectToChange, maintenance=" + str(g.endswith("Maint")).lower()
+                    elif action in ("list", "get", "count") and mapper.accepts(model.CATALOG[action], g):
+                        names, note = model.CATALOG[action], "仅目录身份或计数"
+                    if names:
+                        status = "已映射"
+                elif g in supplement["digests"]:
+                    if supplement["digests"][g] != record["sha256"]:
+                        raise ValueError("Shopfloor supplement drift: " + g)
+                    if op == f"POST /api/{g}":
+                        status, names = "仅草稿", "get_shopfloor_transaction_context"
+                    elif op == f"POST /api/{g}/RequestSelectionValues" and g in supplement["selections"]:
+                        status, names = "已映射", "get_shopfloor_transaction_context"
+                        note = supplement["selections"][g][0]+", include_candidates=true"
+                add(area, g, op, status, names, note, "现场路径")
+
+    with (DOCS/"swagger-mcp-audit.csv").open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["模块","分组","归一化操作","状态","入口","范围","默认隐藏","契约来源"])
+        for key, values in sorted(report.items()):
+            writer.writerow([*key, *values])
+    context = {r["分组"]: r for r in rows("shopfloor-p6-39")}
+    with (DOCS/"swagger-shopfloor-pending.csv").open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["服务", "主事务", "状态", "已有上下文或相关入口", "限制", "契约来源"])
+        for (area, g, op), (status, names, _, _, source) in sorted(report.items()):
+            if area != "Shopfloor" or op != f"POST /api/{g}" or status == "已映射":
+                continue
+            previous = context.get(g, {})
+            limit = previous.get("限制") or "仅草稿和候选。需核对提交语义、权限和回读。"
+            if g == "isLoadUnloadCarrier":
+                limit += " 先比对 core/carrier_factory_wcf.py 的载具业务效果。"
+            writer.writerow([g, op, status, previous.get("业务入口") or names, limit, source])
+    for area in URLS:
+        keys = [k for k in report if k[0] == area]
+        print(area, len({k[1] for k in keys}), len(keys), Counter(report[k][0] for k in keys))
+
+
+if __name__ == "__main__":
+    if "--refresh" in sys.argv:
+        asyncio.run(collect("--resume" in sys.argv))
+    if "--refresh" in sys.argv or "--import-cache" in sys.argv:
+        inventory()
+    asyncio.run(audit())
+

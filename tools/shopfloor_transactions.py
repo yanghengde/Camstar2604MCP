@@ -12,6 +12,7 @@ from core.http_client import build_url, get_client, get_headers
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS, TOOL_POLICIES
 
 DOCS = Path(__file__).resolve().parents[1] / 'docs'
+SELECTION_SUPPLEMENT = json.loads((DOCS.parent/'core/shopfloor_selection_supplement.json').read_bytes())
 BASES = {'抽象','框架父类'}
 
 
@@ -92,7 +93,7 @@ def snapshot_contract(service, fields, draft):
 
 async def contract(service, fields, *, draft=None, include_candidates=False, container_id=None, offset=0, selection_context=None):
     url = build_url(f'/swagger/{service}/swagger.json', CAMSTAR_SHOPFLOOR_BASE_URL)
-    response = await get_client().get(url, headers=get_headers(), follow_redirects=False)
+    response = await get_client().get(url, headers=get_headers(), follow_redirects=False, timeout=180)
     response.raise_for_status()
     doc = response.json()
     path = '/api/'+service
@@ -101,14 +102,22 @@ async def contract(service, fields, *, draft=None, include_candidates=False, con
     ref = op['requestBody']['content']['application/json']['schema']['$ref']
     if ref != '#/components/schemas/'+model:
         raise ValueError('部署请求模型已变化。')
-    matches = hashlib.sha256(response.content).hexdigest()==PRIMARY[service]['Swagger SHA256']
+    stamp = hashlib.sha256(response.content).hexdigest()
+    matches = stamp == PRIMARY[service]['Swagger SHA256']
+    extra = SELECTION_SUPPLEMENT.get(service, {})
+    # Only the read-only candidate path can use the supplemental contract.
+    if include_candidates and draft is None and stamp == extra.get('sha256'):
+        matches = True
+    if include_candidates and extra.get('selection') and stamp != extra['sha256']:
+        raise ValueError('新增候选须匹配已复核的现场契约。')
     if (draft is not None or include_candidates) and (not matches or model!=service):
         raise ValueError('现场契约与核对版本不一致。')
     result = describe_contract(service, model, doc['components']['schemas'], fields, draft)
     result.update(source='live',matches_snapshot=matches)
     if include_candidates:
         from tools.shopfloor_request import candidates
-        result['selection'] = await candidates(service,doc,container_id,offset,selection_context)
+        result['selection'] = await candidates(service, doc, container_id, offset, selection_context,
+                                               selection=extra.get('selection'))
     return result
 
 
@@ -141,8 +150,8 @@ async def history(service, txn_id):
 
 
 async def inspect(service, concrete_service, txn_id, live_contract, fields, registered, *, draft=None, include_candidates=False, container_id=None, offset=0, selection_context=None, offline=False):
-    if service.startswith('ES_'):
-        from tools.electronics_transactions import context
+    from tools.electronics_transactions import context, supplement
+    if service.startswith('ES_') or service in supplement()['digests']:
         return await context(service, concrete_service, txn_id, live_contract, fields, draft, include_candidates,
                              container_id, offset, selection_context, offline)
     root = canonical(service)
@@ -175,6 +184,11 @@ async def inspect(service, concrete_service, txn_id, live_contract, fields, regi
         result['selection_context_fields'] = list(SPECIAL[target])
     if target in SELECTIONS:
         result['selection_field'] = SELECTIONS[target][0]
+    elif selection := SELECTION_SUPPLEMENT.get(target, {}).get('selection'):
+        result['selection_field'] = selection[0]
+        result['restricted_calls'].append(dict(operation=f'POST /api/{target}/RequestSelectionValues',
+                                                tools=['get_shopfloor_transaction_context'],
+                                                scope=selection[0] + ', include_candidates=true'))
     if item.get('处理方式') in BASES:
         result['concrete_routes'] = [r for name in TYPES if name!=target and target in lineage(name)
                                      and (r:=route(name,registered))['primary_bound']]

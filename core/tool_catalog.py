@@ -453,6 +453,7 @@ TOOL_POLICIES = {
     'get_query_service_schema': ToolPolicy('query', 'read', True, False),
     'execute_query_inquiry': ToolPolicy('query', 'read', True, False),
     'execute_query_inquiry_event': ToolPolicy('query', 'update', True, False),
+    'update_query_inquiry': ToolPolicy('query', 'update', default_visible=False, always_confirm=True),
     'request_query_selection_values': ToolPolicy('query', 'read', True, False),
     'execute_advanced_query': ToolPolicy('query', 'read', True, False),
     'execute_user_query': ToolPolicy('query', 'read', True, False),

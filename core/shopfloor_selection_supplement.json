@@ -1,0 +1,174 @@
+{
+  "ActivateChangePkg": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "b8179db1f55bcfd4fa6016bf532e324cd627448134d5fddfb75ff0a598d08636"
+  },
+  "ActivityComplete": {
+    "selection": [
+      "Resource",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "fb60d6cd8adac368e17b1952108085b8e0778c7b72573bb0bbcb633b6f0e2d10"
+  },
+  "ActivityEndProcessing": {
+    "selection": [
+      "Resource",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "2da95b16933147b5d1fff99649e79945ab429e4c08e39d89b2bc36edae8e8ba4"
+  },
+  "ActivityNext": {
+    "selection": [
+      "Resource",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "9de618ca27e55f89a9088c06484e3d3ed497c85d88ac25027c726db941b7501e"
+  },
+  "ActivitySetStatus": {
+    "selection": [
+      "Resource",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "e044cb561e4a1abe2e1a7f3ab061fd294f1531250d307afc6576f9fdf85644db"
+  },
+  "ActivityStart": {
+    "selection": [
+      "Resource",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "99ea795389149d142038baeeabc3f03319315e6b0eb32fbb3d0e6541f1e6e740"
+  },
+  "ActivityTxn": {
+    "selection": null,
+    "sha256": "190f4317a0c40c66487d3ed7d08f1f33a849d4fd7637856b86365303c6387f52"
+  },
+  "AddSPCAnnotation": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "1241ce64765b263b0a889c64240062751d7f9bc7b389bb5416dbbb3bab8f7e1c"
+  },
+  "ApprovalTxn": {
+    "selection": null,
+    "sha256": "ea907cdbfacf43256b80da4508ea4d2a360b1d0f6de25f77f01acdba45c9e4a0"
+  },
+  "AssignApprovalSheet": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "1ca2ae7f5ebc45f164211eff0ea011cf65cae3f27fa8a5588dfd53889b249df2"
+  },
+  "AssignChangePkgContent": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "10753b085248c92767bbcca7054a67e2cc9feb8d7ba6602408b7d20fb99288d4"
+  },
+  "AssignChecklist": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "fa75616ce146907e2b69639b7ac967f075fabd60a590968b32d7c9b023287927"
+  },
+  "AssignChecklistToEvent": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "8be84252621cf2bc7afd5baa4ec65dc7b8d02fd4a4e340e17d86ae1703caaf4c"
+  },
+  "AssignPermissions": {
+    "selection": null,
+    "sha256": "75a131007aabf762e20719670952a812d76b2de191ad69c4d7d7421ebf4f0dc4"
+  },
+  "AssignSingleCPContent": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "6077cbe7801f14a6ebe2c38cb87bbecae14d9e58f73eae50b1407fa4238f7a70"
+  },
+  "Assignment": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "88ff54053ea4ce462c3f6b24e7f4176fc83f831719bb6e53ca7f289c0c79690b"
+  },
+  "Associate": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "e3204fef4c2c82adcc664358c01fc9e0b44100f4fc2c881fffa748ffc78362db"
+  },
+  "AttachDocument": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "1766c4c27b7cec4b3f1f80578ae0caba4ffdc334523c484e366c444292186c94"
+  },
+  "AutoHold": {
+    "selection": null,
+    "sha256": "321202348de2d9473d0d32e93fffadafa2a53936c70c0b5ffb0d7c0fd431e28d"
+  },
+  "BPMoveNonStd": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "99c3152aa1e4cb4fd01f3e970b58ed945ba9d4784ce60e8138f053099a14ecf8"
+  },
+  "BPMoveStd": {
+    "selection": [
+      "Factory",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "52c82937788f533a6369aac4f17443e34cea5cbad8fe64044155652c52b8ce3b"
+  },
+  "BPMoveTxn": {
+    "selection": null,
+    "sha256": "64df584851057080d17ce992d2f7458da2c416f0af35e08d97b9cecc198d6efd"
+  },
+  "BatchDispense": {
+    "selection": [
+      "Resource",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "89558e1cb3b979ce282968376d41eeda9de8faae58b79fa2837d189fe03fbeaa"
+  },
+  "BatchStart": {
+    "selection": [
+      "Resource",
+      "empty_form",
+      "NamedObjectRef"
+    ],
+    "sha256": "8c8147b4f7e84c1d016fdc4f43f2a4cdb9717c00a740c8df6c7f0c0f5250f37d"
+  }
+}

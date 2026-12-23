@@ -1,6 +1,7 @@
 """Allowlisted projections for catalog entities, including connection definitions."""
 import json
 from pathlib import Path
+from typing import Literal
 import re
 
 from core.response import MAX_RESPONSE_LENGTH
@@ -20,7 +21,13 @@ IDENTITY_TYPES = {
     'DataTransports': ('FTPTransports', 'MSMQTransports', 'SMTPTransports', 'WebServiceTransports'),
 }
 IDENTITY_CHILDREN = frozenset(child for group in IDENTITY_TYPES.values() for child in group)
-IDENTITY_VERSIONED = VERSIONED | set(IDENTITY_TYPES['MaintenanceReqs'])
+# Reviewed independently of the live audit. Refreshing Swagger cannot enable new entities.
+SUPPLEMENT_FORMS = json.loads((Path(__file__).resolve().parents[1] / 'core' / 'catalog_supplement.json').read_bytes())
+SUPPLEMENT = frozenset(g for g in SUPPLEMENT_FORMS if not g.endswith('Maint'))
+SUPPLEMENT_VERSIONED = frozenset(g for g in SUPPLEMENT if SUPPLEMENT_FORMS[g][0] == 'RevisionedObjectRef')
+SupplementForm = Literal[tuple(sorted(SUPPLEMENT_FORMS))]
+SupplementEntity = Literal[tuple(sorted(SUPPLEMENT))]
+IDENTITY_VERSIONED = VERSIONED | set(IDENTITY_TYPES['MaintenanceReqs']) | SUPPLEMENT_VERSIONED
 SERVICE_LABELS = {
     'DataTransports': 'Data Transport Maintenance',
     'MaintenanceReqs': 'Maintenance Req Maint',
@@ -46,6 +53,8 @@ def children(entity, action, maintenance=False):
 def read_entity(entity, concrete, action, maintenance=False):
     if concrete is None:
         return entity
+    if entity in SUPPLEMENT:
+        raise ValueError("扩展目录不接受子类分派。")
     if action == 'get' and concrete == 'BOMs' and concrete in SUBTYPES.get(entity, ()):
         raise ValueError('标准 BOM 详情使用 get_bom_details。')
     if concrete not in children(entity, action, maintenance):
@@ -291,7 +300,7 @@ def project(row, selected, expected):
 
 
 def identity_fields(entity):
-    if entity not in IDENTITY_CHILDREN:
+    if entity not in IDENTITY_CHILDREN and entity not in SUPPLEMENT:
         raise ValueError('未开放该具体类型的身份查询。')
     return ('InstanceID', 'Name', 'Revision') if entity in IDENTITY_VERSIONED else ('InstanceID', 'Name')
 

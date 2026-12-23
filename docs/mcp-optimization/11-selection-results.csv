@@ -63,8 +63,8 @@
 扩展,生产现场不良品台账在哪里看,get_production_reports,0,0,0,1,get_production_reports | prepare_production_reject | get_component_requirement
 扩展,这张工单的进出站历时多久,get_production_worktime,0,0,0,1,get_production_worktime | get_mfgorder_progress | get_mfgorder
 扩展,工时是否已经提交到现场,get_production_labor_submission,0,0,0,1,get_production_labor_submission | get_component_requirement | get_shopfloor_transaction_context
-扩展,可以查看近几次的SPC参数趋势吗,get_spc_parameter_trend,0,7,7,1,get_spc_parameter_trend | get_capabilities | prepare_data_collection_definition
-扩展,查看原生SPC依赖是否满足,get_spc_native_readiness,0,6,6,1,get_spc_native_readiness | get_operation_maintenance_contract | get_spec_maintenance_contract
+扩展,可以查看近几次的SPC参数趋势吗,get_spc_parameter_trend,0,7,9,1,get_spc_parameter_trend | find_spc_trend | list_spc_data_sources
+扩展,查看原生SPC依赖是否满足,get_spc_native_readiness,0,6,8,1,get_spc_native_readiness | get_operation_maintenance_contract | get_spec_maintenance_contract
 扩展,质量事件关单前要核对什么,get_quality_event_closure_context,0,0,0,1,get_quality_event_closure_context | prepare_quality_event_creation | prepare_quality_event_open
 扩展,给我看一下物料清单的变更计划,get_bom_change_plan,0,0,0,1,get_bom_change_plan | prepare_bom_change | prepare_product_bom_binding
 扩展,把审批日期委托逐条列出来,list_approval_date_delegations,0,4,4,1,list_approval_date_delegations | list_mfgorders | list_mfglines
