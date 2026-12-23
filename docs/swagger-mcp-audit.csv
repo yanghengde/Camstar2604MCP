@@ -1075,9 +1075,9 @@ Modeling,ComputerGroups,DELETE /api/ComputerGroups/{key},未映射,,,,现场路�
 Modeling,ComputerGroups,GET /api/ComputerGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,ComputerGroups,GET /api/ComputerGroups/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,ComputerGroups,GET /api/ComputerGroups/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,ComputerGroups,POST /api/ComputerGroups,未映射,,,,现场路径
+Modeling,ComputerGroups,POST /api/ComputerGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,ComputerGroups,POST /api/ComputerGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,ComputerGroups,PUT /api/ComputerGroups/{key},未映射,,,,现场路径
+Modeling,ComputerGroups,PUT /api/ComputerGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,ComputerMaint,POST /api/ComputerMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,ComputerMaint,POST /api/ComputerMaint/PerformEvent,未映射,,,,现场路径
 Modeling,ComputerMaint,POST /api/ComputerMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -1088,9 +1088,9 @@ Modeling,Computers,DELETE /api/Computers/{key},未映射,,,,现场路径
 Modeling,Computers,GET /api/Computers,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,Computers,GET /api/Computers/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,Computers,GET /api/Computers/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,Computers,POST /api/Computers,未映射,,,,现场路径
+Modeling,Computers,POST /api/Computers,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,Computers,POST /api/Computers/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,Computers,PUT /api/Computers/{key},未映射,,,,现场路径
+Modeling,Computers,PUT /api/Computers/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,ContDefectReasonGroupMaint,POST /api/ContDefectReasonGroupMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=ContDefectReasonGroups,advanced=true，集合 New，实例 Load",,快照
 Modeling,ContDefectReasonGroupMaint,POST /api/ContDefectReasonGroupMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=ContDefectReasonGroups,advanced=false，集合 New，实例 Load",,快照
 Modeling,ContDefectReasonGroupMaint,POST /api/ContDefectReasonGroupMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"entity=ContDefectReasonGroups,maintenance=true",,快照
@@ -1995,9 +1995,9 @@ Modeling,FeederBankFamilies,DELETE /api/FeederBankFamilies/{key},未映射,,,,�
 Modeling,FeederBankFamilies,GET /api/FeederBankFamilies,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederBankFamilies,GET /api/FeederBankFamilies/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederBankFamilies,GET /api/FeederBankFamilies/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,FeederBankFamilies,POST /api/FeederBankFamilies,未映射,,,,现场路径
+Modeling,FeederBankFamilies,POST /api/FeederBankFamilies,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,FeederBankFamilies,POST /api/FeederBankFamilies/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,FeederBankFamilies,PUT /api/FeederBankFamilies/{key},未映射,,,,现场路径
+Modeling,FeederBankFamilies,PUT /api/FeederBankFamilies/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/PerformEvent,未映射,,,,现场路径
 Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -2014,9 +2014,9 @@ Modeling,FeederBankGroups,DELETE /api/FeederBankGroups/{key},未映射,,,,现场
 Modeling,FeederBankGroups,GET /api/FeederBankGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederBankGroups,GET /api/FeederBankGroups/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederBankGroups,GET /api/FeederBankGroups/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,FeederBankGroups,POST /api/FeederBankGroups,未映射,,,,现场路径
+Modeling,FeederBankGroups,POST /api/FeederBankGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,FeederBankGroups,POST /api/FeederBankGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,FeederBankGroups,PUT /api/FeederBankGroups/{key},未映射,,,,现场路径
+Modeling,FeederBankGroups,PUT /api/FeederBankGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,FeederBankMaint,POST /api/FeederBankMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,FeederBankMaint,POST /api/FeederBankMaint/PerformEvent,未映射,,,,现场路径
 Modeling,FeederBankMaint,POST /api/FeederBankMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -2027,16 +2027,16 @@ Modeling,FeederBanks,DELETE /api/FeederBanks/{key},未映射,,,,现场路径
 Modeling,FeederBanks,GET /api/FeederBanks,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederBanks,GET /api/FeederBanks/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederBanks,GET /api/FeederBanks/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,FeederBanks,POST /api/FeederBanks,未映射,,,,现场路径
+Modeling,FeederBanks,POST /api/FeederBanks,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,FeederBanks,POST /api/FeederBanks/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,FeederBanks,PUT /api/FeederBanks/{key},未映射,,,,现场路径
+Modeling,FeederBanks,PUT /api/FeederBanks/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,FeederFamilies,DELETE /api/FeederFamilies/{key},未映射,,,,现场路径
 Modeling,FeederFamilies,GET /api/FeederFamilies,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederFamilies,GET /api/FeederFamilies/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederFamilies,GET /api/FeederFamilies/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,FeederFamilies,POST /api/FeederFamilies,未映射,,,,现场路径
+Modeling,FeederFamilies,POST /api/FeederFamilies,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,FeederFamilies,POST /api/FeederFamilies/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,FeederFamilies,PUT /api/FeederFamilies/{key},未映射,,,,现场路径
+Modeling,FeederFamilies,PUT /api/FeederFamilies/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/PerformEvent,未映射,,,,现场路径
 Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -2053,9 +2053,9 @@ Modeling,FeederGroups,DELETE /api/FeederGroups/{key},未映射,,,,现场路径
 Modeling,FeederGroups,GET /api/FeederGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederGroups,GET /api/FeederGroups/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederGroups,GET /api/FeederGroups/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,FeederGroups,POST /api/FeederGroups,未映射,,,,现场路径
+Modeling,FeederGroups,POST /api/FeederGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,FeederGroups,POST /api/FeederGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,FeederGroups,PUT /api/FeederGroups/{key},未映射,,,,现场路径
+Modeling,FeederGroups,PUT /api/FeederGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,FeederMaint,POST /api/FeederMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,FeederMaint,POST /api/FeederMaint/PerformEvent,未映射,,,,现场路径
 Modeling,FeederMaint,POST /api/FeederMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -2086,16 +2086,16 @@ Modeling,FeederSlots,DELETE /api/FeederSlots/{key},未映射,,,,现场路径
 Modeling,FeederSlots,GET /api/FeederSlots,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederSlots,GET /api/FeederSlots/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederSlots,GET /api/FeederSlots/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,FeederSlots,POST /api/FeederSlots,未映射,,,,现场路径
+Modeling,FeederSlots,POST /api/FeederSlots,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,FeederSlots,POST /api/FeederSlots/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,FeederSlots,PUT /api/FeederSlots/{key},未映射,,,,现场路径
+Modeling,FeederSlots,PUT /api/FeederSlots/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,Feeders,DELETE /api/Feeders/{key},未映射,,,,现场路径
 Modeling,Feeders,GET /api/Feeders,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,Feeders,GET /api/Feeders/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,Feeders,GET /api/Feeders/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,Feeders,POST /api/Feeders,未映射,,,,现场路径
+Modeling,Feeders,POST /api/Feeders,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,Feeders,POST /api/Feeders/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,Feeders,PUT /api/Feeders/{key},未映射,,,,现场路径
+Modeling,Feeders,PUT /api/Feeders/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,FilterTagMaint,POST /api/FilterTagMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FilterTags,advanced=true，集合 New，实例 Load",,快照
 Modeling,FilterTagMaint,POST /api/FilterTagMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FilterTags,advanced=false，集合 New，实例 Load",,快照
 Modeling,FilterTagMaint,POST /api/FilterTagMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"entity=FilterTagMaint,maintenance=true,ObjectToChange",,快照
@@ -2921,9 +2921,9 @@ Modeling,Params,DELETE /api/Params/{key},未映射,,,,现场路径
 Modeling,Params,GET /api/Params,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,Params,GET /api/Params/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,Params,GET /api/Params/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,Params,POST /api/Params,未映射,,,,现场路径
+Modeling,Params,POST /api/Params,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,Params,POST /api/Params/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,Params,PUT /api/Params/{key},未映射,,,,现场路径
+Modeling,Params,PUT /api/Params/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,PartFamilies,DELETE /api/PartFamilies/{key},已映射,delete_catalog_item,entity=PartFamilies,,快照
 Modeling,PartFamilies,GET /api/PartFamilies,已映射,list_catalog_items,entity=PartFamilies,,快照
 Modeling,PartFamilies,GET /api/PartFamilies/$count,已映射,count_catalog_items,entity=PartFamilies,,快照
@@ -3224,9 +3224,9 @@ Modeling,ProductConversionPlans,DELETE /api/ProductConversionPlans/{key},未映�
 Modeling,ProductConversionPlans,GET /api/ProductConversionPlans,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,ProductConversionPlans,GET /api/ProductConversionPlans/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,ProductConversionPlans,GET /api/ProductConversionPlans/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,ProductConversionPlans,POST /api/ProductConversionPlans,未映射,,,,现场路径
+Modeling,ProductConversionPlans,POST /api/ProductConversionPlans,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,ProductConversionPlans,POST /api/ProductConversionPlans/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,ProductConversionPlans,PUT /api/ProductConversionPlans/{key},未映射,,,,现场路径
+Modeling,ProductConversionPlans,PUT /api/ProductConversionPlans/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,ProductFamilies,DELETE /api/ProductFamilies/{key},已映射,delete_catalog_item,entity=ProductFamilies,,快照
 Modeling,ProductFamilies,GET /api/ProductFamilies,已映射,list_catalog_items,entity=ProductFamilies,,快照
 Modeling,ProductFamilies,GET /api/ProductFamilies/$count,已映射,count_catalog_items,entity=ProductFamilies,,快照
@@ -4317,9 +4317,9 @@ Modeling,SupplierProfiles,DELETE /api/SupplierProfiles/{key},未映射,,,,现场
 Modeling,SupplierProfiles,GET /api/SupplierProfiles,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,SupplierProfiles,GET /api/SupplierProfiles/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,SupplierProfiles,GET /api/SupplierProfiles/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,SupplierProfiles,POST /api/SupplierProfiles,未映射,,,,现场路径
+Modeling,SupplierProfiles,POST /api/SupplierProfiles,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,SupplierProfiles,POST /api/SupplierProfiles/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,SupplierProfiles,PUT /api/SupplierProfiles/{key},未映射,,,,现场路径
+Modeling,SupplierProfiles,PUT /api/SupplierProfiles/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,SwitchingRuleMaint,POST /api/SwitchingRuleMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=SwitchingRules,advanced=true，集合 New，实例 Load",,快照
 Modeling,SwitchingRuleMaint,POST /api/SwitchingRuleMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=SwitchingRules,advanced=false，集合 New，实例 Load",,快照
 Modeling,SwitchingRuleMaint,POST /api/SwitchingRuleMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"entity=SwitchingRules,maintenance=true",,快照
@@ -4350,9 +4350,9 @@ Modeling,TDAReasons,DELETE /api/TDAReasons/{key},未映射,,,,现场路径
 Modeling,TDAReasons,GET /api/TDAReasons,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,TDAReasons,GET /api/TDAReasons/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,TDAReasons,GET /api/TDAReasons/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,TDAReasons,POST /api/TDAReasons,未映射,,,,现场路径
+Modeling,TDAReasons,POST /api/TDAReasons,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,TDAReasons,POST /api/TDAReasons/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,TDAReasons,PUT /api/TDAReasons/{key},未映射,,,,现场路径
+Modeling,TDAReasons,PUT /api/TDAReasons/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,TDAs,DELETE /api/TDAs/{key},未映射,,,,现场路径
 Modeling,TDAs,GET /api/TDAs,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,TDAs,GET /api/TDAs/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
@@ -4925,9 +4925,9 @@ Modeling,isDefectReasonGroups,DELETE /api/isDefectReasonGroups/{key},未映射,,
 Modeling,isDefectReasonGroups,GET /api/isDefectReasonGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isDefectReasonGroups,GET /api/isDefectReasonGroups/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isDefectReasonGroups,GET /api/isDefectReasonGroups/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,isDefectReasonGroups,POST /api/isDefectReasonGroups,未映射,,,,现场路径
+Modeling,isDefectReasonGroups,POST /api/isDefectReasonGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isDefectReasonGroups,POST /api/isDefectReasonGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,isDefectReasonGroups,PUT /api/isDefectReasonGroups/{key},未映射,,,,现场路径
+Modeling,isDefectReasonGroups,PUT /api/isDefectReasonGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/PerformEvent,未映射,,,,现场路径
 Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -4945,9 +4945,9 @@ Modeling,isDefectSeverities,DELETE /api/isDefectSeverities/{key},未映射,,,,�
 Modeling,isDefectSeverities,GET /api/isDefectSeverities,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isDefectSeverities,GET /api/isDefectSeverities/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isDefectSeverities,GET /api/isDefectSeverities/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,isDefectSeverities,POST /api/isDefectSeverities,未映射,,,,现场路径
+Modeling,isDefectSeverities,POST /api/isDefectSeverities,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isDefectSeverities,POST /api/isDefectSeverities/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,isDefectSeverities,PUT /api/isDefectSeverities/{key},未映射,,,,现场路径
+Modeling,isDefectSeverities,PUT /api/isDefectSeverities/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/PerformEvent,未映射,,,,现场路径
 Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -4958,9 +4958,9 @@ Modeling,isDeviceFamilies,DELETE /api/isDeviceFamilies/{key},未映射,,,,现场
 Modeling,isDeviceFamilies,GET /api/isDeviceFamilies,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isDeviceFamilies,GET /api/isDeviceFamilies/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isDeviceFamilies,GET /api/isDeviceFamilies/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,isDeviceFamilies,POST /api/isDeviceFamilies,未映射,,,,现场路径
+Modeling,isDeviceFamilies,POST /api/isDeviceFamilies,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isDeviceFamilies,POST /api/isDeviceFamilies/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,isDeviceFamilies,PUT /api/isDeviceFamilies/{key},未映射,,,,现场路径
+Modeling,isDeviceFamilies,PUT /api/isDeviceFamilies/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/PerformEvent,未映射,,,,现场路径
 Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -4977,9 +4977,9 @@ Modeling,isDeviceGroups,DELETE /api/isDeviceGroups/{key},未映射,,,,现场路�
 Modeling,isDeviceGroups,GET /api/isDeviceGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isDeviceGroups,GET /api/isDeviceGroups/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isDeviceGroups,GET /api/isDeviceGroups/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,isDeviceGroups,POST /api/isDeviceGroups,未映射,,,,现场路径
+Modeling,isDeviceGroups,POST /api/isDeviceGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isDeviceGroups,POST /api/isDeviceGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,isDeviceGroups,PUT /api/isDeviceGroups/{key},未映射,,,,现场路径
+Modeling,isDeviceGroups,PUT /api/isDeviceGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,isDeviceMaint,POST /api/isDeviceMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,isDeviceMaint,POST /api/isDeviceMaint/PerformEvent,未映射,,,,现场路径
 Modeling,isDeviceMaint,POST /api/isDeviceMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -4990,9 +4990,9 @@ Modeling,isDevices,DELETE /api/isDevices/{key},未映射,,,,现场路径
 Modeling,isDevices,GET /api/isDevices,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isDevices,GET /api/isDevices/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isDevices,GET /api/isDevices/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,isDevices,POST /api/isDevices,未映射,,,,现场路径
+Modeling,isDevices,POST /api/isDevices,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isDevices,POST /api/isDevices/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,isDevices,PUT /api/isDevices/{key},未映射,,,,现场路径
+Modeling,isDevices,PUT /api/isDevices/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,isImageMaint,POST /api/isImageMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isImages,advanced=true，集合 New，实例 Load",,快照
 Modeling,isImageMaint,POST /api/isImageMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isImages,advanced=false，集合 New，实例 Load",,快照
 Modeling,isImageMaint,POST /api/isImageMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"entity=isImageMaint,maintenance=true,ObjectToChange",,快照
@@ -5011,9 +5011,9 @@ Modeling,isInventoryLocationFamilies,DELETE /api/isInventoryLocationFamilies/{ke
 Modeling,isInventoryLocationFamilies,GET /api/isInventoryLocationFamilies,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isInventoryLocationFamilies,GET /api/isInventoryLocationFamilies/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isInventoryLocationFamilies,GET /api/isInventoryLocationFamilies/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,isInventoryLocationFamilies,POST /api/isInventoryLocationFamilies,未映射,,,,现场路径
+Modeling,isInventoryLocationFamilies,POST /api/isInventoryLocationFamilies,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isInventoryLocationFamilies,POST /api/isInventoryLocationFamilies/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,isInventoryLocationFamilies,PUT /api/isInventoryLocationFamilies/{key},未映射,,,,现场路径
+Modeling,isInventoryLocationFamilies,PUT /api/isInventoryLocationFamilies/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/PerformEvent,未映射,,,,现场路径
 Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -5030,9 +5030,9 @@ Modeling,isInventoryLocations,DELETE /api/isInventoryLocations/{key},未映射,,
 Modeling,isInventoryLocations,GET /api/isInventoryLocations,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isInventoryLocations,GET /api/isInventoryLocations/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isInventoryLocations,GET /api/isInventoryLocations/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,isInventoryLocations,POST /api/isInventoryLocations,未映射,,,,现场路径
+Modeling,isInventoryLocations,POST /api/isInventoryLocations,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isInventoryLocations,POST /api/isInventoryLocations/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,isInventoryLocations,PUT /api/isInventoryLocations/{key},未映射,,,,现场路径
+Modeling,isInventoryLocations,PUT /api/isInventoryLocations/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/PerformEvent,未映射,,,,现场路径
 Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -5043,9 +5043,9 @@ Modeling,isMaterialQueues,DELETE /api/isMaterialQueues/{key},未映射,,,,现场
 Modeling,isMaterialQueues,GET /api/isMaterialQueues,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isMaterialQueues,GET /api/isMaterialQueues/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isMaterialQueues,GET /api/isMaterialQueues/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,isMaterialQueues,POST /api/isMaterialQueues,未映射,,,,现场路径
+Modeling,isMaterialQueues,POST /api/isMaterialQueues,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isMaterialQueues,POST /api/isMaterialQueues/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,isMaterialQueues,PUT /api/isMaterialQueues/{key},未映射,,,,现场路径
+Modeling,isMaterialQueues,PUT /api/isMaterialQueues/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/PerformEvent,未映射,,,,现场路径
 Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -5082,9 +5082,9 @@ Modeling,isRepairActionGroups,DELETE /api/isRepairActionGroups/{key},未映射,,
 Modeling,isRepairActionGroups,GET /api/isRepairActionGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isRepairActionGroups,GET /api/isRepairActionGroups/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isRepairActionGroups,GET /api/isRepairActionGroups/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,isRepairActionGroups,POST /api/isRepairActionGroups,未映射,,,,现场路径
+Modeling,isRepairActionGroups,POST /api/isRepairActionGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isRepairActionGroups,POST /api/isRepairActionGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,isRepairActionGroups,PUT /api/isRepairActionGroups/{key},未映射,,,,现场路径
+Modeling,isRepairActionGroups,PUT /api/isRepairActionGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/PerformEvent,未映射,,,,现场路径
 Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -5095,9 +5095,9 @@ Modeling,isRepairActions,DELETE /api/isRepairActions/{key},未映射,,,,现场�
 Modeling,isRepairActions,GET /api/isRepairActions,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isRepairActions,GET /api/isRepairActions/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,isRepairActions,GET /api/isRepairActions/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,isRepairActions,POST /api/isRepairActions,未映射,,,,现场路径
+Modeling,isRepairActions,POST /api/isRepairActions,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isRepairActions,POST /api/isRepairActions/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
-Modeling,isRepairActions,PUT /api/isRepairActions/{key},未映射,,,,现场路径
+Modeling,isRepairActions,PUT /api/isRepairActions/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
 Modeling,isSettingsMaint,POST /api/isSettingsMaint/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,isSettingsMaint,POST /api/isSettingsMaint/PerformEvent,未映射,,,,现场路径
 Modeling,isSettingsMaint,POST /api/isSettingsMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -5716,7 +5716,7 @@ Shopfloor,ContainerDefect,POST /api/ContainerDefect/PerformEvent,未映射,,普�
 Shopfloor,ContainerDefect,POST /api/ContainerDefect/RequestSelectionValues,未映射,,候选值 ,,快照
 Shopfloor,ContainerDefect,POST /api/ContainerDefect/{key}/AdvancedPerformEvent,未映射,,带键高级事件 ,,快照
 Shopfloor,ContainerDefect,PUT /api/ContainerDefect/{key},未映射,,带键更新 ,,快照
-Shopfloor,ContainerFeeder,POST /api/ContainerFeeder,仅草稿,get_shopfloor_transaction_context,,,现场路径
+Shopfloor,ContainerFeeder,POST /api/ContainerFeeder,已映射,prepare_electronics_transaction execute_production_station_transition,单容器 container newFeeder,,现场路径
 Shopfloor,ContainerFeeder,POST /api/ContainerFeeder/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,ContainerFeeder,POST /api/ContainerFeeder/PerformEvent,未映射,,,,现场路径
 Shopfloor,ContainerFeeder,POST /api/ContainerFeeder/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
@@ -7061,7 +7061,7 @@ Shopfloor,isDefectUpdate,POST /api/isDefectUpdate/PerformEvent,未映射,,,,现�
 Shopfloor,isDefectUpdate,POST /api/isDefectUpdate/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isDefectUpdate,POST /api/isDefectUpdate/{key}/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isDefectUpdate,PUT /api/isDefectUpdate/{key},未映射,,,,现场路径
-Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue,仅草稿,get_shopfloor_transaction_context,,,现场路径
+Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue,已映射,prepare_electronics_transaction execute_production_station_transition,单容器 isContainer isMaterialQueue,,现场路径
 Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue/PerformEvent,未映射,,,,现场路径
 Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
@@ -7151,19 +7151,19 @@ Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange/PerformEvent,未映�
 Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange/{key}/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isOrderStatusChange,PUT /api/isOrderStatusChange/{key},未映射,,,,现场路径
-Shopfloor,isRemoveInventory,POST /api/isRemoveInventory,仅草稿,get_shopfloor_transaction_context,,,现场路径
+Shopfloor,isRemoveInventory,POST /api/isRemoveInventory,已映射,prepare_electronics_transaction execute_production_station_transition,单容器 isContainer isInventoryLocation,,现场路径
 Shopfloor,isRemoveInventory,POST /api/isRemoveInventory/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isRemoveInventory,POST /api/isRemoveInventory/PerformEvent,未映射,,,,现场路径
 Shopfloor,isRemoveInventory,POST /api/isRemoveInventory/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isRemoveInventory,POST /api/isRemoveInventory/{key}/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isRemoveInventory,PUT /api/isRemoveInventory/{key},未映射,,,,现场路径
-Shopfloor,isTransferInventory,POST /api/isTransferInventory,仅草稿,get_shopfloor_transaction_context,,,现场路径
+Shopfloor,isTransferInventory,POST /api/isTransferInventory,已映射,prepare_electronics_transaction execute_production_station_transition,单容器 isContainer isInventoryLocation isToInventoryLocation,,现场路径
 Shopfloor,isTransferInventory,POST /api/isTransferInventory/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isTransferInventory,POST /api/isTransferInventory/PerformEvent,未映射,,,,现场路径
 Shopfloor,isTransferInventory,POST /api/isTransferInventory/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isTransferInventory,POST /api/isTransferInventory/{key}/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isTransferInventory,PUT /api/isTransferInventory/{key},未映射,,,,现场路径
-Shopfloor,isUnloadMaterialQueue,POST /api/isUnloadMaterialQueue,仅草稿,get_shopfloor_transaction_context,,,现场路径
+Shopfloor,isUnloadMaterialQueue,POST /api/isUnloadMaterialQueue,已映射,prepare_electronics_transaction execute_production_station_transition,单容器 isContainer isMaterialQueue,,现场路径
 Shopfloor,isUnloadMaterialQueue,POST /api/isUnloadMaterialQueue/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isUnloadMaterialQueue,POST /api/isUnloadMaterialQueue/PerformEvent,未映射,,,,现场路径
 Shopfloor,isUnloadMaterialQueue,POST /api/isUnloadMaterialQueue/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径

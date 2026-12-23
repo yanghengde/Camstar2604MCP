@@ -67,8 +67,11 @@ def test_supplement_reads(monkeypatch, entity):
     assert run(catalog.count_catalog_items(entity)) == 1
     assert send.await_args.args == ('GET','/api/'+entity+'/$count')
     for action in ('delete','create','update','revise'):
-        with pytest.raises(ValueError):
-            catalog._route(entity, action)
+        if action in ('create','update') and entity in catalog.basic.ENTITIES:
+            assert catalog._route(entity, action)[0] == ('POST' if action == 'create' else 'PUT')
+        else:
+            with pytest.raises(ValueError):
+                catalog._route(entity, action)
 
 
 def test_no_mfgline_alias():
@@ -83,7 +86,7 @@ def test_shopfloor_supplement_no_duplicate():
     assert not ({g for g, r in tx.SELECTION_SUPPLEMENT.items() if r['selection']} & SELECTION.keys())
     for group in saved['digests']:
         result = asyncio.run(tx.inspect(group, None, None, False, None, {}, offline=True))
-        assert not result['route']['primary_bound']
+        assert result['route']['primary_bound'] == (group in es.INVENTORY)
         assert not result['submitted'] and result['contract']['model'] == group
         assert result['selection_field'] == saved['selections'][group][0]
 

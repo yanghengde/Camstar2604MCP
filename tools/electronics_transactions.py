@@ -11,7 +11,9 @@ from pathlib import Path
 import httpx
 
 from core.http_client import build_url, get_client, get_headers
-from core.electronics_services import Service, EXECUTABLE, FIELDS, EXTENDED, GUIDANCE
+from core.electronics_services import (Service, EXECUTABLE, FIELDS, EXTENDED, GUIDANCE,
+                                       InventoryService, INVENTORY, INVENTORY_FIELDS)
+from tools import electronics_inventory as inventory
 from tools import electronics_extension as extension, mcp, production_reporting as p
 from tools.modeling_details import raw_json
 from tools.shopfloor_request import candidates, check_draft
@@ -51,9 +53,9 @@ async def context(service, concrete, txn_id, live, fields, draft, include, conta
     selection = saved['selections'].get(service)
     result = dict(requested=service, submitted=False, ready_for_execution=False,
                   selection_field=selection[0] if selection else None,
-                  route=dict(service=service, primary_bound=service in EXECUTABLE,
+                  route=dict(service=service, primary_bound=service in p.ELECTRONICS,
                              tools=['prepare_electronics_transaction', 'execute_production_station_transition',
-                                    'verify_production_transaction'] if service in EXECUTABLE else []))
+                                    'verify_production_transaction'] if service in p.ELECTRONICS else []))
     models = saved['models']
     if live or include or draft is not None and not offline:
         url = build_url('/swagger/' + service + '/swagger.json', p.CAMSTAR_SHOPFLOOR_BASE_URL)
@@ -70,8 +72,8 @@ async def context(service, concrete, txn_id, live, fields, draft, include, conta
             if not selection:
                 raise ValueError('没有已审核的候选字段。')
             result['selection'] = await candidates(service, doc, offset=offset, selection=selection)
-    if service in EXECUTABLE:
-        result['plan_fields'] = FIELDS[service].split()
+    if service in p.ELECTRONICS:
+        result['plan_fields'] = (INVENTORY_FIELDS if service in INVENTORY else FIELDS)[service].split()
     if service in GUIDANCE:
         note, targets = GUIDANCE[service]
         result.update(limitation=note, concrete_services=list(targets))
@@ -99,6 +101,9 @@ def positive(value):
 
 
 def validate(service, body):
+    if service in INVENTORY:
+        check_draft(service, body, supplement()['models'])
+        return inventory.validate(service, body)
     if service not in EXECUTABLE:
         raise ValueError('未开放此交易。')
     exact(body, FIELDS[service])
@@ -192,19 +197,26 @@ async def snapshot(args):
     extra = {}
     if service in EXTENDED:
         extra['dependencies'] = await extension.preflight(service, body, refs, states, participants)
+    if service in INVENTORY:
+        extra['dependencies'] = await inventory.preflight(service, body, participants)
     if not participants:
         raise ValueError('未绑定交易目标。')
     wire = dict(body, comments=p.receipt_comments(args))
-    check_draft(service, wire, catalog()['models'])
+    saved = supplement() if service in INVENTORY else catalog()
+    if service in INVENTORY:
+        for field, ident in extra['dependencies']['targets'].items():
+            wire[field] = dict(body[field], instanceId=ident)
+    check_draft(service, wire, saved['models'])
     return dict(service=service, body=wire, receipt_marker=args['_receipt_marker'], states=states,
-                container_id=sorted(participants)[0], participants=sorted(participants), references=refs,
+                container_id=next(iter(states)) if service in INVENTORY else sorted(participants)[0],
+                participants=sorted(participants), references=refs,
                 environment=p.CAMSTAR_SHOPFLOOR_BASE_URL.rstrip('/'), query_environment=p.CAMSTAR_QUERY_BASE_URL.rstrip('/'),
-                swagger_sha256=catalog()['digests'][service], **extra)
+                swagger_sha256=saved['digests'][service], **extra)
 
 
 @mcp.tool
-async def prepare_electronics_transaction(service: Service, fields: dict, comments: str = '') -> str:
-    """按 ES-03/04 固定字段准备开工、投料、换料、收料、测试绑定、地址、指令、流转或质量交易。先查 get_shopfloor_transaction_context 的 plan_fields。
+async def prepare_electronics_transaction(service: Service | InventoryService, fields: dict, comments: str = '') -> str:
+    """按固定字段准备单容器供料器绑定、库存库位移除或转移、物料队列装卸、开工、投料、换料、收料、测试绑定、地址、指令、流转或质量交易。先查 get_shopfloor_transaction_context 的 plan_fields。
     展示完整计划，确认后用 execute_production_station_transition 单次提交，结果未知禁止重发。"""
     try:
         args = dict(service=service, fields=fields, comments=comments, _receipt_marker='MCP-PROD:' + uuid.uuid4().hex)
@@ -239,6 +251,10 @@ async def receipt(snap):
                 or p.sql_boolean(row['isFailed'], '失败标志')
                 or p.sql_number(row['ReversalStatus'], '冲销状态', integer=True) != 1):
             raise ValueError('历史标记、服务或提交状态不符。')
+    if snap['service'] in INVENTORY:
+        if len(roots) != 1 or roots[0].get('ContainerId') not in snap['states']:
+            raise ValueError('历史容器与计划不一致。')
+        return await inventory.receipt(snap, roots)
     expected = set(snap['states'])
     if snap['service'] == 'ES_PanelPCBStart':
         from tools.shopfloor_relocation import created_id

@@ -178,7 +178,7 @@ async def history_receipt(snap):
 
 @mcp.tool
 async def verify_production_transaction(plan_id: str, plan_digest: str) -> str:
-    """只读核实批量容器事务及已尝试的 Thruput、ContainerDefect、MoveIn、MoveStd、Close 或 MoveNonStd。成功才保存 history_committed 并解除占用。
+    """只读核实电子套件库存库位、物料队列、供料器绑定、批量容器事务及已尝试的 Thruput、ContainerDefect、MoveIn、MoveStd、Close 或 MoveNonStd。成功才保存 history_committed 并解除占用。
     核对原计划唯一评论、事务主历史、明细因果键、数量/单位/原因及工序/步骤次数。
     证据缺失保持unknown，不发送生产写入、不重试、不把HTTP成功或当前相同数量当作本次成功。
     in_flight先核对本机执行是否结束；无唯一标记旧计划及组合服务沿用最终证据人工审计。

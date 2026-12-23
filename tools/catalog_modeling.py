@@ -11,7 +11,7 @@ from core import maintenance_catalog as review
 from core.modeling_payload import normalize_modeling_payload
 from tools import catalog_connections as connections, catalog_special as special, catalog_events as events
 from tools import catalog_maintenance_put as maintenance_put, catalog_maintenance_scope as extra
-from tools import catalog_approved as approved
+from tools import catalog_approved as approved, catalog_supplement_writes as basic
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business, catalog_dispatch as dispatch
 from tools import catalog_restricted_reads as restricted_reads, catalog_service_routes as service_routes
@@ -740,6 +740,9 @@ def _managed_delta_verified(rows, delta, original):
 
 def _route(entity, operation):
     if entity in catalog_reads.SUPPLEMENT_FORMS:
+        if entity in basic.ENTITIES and operation in ('create','update'):
+            method, suffix = ROUTES[operation]
+            return method, f'/api/{entity}{suffix}'
         if entity not in catalog_reads.SUPPLEMENT or operation not in ('list', 'get', 'count'):
             raise ValueError('扩展目录只支持身份查询和计数。')
         method, suffix = ROUTES[operation]
@@ -2136,6 +2139,8 @@ async def _read_typed_catalog_record(ctx, entity, ref):
 
 
 async def _read_update_record(ctx, entity, ref):
+    if entity in basic.ENTITIES:
+        return await basic.record(ctx, entity, ref)
     if entity in PROJECTED:
         result = await catalog_reads.detail(entity, ref['Name'], None, ref.get('InstanceID'))
         if not result['complete']:
@@ -2308,7 +2313,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             response = '❌'
     result = {'entity': entity, 'instance_id': instance_id, 'route': path, 'mes_response': response}
     if (entity in es.SERVICES or entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites')
-            or entity in PROJECTED or entity in write_checks.GUARDED):
+            or entity in PROJECTED or entity in basic.ENTITIES or entity in write_checks.GUARDED):
         result.pop('mes_response')
     if password_secret is not None:
         result['credential_readback_verified'] = False
@@ -2326,7 +2331,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             (k.casefold() in ('error', 'errorcode') and (entity in PROJECTED or v))
             or (k.casefold() in ('ok', 'success') and v is False) for k, v in data.items()):
         acknowledged = False
-    if entity in catalog_changes.SPC:
+    if entity in catalog_changes.SPC or entity in basic.ENTITIES:
         acknowledged = native._acknowledged(response, method, strict=True)
     if entity in write_checks.GUARDED and method == 'DELETE':
         acknowledged = native._acknowledged(response, method)
@@ -2344,7 +2349,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                 result['readback_required'] = True
         else:
             ref = {'InstanceID': instance_id} if instance_id else {'Name': name}
-            if instance_id and name is not None and (entity in CHECKED_DEFINITIONS or entity in write_checks.WRITE_BASE):
+            if instance_id and name is not None and (entity in basic.ENTITIES or entity in CHECKED_DEFINITIONS or entity in write_checks.WRITE_BASE):
                 ref['Name'] = name
             if revision is not None:
                 ref['Revision'] = revision
@@ -2414,6 +2419,8 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                 checks.update(_definition_readback_checks(entity, submitted, result['readback'], {}))
                 if not result['readback_details_complete']:
                     result['readback_required'] = True
+            if entity in basic.ENTITIES:
+                result['readback'] = {k:result['readback'][k] for k in ('Name','InstanceID')}
             if checks:
                 result['field_checks'] = checks
                 if not all(checks.values()):
@@ -2432,7 +2439,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
     except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
         result['readback_error'] = str(exc)
         result['readback_required'] = True
-    if (entity in es.SERVICES or entity in PROJECTED or entity in write_checks.GUARDED) and result.get('readback_required'):
+    if (entity in es.SERVICES or entity in PROJECTED or entity in basic.ENTITIES or entity in write_checks.GUARDED) and result.get('readback_required'):
         result['submission_state'] = 'unknown'
         result['readback_error'] = '未完整核实写入结果，请按目标身份复核，不要自动重发。'
     return raw_json(es.public(result) if entity in es.CONNECTORS else result)
@@ -2725,7 +2732,14 @@ async def get_catalog_contract(
             if operation == 'selection_values':
                 return raw_json(await _maintenance_choices(entity, identity=True, maintenance=maintenance,
                                                            describe=True))
-            method, path, _, _ = await _contract(entity, operation)
+            contract = await _contract(entity, operation)
+            method, path = contract[:2]
+            if operation in ('create','update'):
+                basic.checked_schema(entity, contract)
+                return raw_json(dict(entity=entity, method=method, path=path, write_enabled=True,
+                                     confirmation_required=True, submitted=False,
+                                     allowed_fields=(['name'] if operation=='create' else []) + sorted(basic.TEXT),
+                                     required=['name'] if operation=='create' else ['instance_id','expected_name']))
             return raw_json(dict(entity=entity, method=method, path=path, write_enabled=False,
                                  columns=[] if operation == 'count' else catalog_reads.identity_fields(entity)))
         if entity in es.RESTRICTED:
@@ -3397,14 +3411,21 @@ async def _profile_write(entity, operation, args):
 
 
 @mcp.tool
-async def create_catalog_item(entity: approved.Create | WritableCatalogEntity | catalog_changes.Create | dispatch.Base, fields: dict,
+async def create_catalog_item(entity: basic.Entity | approved.Create | WritableCatalogEntity | catalog_changes.Create | dispatch.Base, fields: dict,
                               password_secret: str | None = None, copy_from: dict | None = None,
                               connection_profile: str | None = None, concrete_entity: str | None = None,
                               special_profile: str | None = None, direct_definition: bool = False,
     approved_request: str | None = None,
 ) -> str:
-    """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。独立 DataCollectionDefs 传 direct_definition=true，fields 传 name、revision 和 description 或 notes。按现场契约创建目录实体。特殊定义需服务端 special_profile，fields 仅 name、可选 description 和 notes，外部图像还须 revision。基类须传 concrete_entity，使用该子类字段。标准 BOM 和采集定义子类仅生成计划，fields 传 name、revision、changes。连接及传输配置必须传服务端 connection_profile 别名，fields 仅 name 和可选 description、notes，不传地址、账号或口令。SPCChartDefGroups 和 SPCViolations 仅创建基础定义，传 name，可选 description、notes。用户常量、计算及门户分类请先查看 required_fields 和 selection_values；表达式不在本地执行，通知映射用消息分类标签名称。EMailMessages 传 name、sender、subject，可选 message，不发信。通用分组需按 entry_types 指定 entryType 和 entries，版本成员须明确 revision。EmailGroups 用 entries 指定员工，EMailDistributions 支持 employeeRecipients、roleRecipients 和 externalRecipients。不发信。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
+    """扩展目录新增仅接受 name、description 和 notes，先查 get_catalog_contract。受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。独立 DataCollectionDefs 传 direct_definition=true，fields 传 name、revision 和 description 或 notes。按现场契约创建目录实体。特殊定义需服务端 special_profile，fields 仅 name、可选 description 和 notes，外部图像还须 revision。基类须传 concrete_entity，使用该子类字段。标准 BOM 和采集定义子类仅生成计划，fields 传 name、revision、changes。连接及传输配置必须传服务端 connection_profile 别名，fields 仅 name 和可选 description、notes，不传地址、账号或口令。SPCChartDefGroups 和 SPCViolations 仅创建基础定义，传 name，可选 description、notes。用户常量、计算及门户分类请先查看 required_fields 和 selection_values；表达式不在本地执行，通知映射用消息分类标签名称。EMailMessages 传 name、sender、subject，可选 message，不发信。通用分组需按 entry_types 指定 entryType 和 entries，版本成员须明确 revision。EmailGroups 用 entries 指定员工，EMailDistributions 支持 employeeRecipients、roleRecipients 和 externalRecipients。不发信。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
     try:
+        if entity in basic.ENTITIES:
+            if direct_definition or any(v is not None for v in (password_secret, copy_from, connection_profile,
+                                                                concrete_entity, special_profile, approved_request)):
+                raise ValueError('扩展目录新增不接受复制、凭据或其他写入模式。')
+            contract = await _contract(entity, 'create')
+            body = await basic.prepare(entity, contract, fields)
+            return await _submit(entity, *contract[:2], body, name=body['name'])
         if approved_request is not None:
             if not isinstance(fields,dict) or set(fields) not in ({'name'},{'name','revision'}) or any(v is not None for v in (password_secret,copy_from,connection_profile,concrete_entity,special_profile)) or direct_definition:
                 raise ValueError('审批请求不能混用普通写入参数。')
@@ -3479,7 +3500,7 @@ async def create_catalog_item(entity: approved.Create | WritableCatalogEntity | 
 
 @mcp.tool
 async def update_catalog_item(
-    entity: approved.Update | WritableCatalogEntity | catalog_changes.Update | dispatch.Base, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
+    entity: basic.Entity | approved.Update | WritableCatalogEntity | catalog_changes.Update | dispatch.Base, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
     password_secret: str | None = None, connection_profile: str | None = None, concrete_entity: str | None = None,
     special_profile: str | None = None, direct_definition: bool = False, typed_base: bool = False,
     approved_request: str | None = None,
@@ -3489,6 +3510,15 @@ async def update_catalog_item(
     """HistoryViews 可选 history_view_path=HistoryViewTxn，须给 original_ui_fields 原顺序，fields 仅含 histViewHistMainlineDtl.uiFields 的重排。结果未知禁止重发。
     受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。typed_base=true 时按契约指定 concrete_entity，原基类 PUT 仅修改 description、notes。独立 DataCollectionDefs 传 direct_definition=true、expected_revision 和 description 或 notes。按 ID 和预期名称修改目录并回读。特殊定义需目标绑定 special_profile，仅支持 description、notes。基类须传 concrete_entity。标准 BOM 和采集定义子类仅生成计划，fields 传 changes，另传 expected_revision。传输和连接配置须传绑定原目标的 connection_profile，fields 可为 {} 或仅 description、notes，仍会提交绑定配置和已启用的口令。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
     try:
+        if entity in basic.ENTITIES:
+            if (direct_definition or typed_base or history_view_path != 'modeling' or any(v is not None for v in (
+                    password_secret, connection_profile, concrete_entity, special_profile, approved_request,
+                    expected_revision, original_ui_fields))):
+                raise ValueError('扩展目录修改仅支持精确身份和基础文本字段。')
+            contract = await _contract(entity, 'update')
+            body = await basic.prepare(entity, contract, fields, key=instance_id, name=expected_name)
+            return await _submit(entity, contract[0], contract[1].format(key=instance_id), body,
+                                 instance_id=instance_id, name=expected_name)
         if history_view_path != 'modeling' or original_ui_fields is not None:
             if (history_view_path != 'HistoryViewTxn' or entity != 'HistoryViews' or not original_ui_fields
                     or typed_base or direct_definition or any(v is not None for v in (

@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Literal
 
 from config import CAMSTAR_QUERY_BASE_URL, CAMSTAR_SHOPFLOOR_BASE_URL
-from core.electronics_services import EXECUTABLE as ELECTRONICS
+from core.electronics_services import EXECUTABLE, INVENTORY
 from core.http_client import request
 from core.transfer_attempt_lock import AttemptBusy, attempt_lock
 from tools import mcp
@@ -35,6 +35,7 @@ INVENTORY_SERVICES = frozenset({'EmptyCarrier','EmptyMaterialContainer','HVCompo
 ACTIVITY_SERVICES = frozenset({'ActivityNext','ActivitySetStatus','ActivityStart','ActivityEndProcessing','ActivityComplete'})
 BATCH_SERVICES = frozenset({'DBRenameContainers','RenameContainers','Holds','Releases','Closes','Opens','Ships','MoveNonStds'})
 RECIPE_SERVICES = frozenset({'ExecuteRecipeTask','RecipeDispense'})
+ELECTRONICS = EXECUTABLE | INVENTORY
 AUXILIARY_SERVICES = ELECTRONICS | RECIPE_SERVICES | ACTIVITY_SERVICES | BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'ContainerMaint', 'XShareAttachDocument', 'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
 

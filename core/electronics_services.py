@@ -47,3 +47,14 @@ FIELDS = {
     'ES_CompleteFAI': 'container componentInspected',
     'ES_MultiContainerDefect': 'serviceDetails',
 }
+
+InventoryService = Literal['ContainerFeeder', 'isTransferInventory', 'isRemoveInventory',
+                  'isLoadMaterialQueue', 'isUnloadMaterialQueue']
+INVENTORY = frozenset(get_args(InventoryService))
+INVENTORY_FIELDS = {
+    'ContainerFeeder': 'container newFeeder',
+    'isTransferInventory': 'isContainer isInventoryLocation isToInventoryLocation',
+    'isRemoveInventory': 'isContainer isInventoryLocation',
+    'isLoadMaterialQueue': 'isContainer isMaterialQueue',
+    'isUnloadMaterialQueue': 'isContainer isMaterialQueue',
+}

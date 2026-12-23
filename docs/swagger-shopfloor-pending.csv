@@ -12,7 +12,6 @@ ChangeStatusTxn,POST /api/ChangeStatusTxn,未映射,CloseCPStatus | OpenCPStatus
 ChangeStatusTxns,POST /api/ChangeStatusTxns,未映射,CloseCPStatuses | OpenCPStatuses | VoidCPStatuses,通过具体业务子类选择入口。,快照
 ChgContainerAttribute,POST /api/ChgContainerAttribute,未映射,ContainerMaint | ContainerRename,通过具体业务子类选择入口。,快照
 CompoundTxn,POST /api/CompoundTxn,未映射,MoveOut | MoveWithThruput | RPTControlLimitsUpdate | RemoteReceive | RenameContainers,通过具体业务子类选择入口。,快照
-ContainerFeeder,POST /api/ContainerFeeder,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
 ContainerStatusChange,POST /api/ContainerStatusChange,未映射,Close | Open,通过具体业务子类选择入口。,快照
 ContainerStatusChanges,POST /api/ContainerStatusChanges,未映射,Closes | Opens,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
 ContainerTxn,POST /api/ContainerTxn,未映射,ActivityTxn | Associate | ChangeQty | ChgContainerAttribute | CollectData | CollectSamplingData | Combine | ComponentDistribute | ComponentIssue | ComponentRemove | ComponentReplace | ContainerAttrMaint | ContainerStatusChange | ContainerTxnRev | Defect | Disassociate | ExecuteProductionProcess | HVComponentIssue | HVComponentRemove | HoldStatusTxn | MoveIn | MoveTxn | PauseTaskTimer | RemoteStart | Serialize | Split | Start | StopTimer | Thruput | V4_ChangeAttribute,通过具体业务子类选择入口。,快照
@@ -66,7 +65,6 @@ isDefectDelete,POST /api/isDefectDelete,仅草稿,get_shopfloor_transaction_cont
 isDefectReopen,POST /api/isDefectReopen,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
 isDefectRepair,POST /api/isDefectRepair,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
 isDefectUpdate,POST /api/isDefectUpdate,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isLoadMaterialQueue,POST /api/isLoadMaterialQueue,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
 isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。 先比对 core/carrier_factory_wcf.py 的载具业务效果。,现场路径
 isManageInventory,POST /api/isManageInventory,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
 isManageMaterialQueue,POST /api/isManageMaterialQueue,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
@@ -81,6 +79,3 @@ isOrderChangeSequence,POST /api/isOrderChangeSequence,仅草稿,get_shopfloor_tr
 isOrderLineAssignment,POST /api/isOrderLineAssignment,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
 isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
 isOrderStatusChange,POST /api/isOrderStatusChange,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isRemoveInventory,POST /api/isRemoveInventory,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isTransferInventory,POST /api/isTransferInventory,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径
-isUnloadMaterialQueue,POST /api/isUnloadMaterialQueue,仅草稿,get_shopfloor_transaction_context,仅草稿和候选。需核对提交语义、权限和回读。,现场路径

@@ -138,7 +138,8 @@ async def audit():
     from scripts import audit_modeling_p3 as model, validate_modeling_p5_36
     from tools import catalog_approved, electronics_transactions, catalog_reads, query_keyed
     from tools.shopfloor_transactions import SELECTION_SUPPLEMENT
-    from core.electronics_services import EXECUTABLE
+    from core.electronics_services import EXECUTABLE, INVENTORY_FIELDS
+    from tools import catalog_supplement_writes as basic
 
     registered = await register_tools()
     mapper = model.Mapper(registered)
@@ -245,6 +246,12 @@ async def audit():
                         names = dict(get="get_mfgline", list="list_mfglines", delete="delete_mfgline",
                                      create="create_mfgline", update="update_mfgline", count="get_mfglines_count",
                                      selection_values="request_mfgline_selection_values").get(action, "")
+                    elif g in basic.ENTITIES and action in ("create", "update"):
+                        names = model.CATALOG[action]
+                        if (not mapper.accepts(names, g) or not TOOL_POLICIES[names].always_confirm
+                                or mapper.catalog._route(g, action) != (method, path)):
+                            raise ValueError((g, names, op))
+                        note = "新增 name 及可选 description、notes" if action == "create" else "核对实例和名称，仅修改 description、notes"
                     elif (action == "selection_values" and g in catalog_reads.SUPPLEMENT_FORMS
                           and mapper.accepts("request_catalog_selection_values", g)):
                         names = "request_catalog_selection_values"
@@ -258,6 +265,14 @@ async def audit():
                         raise ValueError("Shopfloor supplement drift: " + g)
                     if op == f"POST /api/{g}":
                         status, names = "仅草稿", "get_shopfloor_transaction_context"
+                        if g in INVENTORY_FIELDS:
+                            if (not mapper.accepts("prepare_electronics_transaction", g, "service")
+                                    or g not in electronics_transactions.p.ELECTRONICS
+                                    or "verify_production_transaction" not in registry):
+                                raise ValueError(g)
+                            status = "已映射"
+                            names = "prepare_electronics_transaction execute_production_station_transition"
+                            note = "单容器 " + INVENTORY_FIELDS[g]
                     elif op == f"POST /api/{g}/RequestSelectionValues" and g in supplement["selections"]:
                         status, names = "已映射", "get_shopfloor_transaction_context"
                         note = supplement["selections"][g][0]+", include_candidates=true"
