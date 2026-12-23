@@ -12,8 +12,9 @@ import httpx
 
 from core.http_client import build_url, get_client, get_headers
 from core.electronics_services import (Service, EXECUTABLE, FIELDS, EXTENDED, GUIDANCE,
-                                       InventoryService, INVENTORY, INVENTORY_FIELDS)
-from tools import electronics_inventory as inventory
+                                       InventoryService, INVENTORY, INVENTORY_FIELDS,
+                                       OperationsService, OPERATIONS, OPERATIONS_FIELDS)
+from tools import electronics_inventory as inventory, electronics_operations as operations
 from tools import electronics_extension as extension, mcp, production_reporting as p
 from tools.modeling_details import raw_json
 from tools.shopfloor_request import candidates, check_draft
@@ -72,7 +73,11 @@ async def context(service, concrete, txn_id, live, fields, draft, include, conta
             if not selection:
                 raise ValueError('没有已审核的候选字段。')
             result['selection'] = await candidates(service, doc, offset=offset, selection=selection)
-    if service in p.ELECTRONICS:
+    if service in OPERATIONS:
+        result.update(plan_fields=OPERATIONS_FIELDS[service].split(),
+                      detail_fields=operations.DETAILS.get(service,'').split(),
+                      limitation=operations.LIMITS[service])
+    elif service in p.ELECTRONICS:
         result['plan_fields'] = (INVENTORY_FIELDS if service in INVENTORY else FIELDS)[service].split()
     if service in GUIDANCE:
         note, targets = GUIDANCE[service]
@@ -101,6 +106,9 @@ def positive(value):
 
 
 def validate(service, body):
+    if service in OPERATIONS:
+        check_draft(service, body, supplement()['models'])
+        return operations.validate(service, body)
     if service in INVENTORY:
         check_draft(service, body, supplement()['models'])
         return inventory.validate(service, body)
@@ -163,6 +171,8 @@ async def snapshot(args):
     ctx = p.ReadContext(250)
     refs, states = {}, {}
     mapping = dict(REFERENCES, uom='UOMs', eS_Product='Products', eS_MACAddressPool='ES_AddressPools')
+    if service in (operations.REQUEST, operations.RECEIVE):
+        mapping.update(isMaterialQueue='isMaterialQueues', isUOM='UOMs')
     for entry in [body, *body.get('serviceDetails', []), *body.get('eS_ParentIssueActualDetails', [])]:
         for field in mapping.keys() & entry.keys():
             ref = entry[field]
@@ -199,10 +209,14 @@ async def snapshot(args):
         extra['dependencies'] = await extension.preflight(service, body, refs, states, participants)
     if service in INVENTORY:
         extra['dependencies'] = await inventory.preflight(service, body, participants)
+    if service in OPERATIONS:
+        extra['dependencies'] = await operations.preflight(service, body, refs, participants)
     if not participants:
         raise ValueError('未绑定交易目标。')
     wire = dict(body, comments=p.receipt_comments(args))
-    saved = supplement() if service in INVENTORY else catalog()
+    saved = supplement() if service in INVENTORY or service in OPERATIONS else catalog()
+    if service in OPERATIONS:
+        wire = operations.bind(service, wire, extra['dependencies'])
     if service in INVENTORY:
         for field, ident in extra['dependencies']['targets'].items():
             wire[field] = dict(body[field], instanceId=ident)
@@ -215,8 +229,8 @@ async def snapshot(args):
 
 
 @mcp.tool
-async def prepare_electronics_transaction(service: Service | InventoryService, fields: dict, comments: str = '') -> str:
-    """按固定字段准备单容器供料器绑定、库存库位移除或转移、物料队列装卸、开工、投料、换料、收料、测试绑定、地址、指令、流转或质量交易。先查 get_shopfloor_transaction_context 的 plan_fields。
+async def prepare_electronics_transaction(service: Service | InventoryService | OperationsService, fields: dict, comments: str = '') -> str:
+    """按固定字段准备排程备注和顺序互换、队列补料申请与收料、无换料缺陷维修、单容器供料器绑定、库存库位移除或转移、物料队列装卸、开工、投料、换料、收料、测试绑定、地址、指令、流转或质量交易。先查 get_shopfloor_transaction_context 的 plan_fields。
     展示完整计划，确认后用 execute_production_station_transition 单次提交，结果未知禁止重发。"""
     try:
         args = dict(service=service, fields=fields, comments=comments, _receipt_marker='MCP-PROD:' + uuid.uuid4().hex)
@@ -227,7 +241,8 @@ async def prepare_electronics_transaction(service: Service | InventoryService, f
                        (key, signature, raw_json(dict(arguments=args, snapshot=snap)), 'ready', time.time()))
         return raw_json(dict(plan_id=key, plan_digest=signature, service=service, request=snap['body'],
                              state='ready', writes_executed=False, expires_in_seconds=p.TTL,
-                             native_validation_verified=False))
+                             native_validation_verified=False,
+                             **({'targets_before': snap['dependencies']} if service in OPERATIONS else {})))
     except (ValueError, KeyError, TypeError, AttributeError, OverflowError, TimeoutError) as exc:
         return raw_json(dict(submitted=False, error=str(exc)))
 
@@ -251,6 +266,8 @@ async def receipt(snap):
                 or p.sql_boolean(row['isFailed'], '失败标志')
                 or p.sql_number(row['ReversalStatus'], '冲销状态', integer=True) != 1):
             raise ValueError('历史标记、服务或提交状态不符。')
+    if snap['service'] in OPERATIONS:
+        return await operations.receipt(snap, roots)
     if snap['service'] in INVENTORY:
         if len(roots) != 1 or roots[0].get('ContainerId') not in snap['states']:
             raise ValueError('历史容器与计划不一致。')

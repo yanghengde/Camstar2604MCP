@@ -1,4 +1,6 @@
 """Additional native services. Event eligibility never implies PUT eligibility."""
+import json
+from pathlib import Path
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -25,6 +27,9 @@ TEXT = frozenset({'Factories', 'isImages'})
 PACKAGE = TEXT | {'Sites', 'SPCQueries', 'SummaryTableDefs', 'ShopFloorSettingses'}
 PROFILE = frozenset({'OperatorLogs', 'ModelingESigReqs', 'ExternalPermissions', 'V4_SystemSecurityGroups'})
 PUT = PACKAGE | PROFILE
+# Event-only pairs do not grant native PUT or arbitrary maintenance operations.
+SUPPLEMENT_EVENTS = json.loads((Path(__file__).resolve().parents[1]/'core/catalog_supplement_events.json').read_bytes())
+SupplementEvent = Literal[tuple(SUPPLEMENT_EVENTS)]
 EventEntity = Literal[tuple(NAMES)]
 PutEntity = Literal[tuple(sorted(PUT))]
 
@@ -101,7 +106,7 @@ def channel_failure(*, preview=False, certificate=False):
 @asynccontextmanager
 async def channel(entity, enabled):
     """Use the existing trusted Modeling CA for new service calls, including target checks."""
-    if not enabled or (entity not in ROUTES and entity not in CONTEXT and entity not in BASES
+    if not enabled or (entity not in SUPPLEMENT_EVENTS and entity not in ROUTES and entity not in CONTEXT and entity not in BASES
                        and entity not in BLOCKED and entity not in PACKAGE_SERVICES and entity not in SECURITY):
         yield
         return

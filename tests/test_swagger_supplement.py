@@ -86,7 +86,7 @@ def test_shopfloor_supplement_no_duplicate():
     assert not ({g for g, r in tx.SELECTION_SUPPLEMENT.items() if r['selection']} & SELECTION.keys())
     for group in saved['digests']:
         result = asyncio.run(tx.inspect(group, None, None, False, None, {}, offline=True))
-        assert result['route']['primary_bound'] == (group in es.INVENTORY)
+        assert result['route']['primary_bound'] == (group in es.INVENTORY | es.OPERATIONS)
         assert not result['submitted'] and result['contract']['model'] == group
         assert result['selection_field'] == saved['selections'][group][0]
 

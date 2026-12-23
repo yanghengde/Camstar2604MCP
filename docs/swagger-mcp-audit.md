@@ -6,17 +6,41 @@
 
 | 模块 | 归一化操作 | 已映射 | 审批适配 | 仅契约 | 仅草稿 | 未映射 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Modeling | 5,112 | 4,497 | 50 | 28 | 0 | 537 |
-| Shopfloor | 1,837 | 407 | 0 | 0 | 29 | 1,401 |
+| Modeling | 5,112 | 4,785 | 50 | 28 | 0 | 249 |
+| Shopfloor | 1,837 | 412 | 0 | 0 | 24 | 1,401 |
 | Query | 221 | 148 | 73 | 0 | 0 | 0 |
-| 合计 | 7,170 | 5,052 | 123 | 28 | 29 | 1,938 |
+| 合计 | 7,170 | 5,345 | 123 | 28 | 24 | 1,650 |
 
-本轮复用原工具补齐 46 条 Modeling 写入和 5 条 Shopfloor 主事务，注册工具仍为 463 个。306 个根 POST 中 226 个有受限执行链，另有 29 个仅草稿、51 个未映射。详见 [80 个待处理主事务](swagger-shopfloor-pending.csv)。其中含抽象父类和框架服务。
+第三轮沿用现有入口，新增 293 条归一化操作映射，注册总数仍为 463。306 个 Shopfloor 根 POST 中 231 个有受限执行链（75.49%），剩余 24 个仅草稿、51 个未映射，见 [75 个待处理主事务](swagger-shopfloor-pending.csv)。
 
 - 现场目录有 Modeling 780 组、Shopfloor 306 组、Query 75 组。Modeling 使用 P5 的 586 组、ES-01/02 的 49 组快照及 145 组新契约。Shopfloor 使用 P6 的 249 组、ES-03 的 26 组及 31 组新契约，另复核 P6 中 24 组。Query 全部取自现场。合计 275 份现场契约、886 组快照。匿名 Swagger GET 沿用项目现场配置，未校验服务器证书。快照行未逐一向现场重新请求。
 - 同一模块、分组、HTTP 方法与路径为一项，普通键和 OData 括号键合并。原始 Query 294 条路径归并后是 221 项。工具数量不能直接换算覆盖率。已映射指有受限调用链，不代表所有事件、字段、权限或业务结果均已验证。审批适配、仅契约和仅草稿单列。
 - 注册检查核对 FastMCP 名称、显式策略、Agent 函数和关键参数。463 个注册工具，标准外部目录排除 32 个兼容入口。CSV 的默认隐藏列指 Agent 策略。静态映射依赖既有逐项评审及服务分派表，不能证明现场执行成功。
 - 上一轮现场业务抽查读取 Feeders、CIOBindings、isDevices、FeederPlans 的列表和计数。列表均为空，详情、候选值和 PUT 使用模拟验证。未向现场提交业务事务、候选 POST 或写入。
+
+## 第三轮调度、物料、维修与原生事件
+
+### 5 个 Shopfloor 主事务
+
+通过 get_shopfloor_transaction_context 确认 plan_fields 和 detail_fields。复用 prepare_electronics_transaction 生成计划，检查 targets_before 与 request 后确认。使用 execute_production_station_transition 单次提交，随后使用 verify_production_transaction 核对唯一标记、事务历史和下表中的业务证据。结果未知禁止重发。
+
+| 服务 | 允许范围 | 核对依据 |
+| --- | --- | --- |
+| isOrderChangeComments | isSelectedScheduledOrder.instanceId 指向排程行，isComments 为不超过 255 字符的非空备注，isClearComments=false | 排程、工单、产线、状态与顺序未变，备注匹配，变更计数增加 |
+| isOrderChangeSequence | serviceDetails 仅两行，每行传 isOrderInstanceID 和 sequence，同一排程同一产线的未完工行交换正整数序号 | 两行身份、变更计数与新顺序。实例 ID 属于排程行，不是工单 |
+| isMaterialRequest | isMaterialQueue 指定启用的非套件队列，serviceDetails 单行传 product、isUOM 和 qtyRequested，产品须固定版本 | 拦截相同队列和产品的未结申请，核对申请历史、状态明细、单位与余量 |
+| isMaterialReqAcknowledge_v2 | 上述字段另加 isMaterialRequestStatusDetailsID 和 receivedQty，仅支持首次、正数且不超原申请量的收料 | 核对原行、申请号、队列、产品、单位、实收与余量。设备维度仍走 ES_MaterialRequestAcknowledge |
+| isDefectRepair | 指定 container 名称与 ID，单条 serviceDetails 传 isCurrentDefects、isOldHistDetail 的实例引用、isRepairNotes 和一条 isRepairActionDetails，isRepairAction 按名称引用 | 仅无需换料的动作。核对缺陷 GUID、维修历史、动作、备注和原当前缺陷移除。未开放替换物料 |
+
+本轮现场仅核对表和字段，未提交真实业务。模拟覆盖申请、执行前变化、单次提交、证据冲突及确认。排程使用唯一主历史及行状态变化作为证据，未取得排程专属历史关联样本。状态已被后续交易改动、缺少唯一主历史或字段不匹配时须人工核实。
+
+### 288 条 Modeling 事件路径
+
+[72 组维护服务](../core/catalog_supplement_events.json)各对应 4 条路径。普通 PerformEvent 与高级 AdvancedPerformEvent 各提供集合 New 和实例 Load。按业务语义只有初始化与加载两类动作，不开放保存、任意事件、第二事件或任意变更字段。CIOUserQueryMaint 的目标模型与已有用户查询重叠，未增加入口。
+
+用 get_catalog_contract 传实体名、maintenance=true、operation=perform_event 或 advanced_event，集合 keyed=false，实例 keyed=true。perform_catalog_maintenance_event 复用同一实体名，集合传 event_name=New，实例传 event_name=Load、instance_id、expected_name，版本对象再传 expected_revision。高级事件传 advanced=true。可选择 key_format=path，普通路径与 OData 键不重复计数。仅返回核对状态及必要身份信息，不回传连接配置和凭据。事件可能产生审计记录，仍需确认。
+
+已对导出的 Swagger 逐条验证请求模型和模拟调用。当前 Modeling HTTPS 证书未通过本机信任校验，真实事件提交仍受阻。部署须配置可信证书链或 CAMSTAR_CONNECTION_CA_FILE。未降低事件提交的证书校验要求。
 
 ## 第二轮写入与主事务
 

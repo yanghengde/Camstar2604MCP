@@ -363,11 +363,11 @@ Modeling,CARSeverityMaint,POST /api/CARSeverityMaint/RequestSelectionValues,已�
 Modeling,CARSeverityMaint,POST /api/CARSeverityMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CARSeverities,advanced=true，集合 New，实例 Load",,快照
 Modeling,CARSeverityMaint,POST /api/CARSeverityMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CARSeverities,advanced=false，集合 New，实例 Load",,快照
 Modeling,CARSeverityMaint,PUT /api/CARSeverityMaint/{key},已映射,update_catalog_maintenance,entity=CARSeverities，维护备注及受限字段或单包操作,,快照
-Modeling,CIOBindingMaint,POST /api/CIOBindingMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOBindingMaint,POST /api/CIOBindingMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOBindingMaint,POST /api/CIOBindingMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOBindings, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOBindingMaint,POST /api/CIOBindingMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOBindings, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOBindingMaint,POST /api/CIOBindingMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOBindingMaint,POST /api/CIOBindingMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOBindingMaint,POST /api/CIOBindingMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOBindingMaint,POST /api/CIOBindingMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOBindings, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOBindingMaint,POST /api/CIOBindingMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOBindings, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOBindingMaint,PUT /api/CIOBindingMaint/{key},未映射,,,,现场路径
 Modeling,CIOBindings,DELETE /api/CIOBindings/{key},未映射,,,,现场路径
 Modeling,CIOBindings,GET /api/CIOBindings,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -376,11 +376,11 @@ Modeling,CIOBindings,GET /api/CIOBindings/{key},已映射,get_catalog_item,仅�
 Modeling,CIOBindings,POST /api/CIOBindings,未映射,,,,现场路径
 Modeling,CIOBindings,POST /api/CIOBindings/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOBindings,PUT /api/CIOBindings/{key},未映射,,,,现场路径
-Modeling,CIOBufferMaint,POST /api/CIOBufferMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOBufferMaint,POST /api/CIOBufferMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOBufferMaint,POST /api/CIOBufferMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOBuffers, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOBufferMaint,POST /api/CIOBufferMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOBuffers, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOBufferMaint,POST /api/CIOBufferMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOBufferMaint,POST /api/CIOBufferMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOBufferMaint,POST /api/CIOBufferMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOBufferMaint,POST /api/CIOBufferMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOBuffers, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOBufferMaint,POST /api/CIOBufferMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOBuffers, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOBufferMaint,PUT /api/CIOBufferMaint/{key},未映射,,,,现场路径
 Modeling,CIOBuffers,DELETE /api/CIOBuffers/{key},未映射,,,,现场路径
 Modeling,CIOBuffers,GET /api/CIOBuffers,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -389,11 +389,11 @@ Modeling,CIOBuffers,GET /api/CIOBuffers/{key},已映射,get_catalog_item,仅目�
 Modeling,CIOBuffers,POST /api/CIOBuffers,未映射,,,,现场路径
 Modeling,CIOBuffers,POST /api/CIOBuffers/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOBuffers,PUT /api/CIOBuffers/{key},未映射,,,,现场路径
-Modeling,CIOCamstarConnectionMaint,POST /api/CIOCamstarConnectionMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOCamstarConnectionMaint,POST /api/CIOCamstarConnectionMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOCamstarConnectionMaint,POST /api/CIOCamstarConnectionMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOCamstarConnections, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOCamstarConnectionMaint,POST /api/CIOCamstarConnectionMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOCamstarConnections, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOCamstarConnectionMaint,POST /api/CIOCamstarConnectionMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOCamstarConnectionMaint,POST /api/CIOCamstarConnectionMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOCamstarConnectionMaint,POST /api/CIOCamstarConnectionMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOCamstarConnectionMaint,POST /api/CIOCamstarConnectionMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOCamstarConnections, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOCamstarConnectionMaint,POST /api/CIOCamstarConnectionMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOCamstarConnections, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOCamstarConnectionMaint,PUT /api/CIOCamstarConnectionMaint/{key},未映射,,,,现场路径
 Modeling,CIOCamstarConnections,DELETE /api/CIOCamstarConnections/{key},未映射,,,,现场路径
 Modeling,CIOCamstarConnections,GET /api/CIOCamstarConnections,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -402,11 +402,11 @@ Modeling,CIOCamstarConnections,GET /api/CIOCamstarConnections/{key},已映射,ge
 Modeling,CIOCamstarConnections,POST /api/CIOCamstarConnections,未映射,,,,现场路径
 Modeling,CIOCamstarConnections,POST /api/CIOCamstarConnections/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOCamstarConnections,PUT /api/CIOCamstarConnections/{key},未映射,,,,现场路径
-Modeling,CIOChannelAdapterMaint,POST /api/CIOChannelAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOChannelAdapterMaint,POST /api/CIOChannelAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOChannelAdapterMaint,POST /api/CIOChannelAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOChannelAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOChannelAdapterMaint,POST /api/CIOChannelAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOChannelAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOChannelAdapterMaint,POST /api/CIOChannelAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOChannelAdapterMaint,POST /api/CIOChannelAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOChannelAdapterMaint,POST /api/CIOChannelAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOChannelAdapterMaint,POST /api/CIOChannelAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOChannelAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOChannelAdapterMaint,POST /api/CIOChannelAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOChannelAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOChannelAdapterMaint,PUT /api/CIOChannelAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOChannelAdapters,DELETE /api/CIOChannelAdapters/{key},未映射,,,,现场路径
 Modeling,CIOChannelAdapters,GET /api/CIOChannelAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -415,11 +415,11 @@ Modeling,CIOChannelAdapters,GET /api/CIOChannelAdapters/{key},已映射,get_cata
 Modeling,CIOChannelAdapters,POST /api/CIOChannelAdapters,未映射,,,,现场路径
 Modeling,CIOChannelAdapters,POST /api/CIOChannelAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOChannelAdapters,PUT /api/CIOChannelAdapters/{key},未映射,,,,现场路径
-Modeling,CIOChannelSourceMaint,POST /api/CIOChannelSourceMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOChannelSourceMaint,POST /api/CIOChannelSourceMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOChannelSourceMaint,POST /api/CIOChannelSourceMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOChannelSources, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOChannelSourceMaint,POST /api/CIOChannelSourceMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOChannelSources, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOChannelSourceMaint,POST /api/CIOChannelSourceMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOChannelSourceMaint,POST /api/CIOChannelSourceMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOChannelSourceMaint,POST /api/CIOChannelSourceMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOChannelSourceMaint,POST /api/CIOChannelSourceMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOChannelSources, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOChannelSourceMaint,POST /api/CIOChannelSourceMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOChannelSources, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOChannelSourceMaint,PUT /api/CIOChannelSourceMaint/{key},未映射,,,,现场路径
 Modeling,CIOChannelSources,DELETE /api/CIOChannelSources/{key},未映射,,,,现场路径
 Modeling,CIOChannelSources,GET /api/CIOChannelSources,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -428,11 +428,11 @@ Modeling,CIOChannelSources,GET /api/CIOChannelSources/{key},已映射,get_catalo
 Modeling,CIOChannelSources,POST /api/CIOChannelSources,未映射,,,,现场路径
 Modeling,CIOChannelSources,POST /api/CIOChannelSources/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOChannelSources,PUT /api/CIOChannelSources/{key},未映射,,,,现场路径
-Modeling,CIODataHandlerMaint,POST /api/CIODataHandlerMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODataHandlerMaint,POST /api/CIODataHandlerMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIODataHandlerMaint,POST /api/CIODataHandlerMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataHandlers, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIODataHandlerMaint,POST /api/CIODataHandlerMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataHandlers, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIODataHandlerMaint,POST /api/CIODataHandlerMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIODataHandlerMaint,POST /api/CIODataHandlerMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODataHandlerMaint,POST /api/CIODataHandlerMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIODataHandlerMaint,POST /api/CIODataHandlerMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataHandlers, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIODataHandlerMaint,POST /api/CIODataHandlerMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataHandlers, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIODataHandlerMaint,PUT /api/CIODataHandlerMaint/{key},未映射,,,,现场路径
 Modeling,CIODataHandlers,DELETE /api/CIODataHandlers/{key},未映射,,,,现场路径
 Modeling,CIODataHandlers,GET /api/CIODataHandlers,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -441,11 +441,11 @@ Modeling,CIODataHandlers,GET /api/CIODataHandlers/{key},已映射,get_catalog_it
 Modeling,CIODataHandlers,POST /api/CIODataHandlers,未映射,,,,现场路径
 Modeling,CIODataHandlers,POST /api/CIODataHandlers/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIODataHandlers,PUT /api/CIODataHandlers/{key},未映射,,,,现场路径
-Modeling,CIODataHubAdapterMaint,POST /api/CIODataHubAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODataHubAdapterMaint,POST /api/CIODataHubAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIODataHubAdapterMaint,POST /api/CIODataHubAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataHubAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIODataHubAdapterMaint,POST /api/CIODataHubAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataHubAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIODataHubAdapterMaint,POST /api/CIODataHubAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIODataHubAdapterMaint,POST /api/CIODataHubAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODataHubAdapterMaint,POST /api/CIODataHubAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIODataHubAdapterMaint,POST /api/CIODataHubAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataHubAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIODataHubAdapterMaint,POST /api/CIODataHubAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataHubAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIODataHubAdapterMaint,PUT /api/CIODataHubAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIODataHubAdapters,DELETE /api/CIODataHubAdapters/{key},未映射,,,,现场路径
 Modeling,CIODataHubAdapters,GET /api/CIODataHubAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -454,11 +454,11 @@ Modeling,CIODataHubAdapters,GET /api/CIODataHubAdapters/{key},已映射,get_cata
 Modeling,CIODataHubAdapters,POST /api/CIODataHubAdapters,未映射,,,,现场路径
 Modeling,CIODataHubAdapters,POST /api/CIODataHubAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIODataHubAdapters,PUT /api/CIODataHubAdapters/{key},未映射,,,,现场路径
-Modeling,CIODataPointInstanceMaint,POST /api/CIODataPointInstanceMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODataPointInstanceMaint,POST /api/CIODataPointInstanceMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIODataPointInstanceMaint,POST /api/CIODataPointInstanceMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataPointInstances, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIODataPointInstanceMaint,POST /api/CIODataPointInstanceMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataPointInstances, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIODataPointInstanceMaint,POST /api/CIODataPointInstanceMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIODataPointInstanceMaint,POST /api/CIODataPointInstanceMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODataPointInstanceMaint,POST /api/CIODataPointInstanceMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIODataPointInstanceMaint,POST /api/CIODataPointInstanceMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataPointInstances, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIODataPointInstanceMaint,POST /api/CIODataPointInstanceMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataPointInstances, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIODataPointInstanceMaint,PUT /api/CIODataPointInstanceMaint/{key},未映射,,,,现场路径
 Modeling,CIODataPointInstances,DELETE /api/CIODataPointInstances/{key},未映射,,,,现场路径
 Modeling,CIODataPointInstances,GET /api/CIODataPointInstances,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -467,11 +467,11 @@ Modeling,CIODataPointInstances,GET /api/CIODataPointInstances/{key},已映射,ge
 Modeling,CIODataPointInstances,POST /api/CIODataPointInstances,未映射,,,,现场路径
 Modeling,CIODataPointInstances,POST /api/CIODataPointInstances/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIODataPointInstances,PUT /api/CIODataPointInstances/{key},未映射,,,,现场路径
-Modeling,CIODataPointTypeMaint,POST /api/CIODataPointTypeMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODataPointTypeMaint,POST /api/CIODataPointTypeMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIODataPointTypeMaint,POST /api/CIODataPointTypeMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataPointTypes, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIODataPointTypeMaint,POST /api/CIODataPointTypeMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataPointTypes, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIODataPointTypeMaint,POST /api/CIODataPointTypeMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIODataPointTypeMaint,POST /api/CIODataPointTypeMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODataPointTypeMaint,POST /api/CIODataPointTypeMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIODataPointTypeMaint,POST /api/CIODataPointTypeMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataPointTypes, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIODataPointTypeMaint,POST /api/CIODataPointTypeMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODataPointTypes, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIODataPointTypeMaint,PUT /api/CIODataPointTypeMaint/{key},未映射,,,,现场路径
 Modeling,CIODataPointTypes,DELETE /api/CIODataPointTypes/{key},未映射,,,,现场路径
 Modeling,CIODataPointTypes,GET /api/CIODataPointTypes,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -480,11 +480,11 @@ Modeling,CIODataPointTypes,GET /api/CIODataPointTypes/{key},已映射,get_catalo
 Modeling,CIODataPointTypes,POST /api/CIODataPointTypes,未映射,,,,现场路径
 Modeling,CIODataPointTypes,POST /api/CIODataPointTypes/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIODataPointTypes,PUT /api/CIODataPointTypes/{key},未映射,,,,现场路径
-Modeling,CIODatabaseAdapterMaint,POST /api/CIODatabaseAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODatabaseAdapterMaint,POST /api/CIODatabaseAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIODatabaseAdapterMaint,POST /api/CIODatabaseAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODatabaseAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIODatabaseAdapterMaint,POST /api/CIODatabaseAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODatabaseAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIODatabaseAdapterMaint,POST /api/CIODatabaseAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIODatabaseAdapterMaint,POST /api/CIODatabaseAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODatabaseAdapterMaint,POST /api/CIODatabaseAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIODatabaseAdapterMaint,POST /api/CIODatabaseAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODatabaseAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIODatabaseAdapterMaint,POST /api/CIODatabaseAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODatabaseAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIODatabaseAdapterMaint,PUT /api/CIODatabaseAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIODatabaseAdapters,DELETE /api/CIODatabaseAdapters/{key},未映射,,,,现场路径
 Modeling,CIODatabaseAdapters,GET /api/CIODatabaseAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -493,11 +493,11 @@ Modeling,CIODatabaseAdapters,GET /api/CIODatabaseAdapters/{key},已映射,get_ca
 Modeling,CIODatabaseAdapters,POST /api/CIODatabaseAdapters,未映射,,,,现场路径
 Modeling,CIODatabaseAdapters,POST /api/CIODatabaseAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIODatabaseAdapters,PUT /api/CIODatabaseAdapters/{key},未映射,,,,现场路径
-Modeling,CIODispatchRuleMaint,POST /api/CIODispatchRuleMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODispatchRuleMaint,POST /api/CIODispatchRuleMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIODispatchRuleMaint,POST /api/CIODispatchRuleMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODispatchRules, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIODispatchRuleMaint,POST /api/CIODispatchRuleMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODispatchRules, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIODispatchRuleMaint,POST /api/CIODispatchRuleMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIODispatchRuleMaint,POST /api/CIODispatchRuleMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIODispatchRuleMaint,POST /api/CIODispatchRuleMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIODispatchRuleMaint,POST /api/CIODispatchRuleMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODispatchRules, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIODispatchRuleMaint,POST /api/CIODispatchRuleMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIODispatchRules, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIODispatchRuleMaint,PUT /api/CIODispatchRuleMaint/{key},未映射,,,,现场路径
 Modeling,CIODispatchRules,DELETE /api/CIODispatchRules/{key},未映射,,,,现场路径
 Modeling,CIODispatchRules,GET /api/CIODispatchRules,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -506,11 +506,11 @@ Modeling,CIODispatchRules,GET /api/CIODispatchRules/{key},已映射,get_catalog_
 Modeling,CIODispatchRules,POST /api/CIODispatchRules,未映射,,,,现场路径
 Modeling,CIODispatchRules,POST /api/CIODispatchRules/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIODispatchRules,PUT /api/CIODispatchRules/{key},未映射,,,,现场路径
-Modeling,CIOFileAdapterMaint,POST /api/CIOFileAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOFileAdapterMaint,POST /api/CIOFileAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOFileAdapterMaint,POST /api/CIOFileAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFileAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOFileAdapterMaint,POST /api/CIOFileAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFileAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOFileAdapterMaint,POST /api/CIOFileAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOFileAdapterMaint,POST /api/CIOFileAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOFileAdapterMaint,POST /api/CIOFileAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOFileAdapterMaint,POST /api/CIOFileAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFileAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOFileAdapterMaint,POST /api/CIOFileAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFileAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOFileAdapterMaint,PUT /api/CIOFileAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOFileAdapters,DELETE /api/CIOFileAdapters/{key},未映射,,,,现场路径
 Modeling,CIOFileAdapters,GET /api/CIOFileAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -519,11 +519,11 @@ Modeling,CIOFileAdapters,GET /api/CIOFileAdapters/{key},已映射,get_catalog_it
 Modeling,CIOFileAdapters,POST /api/CIOFileAdapters,未映射,,,,现场路径
 Modeling,CIOFileAdapters,POST /api/CIOFileAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOFileAdapters,PUT /api/CIOFileAdapters/{key},未映射,,,,现场路径
-Modeling,CIOFilterMaint,POST /api/CIOFilterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOFilterMaint,POST /api/CIOFilterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOFilterMaint,POST /api/CIOFilterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFilters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOFilterMaint,POST /api/CIOFilterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFilters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOFilterMaint,POST /api/CIOFilterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOFilterMaint,POST /api/CIOFilterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOFilterMaint,POST /api/CIOFilterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOFilterMaint,POST /api/CIOFilterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFilters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOFilterMaint,POST /api/CIOFilterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFilters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOFilterMaint,PUT /api/CIOFilterMaint/{key},未映射,,,,现场路径
 Modeling,CIOFilters,DELETE /api/CIOFilters/{key},未映射,,,,现场路径
 Modeling,CIOFilters,GET /api/CIOFilters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -532,11 +532,11 @@ Modeling,CIOFilters,GET /api/CIOFilters/{key},已映射,get_catalog_item,仅目�
 Modeling,CIOFilters,POST /api/CIOFilters,未映射,,,,现场路径
 Modeling,CIOFilters,POST /api/CIOFilters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOFilters,PUT /api/CIOFilters/{key},未映射,,,,现场路径
-Modeling,CIOFlatFileAdapterMaint,POST /api/CIOFlatFileAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOFlatFileAdapterMaint,POST /api/CIOFlatFileAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOFlatFileAdapterMaint,POST /api/CIOFlatFileAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFlatFileAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOFlatFileAdapterMaint,POST /api/CIOFlatFileAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFlatFileAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOFlatFileAdapterMaint,POST /api/CIOFlatFileAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOFlatFileAdapterMaint,POST /api/CIOFlatFileAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOFlatFileAdapterMaint,POST /api/CIOFlatFileAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOFlatFileAdapterMaint,POST /api/CIOFlatFileAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFlatFileAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOFlatFileAdapterMaint,POST /api/CIOFlatFileAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFlatFileAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOFlatFileAdapterMaint,PUT /api/CIOFlatFileAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOFlatFileAdapters,DELETE /api/CIOFlatFileAdapters/{key},未映射,,,,现场路径
 Modeling,CIOFlatFileAdapters,GET /api/CIOFlatFileAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -545,11 +545,11 @@ Modeling,CIOFlatFileAdapters,GET /api/CIOFlatFileAdapters/{key},已映射,get_ca
 Modeling,CIOFlatFileAdapters,POST /api/CIOFlatFileAdapters,未映射,,,,现场路径
 Modeling,CIOFlatFileAdapters,POST /api/CIOFlatFileAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOFlatFileAdapters,PUT /api/CIOFlatFileAdapters/{key},未映射,,,,现场路径
-Modeling,CIOFlatPosFileAdapterMaint,POST /api/CIOFlatPosFileAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOFlatPosFileAdapterMaint,POST /api/CIOFlatPosFileAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOFlatPosFileAdapterMaint,POST /api/CIOFlatPosFileAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFlatPosFileAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOFlatPosFileAdapterMaint,POST /api/CIOFlatPosFileAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFlatPosFileAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOFlatPosFileAdapterMaint,POST /api/CIOFlatPosFileAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOFlatPosFileAdapterMaint,POST /api/CIOFlatPosFileAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOFlatPosFileAdapterMaint,POST /api/CIOFlatPosFileAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOFlatPosFileAdapterMaint,POST /api/CIOFlatPosFileAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFlatPosFileAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOFlatPosFileAdapterMaint,POST /api/CIOFlatPosFileAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFlatPosFileAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOFlatPosFileAdapterMaint,PUT /api/CIOFlatPosFileAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOFlatPosFileAdapters,DELETE /api/CIOFlatPosFileAdapters/{key},未映射,,,,现场路径
 Modeling,CIOFlatPosFileAdapters,GET /api/CIOFlatPosFileAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -558,11 +558,11 @@ Modeling,CIOFlatPosFileAdapters,GET /api/CIOFlatPosFileAdapters/{key},已映射,
 Modeling,CIOFlatPosFileAdapters,POST /api/CIOFlatPosFileAdapters,未映射,,,,现场路径
 Modeling,CIOFlatPosFileAdapters,POST /api/CIOFlatPosFileAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOFlatPosFileAdapters,PUT /api/CIOFlatPosFileAdapters/{key},未映射,,,,现场路径
-Modeling,CIOFunctionMaint,POST /api/CIOFunctionMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOFunctionMaint,POST /api/CIOFunctionMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOFunctionMaint,POST /api/CIOFunctionMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFunctions, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOFunctionMaint,POST /api/CIOFunctionMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFunctions, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOFunctionMaint,POST /api/CIOFunctionMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOFunctionMaint,POST /api/CIOFunctionMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOFunctionMaint,POST /api/CIOFunctionMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOFunctionMaint,POST /api/CIOFunctionMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFunctions, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOFunctionMaint,POST /api/CIOFunctionMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOFunctions, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOFunctionMaint,PUT /api/CIOFunctionMaint/{key},未映射,,,,现场路径
 Modeling,CIOFunctions,DELETE /api/CIOFunctions/{key},未映射,,,,现场路径
 Modeling,CIOFunctions,GET /api/CIOFunctions,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -571,11 +571,11 @@ Modeling,CIOFunctions,GET /api/CIOFunctions/{key},已映射,get_catalog_item,仅
 Modeling,CIOFunctions,POST /api/CIOFunctions,未映射,,,,现场路径
 Modeling,CIOFunctions,POST /api/CIOFunctions/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOFunctions,PUT /api/CIOFunctions/{key},未映射,,,,现场路径
-Modeling,CIOListProcessorMaint,POST /api/CIOListProcessorMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOListProcessorMaint,POST /api/CIOListProcessorMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOListProcessorMaint,POST /api/CIOListProcessorMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOListProcessors, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOListProcessorMaint,POST /api/CIOListProcessorMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOListProcessors, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOListProcessorMaint,POST /api/CIOListProcessorMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOListProcessorMaint,POST /api/CIOListProcessorMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOListProcessorMaint,POST /api/CIOListProcessorMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOListProcessorMaint,POST /api/CIOListProcessorMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOListProcessors, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOListProcessorMaint,POST /api/CIOListProcessorMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOListProcessors, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOListProcessorMaint,PUT /api/CIOListProcessorMaint/{key},未映射,,,,现场路径
 Modeling,CIOListProcessors,DELETE /api/CIOListProcessors/{key},未映射,,,,现场路径
 Modeling,CIOListProcessors,GET /api/CIOListProcessors,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -585,11 +585,11 @@ Modeling,CIOListProcessors,PATCH /api/CIOListProcessors,未映射,,,,现场路�
 Modeling,CIOListProcessors,POST /api/CIOListProcessors,未映射,,,,现场路径
 Modeling,CIOListProcessors,POST /api/CIOListProcessors/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOListProcessors,PUT /api/CIOListProcessors/{key},未映射,,,,现场路径
-Modeling,CIOMOMAdapterMaint,POST /api/CIOMOMAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOMOMAdapterMaint,POST /api/CIOMOMAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOMOMAdapterMaint,POST /api/CIOMOMAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMOMAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOMOMAdapterMaint,POST /api/CIOMOMAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMOMAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOMOMAdapterMaint,POST /api/CIOMOMAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOMOMAdapterMaint,POST /api/CIOMOMAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOMOMAdapterMaint,POST /api/CIOMOMAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOMOMAdapterMaint,POST /api/CIOMOMAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMOMAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOMOMAdapterMaint,POST /api/CIOMOMAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMOMAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOMOMAdapterMaint,PUT /api/CIOMOMAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOMOMAdapters,DELETE /api/CIOMOMAdapters/{key},未映射,,,,现场路径
 Modeling,CIOMOMAdapters,GET /api/CIOMOMAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -598,11 +598,11 @@ Modeling,CIOMOMAdapters,GET /api/CIOMOMAdapters/{key},已映射,get_catalog_item
 Modeling,CIOMOMAdapters,POST /api/CIOMOMAdapters,未映射,,,,现场路径
 Modeling,CIOMOMAdapters,POST /api/CIOMOMAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOMOMAdapters,PUT /api/CIOMOMAdapters/{key},未映射,,,,现场路径
-Modeling,CIOMSMQAdapterMaint,POST /api/CIOMSMQAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOMSMQAdapterMaint,POST /api/CIOMSMQAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOMSMQAdapterMaint,POST /api/CIOMSMQAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMSMQAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOMSMQAdapterMaint,POST /api/CIOMSMQAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMSMQAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOMSMQAdapterMaint,POST /api/CIOMSMQAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOMSMQAdapterMaint,POST /api/CIOMSMQAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOMSMQAdapterMaint,POST /api/CIOMSMQAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOMSMQAdapterMaint,POST /api/CIOMSMQAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMSMQAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOMSMQAdapterMaint,POST /api/CIOMSMQAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMSMQAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOMSMQAdapterMaint,PUT /api/CIOMSMQAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOMSMQAdapters,DELETE /api/CIOMSMQAdapters/{key},未映射,,,,现场路径
 Modeling,CIOMSMQAdapters,GET /api/CIOMSMQAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -611,11 +611,11 @@ Modeling,CIOMSMQAdapters,GET /api/CIOMSMQAdapters/{key},已映射,get_catalog_it
 Modeling,CIOMSMQAdapters,POST /api/CIOMSMQAdapters,未映射,,,,现场路径
 Modeling,CIOMSMQAdapters,POST /api/CIOMSMQAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOMSMQAdapters,PUT /api/CIOMSMQAdapters/{key},未映射,,,,现场路径
-Modeling,CIOMessageChannelMaint,POST /api/CIOMessageChannelMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOMessageChannelMaint,POST /api/CIOMessageChannelMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOMessageChannelMaint,POST /api/CIOMessageChannelMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageChannels, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOMessageChannelMaint,POST /api/CIOMessageChannelMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageChannels, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOMessageChannelMaint,POST /api/CIOMessageChannelMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOMessageChannelMaint,POST /api/CIOMessageChannelMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOMessageChannelMaint,POST /api/CIOMessageChannelMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOMessageChannelMaint,POST /api/CIOMessageChannelMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageChannels, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOMessageChannelMaint,POST /api/CIOMessageChannelMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageChannels, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOMessageChannelMaint,PUT /api/CIOMessageChannelMaint/{key},未映射,,,,现场路径
 Modeling,CIOMessageChannels,DELETE /api/CIOMessageChannels/{key},未映射,,,,现场路径
 Modeling,CIOMessageChannels,GET /api/CIOMessageChannels,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -624,11 +624,11 @@ Modeling,CIOMessageChannels,GET /api/CIOMessageChannels/{key},已映射,get_cata
 Modeling,CIOMessageChannels,POST /api/CIOMessageChannels,未映射,,,,现场路径
 Modeling,CIOMessageChannels,POST /api/CIOMessageChannels/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOMessageChannels,PUT /api/CIOMessageChannels/{key},未映射,,,,现场路径
-Modeling,CIOMessageMapMaint,POST /api/CIOMessageMapMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOMessageMapMaint,POST /api/CIOMessageMapMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOMessageMapMaint,POST /api/CIOMessageMapMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageMaps, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOMessageMapMaint,POST /api/CIOMessageMapMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageMaps, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOMessageMapMaint,POST /api/CIOMessageMapMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOMessageMapMaint,POST /api/CIOMessageMapMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOMessageMapMaint,POST /api/CIOMessageMapMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOMessageMapMaint,POST /api/CIOMessageMapMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageMaps, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOMessageMapMaint,POST /api/CIOMessageMapMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageMaps, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOMessageMapMaint,PUT /api/CIOMessageMapMaint/{key},未映射,,,,现场路径
 Modeling,CIOMessageMaps,DELETE /api/CIOMessageMaps/{key},未映射,,,,现场路径
 Modeling,CIOMessageMaps,GET /api/CIOMessageMaps,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -638,11 +638,11 @@ Modeling,CIOMessageMaps,PATCH /api/CIOMessageMaps,未映射,,,,现场路径
 Modeling,CIOMessageMaps,POST /api/CIOMessageMaps,未映射,,,,现场路径
 Modeling,CIOMessageMaps,POST /api/CIOMessageMaps/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOMessageMaps,PUT /api/CIOMessageMaps/{key},未映射,,,,现场路径
-Modeling,CIOMessageTypeMaint,POST /api/CIOMessageTypeMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOMessageTypeMaint,POST /api/CIOMessageTypeMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOMessageTypeMaint,POST /api/CIOMessageTypeMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageTypes, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOMessageTypeMaint,POST /api/CIOMessageTypeMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageTypes, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOMessageTypeMaint,POST /api/CIOMessageTypeMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOMessageTypeMaint,POST /api/CIOMessageTypeMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOMessageTypeMaint,POST /api/CIOMessageTypeMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOMessageTypeMaint,POST /api/CIOMessageTypeMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageTypes, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOMessageTypeMaint,POST /api/CIOMessageTypeMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOMessageTypes, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOMessageTypeMaint,PUT /api/CIOMessageTypeMaint/{key},未映射,,,,现场路径
 Modeling,CIOMessageTypes,DELETE /api/CIOMessageTypes/{key},未映射,,,,现场路径
 Modeling,CIOMessageTypes,GET /api/CIOMessageTypes,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -651,11 +651,11 @@ Modeling,CIOMessageTypes,GET /api/CIOMessageTypes/{key},已映射,get_catalog_it
 Modeling,CIOMessageTypes,POST /api/CIOMessageTypes,未映射,,,,现场路径
 Modeling,CIOMessageTypes,POST /api/CIOMessageTypes/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOMessageTypes,PUT /api/CIOMessageTypes/{key},未映射,,,,现场路径
-Modeling,CIOOutboundMsgDefMaint,POST /api/CIOOutboundMsgDefMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOOutboundMsgDefMaint,POST /api/CIOOutboundMsgDefMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOOutboundMsgDefMaint,POST /api/CIOOutboundMsgDefMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOOutboundMsgDefs, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOOutboundMsgDefMaint,POST /api/CIOOutboundMsgDefMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOOutboundMsgDefs, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOOutboundMsgDefMaint,POST /api/CIOOutboundMsgDefMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOOutboundMsgDefMaint,POST /api/CIOOutboundMsgDefMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOOutboundMsgDefMaint,POST /api/CIOOutboundMsgDefMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOOutboundMsgDefMaint,POST /api/CIOOutboundMsgDefMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOOutboundMsgDefs, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOOutboundMsgDefMaint,POST /api/CIOOutboundMsgDefMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOOutboundMsgDefs, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOOutboundMsgDefMaint,PUT /api/CIOOutboundMsgDefMaint/{key},未映射,,,,现场路径
 Modeling,CIOOutboundMsgDefs,DELETE /api/CIOOutboundMsgDefs/{key},未映射,,,,现场路径
 Modeling,CIOOutboundMsgDefs,GET /api/CIOOutboundMsgDefs,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -664,11 +664,11 @@ Modeling,CIOOutboundMsgDefs,GET /api/CIOOutboundMsgDefs/{key},已映射,get_cata
 Modeling,CIOOutboundMsgDefs,POST /api/CIOOutboundMsgDefs,未映射,,,,现场路径
 Modeling,CIOOutboundMsgDefs,POST /api/CIOOutboundMsgDefs/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOOutboundMsgDefs,PUT /api/CIOOutboundMsgDefs/{key},未映射,,,,现场路径
-Modeling,CIOPlugInAdapterMaint,POST /api/CIOPlugInAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOPlugInAdapterMaint,POST /api/CIOPlugInAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOPlugInAdapterMaint,POST /api/CIOPlugInAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOPlugInAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOPlugInAdapterMaint,POST /api/CIOPlugInAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOPlugInAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOPlugInAdapterMaint,POST /api/CIOPlugInAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOPlugInAdapterMaint,POST /api/CIOPlugInAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOPlugInAdapterMaint,POST /api/CIOPlugInAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOPlugInAdapterMaint,POST /api/CIOPlugInAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOPlugInAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOPlugInAdapterMaint,POST /api/CIOPlugInAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOPlugInAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOPlugInAdapterMaint,PUT /api/CIOPlugInAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOPlugInAdapters,DELETE /api/CIOPlugInAdapters/{key},未映射,,,,现场路径
 Modeling,CIOPlugInAdapters,GET /api/CIOPlugInAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -677,11 +677,11 @@ Modeling,CIOPlugInAdapters,GET /api/CIOPlugInAdapters/{key},已映射,get_catalo
 Modeling,CIOPlugInAdapters,POST /api/CIOPlugInAdapters,未映射,,,,现场路径
 Modeling,CIOPlugInAdapters,POST /api/CIOPlugInAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOPlugInAdapters,PUT /api/CIOPlugInAdapters/{key},未映射,,,,现场路径
-Modeling,CIOSMSAdapterMaint,POST /api/CIOSMSAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOSMSAdapterMaint,POST /api/CIOSMSAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOSMSAdapterMaint,POST /api/CIOSMSAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSMSAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOSMSAdapterMaint,POST /api/CIOSMSAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSMSAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOSMSAdapterMaint,POST /api/CIOSMSAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOSMSAdapterMaint,POST /api/CIOSMSAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOSMSAdapterMaint,POST /api/CIOSMSAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOSMSAdapterMaint,POST /api/CIOSMSAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSMSAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOSMSAdapterMaint,POST /api/CIOSMSAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSMSAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOSMSAdapterMaint,PUT /api/CIOSMSAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOSMSAdapters,DELETE /api/CIOSMSAdapters/{key},未映射,,,,现场路径
 Modeling,CIOSMSAdapters,GET /api/CIOSMSAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -690,11 +690,11 @@ Modeling,CIOSMSAdapters,GET /api/CIOSMSAdapters/{key},已映射,get_catalog_item
 Modeling,CIOSMSAdapters,POST /api/CIOSMSAdapters,未映射,,,,现场路径
 Modeling,CIOSMSAdapters,POST /api/CIOSMSAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOSMSAdapters,PUT /api/CIOSMSAdapters/{key},未映射,,,,现场路径
-Modeling,CIOScheduleAdapterMaint,POST /api/CIOScheduleAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOScheduleAdapterMaint,POST /api/CIOScheduleAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOScheduleAdapterMaint,POST /api/CIOScheduleAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOScheduleAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOScheduleAdapterMaint,POST /api/CIOScheduleAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOScheduleAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOScheduleAdapterMaint,POST /api/CIOScheduleAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOScheduleAdapterMaint,POST /api/CIOScheduleAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOScheduleAdapterMaint,POST /api/CIOScheduleAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOScheduleAdapterMaint,POST /api/CIOScheduleAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOScheduleAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOScheduleAdapterMaint,POST /api/CIOScheduleAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOScheduleAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOScheduleAdapterMaint,PUT /api/CIOScheduleAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOScheduleAdapters,DELETE /api/CIOScheduleAdapters/{key},未映射,,,,现场路径
 Modeling,CIOScheduleAdapters,GET /api/CIOScheduleAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -703,11 +703,11 @@ Modeling,CIOScheduleAdapters,GET /api/CIOScheduleAdapters/{key},已映射,get_ca
 Modeling,CIOScheduleAdapters,POST /api/CIOScheduleAdapters,未映射,,,,现场路径
 Modeling,CIOScheduleAdapters,POST /api/CIOScheduleAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOScheduleAdapters,PUT /api/CIOScheduleAdapters/{key},未映射,,,,现场路径
-Modeling,CIOSerialPortAdapterMaint,POST /api/CIOSerialPortAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOSerialPortAdapterMaint,POST /api/CIOSerialPortAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOSerialPortAdapterMaint,POST /api/CIOSerialPortAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSerialPortAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOSerialPortAdapterMaint,POST /api/CIOSerialPortAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSerialPortAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOSerialPortAdapterMaint,POST /api/CIOSerialPortAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOSerialPortAdapterMaint,POST /api/CIOSerialPortAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOSerialPortAdapterMaint,POST /api/CIOSerialPortAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOSerialPortAdapterMaint,POST /api/CIOSerialPortAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSerialPortAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOSerialPortAdapterMaint,POST /api/CIOSerialPortAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSerialPortAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOSerialPortAdapterMaint,PUT /api/CIOSerialPortAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOSerialPortAdapters,DELETE /api/CIOSerialPortAdapters/{key},未映射,,,,现场路径
 Modeling,CIOSerialPortAdapters,GET /api/CIOSerialPortAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -716,11 +716,11 @@ Modeling,CIOSerialPortAdapters,GET /api/CIOSerialPortAdapters/{key},已映射,ge
 Modeling,CIOSerialPortAdapters,POST /api/CIOSerialPortAdapters,未映射,,,,现场路径
 Modeling,CIOSerialPortAdapters,POST /api/CIOSerialPortAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOSerialPortAdapters,PUT /api/CIOSerialPortAdapters/{key},未映射,,,,现场路径
-Modeling,CIOSettingsMaint,POST /api/CIOSettingsMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOSettingsMaint,POST /api/CIOSettingsMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOSettingsMaint,POST /api/CIOSettingsMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSettingses, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOSettingsMaint,POST /api/CIOSettingsMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSettingses, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOSettingsMaint,POST /api/CIOSettingsMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOSettingsMaint,POST /api/CIOSettingsMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOSettingsMaint,POST /api/CIOSettingsMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOSettingsMaint,POST /api/CIOSettingsMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSettingses, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOSettingsMaint,POST /api/CIOSettingsMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSettingses, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOSettingsMaint,PUT /api/CIOSettingsMaint/{key},未映射,,,,现场路径
 Modeling,CIOSettingses,DELETE /api/CIOSettingses/{key},未映射,,,,现场路径
 Modeling,CIOSettingses,GET /api/CIOSettingses,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -729,11 +729,11 @@ Modeling,CIOSettingses,GET /api/CIOSettingses/{key},已映射,get_catalog_item,�
 Modeling,CIOSettingses,POST /api/CIOSettingses,未映射,,,,现场路径
 Modeling,CIOSettingses,POST /api/CIOSettingses/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOSettingses,PUT /api/CIOSettingses/{key},未映射,,,,现场路径
-Modeling,CIOShopfloorAdapterMaint,POST /api/CIOShopfloorAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOShopfloorAdapterMaint,POST /api/CIOShopfloorAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOShopfloorAdapterMaint,POST /api/CIOShopfloorAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOShopfloorAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOShopfloorAdapterMaint,POST /api/CIOShopfloorAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOShopfloorAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOShopfloorAdapterMaint,POST /api/CIOShopfloorAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOShopfloorAdapterMaint,POST /api/CIOShopfloorAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOShopfloorAdapterMaint,POST /api/CIOShopfloorAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOShopfloorAdapterMaint,POST /api/CIOShopfloorAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOShopfloorAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOShopfloorAdapterMaint,POST /api/CIOShopfloorAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOShopfloorAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOShopfloorAdapterMaint,PUT /api/CIOShopfloorAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOShopfloorAdapters,DELETE /api/CIOShopfloorAdapters/{key},未映射,,,,现场路径
 Modeling,CIOShopfloorAdapters,GET /api/CIOShopfloorAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -742,11 +742,11 @@ Modeling,CIOShopfloorAdapters,GET /api/CIOShopfloorAdapters/{key},已映射,get_
 Modeling,CIOShopfloorAdapters,POST /api/CIOShopfloorAdapters,未映射,,,,现场路径
 Modeling,CIOShopfloorAdapters,POST /api/CIOShopfloorAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOShopfloorAdapters,PUT /api/CIOShopfloorAdapters/{key},未映射,,,,现场路径
-Modeling,CIOSystemDispatchRuleMaint,POST /api/CIOSystemDispatchRuleMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOSystemDispatchRuleMaint,POST /api/CIOSystemDispatchRuleMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOSystemDispatchRuleMaint,POST /api/CIOSystemDispatchRuleMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSystemDispatchRules, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOSystemDispatchRuleMaint,POST /api/CIOSystemDispatchRuleMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSystemDispatchRules, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOSystemDispatchRuleMaint,POST /api/CIOSystemDispatchRuleMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOSystemDispatchRuleMaint,POST /api/CIOSystemDispatchRuleMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOSystemDispatchRuleMaint,POST /api/CIOSystemDispatchRuleMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOSystemDispatchRuleMaint,POST /api/CIOSystemDispatchRuleMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSystemDispatchRules, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOSystemDispatchRuleMaint,POST /api/CIOSystemDispatchRuleMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOSystemDispatchRules, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOSystemDispatchRuleMaint,PUT /api/CIOSystemDispatchRuleMaint/{key},未映射,,,,现场路径
 Modeling,CIOSystemDispatchRules,DELETE /api/CIOSystemDispatchRules/{key},未映射,,,,现场路径
 Modeling,CIOSystemDispatchRules,GET /api/CIOSystemDispatchRules,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -755,11 +755,11 @@ Modeling,CIOSystemDispatchRules,GET /api/CIOSystemDispatchRules/{key},已映射,
 Modeling,CIOSystemDispatchRules,POST /api/CIOSystemDispatchRules,未映射,,,,现场路径
 Modeling,CIOSystemDispatchRules,POST /api/CIOSystemDispatchRules/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOSystemDispatchRules,PUT /api/CIOSystemDispatchRules/{key},未映射,,,,现场路径
-Modeling,CIOTemplateMaint,POST /api/CIOTemplateMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOTemplateMaint,POST /api/CIOTemplateMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOTemplateMaint,POST /api/CIOTemplateMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOTemplates, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOTemplateMaint,POST /api/CIOTemplateMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOTemplates, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOTemplateMaint,POST /api/CIOTemplateMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOTemplateMaint,POST /api/CIOTemplateMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOTemplateMaint,POST /api/CIOTemplateMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOTemplateMaint,POST /api/CIOTemplateMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOTemplates, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOTemplateMaint,POST /api/CIOTemplateMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOTemplates, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOTemplateMaint,PUT /api/CIOTemplateMaint/{key},未映射,,,,现场路径
 Modeling,CIOTemplates,DELETE /api/CIOTemplates/{key},未映射,,,,现场路径
 Modeling,CIOTemplates,GET /api/CIOTemplates,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -775,11 +775,11 @@ Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/RequestSelectionValues,�
 Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
 Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/{key}/PerformEvent,未映射,,,,现场路径
 Modeling,CIOUserQueryMaint,PUT /api/CIOUserQueryMaint/{key},未映射,,,,现场路径
-Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebAPIAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebAPIAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebAPIAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebAPIAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOWebAPIAdapterMaint,PUT /api/CIOWebAPIAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOWebAPIAdapters,DELETE /api/CIOWebAPIAdapters/{key},未映射,,,,现场路径
 Modeling,CIOWebAPIAdapters,GET /api/CIOWebAPIAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -788,11 +788,11 @@ Modeling,CIOWebAPIAdapters,GET /api/CIOWebAPIAdapters/{key},已映射,get_catalo
 Modeling,CIOWebAPIAdapters,POST /api/CIOWebAPIAdapters,未映射,,,,现场路径
 Modeling,CIOWebAPIAdapters,POST /api/CIOWebAPIAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOWebAPIAdapters,PUT /api/CIOWebAPIAdapters/{key},未映射,,,,现场路径
-Modeling,CIOWebAPIClientAdapterMaint,POST /api/CIOWebAPIClientAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOWebAPIClientAdapterMaint,POST /api/CIOWebAPIClientAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOWebAPIClientAdapterMaint,POST /api/CIOWebAPIClientAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebAPIClientAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOWebAPIClientAdapterMaint,POST /api/CIOWebAPIClientAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebAPIClientAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOWebAPIClientAdapterMaint,POST /api/CIOWebAPIClientAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOWebAPIClientAdapterMaint,POST /api/CIOWebAPIClientAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOWebAPIClientAdapterMaint,POST /api/CIOWebAPIClientAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOWebAPIClientAdapterMaint,POST /api/CIOWebAPIClientAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebAPIClientAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOWebAPIClientAdapterMaint,POST /api/CIOWebAPIClientAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebAPIClientAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOWebAPIClientAdapterMaint,PUT /api/CIOWebAPIClientAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOWebAPIClientAdapters,DELETE /api/CIOWebAPIClientAdapters/{key},未映射,,,,现场路径
 Modeling,CIOWebAPIClientAdapters,GET /api/CIOWebAPIClientAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -801,11 +801,11 @@ Modeling,CIOWebAPIClientAdapters,GET /api/CIOWebAPIClientAdapters/{key},已映�
 Modeling,CIOWebAPIClientAdapters,POST /api/CIOWebAPIClientAdapters,未映射,,,,现场路径
 Modeling,CIOWebAPIClientAdapters,POST /api/CIOWebAPIClientAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOWebAPIClientAdapters,PUT /api/CIOWebAPIClientAdapters/{key},未映射,,,,现场路径
-Modeling,CIOWebServiceAdapterMaint,POST /api/CIOWebServiceAdapterMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOWebServiceAdapterMaint,POST /api/CIOWebServiceAdapterMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOWebServiceAdapterMaint,POST /api/CIOWebServiceAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebServiceAdapters, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOWebServiceAdapterMaint,POST /api/CIOWebServiceAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebServiceAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOWebServiceAdapterMaint,POST /api/CIOWebServiceAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOWebServiceAdapterMaint,POST /api/CIOWebServiceAdapterMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOWebServiceAdapterMaint,POST /api/CIOWebServiceAdapterMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOWebServiceAdapterMaint,POST /api/CIOWebServiceAdapterMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebServiceAdapters, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOWebServiceAdapterMaint,POST /api/CIOWebServiceAdapterMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebServiceAdapters, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOWebServiceAdapterMaint,PUT /api/CIOWebServiceAdapterMaint/{key},未映射,,,,现场路径
 Modeling,CIOWebServiceAdapters,DELETE /api/CIOWebServiceAdapters/{key},未映射,,,,现场路径
 Modeling,CIOWebServiceAdapters,GET /api/CIOWebServiceAdapters,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -814,11 +814,11 @@ Modeling,CIOWebServiceAdapters,GET /api/CIOWebServiceAdapters/{key},已映射,ge
 Modeling,CIOWebServiceAdapters,POST /api/CIOWebServiceAdapters,未映射,,,,现场路径
 Modeling,CIOWebServiceAdapters,POST /api/CIOWebServiceAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOWebServiceAdapters,PUT /api/CIOWebServiceAdapters/{key},未映射,,,,现场路径
-Modeling,CIOWorkflowMaint,POST /api/CIOWorkflowMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOWorkflowMaint,POST /api/CIOWorkflowMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CIOWorkflowMaint,POST /api/CIOWorkflowMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWorkflows, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CIOWorkflowMaint,POST /api/CIOWorkflowMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWorkflows, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOWorkflowMaint,POST /api/CIOWorkflowMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOWorkflowMaint,POST /api/CIOWorkflowMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CIOWorkflowMaint,POST /api/CIOWorkflowMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CIOWorkflowMaint,POST /api/CIOWorkflowMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWorkflows, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CIOWorkflowMaint,POST /api/CIOWorkflowMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWorkflows, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CIOWorkflowMaint,PUT /api/CIOWorkflowMaint/{key},未映射,,,,现场路径
 Modeling,CIOWorkflows,DELETE /api/CIOWorkflows/{key},未映射,,,,现场路径
 Modeling,CIOWorkflows,GET /api/CIOWorkflows,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -1065,11 +1065,11 @@ Modeling,Computations,GET /api/Computations/{key},已映射,get_catalog_item,ent
 Modeling,Computations,POST /api/Computations,已映射,create_catalog_item,entity=Computations,,快照
 Modeling,Computations,POST /api/Computations/RequestSelectionValues,已映射,request_catalog_selection_values,entity=Computations,,快照
 Modeling,Computations,PUT /api/Computations/{key},已映射,update_catalog_item,entity=Computations,,快照
-Modeling,ComputerGroupMaint,POST /api/ComputerGroupMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,ComputerGroupMaint,POST /api/ComputerGroupMaint/PerformEvent,未映射,,,,现场路径
+Modeling,ComputerGroupMaint,POST /api/ComputerGroupMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=ComputerGroups, event_name=New, advanced=true，不保存",,现场路径
+Modeling,ComputerGroupMaint,POST /api/ComputerGroupMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=ComputerGroups, event_name=New, advanced=false，不保存",,现场路径
 Modeling,ComputerGroupMaint,POST /api/ComputerGroupMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,ComputerGroupMaint,POST /api/ComputerGroupMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,ComputerGroupMaint,POST /api/ComputerGroupMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,ComputerGroupMaint,POST /api/ComputerGroupMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=ComputerGroups, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,ComputerGroupMaint,POST /api/ComputerGroupMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=ComputerGroups, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,ComputerGroupMaint,PUT /api/ComputerGroupMaint/{key},未映射,,,,现场路径
 Modeling,ComputerGroups,DELETE /api/ComputerGroups/{key},未映射,,,,现场路径
 Modeling,ComputerGroups,GET /api/ComputerGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -1078,11 +1078,11 @@ Modeling,ComputerGroups,GET /api/ComputerGroups/{key},已映射,get_catalog_item
 Modeling,ComputerGroups,POST /api/ComputerGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,ComputerGroups,POST /api/ComputerGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,ComputerGroups,PUT /api/ComputerGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,ComputerMaint,POST /api/ComputerMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,ComputerMaint,POST /api/ComputerMaint/PerformEvent,未映射,,,,现场路径
+Modeling,ComputerMaint,POST /api/ComputerMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=Computers, event_name=New, advanced=true，不保存",,现场路径
+Modeling,ComputerMaint,POST /api/ComputerMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=Computers, event_name=New, advanced=false，不保存",,现场路径
 Modeling,ComputerMaint,POST /api/ComputerMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,ComputerMaint,POST /api/ComputerMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,ComputerMaint,POST /api/ComputerMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,ComputerMaint,POST /api/ComputerMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=Computers, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,ComputerMaint,POST /api/ComputerMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=Computers, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,ComputerMaint,PUT /api/ComputerMaint/{key},未映射,,,,现场路径
 Modeling,Computers,DELETE /api/Computers/{key},未映射,,,,现场路径
 Modeling,Computers,GET /api/Computers,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -1158,11 +1158,11 @@ Modeling,ContainerLevels,POST /api/ContainerLevels/RequestSelectionValues,已映
 Modeling,ContainerLevels,PUT /api/ContainerLevels/{key},已映射,update_container_level,原逐项评审,,快照
 Modeling,CreateDocuments,POST /api/CreateDocuments,已映射,create_document_with_file,文档上传,create_document_with_file,快照
 Modeling,CreateDocuments,POST /api/CreateDocuments/Service/{serviceName},已映射,create_document_with_file,仅部署指定 service_name,create_document_with_file,快照
-Modeling,CustInventoryTransferMaint,POST /api/CustInventoryTransferMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CustInventoryTransferMaint,POST /api/CustInventoryTransferMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CustInventoryTransferMaint,POST /api/CustInventoryTransferMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CustInventoryTransfers, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CustInventoryTransferMaint,POST /api/CustInventoryTransferMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CustInventoryTransfers, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CustInventoryTransferMaint,POST /api/CustInventoryTransferMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CustInventoryTransferMaint,POST /api/CustInventoryTransferMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CustInventoryTransferMaint,POST /api/CustInventoryTransferMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CustInventoryTransferMaint,POST /api/CustInventoryTransferMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CustInventoryTransfers, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CustInventoryTransferMaint,POST /api/CustInventoryTransferMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CustInventoryTransfers, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CustInventoryTransferMaint,PUT /api/CustInventoryTransferMaint/{key},未映射,,,,现场路径
 Modeling,CustInventoryTransfers,DELETE /api/CustInventoryTransfers/{key},未映射,,,,现场路径
 Modeling,CustInventoryTransfers,GET /api/CustInventoryTransfers,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -1171,11 +1171,11 @@ Modeling,CustInventoryTransfers,GET /api/CustInventoryTransfers/{key},已映射,
 Modeling,CustInventoryTransfers,POST /api/CustInventoryTransfers,未映射,,,,现场路径
 Modeling,CustInventoryTransfers,POST /api/CustInventoryTransfers/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CustInventoryTransfers,PUT /api/CustInventoryTransfers/{key},未映射,,,,现场路径
-Modeling,CustomerComplaintMaint,POST /api/CustomerComplaintMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CustomerComplaintMaint,POST /api/CustomerComplaintMaint/PerformEvent,未映射,,,,现场路径
+Modeling,CustomerComplaintMaint,POST /api/CustomerComplaintMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CustomerComplaints, event_name=New, advanced=true，不保存",,现场路径
+Modeling,CustomerComplaintMaint,POST /api/CustomerComplaintMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CustomerComplaints, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CustomerComplaintMaint,POST /api/CustomerComplaintMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CustomerComplaintMaint,POST /api/CustomerComplaintMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,CustomerComplaintMaint,POST /api/CustomerComplaintMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,CustomerComplaintMaint,POST /api/CustomerComplaintMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CustomerComplaints, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,CustomerComplaintMaint,POST /api/CustomerComplaintMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CustomerComplaints, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,CustomerComplaintMaint,PUT /api/CustomerComplaintMaint/{key},未映射,,,,现场路径
 Modeling,CustomerComplaints,DELETE /api/CustomerComplaints/{key},未映射,,,,现场路径
 Modeling,CustomerComplaints,GET /api/CustomerComplaints,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -1998,17 +1998,17 @@ Modeling,FeederBankFamilies,GET /api/FeederBankFamilies/{key},已映射,get_cata
 Modeling,FeederBankFamilies,POST /api/FeederBankFamilies,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,FeederBankFamilies,POST /api/FeederBankFamilies/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,FeederBankFamilies,PUT /api/FeederBankFamilies/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/PerformEvent,未映射,,,,现场路径
+Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBankFamilies, event_name=New, advanced=true，不保存",,现场路径
+Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBankFamilies, event_name=New, advanced=false，不保存",,现场路径
 Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBankFamilies, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,FeederBankFamilyMaint,POST /api/FeederBankFamilyMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBankFamilies, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,FeederBankFamilyMaint,PUT /api/FeederBankFamilyMaint/{key},未映射,,,,现场路径
-Modeling,FeederBankGroupMaint,POST /api/FeederBankGroupMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederBankGroupMaint,POST /api/FeederBankGroupMaint/PerformEvent,未映射,,,,现场路径
+Modeling,FeederBankGroupMaint,POST /api/FeederBankGroupMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBankGroups, event_name=New, advanced=true，不保存",,现场路径
+Modeling,FeederBankGroupMaint,POST /api/FeederBankGroupMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBankGroups, event_name=New, advanced=false，不保存",,现场路径
 Modeling,FeederBankGroupMaint,POST /api/FeederBankGroupMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,FeederBankGroupMaint,POST /api/FeederBankGroupMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederBankGroupMaint,POST /api/FeederBankGroupMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,FeederBankGroupMaint,POST /api/FeederBankGroupMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBankGroups, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,FeederBankGroupMaint,POST /api/FeederBankGroupMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBankGroups, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,FeederBankGroupMaint,PUT /api/FeederBankGroupMaint/{key},未映射,,,,现场路径
 Modeling,FeederBankGroups,DELETE /api/FeederBankGroups/{key},未映射,,,,现场路径
 Modeling,FeederBankGroups,GET /api/FeederBankGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -2017,11 +2017,11 @@ Modeling,FeederBankGroups,GET /api/FeederBankGroups/{key},已映射,get_catalog_
 Modeling,FeederBankGroups,POST /api/FeederBankGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,FeederBankGroups,POST /api/FeederBankGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,FeederBankGroups,PUT /api/FeederBankGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,FeederBankMaint,POST /api/FeederBankMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederBankMaint,POST /api/FeederBankMaint/PerformEvent,未映射,,,,现场路径
+Modeling,FeederBankMaint,POST /api/FeederBankMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBanks, event_name=New, advanced=true，不保存",,现场路径
+Modeling,FeederBankMaint,POST /api/FeederBankMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBanks, event_name=New, advanced=false，不保存",,现场路径
 Modeling,FeederBankMaint,POST /api/FeederBankMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,FeederBankMaint,POST /api/FeederBankMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederBankMaint,POST /api/FeederBankMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,FeederBankMaint,POST /api/FeederBankMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBanks, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,FeederBankMaint,POST /api/FeederBankMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederBanks, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,FeederBankMaint,PUT /api/FeederBankMaint/{key},未映射,,,,现场路径
 Modeling,FeederBanks,DELETE /api/FeederBanks/{key},未映射,,,,现场路径
 Modeling,FeederBanks,GET /api/FeederBanks,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -2037,17 +2037,17 @@ Modeling,FeederFamilies,GET /api/FeederFamilies/{key},已映射,get_catalog_item
 Modeling,FeederFamilies,POST /api/FeederFamilies,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,FeederFamilies,POST /api/FeederFamilies/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,FeederFamilies,PUT /api/FeederFamilies/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/PerformEvent,未映射,,,,现场路径
+Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederFamilies, event_name=New, advanced=true，不保存",,现场路径
+Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederFamilies, event_name=New, advanced=false，不保存",,现场路径
 Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederFamilies, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,FeederFamilyMaint,POST /api/FeederFamilyMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederFamilies, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,FeederFamilyMaint,PUT /api/FeederFamilyMaint/{key},未映射,,,,现场路径
-Modeling,FeederGroupMaint,POST /api/FeederGroupMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederGroupMaint,POST /api/FeederGroupMaint/PerformEvent,未映射,,,,现场路径
+Modeling,FeederGroupMaint,POST /api/FeederGroupMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederGroups, event_name=New, advanced=true，不保存",,现场路径
+Modeling,FeederGroupMaint,POST /api/FeederGroupMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederGroups, event_name=New, advanced=false，不保存",,现场路径
 Modeling,FeederGroupMaint,POST /api/FeederGroupMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,FeederGroupMaint,POST /api/FeederGroupMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederGroupMaint,POST /api/FeederGroupMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,FeederGroupMaint,POST /api/FeederGroupMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederGroups, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,FeederGroupMaint,POST /api/FeederGroupMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederGroups, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,FeederGroupMaint,PUT /api/FeederGroupMaint/{key},未映射,,,,现场路径
 Modeling,FeederGroups,DELETE /api/FeederGroups/{key},未映射,,,,现场路径
 Modeling,FeederGroups,GET /api/FeederGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -2056,17 +2056,17 @@ Modeling,FeederGroups,GET /api/FeederGroups/{key},已映射,get_catalog_item,仅
 Modeling,FeederGroups,POST /api/FeederGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,FeederGroups,POST /api/FeederGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,FeederGroups,PUT /api/FeederGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,FeederMaint,POST /api/FeederMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederMaint,POST /api/FeederMaint/PerformEvent,未映射,,,,现场路径
+Modeling,FeederMaint,POST /api/FeederMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=Feeders, event_name=New, advanced=true，不保存",,现场路径
+Modeling,FeederMaint,POST /api/FeederMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=Feeders, event_name=New, advanced=false，不保存",,现场路径
 Modeling,FeederMaint,POST /api/FeederMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,FeederMaint,POST /api/FeederMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederMaint,POST /api/FeederMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,FeederMaint,POST /api/FeederMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=Feeders, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,FeederMaint,POST /api/FeederMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=Feeders, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,FeederMaint,PUT /api/FeederMaint/{key},未映射,,,,现场路径
-Modeling,FeederPlanMaint,POST /api/FeederPlanMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederPlanMaint,POST /api/FeederPlanMaint/PerformEvent,未映射,,,,现场路径
+Modeling,FeederPlanMaint,POST /api/FeederPlanMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederPlans, event_name=New, advanced=true，不保存",,现场路径
+Modeling,FeederPlanMaint,POST /api/FeederPlanMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederPlans, event_name=New, advanced=false，不保存",,现场路径
 Modeling,FeederPlanMaint,POST /api/FeederPlanMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,FeederPlanMaint,POST /api/FeederPlanMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederPlanMaint,POST /api/FeederPlanMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,FeederPlanMaint,POST /api/FeederPlanMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederPlans, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,FeederPlanMaint,POST /api/FeederPlanMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederPlans, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,FeederPlanMaint,PUT /api/FeederPlanMaint/{key},未映射,,,,现场路径
 Modeling,FeederPlans,DELETE /api/FeederPlans/{key},未映射,,,,现场路径
 Modeling,FeederPlans,GET /api/FeederPlans,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -2076,11 +2076,11 @@ Modeling,FeederPlans,PATCH /api/FeederPlans,未映射,,,,现场路径
 Modeling,FeederPlans,POST /api/FeederPlans,未映射,,,,现场路径
 Modeling,FeederPlans,POST /api/FeederPlans/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,FeederPlans,PUT /api/FeederPlans/{key},未映射,,,,现场路径
-Modeling,FeederSlotMaint,POST /api/FeederSlotMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederSlotMaint,POST /api/FeederSlotMaint/PerformEvent,未映射,,,,现场路径
+Modeling,FeederSlotMaint,POST /api/FeederSlotMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederSlots, event_name=New, advanced=true，不保存",,现场路径
+Modeling,FeederSlotMaint,POST /api/FeederSlotMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederSlots, event_name=New, advanced=false，不保存",,现场路径
 Modeling,FeederSlotMaint,POST /api/FeederSlotMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,FeederSlotMaint,POST /api/FeederSlotMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,FeederSlotMaint,POST /api/FeederSlotMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,FeederSlotMaint,POST /api/FeederSlotMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederSlots, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,FeederSlotMaint,POST /api/FeederSlotMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=FeederSlots, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,FeederSlotMaint,PUT /api/FeederSlotMaint/{key},未映射,,,,现场路径
 Modeling,FeederSlots,DELETE /api/FeederSlots/{key},未映射,,,,现场路径
 Modeling,FeederSlots,GET /api/FeederSlots,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -2460,11 +2460,11 @@ Modeling,MaintenanceReqs,PATCH /api/MaintenanceReqs,已映射,revise_catalog_ite
 Modeling,MaintenanceReqs,POST /api/MaintenanceReqs,审批适配,create_catalog_item,approved_request,,快照
 Modeling,MaintenanceReqs,POST /api/MaintenanceReqs/RequestSelectionValues,已映射,request_catalog_selection_values,entity=MaintenanceReqs,,快照
 Modeling,MaintenanceReqs,PUT /api/MaintenanceReqs/{key},已映射,update_catalog_item,typed_base=true，按 concrete_entity 绑定实例，仅描述和备注。,,快照
-Modeling,MaintenanceWorkOrderMaint,POST /api/MaintenanceWorkOrderMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,MaintenanceWorkOrderMaint,POST /api/MaintenanceWorkOrderMaint/PerformEvent,未映射,,,,现场路径
+Modeling,MaintenanceWorkOrderMaint,POST /api/MaintenanceWorkOrderMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=MaintenanceWorkOrders, event_name=New, advanced=true，不保存",,现场路径
+Modeling,MaintenanceWorkOrderMaint,POST /api/MaintenanceWorkOrderMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=MaintenanceWorkOrders, event_name=New, advanced=false，不保存",,现场路径
 Modeling,MaintenanceWorkOrderMaint,POST /api/MaintenanceWorkOrderMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,MaintenanceWorkOrderMaint,POST /api/MaintenanceWorkOrderMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,MaintenanceWorkOrderMaint,POST /api/MaintenanceWorkOrderMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,MaintenanceWorkOrderMaint,POST /api/MaintenanceWorkOrderMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=MaintenanceWorkOrders, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,MaintenanceWorkOrderMaint,POST /api/MaintenanceWorkOrderMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=MaintenanceWorkOrders, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,MaintenanceWorkOrderMaint,PUT /api/MaintenanceWorkOrderMaint/{key},未映射,,,,现场路径
 Modeling,MaintenanceWorkOrders,DELETE /api/MaintenanceWorkOrders/{key},未映射,,,,现场路径
 Modeling,MaintenanceWorkOrders,GET /api/MaintenanceWorkOrders,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -2545,11 +2545,11 @@ Modeling,MfgCalendars,GET /api/MfgCalendars/{key},已映射,get_factory_modeling
 Modeling,MfgCalendars,POST /api/MfgCalendars,已映射,create_factory_modeling_object,entity=MfgCalendars,,快照
 Modeling,MfgCalendars,POST /api/MfgCalendars/RequestSelectionValues,已映射,request_factory_modeling_selection_values,entity=MfgCalendars,,快照
 Modeling,MfgCalendars,PUT /api/MfgCalendars/{key},已映射,update_factory_modeling_object,entity=MfgCalendars,,快照
-Modeling,MfgLineMaint,POST /api/MfgLineMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,MfgLineMaint,POST /api/MfgLineMaint/PerformEvent,未映射,,,,现场路径
+Modeling,MfgLineMaint,POST /api/MfgLineMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=MfgLines, event_name=New, advanced=true，不保存",,现场路径
+Modeling,MfgLineMaint,POST /api/MfgLineMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=MfgLines, event_name=New, advanced=false，不保存",,现场路径
 Modeling,MfgLineMaint,POST /api/MfgLineMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,MfgLineMaint,POST /api/MfgLineMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,MfgLineMaint,POST /api/MfgLineMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,MfgLineMaint,POST /api/MfgLineMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=MfgLines, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,MfgLineMaint,POST /api/MfgLineMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=MfgLines, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,MfgLineMaint,PUT /api/MfgLineMaint/{key},未映射,,,,现场路径
 Modeling,MfgLines,DELETE /api/MfgLines/{key},已映射,delete_mfgline,,,现场路径
 Modeling,MfgLines,GET /api/MfgLines,已映射,list_mfglines,,,现场路径
@@ -2911,11 +2911,11 @@ Modeling,PackageTypes,GET /api/PackageTypes/{key},已映射,get_catalog_item,ent
 Modeling,PackageTypes,POST /api/PackageTypes,已映射,create_catalog_item,entity=PackageTypes,,快照
 Modeling,PackageTypes,POST /api/PackageTypes/RequestSelectionValues,已映射,request_catalog_selection_values,entity=PackageTypes,,快照
 Modeling,PackageTypes,PUT /api/PackageTypes/{key},已映射,update_catalog_item,entity=PackageTypes,,快照
-Modeling,ParamMaint,POST /api/ParamMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,ParamMaint,POST /api/ParamMaint/PerformEvent,未映射,,,,现场路径
+Modeling,ParamMaint,POST /api/ParamMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=Params, event_name=New, advanced=true，不保存",,现场路径
+Modeling,ParamMaint,POST /api/ParamMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=Params, event_name=New, advanced=false，不保存",,现场路径
 Modeling,ParamMaint,POST /api/ParamMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,ParamMaint,POST /api/ParamMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,ParamMaint,POST /api/ParamMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,ParamMaint,POST /api/ParamMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=Params, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,ParamMaint,POST /api/ParamMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=Params, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,ParamMaint,PUT /api/ParamMaint/{key},未映射,,,,现场路径
 Modeling,Params,DELETE /api/Params/{key},未映射,,,,现场路径
 Modeling,Params,GET /api/Params,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -3214,11 +3214,11 @@ Modeling,ProcessTimers,PATCH /api/ProcessTimers,已映射,revise_catalog_item,en
 Modeling,ProcessTimers,POST /api/ProcessTimers,已映射,create_catalog_item,entity=ProcessTimers,,快照
 Modeling,ProcessTimers,POST /api/ProcessTimers/RequestSelectionValues,已映射,request_catalog_selection_values,entity=ProcessTimers,,快照
 Modeling,ProcessTimers,PUT /api/ProcessTimers/{key},已映射,update_catalog_item,entity=ProcessTimers,,快照
-Modeling,ProductConversionPlanMaint,POST /api/ProductConversionPlanMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,ProductConversionPlanMaint,POST /api/ProductConversionPlanMaint/PerformEvent,未映射,,,,现场路径
+Modeling,ProductConversionPlanMaint,POST /api/ProductConversionPlanMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=ProductConversionPlans, event_name=New, advanced=true，不保存",,现场路径
+Modeling,ProductConversionPlanMaint,POST /api/ProductConversionPlanMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=ProductConversionPlans, event_name=New, advanced=false，不保存",,现场路径
 Modeling,ProductConversionPlanMaint,POST /api/ProductConversionPlanMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,ProductConversionPlanMaint,POST /api/ProductConversionPlanMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,ProductConversionPlanMaint,POST /api/ProductConversionPlanMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,ProductConversionPlanMaint,POST /api/ProductConversionPlanMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=ProductConversionPlans, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,ProductConversionPlanMaint,POST /api/ProductConversionPlanMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=ProductConversionPlans, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,ProductConversionPlanMaint,PUT /api/ProductConversionPlanMaint/{key},未映射,,,,现场路径
 Modeling,ProductConversionPlans,DELETE /api/ProductConversionPlans/{key},未映射,,,,现场路径
 Modeling,ProductConversionPlans,GET /api/ProductConversionPlans,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -4307,11 +4307,11 @@ Modeling,SummaryTableDefs,GET /api/SummaryTableDefs/{key},已映射,get_catalog_
 Modeling,SummaryTableDefs,POST /api/SummaryTableDefs,已映射,create_catalog_item,entity=SummaryTableDefs,,快照
 Modeling,SummaryTableDefs,POST /api/SummaryTableDefs/RequestSelectionValues,已映射,request_catalog_selection_values,entity=SummaryTableDefs,,快照
 Modeling,SummaryTableDefs,PUT /api/SummaryTableDefs/{key},已映射,update_catalog_item,entity=SummaryTableDefs,,快照
-Modeling,SupplierProfileMaint,POST /api/SupplierProfileMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,SupplierProfileMaint,POST /api/SupplierProfileMaint/PerformEvent,未映射,,,,现场路径
+Modeling,SupplierProfileMaint,POST /api/SupplierProfileMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=SupplierProfiles, event_name=New, advanced=true，不保存",,现场路径
+Modeling,SupplierProfileMaint,POST /api/SupplierProfileMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=SupplierProfiles, event_name=New, advanced=false，不保存",,现场路径
 Modeling,SupplierProfileMaint,POST /api/SupplierProfileMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,SupplierProfileMaint,POST /api/SupplierProfileMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,SupplierProfileMaint,POST /api/SupplierProfileMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,SupplierProfileMaint,POST /api/SupplierProfileMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=SupplierProfiles, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,SupplierProfileMaint,POST /api/SupplierProfileMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=SupplierProfiles, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,SupplierProfileMaint,PUT /api/SupplierProfileMaint/{key},未映射,,,,现场路径
 Modeling,SupplierProfiles,DELETE /api/SupplierProfiles/{key},未映射,,,,现场路径
 Modeling,SupplierProfiles,GET /api/SupplierProfiles,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -4334,17 +4334,17 @@ Modeling,SwitchingRules,PATCH /api/SwitchingRules,已映射,revise_catalog_item,
 Modeling,SwitchingRules,POST /api/SwitchingRules,已映射,create_catalog_item,entity=SwitchingRules,,快照
 Modeling,SwitchingRules,POST /api/SwitchingRules/RequestSelectionValues,已映射,request_catalog_selection_values,entity=SwitchingRules,,快照
 Modeling,SwitchingRules,PUT /api/SwitchingRules/{key},已映射,update_catalog_item,entity=SwitchingRules,,快照
-Modeling,TDAMaint,POST /api/TDAMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,TDAMaint,POST /api/TDAMaint/PerformEvent,未映射,,,,现场路径
+Modeling,TDAMaint,POST /api/TDAMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=TDAs, event_name=New, advanced=true，不保存",,现场路径
+Modeling,TDAMaint,POST /api/TDAMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=TDAs, event_name=New, advanced=false，不保存",,现场路径
 Modeling,TDAMaint,POST /api/TDAMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,TDAMaint,POST /api/TDAMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,TDAMaint,POST /api/TDAMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,TDAMaint,POST /api/TDAMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=TDAs, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,TDAMaint,POST /api/TDAMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=TDAs, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,TDAMaint,PUT /api/TDAMaint/{key},未映射,,,,现场路径
-Modeling,TDAReasonMaint,POST /api/TDAReasonMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,TDAReasonMaint,POST /api/TDAReasonMaint/PerformEvent,未映射,,,,现场路径
+Modeling,TDAReasonMaint,POST /api/TDAReasonMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=TDAReasons, event_name=New, advanced=true，不保存",,现场路径
+Modeling,TDAReasonMaint,POST /api/TDAReasonMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=TDAReasons, event_name=New, advanced=false，不保存",,现场路径
 Modeling,TDAReasonMaint,POST /api/TDAReasonMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,TDAReasonMaint,POST /api/TDAReasonMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,TDAReasonMaint,POST /api/TDAReasonMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,TDAReasonMaint,POST /api/TDAReasonMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=TDAReasons, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,TDAReasonMaint,POST /api/TDAReasonMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=TDAReasons, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,TDAReasonMaint,PUT /api/TDAReasonMaint/{key},未映射,,,,现场路径
 Modeling,TDAReasons,DELETE /api/TDAReasons/{key},未映射,,,,现场路径
 Modeling,TDAReasons,GET /api/TDAReasons,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -4863,11 +4863,11 @@ Modeling,Workflows,PATCH /api/Workflows,已映射,revise_catalog_item,原逐项�
 Modeling,Workflows,POST /api/Workflows,已映射,create_workflow,原逐项评审,,快照
 Modeling,Workflows,POST /api/Workflows/RequestSelectionValues,已映射,request_workflow_selection_values,原逐项评审,,快照
 Modeling,Workflows,PUT /api/Workflows/{key},已映射,update_workflow,原逐项评审,,快照
-Modeling,YieldLimitsTxnMaint,POST /api/YieldLimitsTxnMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,YieldLimitsTxnMaint,POST /api/YieldLimitsTxnMaint/PerformEvent,未映射,,,,现场路径
+Modeling,YieldLimitsTxnMaint,POST /api/YieldLimitsTxnMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=YieldLimitsTxns, event_name=New, advanced=true，不保存",,现场路径
+Modeling,YieldLimitsTxnMaint,POST /api/YieldLimitsTxnMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=YieldLimitsTxns, event_name=New, advanced=false，不保存",,现场路径
 Modeling,YieldLimitsTxnMaint,POST /api/YieldLimitsTxnMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,YieldLimitsTxnMaint,POST /api/YieldLimitsTxnMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,YieldLimitsTxnMaint,POST /api/YieldLimitsTxnMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,YieldLimitsTxnMaint,POST /api/YieldLimitsTxnMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=YieldLimitsTxns, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,YieldLimitsTxnMaint,POST /api/YieldLimitsTxnMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=YieldLimitsTxns, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,YieldLimitsTxnMaint,PUT /api/YieldLimitsTxnMaint/{key},未映射,,,,现场路径
 Modeling,YieldLimitsTxns,DELETE /api/YieldLimitsTxns/{key},未映射,,,,现场路径
 Modeling,YieldLimitsTxns,GET /api/YieldLimitsTxns,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -4876,11 +4876,11 @@ Modeling,YieldLimitsTxns,GET /api/YieldLimitsTxns/{key},已映射,get_catalog_it
 Modeling,YieldLimitsTxns,POST /api/YieldLimitsTxns,未映射,,,,现场路径
 Modeling,YieldLimitsTxns,POST /api/YieldLimitsTxns/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,YieldLimitsTxns,PUT /api/YieldLimitsTxns/{key},未映射,,,,现场路径
-Modeling,cioQueryPortalPageMaint,POST /api/cioQueryPortalPageMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,cioQueryPortalPageMaint,POST /api/cioQueryPortalPageMaint/PerformEvent,未映射,,,,现场路径
+Modeling,cioQueryPortalPageMaint,POST /api/cioQueryPortalPageMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=cioQueryPortalPages, event_name=New, advanced=true，不保存",,现场路径
+Modeling,cioQueryPortalPageMaint,POST /api/cioQueryPortalPageMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=cioQueryPortalPages, event_name=New, advanced=false，不保存",,现场路径
 Modeling,cioQueryPortalPageMaint,POST /api/cioQueryPortalPageMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,cioQueryPortalPageMaint,POST /api/cioQueryPortalPageMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,cioQueryPortalPageMaint,POST /api/cioQueryPortalPageMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,cioQueryPortalPageMaint,POST /api/cioQueryPortalPageMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=cioQueryPortalPages, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,cioQueryPortalPageMaint,POST /api/cioQueryPortalPageMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=cioQueryPortalPages, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,cioQueryPortalPageMaint,PUT /api/cioQueryPortalPageMaint/{key},未映射,,,,现场路径
 Modeling,cioQueryPortalPages,DELETE /api/cioQueryPortalPages/{key},未映射,,,,现场路径
 Modeling,cioQueryPortalPages,GET /api/cioQueryPortalPages,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -4889,11 +4889,11 @@ Modeling,cioQueryPortalPages,GET /api/cioQueryPortalPages/{key},已映射,get_ca
 Modeling,cioQueryPortalPages,POST /api/cioQueryPortalPages,未映射,,,,现场路径
 Modeling,cioQueryPortalPages,POST /api/cioQueryPortalPages/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,cioQueryPortalPages,PUT /api/cioQueryPortalPages/{key},未映射,,,,现场路径
-Modeling,isAutoStartSettingsMaint,POST /api/isAutoStartSettingsMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isAutoStartSettingsMaint,POST /api/isAutoStartSettingsMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isAutoStartSettingsMaint,POST /api/isAutoStartSettingsMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isAutoStartSettingses, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isAutoStartSettingsMaint,POST /api/isAutoStartSettingsMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isAutoStartSettingses, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isAutoStartSettingsMaint,POST /api/isAutoStartSettingsMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isAutoStartSettingsMaint,POST /api/isAutoStartSettingsMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isAutoStartSettingsMaint,POST /api/isAutoStartSettingsMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isAutoStartSettingsMaint,POST /api/isAutoStartSettingsMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isAutoStartSettingses, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isAutoStartSettingsMaint,POST /api/isAutoStartSettingsMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isAutoStartSettingses, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isAutoStartSettingsMaint,PUT /api/isAutoStartSettingsMaint/{key},未映射,,,,现场路径
 Modeling,isAutoStartSettingses,DELETE /api/isAutoStartSettingses/{key},未映射,,,,现场路径
 Modeling,isAutoStartSettingses,GET /api/isAutoStartSettingses,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -4902,11 +4902,11 @@ Modeling,isAutoStartSettingses,GET /api/isAutoStartSettingses/{key},已映射,ge
 Modeling,isAutoStartSettingses,POST /api/isAutoStartSettingses,未映射,,,,现场路径
 Modeling,isAutoStartSettingses,POST /api/isAutoStartSettingses/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isAutoStartSettingses,PUT /api/isAutoStartSettingses/{key},未映射,,,,现场路径
-Modeling,isDefectMappingMaint,POST /api/isDefectMappingMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDefectMappingMaint,POST /api/isDefectMappingMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isDefectMappingMaint,POST /api/isDefectMappingMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectMappings, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isDefectMappingMaint,POST /api/isDefectMappingMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectMappings, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isDefectMappingMaint,POST /api/isDefectMappingMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isDefectMappingMaint,POST /api/isDefectMappingMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDefectMappingMaint,POST /api/isDefectMappingMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isDefectMappingMaint,POST /api/isDefectMappingMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectMappings, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isDefectMappingMaint,POST /api/isDefectMappingMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectMappings, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isDefectMappingMaint,PUT /api/isDefectMappingMaint/{key},未映射,,,,现场路径
 Modeling,isDefectMappings,DELETE /api/isDefectMappings/{key},未映射,,,,现场路径
 Modeling,isDefectMappings,GET /api/isDefectMappings,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -4915,11 +4915,11 @@ Modeling,isDefectMappings,GET /api/isDefectMappings/{key},已映射,get_catalog_
 Modeling,isDefectMappings,POST /api/isDefectMappings,未映射,,,,现场路径
 Modeling,isDefectMappings,POST /api/isDefectMappings/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isDefectMappings,PUT /api/isDefectMappings/{key},未映射,,,,现场路径
-Modeling,isDefectReasonGroupMaint,POST /api/isDefectReasonGroupMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDefectReasonGroupMaint,POST /api/isDefectReasonGroupMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isDefectReasonGroupMaint,POST /api/isDefectReasonGroupMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectReasonGroups, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isDefectReasonGroupMaint,POST /api/isDefectReasonGroupMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectReasonGroups, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isDefectReasonGroupMaint,POST /api/isDefectReasonGroupMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isDefectReasonGroupMaint,POST /api/isDefectReasonGroupMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDefectReasonGroupMaint,POST /api/isDefectReasonGroupMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isDefectReasonGroupMaint,POST /api/isDefectReasonGroupMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectReasonGroups, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isDefectReasonGroupMaint,POST /api/isDefectReasonGroupMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectReasonGroups, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isDefectReasonGroupMaint,PUT /api/isDefectReasonGroupMaint/{key},未映射,,,,现场路径
 Modeling,isDefectReasonGroups,DELETE /api/isDefectReasonGroups/{key},未映射,,,,现场路径
 Modeling,isDefectReasonGroups,GET /api/isDefectReasonGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -4928,11 +4928,11 @@ Modeling,isDefectReasonGroups,GET /api/isDefectReasonGroups/{key},已映射,get_
 Modeling,isDefectReasonGroups,POST /api/isDefectReasonGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isDefectReasonGroups,POST /api/isDefectReasonGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isDefectReasonGroups,PUT /api/isDefectReasonGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectReasons, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectReasons, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectReasons, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isDefectReasonMaint,POST /api/isDefectReasonMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectReasons, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isDefectReasonMaint,PUT /api/isDefectReasonMaint/{key},未映射,,,,现场路径
 Modeling,isDefectReasons,DELETE /api/isDefectReasons/{key},未映射,,,,现场路径
 Modeling,isDefectReasons,GET /api/isDefectReasons,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -4948,11 +4948,11 @@ Modeling,isDefectSeverities,GET /api/isDefectSeverities/{key},已映射,get_cata
 Modeling,isDefectSeverities,POST /api/isDefectSeverities,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isDefectSeverities,POST /api/isDefectSeverities/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isDefectSeverities,PUT /api/isDefectSeverities/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectSeverities, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectSeverities, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectSeverities, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isDefectSeverityMaint,POST /api/isDefectSeverityMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDefectSeverities, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isDefectSeverityMaint,PUT /api/isDefectSeverityMaint/{key},未映射,,,,现场路径
 Modeling,isDeviceFamilies,DELETE /api/isDeviceFamilies/{key},未映射,,,,现场路径
 Modeling,isDeviceFamilies,GET /api/isDeviceFamilies,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -4961,17 +4961,17 @@ Modeling,isDeviceFamilies,GET /api/isDeviceFamilies/{key},已映射,get_catalog_
 Modeling,isDeviceFamilies,POST /api/isDeviceFamilies,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isDeviceFamilies,POST /api/isDeviceFamilies/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isDeviceFamilies,PUT /api/isDeviceFamilies/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDeviceFamilies, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDeviceFamilies, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDeviceFamilies, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isDeviceFamilyMaint,POST /api/isDeviceFamilyMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDeviceFamilies, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isDeviceFamilyMaint,PUT /api/isDeviceFamilyMaint/{key},未映射,,,,现场路径
-Modeling,isDeviceGroupMaint,POST /api/isDeviceGroupMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDeviceGroupMaint,POST /api/isDeviceGroupMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isDeviceGroupMaint,POST /api/isDeviceGroupMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDeviceGroups, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isDeviceGroupMaint,POST /api/isDeviceGroupMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDeviceGroups, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isDeviceGroupMaint,POST /api/isDeviceGroupMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isDeviceGroupMaint,POST /api/isDeviceGroupMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDeviceGroupMaint,POST /api/isDeviceGroupMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isDeviceGroupMaint,POST /api/isDeviceGroupMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDeviceGroups, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isDeviceGroupMaint,POST /api/isDeviceGroupMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDeviceGroups, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isDeviceGroupMaint,PUT /api/isDeviceGroupMaint/{key},未映射,,,,现场路径
 Modeling,isDeviceGroups,DELETE /api/isDeviceGroups/{key},未映射,,,,现场路径
 Modeling,isDeviceGroups,GET /api/isDeviceGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -4980,11 +4980,11 @@ Modeling,isDeviceGroups,GET /api/isDeviceGroups/{key},已映射,get_catalog_item
 Modeling,isDeviceGroups,POST /api/isDeviceGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isDeviceGroups,POST /api/isDeviceGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isDeviceGroups,PUT /api/isDeviceGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,isDeviceMaint,POST /api/isDeviceMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDeviceMaint,POST /api/isDeviceMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isDeviceMaint,POST /api/isDeviceMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDevices, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isDeviceMaint,POST /api/isDeviceMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDevices, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isDeviceMaint,POST /api/isDeviceMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isDeviceMaint,POST /api/isDeviceMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isDeviceMaint,POST /api/isDeviceMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isDeviceMaint,POST /api/isDeviceMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDevices, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isDeviceMaint,POST /api/isDeviceMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isDevices, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isDeviceMaint,PUT /api/isDeviceMaint/{key},未映射,,,,现场路径
 Modeling,isDevices,DELETE /api/isDevices/{key},未映射,,,,现场路径
 Modeling,isDevices,GET /api/isDevices,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -5014,17 +5014,17 @@ Modeling,isInventoryLocationFamilies,GET /api/isInventoryLocationFamilies/{key},
 Modeling,isInventoryLocationFamilies,POST /api/isInventoryLocationFamilies,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isInventoryLocationFamilies,POST /api/isInventoryLocationFamilies/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isInventoryLocationFamilies,PUT /api/isInventoryLocationFamilies/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isInventoryLocationFamilies, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isInventoryLocationFamilies, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isInventoryLocationFamilies, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isInventoryLocationFamilyMaint,POST /api/isInventoryLocationFamilyMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isInventoryLocationFamilies, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isInventoryLocationFamilyMaint,PUT /api/isInventoryLocationFamilyMaint/{key},未映射,,,,现场路径
-Modeling,isInventoryLocationMaint,POST /api/isInventoryLocationMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isInventoryLocationMaint,POST /api/isInventoryLocationMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isInventoryLocationMaint,POST /api/isInventoryLocationMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isInventoryLocations, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isInventoryLocationMaint,POST /api/isInventoryLocationMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isInventoryLocations, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isInventoryLocationMaint,POST /api/isInventoryLocationMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isInventoryLocationMaint,POST /api/isInventoryLocationMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isInventoryLocationMaint,POST /api/isInventoryLocationMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isInventoryLocationMaint,POST /api/isInventoryLocationMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isInventoryLocations, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isInventoryLocationMaint,POST /api/isInventoryLocationMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isInventoryLocations, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isInventoryLocationMaint,PUT /api/isInventoryLocationMaint/{key},未映射,,,,现场路径
 Modeling,isInventoryLocations,DELETE /api/isInventoryLocations/{key},未映射,,,,现场路径
 Modeling,isInventoryLocations,GET /api/isInventoryLocations,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -5033,11 +5033,11 @@ Modeling,isInventoryLocations,GET /api/isInventoryLocations/{key},已映射,get_
 Modeling,isInventoryLocations,POST /api/isInventoryLocations,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isInventoryLocations,POST /api/isInventoryLocations/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isInventoryLocations,PUT /api/isInventoryLocations/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isMaterialQueues, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isMaterialQueues, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isMaterialQueues, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isMaterialQueueMaint,POST /api/isMaterialQueueMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isMaterialQueues, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isMaterialQueueMaint,PUT /api/isMaterialQueueMaint/{key},未映射,,,,现场路径
 Modeling,isMaterialQueues,DELETE /api/isMaterialQueues/{key},未映射,,,,现场路径
 Modeling,isMaterialQueues,GET /api/isMaterialQueues,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -5046,11 +5046,11 @@ Modeling,isMaterialQueues,GET /api/isMaterialQueues/{key},已映射,get_catalog_
 Modeling,isMaterialQueues,POST /api/isMaterialQueues,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isMaterialQueues,POST /api/isMaterialQueues/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isMaterialQueues,PUT /api/isMaterialQueues/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isOEESettingses, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isOEESettingses, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isOEESettingses, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isOEESettingsMaint,POST /api/isOEESettingsMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isOEESettingses, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isOEESettingsMaint,PUT /api/isOEESettingsMaint/{key},未映射,,,,现场路径
 Modeling,isOEESettingses,DELETE /api/isOEESettingses/{key},未映射,,,,现场路径
 Modeling,isOEESettingses,GET /api/isOEESettingses,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -5059,11 +5059,11 @@ Modeling,isOEESettingses,GET /api/isOEESettingses/{key},已映射,get_catalog_it
 Modeling,isOEESettingses,POST /api/isOEESettingses,未映射,,,,现场路径
 Modeling,isOEESettingses,POST /api/isOEESettingses/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isOEESettingses,PUT /api/isOEESettingses/{key},未映射,,,,现场路径
-Modeling,isRecipePlanMaint,POST /api/isRecipePlanMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isRecipePlanMaint,POST /api/isRecipePlanMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isRecipePlanMaint,POST /api/isRecipePlanMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRecipePlans, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isRecipePlanMaint,POST /api/isRecipePlanMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRecipePlans, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isRecipePlanMaint,POST /api/isRecipePlanMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isRecipePlanMaint,POST /api/isRecipePlanMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isRecipePlanMaint,POST /api/isRecipePlanMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isRecipePlanMaint,POST /api/isRecipePlanMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRecipePlans, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isRecipePlanMaint,POST /api/isRecipePlanMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRecipePlans, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isRecipePlanMaint,PUT /api/isRecipePlanMaint/{key},未映射,,,,现场路径
 Modeling,isRecipePlans,DELETE /api/isRecipePlans/{key},未映射,,,,现场路径
 Modeling,isRecipePlans,GET /api/isRecipePlans,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -5072,11 +5072,11 @@ Modeling,isRecipePlans,GET /api/isRecipePlans/{key},已映射,get_catalog_item,�
 Modeling,isRecipePlans,POST /api/isRecipePlans,未映射,,,,现场路径
 Modeling,isRecipePlans,POST /api/isRecipePlans/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isRecipePlans,PUT /api/isRecipePlans/{key},未映射,,,,现场路径
-Modeling,isRepairActionGroupMaint,POST /api/isRepairActionGroupMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isRepairActionGroupMaint,POST /api/isRepairActionGroupMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isRepairActionGroupMaint,POST /api/isRepairActionGroupMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRepairActionGroups, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isRepairActionGroupMaint,POST /api/isRepairActionGroupMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRepairActionGroups, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isRepairActionGroupMaint,POST /api/isRepairActionGroupMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isRepairActionGroupMaint,POST /api/isRepairActionGroupMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isRepairActionGroupMaint,POST /api/isRepairActionGroupMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isRepairActionGroupMaint,POST /api/isRepairActionGroupMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRepairActionGroups, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isRepairActionGroupMaint,POST /api/isRepairActionGroupMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRepairActionGroups, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isRepairActionGroupMaint,PUT /api/isRepairActionGroupMaint/{key},未映射,,,,现场路径
 Modeling,isRepairActionGroups,DELETE /api/isRepairActionGroups/{key},未映射,,,,现场路径
 Modeling,isRepairActionGroups,GET /api/isRepairActionGroups,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -5085,11 +5085,11 @@ Modeling,isRepairActionGroups,GET /api/isRepairActionGroups/{key},已映射,get_
 Modeling,isRepairActionGroups,POST /api/isRepairActionGroups,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isRepairActionGroups,POST /api/isRepairActionGroups/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isRepairActionGroups,PUT /api/isRepairActionGroups/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRepairActions, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRepairActions, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRepairActions, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isRepairActionMaint,POST /api/isRepairActionMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isRepairActions, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isRepairActionMaint,PUT /api/isRepairActionMaint/{key},未映射,,,,现场路径
 Modeling,isRepairActions,DELETE /api/isRepairActions/{key},未映射,,,,现场路径
 Modeling,isRepairActions,GET /api/isRepairActions,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -5098,11 +5098,11 @@ Modeling,isRepairActions,GET /api/isRepairActions/{key},已映射,get_catalog_it
 Modeling,isRepairActions,POST /api/isRepairActions,已映射,create_catalog_item,新增 name 及可选 description、notes,,现场路径
 Modeling,isRepairActions,POST /api/isRepairActions/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,isRepairActions,PUT /api/isRepairActions/{key},已映射,update_catalog_item,核对实例和名称，仅修改 description、notes,,现场路径
-Modeling,isSettingsMaint,POST /api/isSettingsMaint/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isSettingsMaint,POST /api/isSettingsMaint/PerformEvent,未映射,,,,现场路径
+Modeling,isSettingsMaint,POST /api/isSettingsMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isSettingses, event_name=New, advanced=true，不保存",,现场路径
+Modeling,isSettingsMaint,POST /api/isSettingsMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isSettingses, event_name=New, advanced=false，不保存",,现场路径
 Modeling,isSettingsMaint,POST /api/isSettingsMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,isSettingsMaint,POST /api/isSettingsMaint/{key}/AdvancedPerformEvent,未映射,,,,现场路径
-Modeling,isSettingsMaint,POST /api/isSettingsMaint/{key}/PerformEvent,未映射,,,,现场路径
+Modeling,isSettingsMaint,POST /api/isSettingsMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=isSettingses, event_name=Load, advanced=true，不保存",,现场路径
+Modeling,isSettingsMaint,POST /api/isSettingsMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=isSettingses, event_name=Load, advanced=false，不保存",,现场路径
 Modeling,isSettingsMaint,PUT /api/isSettingsMaint/{key},未映射,,,,现场路径
 Modeling,isSettingses,DELETE /api/isSettingses/{key},未映射,,,,现场路径
 Modeling,isSettingses,GET /api/isSettingses,已映射,list_catalog_items,仅目录身份或计数,,现场路径
@@ -7049,7 +7049,7 @@ Shopfloor,isDefectReopen,POST /api/isDefectReopen/PerformEvent,未映射,,,,现�
 Shopfloor,isDefectReopen,POST /api/isDefectReopen/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isDefectReopen,POST /api/isDefectReopen/{key}/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isDefectReopen,PUT /api/isDefectReopen/{key},未映射,,,,现场路径
-Shopfloor,isDefectRepair,POST /api/isDefectRepair,仅草稿,get_shopfloor_transaction_context,,,现场路径
+Shopfloor,isDefectRepair,POST /api/isDefectRepair,已映射,prepare_electronics_transaction execute_production_station_transition,container serviceDetails，单容器单缺陷，指定当前缺陷、原历史、维修备注和一项无需换料的维修动作。,,现场路径
 Shopfloor,isDefectRepair,POST /api/isDefectRepair/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isDefectRepair,POST /api/isDefectRepair/PerformEvent,未映射,,,,现场路径
 Shopfloor,isDefectRepair,POST /api/isDefectRepair/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
@@ -7085,7 +7085,7 @@ Shopfloor,isManageMaterialQueue,POST /api/isManageMaterialQueue/PerformEvent,未
 Shopfloor,isManageMaterialQueue,POST /api/isManageMaterialQueue/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isManageMaterialQueue,POST /api/isManageMaterialQueue/{key}/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isManageMaterialQueue,PUT /api/isManageMaterialQueue/{key},未映射,,,,现场路径
-Shopfloor,isMaterialReqAcknowledge_v2,POST /api/isMaterialReqAcknowledge_v2,仅草稿,get_shopfloor_transaction_context,,,现场路径
+Shopfloor,isMaterialReqAcknowledge_v2,POST /api/isMaterialReqAcknowledge_v2,已映射,prepare_electronics_transaction execute_production_station_transition,isMaterialQueue serviceDetails，队列收料，绑定原申请明细与产品、单位、数量，仅支持首次收料。,,现场路径
 Shopfloor,isMaterialReqAcknowledge_v2,POST /api/isMaterialReqAcknowledge_v2/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isMaterialReqAcknowledge_v2,POST /api/isMaterialReqAcknowledge_v2/PerformEvent,未映射,,,,现场路径
 Shopfloor,isMaterialReqAcknowledge_v2,POST /api/isMaterialReqAcknowledge_v2/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
@@ -7097,7 +7097,7 @@ Shopfloor,isMaterialReqUpdateStatus,POST /api/isMaterialReqUpdateStatus/PerformE
 Shopfloor,isMaterialReqUpdateStatus,POST /api/isMaterialReqUpdateStatus/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isMaterialReqUpdateStatus,POST /api/isMaterialReqUpdateStatus/{key}/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isMaterialReqUpdateStatus,PUT /api/isMaterialReqUpdateStatus/{key},未映射,,,,现场路径
-Shopfloor,isMaterialRequest,POST /api/isMaterialRequest,仅草稿,get_shopfloor_transaction_context,,,现场路径
+Shopfloor,isMaterialRequest,POST /api/isMaterialRequest,已映射,prepare_electronics_transaction execute_production_station_transition,isMaterialQueue serviceDetails，按启用的非套件队列申请单行固定版本产品，须指定单位，禁止重复未结申请。,,现场路径
 Shopfloor,isMaterialRequest,POST /api/isMaterialRequest/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isMaterialRequest,POST /api/isMaterialRequest/PerformEvent,未映射,,,,现场路径
 Shopfloor,isMaterialRequest,POST /api/isMaterialRequest/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
@@ -7121,13 +7121,13 @@ Shopfloor,isMoveStds,POST /api/isMoveStds/PerformEvent,未映射,,,,现场路径
 Shopfloor,isMoveStds,POST /api/isMoveStds/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isMoveStds,POST /api/isMoveStds/{key}/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isMoveStds,PUT /api/isMoveStds/{key},未映射,,,,现场路径
-Shopfloor,isOrderChangeComments,POST /api/isOrderChangeComments,仅草稿,get_shopfloor_transaction_context,,,现场路径
+Shopfloor,isOrderChangeComments,POST /api/isOrderChangeComments,已映射,prepare_electronics_transaction execute_production_station_transition,isSelectedScheduledOrder isComments isClearComments，按排程行 instanceId 修改非空备注，isClearComments=false。,,现场路径
 Shopfloor,isOrderChangeComments,POST /api/isOrderChangeComments/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isOrderChangeComments,POST /api/isOrderChangeComments/PerformEvent,未映射,,,,现场路径
 Shopfloor,isOrderChangeComments,POST /api/isOrderChangeComments/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isOrderChangeComments,POST /api/isOrderChangeComments/{key}/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isOrderChangeComments,PUT /api/isOrderChangeComments/{key},未映射,,,,现场路径
-Shopfloor,isOrderChangeSequence,POST /api/isOrderChangeSequence,仅草稿,get_shopfloor_transaction_context,,,现场路径
+Shopfloor,isOrderChangeSequence,POST /api/isOrderChangeSequence,已映射,prepare_electronics_transaction execute_production_station_transition,serviceDetails，仅交换同一排程同一产线两个未完成行的现有正整数顺序。,,现场路径
 Shopfloor,isOrderChangeSequence,POST /api/isOrderChangeSequence/AdvancedPerformEvent,未映射,,,,现场路径
 Shopfloor,isOrderChangeSequence,POST /api/isOrderChangeSequence/PerformEvent,未映射,,,,现场路径
 Shopfloor,isOrderChangeSequence,POST /api/isOrderChangeSequence/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径

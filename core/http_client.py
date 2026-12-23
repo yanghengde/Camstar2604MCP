@@ -105,9 +105,9 @@ async def request(method: str, path: str, body: dict | None = None,
         client = get_client()
         # Never retry a mutation or an arbitrary Query event automatically.
         attempts = 2 if method.upper() == "GET" or retry_read_only else 1
-        # Large ES maintenance Swagger documents can take over a minute to generate.
+        # Large maintenance Swagger documents can take over a minute to generate.
         options = {}
-        if method.upper() == "GET" and re.fullmatch(r"/swagger/ES_\w+Maint(?:Ex)?/swagger\.json", path):
+        if method.upper() == "GET" and re.fullmatch(r"/swagger/\w+Maint(?:Ex)?/swagger\.json", path):
             options["timeout"] = max(CAMSTAR_TIMEOUT, 150)
         deadline = time.monotonic() + options.get("timeout", CAMSTAR_TIMEOUT)
         for attempt in range(attempts):

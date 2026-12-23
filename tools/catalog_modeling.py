@@ -2716,7 +2716,7 @@ async def _write_preflight(entity, operation, options):
 
 @mcp.tool
 async def get_catalog_contract(
-    entity: catalog_reads.SupplementForm | es.Restricted | approved.Create | approved.Update | approved.Delete | approved.Service | CatalogEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | Literal['Resources'] | review.ReviewService | dispatch.Base | events.Entity | extra.EventEntity | extra.Service, operation: CatalogOperation | native.MaintenanceOperation,
+    entity: extra.SupplementEvent | catalog_reads.SupplementForm | es.Restricted | approved.Create | approved.Update | approved.Delete | approved.Service | CatalogEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | Literal['Resources'] | review.ReviewService | dispatch.Base | events.Entity | extra.EventEntity | extra.Service, operation: CatalogOperation | native.MaintenanceOperation,
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None, concrete_entity: str | None = None,
     direct_definition: bool = False, native_scope: service_routes.Scope | None = None, typed_base: bool = False,
@@ -2724,6 +2724,11 @@ async def get_catalog_contract(
 ) -> str:
     """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。typed_base=true 查看基类原路径限制，删除时须选择 concrete_entity，选择 concrete_entity 后可预查允许的修改或升版。按服务名查询受限原生路径传 maintenance=true 和 native_scope，draft 为空表单 New，identity 为实例 Load，collection_load 为集合高级 Load，package 为单包 PUT，review 仅查未开放路径的限制。独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
+        if entity in extra.SUPPLEMENT_EVENTS and maintenance and operation in native.EVENT_OPERATIONS:
+            if (any(v is not None for v in (concrete_entity, native_scope, approved_request))
+                    or typed_base or direct_definition or schema_name):
+                raise ValueError('扩展维护事件仅允许单个 New 或 Load。')
+            return await events.handle(entity, operation, keyed, key_format, args=preflight, preview=True)
         if entity in catalog_reads.SUPPLEMENT_FORMS:
             if (any(x is not None for x in (preflight, concrete_entity, native_scope, approved_request))
                     or typed_base or direct_definition or schema_name or key_format != 'path'
@@ -3791,7 +3796,7 @@ async def update_catalog_maintenance(
 
 @mcp.tool
 async def perform_catalog_maintenance_event(
-    entity: approved.Event | MaintenanceEntity | events.Entity | extra.EventEntity | extra.ContextService | extra.BaseService | extra.SecurityService | extra.DraftService, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
+    entity: extra.SupplementEvent | approved.Event | MaintenanceEntity | events.Entity | extra.EventEntity | extra.ContextService | extra.BaseService | extra.SecurityService | extra.DraftService, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
     instance_id: str | None = None, expected_name: str | None = None, expected_revision: str | None = None,
     key_format: native.EventKeyFormat = 'auto', advanced: bool = False, second_event_name: str | None = None,
     second_parameters: list[dict] | None = None, before_event_data: dict | None = None,
@@ -3799,8 +3804,10 @@ async def perform_catalog_maintenance_event(
     native_scope: service_routes.EventScope | None = None,
     approved_request: str | None = None,
 ) -> str:
-    """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。SetSessionFilterTagMaint 和 WIPMsgMaint 实例 Load 用 native_scope=bound_load，前者仅当前员工，后者需 context.parent_entity 和 parent_id，expected_name 为父对象名。受限服务名传 native_scope=draft 初始化空表单 New、identity 加载指定实例、collection_load 用高级集合路由加载明确实例。基类集合 New 初始化空表单，不传子类。基类实例 Load 须按契约传 concrete_entity。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。按 allowed_events 选择事件。安全服务用服务名，V4 仅 advanced=true 的集合主体加载，RolePermissionsMaint 需 context.permission_type。受限服务禁止第二事件、变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
+    """扩展维护事件按实体名调用，集合 New 或指定实例 Load，可传 advanced=true，不保存。受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。SetSessionFilterTagMaint 和 WIPMsgMaint 实例 Load 用 native_scope=bound_load，前者仅当前员工，后者需 context.parent_entity 和 parent_id，expected_name 为父对象名。受限服务名传 native_scope=draft 初始化空表单 New、identity 加载指定实例、collection_load 用高级集合路由加载明确实例。基类集合 New 初始化空表单，不传子类。基类实例 Load 须按契约传 concrete_entity。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。按 allowed_events 选择事件。安全服务用服务名，V4 仅 advanced=true 的集合主体加载，RolePermissionsMaint 需 context.permission_type。受限服务禁止第二事件、变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
     try:
+        if entity in extra.SUPPLEMENT_EVENTS and (approved_request is not None or native_scope is not None):
+            raise ValueError('扩展维护服务仅支持固定 New 和 Load，不接受其他分派。')
         if approved_request is not None:
             if event_name!='Load' or key_format!='auto' or any(v is not None for v in (
                     parameters,fields,second_event_name,second_parameters,before_event_data,after_event_data,

@@ -83,6 +83,8 @@ def inventory():
     """Persist route data, never full server schemas or authentication details."""
     from tools.query_keyed import contract, REVIEWED
     from tools.catalog_reads import SUPPLEMENT_FORMS
+    from tools import catalog_events as events, modeling_maintenance as native
+    reviewed_events = {v[0]:k for k,v in events.extra.SUPPLEMENT_EVENTS.items()}
     known = snapshots()
     records = {}
     for area in URLS:
@@ -112,6 +114,15 @@ def inventory():
                         or not any(p["name"] == "selectionValuesExpression" and p["in"] == "query"
                                    for p in op["parameters"])):
                     raise ValueError("Modeling selection drift: " + g)
+            if area == "Modeling" and g in reviewed_events:
+                svc = events.service(reviewed_events[g])
+                schemas = doc["components"]["schemas"]
+                for operation in native.EVENT_OPERATIONS:
+                    for keyed in (False, True):
+                        method, path = native._route(svc, operation, "1"*16 if keyed else None, "path")
+                        op = dict(doc["paths"][path]["post"], declared_context_events=native.context_events(doc))
+                        root = native.request_body_schema(op, schemas, method, path)
+                        events.check(svc, operation, keyed, op, root, schemas)
             records[area][g] = record
     with (DOCS/"swagger-supplement.json").open("w", encoding="utf8", newline="") as stream:
         json.dump(records, stream, ensure_ascii=False, sort_keys=True, indent=1)
@@ -138,7 +149,11 @@ async def audit():
     from scripts import audit_modeling_p3 as model, validate_modeling_p5_36
     from tools import catalog_approved, electronics_transactions, catalog_reads, query_keyed
     from tools.shopfloor_transactions import SELECTION_SUPPLEMENT
-    from core.electronics_services import EXECUTABLE, INVENTORY_FIELDS
+    from core.electronics_services import EXECUTABLE, INVENTORY_FIELDS, OPERATIONS_FIELDS
+    from tools.catalog_maintenance_scope import SUPPLEMENT_EVENTS
+    events_by_service = {v[0]:k for k,v in SUPPLEMENT_EVENTS.items()}
+    if len(events_by_service) != len(SUPPLEMENT_EVENTS):
+        raise ValueError("Duplicate maintenance service")
     from tools import catalog_supplement_writes as basic
 
     registered = await register_tools()
@@ -246,6 +261,14 @@ async def audit():
                         names = dict(get="get_mfgline", list="list_mfglines", delete="delete_mfgline",
                                      create="create_mfgline", update="update_mfgline", count="get_mfglines_count",
                                      selection_values="request_mfgline_selection_values").get(action, "")
+                    elif g in events_by_service and action in ("event","advanced"):
+                        entity = events_by_service[g]
+                        names = "perform_catalog_maintenance_event"
+                        if (not mapper.accepts(names, entity) or not mapper.accepts("get_catalog_contract",entity)
+                                or not TOOL_POLICIES[names].always_confirm):
+                            raise ValueError((g, entity, op))
+                        event = "Load" if "{key}" in op else "New"
+                        note = f"entity={entity}, event_name={event}, advanced={str(action=='advanced').lower()}，不保存"
                     elif g in basic.ENTITIES and action in ("create", "update"):
                         names = model.CATALOG[action]
                         if (not mapper.accepts(names, g) or not TOOL_POLICIES[names].always_confirm
@@ -265,19 +288,25 @@ async def audit():
                         raise ValueError("Shopfloor supplement drift: " + g)
                     if op == f"POST /api/{g}":
                         status, names = "仅草稿", "get_shopfloor_transaction_context"
-                        if g in INVENTORY_FIELDS:
+                        if g in INVENTORY_FIELDS or g in OPERATIONS_FIELDS:
                             if (not mapper.accepts("prepare_electronics_transaction", g, "service")
                                     or g not in electronics_transactions.p.ELECTRONICS
                                     or "verify_production_transaction" not in registry):
                                 raise ValueError(g)
                             status = "已映射"
                             names = "prepare_electronics_transaction execute_production_station_transition"
-                            note = "单容器 " + INVENTORY_FIELDS[g]
+                            note = ("单容器 " + INVENTORY_FIELDS[g] if g in INVENTORY_FIELDS
+                                    else OPERATIONS_FIELDS[g] + "，" + electronics_transactions.operations.LIMITS[g])
                     elif op == f"POST /api/{g}/RequestSelectionValues" and g in supplement["selections"]:
                         status, names = "已映射", "get_shopfloor_transaction_context"
                         note = supplement["selections"][g][0]+", include_candidates=true"
                 add(area, g, op, status, names, note, "现场路径")
 
+    for service in events_by_service:
+        for suffix in ("PerformEvent","AdvancedPerformEvent"):
+            for prefix in ("","{key}/"):
+                if report["Modeling",service,f"POST /api/{service}/{prefix}{suffix}"][1] != "perform_catalog_maintenance_event":
+                    raise ValueError((service, prefix, suffix))
     with (DOCS/"swagger-mcp-audit.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["模块","分组","归一化操作","状态","入口","范围","默认隐藏","契约来源"])
@@ -292,6 +321,8 @@ async def audit():
                 continue
             previous = context.get(g, {})
             limit = previous.get("限制") or "仅草稿和候选。需核对提交语义、权限和回读。"
+            if g == "isMaterialRequestAcknowledge":
+                limit += " 先对照 ES_MaterialRequestAcknowledge 的设备收料与 isMaterialReqAcknowledge_v2 的队列收料，未明确独立效果前不重发。"
             if g == "isLoadUnloadCarrier":
                 limit += " 先比对 core/carrier_factory_wcf.py 的载具业务效果。"
             writer.writerow([g, op, status, previous.get("业务入口") or names, limit, source])

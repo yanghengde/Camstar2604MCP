@@ -13,7 +13,10 @@ from tools.production_reporting import identifier
 ROUTES = json.loads((Path(__file__).resolve().parents[1]/'core/catalog_event_routes.json').read_text('utf8'))
 BY_SERVICE = {name: entity for entity, (name, _) in ROUTES.items()}
 Entity = Literal[tuple(ROUTES)]
-ALL_ROUTES = {**ROUTES, **extra.ROUTES}
+if (extra.SUPPLEMENT_EVENTS.keys() & (ROUTES.keys() | extra.ROUTES.keys())
+        or {v[0] for v in extra.SUPPLEMENT_EVENTS.values()} & (BY_SERVICE.keys() | extra.BY_SERVICE.keys())):
+    raise ValueError('Duplicate maintenance event mapping')
+ALL_ROUTES = {**ROUTES, **extra.ROUTES, **extra.SUPPLEMENT_EVENTS}
 ALL_SERVICES = {**BY_SERVICE, **extra.BY_SERVICE}
 ERRORS = (ValueError, KeyError, TypeError, AttributeError, OSError, IndexError)
 
@@ -52,6 +55,11 @@ def check(service, operation, keyed, op, root, schemas):
         raise ValueError
     if keyed or advanced:
         ref(props[ctx], service.name)
+    if service.entity in extra.SUPPLEMENT_EVENTS:
+        from tools.catalog_reads import SUPPLEMENT_FORMS
+        model = 'MfgLineEntity' if service.entity == 'MfgLines' else SUPPLEMENT_FORMS[service.entity][2]
+        if schemas[service.name]['properties']['objectChanges'].get('$ref') != '#/components/schemas/'+model:
+            raise ValueError
     typed = service.name in extra.BASES
     if typed:
         bases.validate(service, schemas)
@@ -177,7 +185,7 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
         op, root, schemas = await native._contract(svc, method, template)
         if preview and draft:
             result.update(method=method, path=template, selection_enabled=False)
-        if preview and entity in extra.ROUTES:
+        if preview and (entity in extra.ROUTES or entity in extra.SUPPLEMENT_EVENTS):
             result.update(method=method, path=template, parameters=op.get('parameters', []),
                           schema=schemas[schema_name] if schema_name else root, verified_tls_required=True,
                           response_scope='identity_only')
@@ -238,7 +246,21 @@ async def _handle(entity, operation, keyed, key_format, args, preview, schema_na
                 native.verify_named_echo(reply, target)
             if result['target_echo'] != 'matched':
                 raise ValueError
-        if draft:
+        if entity in extra.SUPPLEMENT_EVENTS:
+            stage = 'event_response'
+            response = json.loads(reply, object_pairs_hook=bases.unique)
+            changes = response.get('objectchanges')
+            if not isinstance(changes, dict) or _has_next_link(response) or _has_next_link(changes):
+                raise ValueError
+            if 'error' in changes or 'errorcode' in changes:
+                raise ValueError
+            if target:
+                if any(changes.get(k.lower()) not in (None, '', v) for k,v in target.items()):
+                    raise ValueError
+            elif response.get('objecttochange') or changes.get('instanceid'):
+                raise ValueError
+            result['response_scope'] = 'identity_only'
+        elif draft:
             stage = 'draft_response'
             result['populated_change_fields'] = bases.draft_fields(reply, svc, schemas)
         elif empty_form:
