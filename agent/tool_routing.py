@@ -123,6 +123,7 @@ ROUTING_SECTIONS = [
     (('container',), '容器备注 update_comments、已有 XShare 文档挂接 attach_xshare 用 prepare_container_auxiliary_action。容器重开、改名、已有字符串属性修改用 prepare_container_auxiliary_action 的 reopen、rename、update_attribute。原名和真实ID必填，修改属性前按 attribute_name 用 get_container_auxiliary_history(kind=current_attribute) 核对旧值。核对计划后确认 execute_production_station_transition，再 verify_production_transaction。未知结果勿重发。'),
     (('container','quality'), '常规容器任务用 execute_container_task，独立检查表首次提交用 execute_checklist。事件检查表用 get_quality_event_closure_context(load_event_checklist=true) 核对原生加载，未开放事件保存，不得改走独立执行。结果未知不得重发。'),
     (('quality', 'material'), "组件缺陷登记用 component_defect。通过 get_component_issue_history 核对接收容器、IssueActualsHistoryId 和实际组件固定版本，原因用 list_production_reasons(kind=component_defect)。缺陷次数与检查量分别确认。主历史匹配不能证明明细或用量变化，未知结果不得重发。"),
+    (('material', 'mfgorder', 'operation', 'spec', 'product', 'resource', 'reference'), '在对话中无 Excel 文件、按前缀+数量或清单批量创建多个主数据对象（工单 MfgOrders、产品 Products、规范 Specs、工序 Operations、设备 Resources、工作中心/班次/工厂、计量单位/产线/产品类型/容器层级、各类生产原因码与客户供应商等 36 类，单次 1 至 500 个）时，优先用 prepare_bulk_modeling_create 一次预检并冻结计划，展示首尾名称与样本字段，经用户确认一次后用 execute_bulk_modeling_create 受控并发创建，再用 reconcile_bulk_modeling_create_plan 核对；结果未知禁止重发旧计划，补建剩余项须传 conflict_policy=skip_existing 重新准备。有现成 Excel/CSV 文件时仍走 inspect_excel_import。'),
     (('material',), "电子套件建模使用目录工具。电子文档、图像、原理图、CAD 文档使用 ES_Documents、ES_Images、ES_Schematics、ES_CADDocuments。电子 BOM、生产 BOM、拼板和 NPI 任务分别使用 ES_BOMs、ES_ProductionBOMs、ES_JSONPanels、ES_NPIJobs。以实体名查 get_catalog_contract，原生契约传 maintenance=true。变更包用 update_catalog_maintenance，集合 New 和实例 Load 用 perform_catalog_maintenance_event。扩展目录（CIOMessageMaps/CIOTemplates/CIOWorkflows/CIOListProcessors/FeederPlans/ES_NDOses/ES_RDOses 等）查升版（PATCH）契约必须传 operation='revise', maintenance=false, approved_request='describe'（受限 create/update/delete 同理传 approved_request='describe'）；CIOUserQueryMaint/ES_DictionaryMaintEx 等受限原生维护服务传 maintenance=true 与 native_scope（draft/identity/package）；ES_NDOsMaint/ES_RDOsMaint 等基类维护查子类传 operation='perform_event', maintenance=true, keyed=true。"),
     (('material',), "按基础字段复制先用 get_catalog_item(view=copy_preview) 展示来源和复制字段。has_values=true 且用户确认新名称后，create_catalog_item 传原 copy_from 和仅含 name 的 fields。不得改用 SaveAs 或 NewCopy。升版后检查 revision_verified。"),
     (('material', 'resource'), "变更包关联预查用 get_catalog_item 或 get_factory_modeling_object 的 change_package_impact。关联和锁定计数不能证明审批或写入权限。原生回执不代表持久化结果，未知时不要重发。"),
@@ -486,6 +487,10 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
                 and not re.search(r'只读|预查|预览|仅查|不执行|不要|禁止|preview|preflight', current, re.I)
                 and not re.search(r'(?:operation|spec)maint\b', context, re.I)):
             base.add('perform_catalog_maintenance_event')
+    if re.search(r'(?:批量|一次性|按前缀).{0,16}(?:创建|新建|生成|新增)|bulk_modeling_create', current, re.I) and not re.search(r'excel|csv|表格|容器|container|序列号|sn', current, re.I):
+        base.update({'prepare_bulk_modeling_create', 'get_bulk_modeling_create_plan', 'reconcile_bulk_modeling_create_plan'})
+        if wants_write and not re.search(r'只读|预查|预览|仅查|不执行|不要|禁止|preview|preflight', current, re.I):
+            base.add('execute_bulk_modeling_create')
     if re.search(r'(?:统一|批量|跨业务).{0,15}(?:对账|核对|核实)|reconcile_transaction_batch', current, re.I):
         base.add('reconcile_transaction_batch')
     if (

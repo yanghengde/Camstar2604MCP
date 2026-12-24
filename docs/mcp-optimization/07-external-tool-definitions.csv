@@ -57,6 +57,7 @@ execute_advanced_query,运行已定义的高级查询,True,中,,运行已定义�
 execute_approved_shopfloor_transaction,按审批单提交受限 Shopfloor 主事务,True,,,按审批单提交受限 Shopfloor 主事务。仅限已审核非抽象受限 Shopfloor 服务的根 POST。指定 service，默认只查契约和限制。提交须提供 approved_request 和 confirm=true，结果不明禁止重发。,service,execute_approved_shopfloor_transaction,
 execute_bom_change,执行物料清单变更或产品绑定,True,,,执行物料清单变更或产品绑定。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_bom_change,
 execute_bulk_container_start,执行大工单批量容器开工计划,True,,,执行大工单批量容器开工计划。按已确认的 plan_id 和 plan_digest 批量创建容器，结果未知或部分失败先用 reconcile_bulk_container_start_plan 核对，禁止重发旧计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_bulk_container_start,
+execute_bulk_modeling_create,执行批量建模对象创建计划,True,,,执行批量建模对象创建计划。按已确认的 plan_id 和 plan_digest 批量创建建模对象，结果未知或部分失败先用 reconcile_bulk_modeling_create_plan 核对，禁止重发旧计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_bulk_modeling_create,
 execute_camstar_read_plan,执行多步骤只读查询,True,中,,执行多步骤只读查询。适合跨表关联、批量筛选和汇总。只能调用审核过的只读操作。,plan,execute_camstar_read_plan,
 execute_checklist,执行检查表任务,True,,,执行检查表任务。,"trackable_object_id, checklist_id, answers",execute_checklist,
 execute_container_association,执行容器装箱计划,True,,,执行容器装箱计划。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_container_association,
@@ -85,6 +86,7 @@ generate_spc_example,绘制 SPC 模拟示例图,True,,,绘制 SPC 模拟示例�
 get_bom_change_plan,查询物料清单变更计划,True,,,查询物料清单变更计划。,plan_id,get_bom_change_plan,
 get_bom_details,查询物料清单明细,True,,,查询物料清单明细。,,get_bom_details,
 get_bulk_container_start_plan,查询批量容器开工计划与进度,True,,,查询批量容器开工计划与进度。分页查看批量开工计划的统计与失败/未知明细，不发起 MES 写入。,plan_id,get_bulk_container_start_plan,
+get_bulk_modeling_create_plan,查询批量建模创建计划与进度,True,,,查询批量建模创建计划与进度。分页查看批量建模创建计划的统计与失败/未知明细，不发起 MES 写入。,plan_id,get_bulk_modeling_create_plan,
 get_camstar_read_metadata,查询只读编排元数据,True,中,R118,查询只读编排元数据。查数据集、字段和可编排性。通用工具参数用 get_capabilities。,,get_camstar_read_metadata,
 get_capabilities,查询业务能力和工具参数,True,中,R094 | R117 | R118,查询业务能力和工具参数。按 group 浏览，按 tool_name 查精确输入。外部完整可见清单以 tools/list 为准。,,get_capabilities,
 get_catalog_contract,查询建模字段和操作契约,True,中,R047 | R048 | R049 | R050 | R051 | R052 | R053 | R054 | R055 | R056 | R057 | R058 | R059 | R060 | R061 | R062,查询建模字段和操作契约。用 entity 和 operation 查字段与条件（升版 PATCH 用 operation=revise，扩展审批路径另传 approved_request=describe）。原生服务传 maintenance=true。查询契约不会提交该操作。,"entity, operation",get_catalog_contract,
@@ -277,6 +279,7 @@ prepare_batch_start,准备单个生产批次开工,True,中,,准备单个生产�
 prepare_bom_change,准备物料清单维护或升版,True,中,,准备物料清单维护或升版。仅准备，不提交该事务。核对计划及授权后用 execute_bom_change。,"action, name, revision, changes",prepare_bom_change,execute_bom_change
 prepare_bulk_component_issue,准备模式 2 单来源投料,True,中,R097 | R128,准备模式 2 单来源投料。仅检查意图用 preview_bulk_component_issue。仅准备，不提交该事务。,"container_name, source_container_name, product_name, product_revision, qty",prepare_bulk_component_issue,issue_components
 prepare_bulk_container_start,准备大工单批量容器开工计划,True,,,准备大工单批量容器开工计划。按前缀+数量（1..2000）或清单一次预检并冻结计划，确认后用 execute_bulk_container_start 批量执行。仅准备，不提交该事务。,"mfgorder_name, level_name, owner_name, start_reason_name",prepare_bulk_container_start,execute_bulk_container_start
+prepare_bulk_modeling_create,准备批量建模对象创建计划,True,,,准备批量建模对象创建计划。无需 Excel，按前缀+数量或清单一次预检并冻结 1..500 个主数据创建计划（工单/产品/规范/工序/设备/工厂/原因码等 36 类），确认后用 execute_bulk_modeling_create 批量创建。仅准备，不提交该事务。,entity,prepare_bulk_modeling_create,execute_bulk_modeling_create
 prepare_business_process_move,准备变更包流程移站,True,中,,准备变更包流程移站。仅准备，不提交该事务。,"action, package_name, package_id, workflow_id, workflow_revision, from_step_id, to_step_id, path_id",prepare_business_process_move,execute_resource_change
 prepare_capa,准备CAPA 创建或更新,True,中,,准备CAPA 创建或更新。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"action, capa_name, organization_name",prepare_capa,execute_quality_transaction
 prepare_capa_approval_revision,准备审批拒绝或取消后的 CAPA 修订,True,中,,准备审批拒绝或取消后的 CAPA 修订。仅准备，不提交该事务。核对计划及授权后用 execute_quality_transaction。,"name, organization_name, approval_sheet_id, previous_cycle_gmt, comments",prepare_capa_approval_revision,execute_quality_transaction
@@ -388,6 +391,7 @@ preview_workflow_import,预览 Excel 工作流导入,True,中,R001 | R130,预览
 rebuild_workflow_route,清空并重建整条工作流路线,True,高,R108,清空并重建整条工作流路线。仅用于明确要求全量替换的场景。单步修改用 update_workflow_step，增量用 prepare_workflow_route_change。,"workflow_id, workflow_name, workflow_revision, route_json",rebuild_workflow_route,
 reconcile_bom_change,核对物料清单变更执行证据,True,中,,核对物料清单变更执行证据。针对已尝试的操作核验，不重新提交原事务。,"plan_id, plan_digest",reconcile_bom_change,
 reconcile_bulk_container_start_plan,批量核对容器开工现场结果,True,,,批量核对容器开工现场结果。分批 SQL 核对批量开工计划在 MES 中的真实创建清单，不执行写入或补建。,plan_id,reconcile_bulk_container_start_plan,
+reconcile_bulk_modeling_create_plan,批量核对建模创建现场结果,True,,,批量核对建模创建现场结果。分批 OData 核对批量建模创建计划在 MES 中的真实持久化清单，不执行写入或补建。,plan_id,reconcile_bulk_modeling_create_plan,
 reconcile_collection_submission,核对采集提交执行证据,True,中,,核对采集提交执行证据。针对已尝试的操作核验，不重新提交原事务。,"plan_id, txn_id",reconcile_collection_submission,
 reconcile_component_issue,核对投料执行证据,True,中,,核对投料执行证据。针对已尝试的操作核验，不重新提交原事务。,"plan_id, plan_digest",reconcile_component_issue,
 reconcile_container_transfer_plan,核对拆合批或装拆箱执行证据,True,中,,核对拆合批或装拆箱执行证据。针对已尝试的操作核验，不重新提交原事务。,plan_id,reconcile_container_transfer_plan,

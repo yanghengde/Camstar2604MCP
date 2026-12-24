@@ -50,6 +50,7 @@ execute_advanced_query,query_name,,parameters_json (string/null/object/array),,
 execute_approved_shopfloor_transaction,service,,,,
 execute_bom_change,"plan_id, plan_digest",,,,
 execute_bulk_container_start,"plan_id, plan_digest",,,,
+execute_bulk_modeling_create,"plan_id, plan_digest",,,,
 execute_camstar_read_plan,plan,,,,
 execute_checklist,"trackable_object_id, checklist_id, answers",,,,
 execute_container_association,"plan_id, plan_digest",,,,
@@ -78,6 +79,7 @@ generate_spc_example,,,,,
 get_bom_change_plan,plan_id,,,"offset, limit",50
 get_bom_details,,,,"offset, limit",200
 get_bulk_container_start_plan,plan_id,,,"offset, limit",100
+get_bulk_modeling_create_plan,plan_id,,,"offset, limit",100
 get_camstar_read_metadata,,,,,
 get_capabilities,,,,"offset, limit",10
 get_catalog_contract,"entity, operation",,,,
@@ -252,6 +254,7 @@ prepare_batch_start,"container_name, mfgorder_name, product_name, product_revisi
 prepare_bom_change,"action, name, revision, changes",,,,
 prepare_bulk_component_issue,"container_name, source_container_name, product_name, product_revision, qty",,,,
 prepare_bulk_container_start,"mfgorder_name, level_name, owner_name, start_reason_name",,,,
+prepare_bulk_modeling_create,entity,,,,
 prepare_business_process_move,"action, package_name, package_id, workflow_id, workflow_revision, from_step_id, to_step_id, path_id",,,,
 prepare_capa,"action, capa_name, organization_name",,,,
 prepare_capa_approval_revision,"name, organization_name, approval_sheet_id, previous_cycle_gmt, comments",,,,
@@ -363,6 +366,7 @@ preview_workflow_import,"file_path, mapping_json",,mapping_json (string/object),
 rebuild_workflow_route,"workflow_id, workflow_name, workflow_revision, route_json",,route_json (string/array),,
 reconcile_bom_change,"plan_id, plan_digest",,,,
 reconcile_bulk_container_start_plan,plan_id,,,,
+reconcile_bulk_modeling_create_plan,plan_id,,,,
 reconcile_collection_submission,"plan_id, txn_id",,,,
 reconcile_component_issue,"plan_id, plan_digest",,,,
 reconcile_container_transfer_plan,plan_id,,,,
