@@ -123,6 +123,12 @@
         .agent-bubble td.col-nowrap, .agent-bubble th.col-nowrap { white-space: nowrap; width: 1%; }
         .agent-bubble td.col-medium { min-width: 120px; }
         .agent-bubble td.col-wide { min-width: 240px; }
+.chat-paged-table td.cell-bilingual { vertical-align: top; white-space: normal; }
+.chat-paged-table td.cell-field-name { min-width: 130px; max-width: 210px; }
+.chat-paged-table td.cell-field-desc { min-width: 220px; max-width: 340px; }
+.chat-paged-table .cell-zh { color: var(--text); font-size: 12px; line-height: 1.45; font-weight: 500; }
+.chat-paged-table .cell-en { color: var(--muted); font-size: 11px; line-height: 1.4; margin-top: 2px; }
+.chat-paged-table .cell-single { color: var(--secondary); font-size: 11.5px; line-height: 1.45; }
         .agent-bubble blockquote { border-left: 2px solid #b3ccc4; color: var(--secondary); padding-left: 14px; margin: 12px 0; }
         .composer-area { padding: 8px max(32px, calc((100% - 820px) / 2)) 20px; flex-shrink: 0; }
         .composer { border: 1px solid #dce2e5; border-radius: 16px; padding: 15px 17px 12px; background: white; box-shadow: 0 3px 10px #25343c04; transition: border-color .15s, box-shadow .15s; }

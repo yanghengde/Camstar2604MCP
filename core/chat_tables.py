@@ -489,6 +489,7 @@ def publish(username: str, session_id: str, call_id: str, tool: str, raw: str, s
 
 
 def detail_snapshot(tool: str, raw: str) -> dict | None:
+    from core.field_dictionary import lookup_field
     from tools.detail_views import LABELS
     label = LABELS.get(tool) or LABELS.get(tool.removesuffix("_details"))
     if not label:
@@ -504,6 +505,8 @@ def detail_snapshot(tool: str, raw: str) -> dict | None:
     rows = []
 
     def add(group, path, value, state):
+        if isinstance(path, str) and path.startswith("@odata."):
+            return
         if isinstance(value, dict) and value:
             for k, v in value.items():
                 add(group, f"{path}.{k}", v, state)
@@ -511,12 +514,21 @@ def detail_snapshot(tool: str, raw: str) -> dict | None:
             for i, v in enumerate(value, 1):
                 add(group, f"{path}[{i}]", v, state)
         else:
+            meta = lookup_field(tool, path)
+            name_cell = meta.format_name_cell() if meta else ""
+            desc_cell = meta.format_desc_cell() if meta else ""
             parts = [value]
             if isinstance(value, str) and len(value) > 1000:
                 parts = [value[i:i+1000] for i in range(0, len(value), 1000)]
             for i, part in enumerate(parts, 1):
-                rows.append({"分组": group, "字段": path if len(parts) == 1 else f"{path} ({i}/{len(parts)})",
-                             "值": part, "读取状态": statuses.get(state, "已返回")})
+                rows.append({
+                    "分组": group,
+                    "字段": path if len(parts) == 1 else f"{path} ({i}/{len(parts)})",
+                    "字段名称": name_cell,
+                    "字段说明": desc_cell,
+                    "值": part,
+                    "读取状态": statuses.get(state, "已返回"),
+                })
 
     statuses.update(not_requested="未请求", unsupported="不支持")
     for key, value in data.items():
@@ -536,7 +548,7 @@ def detail_snapshot(tool: str, raw: str) -> dict | None:
         notes.insert(0, f"仅展示前 {MAX_TABLE_ROWS} 行。")
     return {"tool": tool, "title": f"{label}详情 · {data.get('Name', '')}",
             "subtitle": "本次读取的字段及关联分组，接口空值不代表未配置",
-            "columns": [{"key": k, "label": k} for k in ("分组", "字段", "值", "读取状态")],
+            "columns": [{"key": k, "label": k} for k in ("分组", "字段", "字段名称", "字段说明", "值", "读取状态")],
             "rows": rows[:MAX_TABLE_ROWS], "total_rows": len(rows), "note": " ".join(notes),
             "complete": result["complete"] and len(rows) <= MAX_TABLE_ROWS}
 
