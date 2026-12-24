@@ -329,9 +329,15 @@ LLM_MODEL=your-model-name
 
 ## 配置与安全
 
-- **访问边界与无头部署**。MCP Bearer 认证保护 MCP 端点。仅提供外部 MCP 服务时，建议设置 `ENABLE_WEB_UI=False`，此时服务端仅暴露 `/health` 和 `/mcp`（不挂载 Web 工作台、日志与操作记录路由，也无需配置 `LLM_API_KEY`）。对外部署时请使用 HTTPS，并严格配置 `MCP_ALLOWED_HOSTS` 与 `MCP_ALLOWED_ORIGINS`。
-- **只读门禁与业务权限**。按最小权限配置 MES 账号。需要严格只读接入（如生产报表、排查分析或初期灰度）时，设置 `MCP_READ_ONLY=True`，服务端会在协议层同时隐藏并硬拦截全部写入类工具。先在测试环境验证写入、批量创建、审批及电子签名流程；外部调用方需自行落实操作授权。
-- **外部调用审计日志**。外部 `/mcp` 的每次 `tools/call`（含被只读门禁拦截的调用）默认以 JSONL 格式记录至 `MCP_AUDIT_LOG_PATH`（默认 `data/mcp_audit.jsonl`，可通过 `ENABLE_MCP_AUDIT_LOG` 开关），自动对密码、令牌、签名等敏感字段脱敏，便于留痕追踪与日志系统采集。
+- **多模式认证与 Camstar 权限绑定（兼容 ManufacturingAgents）**。外部 `/mcp` 支持 5 种低延迟内存认证模式，按单请求 `ContextVar` 隔离 Camstar 身份并复用无 Cookie 的 TCP/TLS Keep-Alive 连接池（避免并发串号且不增加握手开销）：
+  - **共享服务令牌（`MCP_API_KEY`）**：兼容 `service_account` 及 `tools/list` 同步。
+  - **多客户端/多岗位映射（`MCP_CLIENTS_FILE`，参考 [docs/mcp-clients.example.json](docs/mcp-clients.example.json)）**：不同 Bearer Token 分别绑定独立的 Camstar 最小权限账号、`profile` 与 `read_only` 门禁。
+  - **个人外部凭证透传（`MCP_ALLOW_USER_CREDENTIAL_AUTH=True`）**：直接对接 ManufacturingAgents 的 `user_credential` 模式（`Authorization: Bearer <个人 Camstar 密码或 Base64 Token>` + `X-Acting-User: <用户名>`），以真实员工权限与审计身份访问 Camstar，绝不回退默认账号。
+  - **双头网关模式（`MCP_ALLOW_CAMSTAR_HEADER_OVERRIDE=True`）**：已通过 `MCP_API_KEY` / `MCP_CLIENTS_FILE` 鉴权的平台可通过 `X-Camstar-Auth`（或 `X-Camstar-Username` + `X-Camstar-Password`）按请求切换 Camstar 用户。
+  - **企业 OIDC / SSO 透传（`MCP_OIDC_JWKS_URL`）**：对接 ManufacturingAgents 的 `sso_passthrough` 模式，JWKS 公钥驻留内存缓存验签，支持直传 Camstar 或通过 `MCP_CLIENTS_FILE` 映射账号。
+- **Swagger 元数据与业务权限解耦**。所有 `/api/*` 业务读写严格遵循当前用户的 Camstar RBAC 权限；若普通用户缺少只读 `/swagger/*` 权限，可按需开启 `CAMSTAR_SWAGGER_METADATA_FALLBACK=True` 并配置只读元数据账号（`CAMSTAR_METADATA_USERNAME` / `PASSWORD`），仅用于拉取只读接口定义，绝不用于业务读写。
+- **访问边界与无头部署**。仅提供外部 MCP 服务时，建议设置 `ENABLE_WEB_UI=False`，此时服务端仅暴露 `/health` 和 `/mcp`（不挂载 Web 工作台、日志与操作记录路由，也无需配置 `LLM_API_KEY`）。对外部署时请使用 HTTPS，并严格配置 `MCP_ALLOWED_HOSTS` 与 `MCP_ALLOWED_ORIGINS`。
+- **只读门禁与外部调用审计**。需要严格只读接入时可设置 `MCP_READ_ONLY=True`（全局硬门禁，不可被单客户端配置放宽）。外部 `/mcp` 的每次 `tools/call` 默认以 JSONL 记录至 `MCP_AUDIT_LOG_PATH`（默认 `data/mcp_audit.jsonl`），包含 `auth_mode`、`client_id`、`camstar_user` 及脱敏参数，不落盘密码与令牌原文。
 - **凭据与 TLS 证书**。分别保管 MES 账号、MCP 令牌和演示模型密钥，勿将真实凭据提交到仓库。生产环境建议开启 `CAMSTAR_VERIFY_SSL=True` 或配置内网 CA 证书链 `CAMSTAR_CONNECTION_CA_FILE`；受限部署审批通道与电子签名通道始终强制 HTTPS 证书校验。
 - **运行数据与监控**。服务提供轻量级 `GET /health` 健康检查接口供负载均衡或容器探针使用。内置后台任务按单 Web worker 部署，`data/` 保存业务计划、批量任务审计、MCP 调用审计日志、会话与检查点，迁移前请连同 `.env` 安全备份。
 

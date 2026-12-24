@@ -15,13 +15,23 @@ from config import (
     CAMSTAR_BASE_URL,
     ENABLE_MCP_HTTP,
     ENABLE_WEB_UI,
+    MCP_ALLOW_CAMSTAR_HEADER_OVERRIDE,
+    MCP_ALLOW_USER_CREDENTIAL_AUTH,
     MCP_ALLOWED_HOSTS,
     MCP_ALLOWED_ORIGINS,
     MCP_API_KEY,
+    MCP_CLIENTS_FILE,
     MCP_HTTP_PATH,
+    MCP_OIDC_AUDIENCE,
+    MCP_OIDC_CAMSTAR_MODE,
+    MCP_OIDC_ISSUER,
+    MCP_OIDC_JWKS_CACHE_SECONDS,
+    MCP_OIDC_JWKS_URL,
+    MCP_OIDC_USERNAME_CLAIM,
     MCP_READ_ONLY,
     MCP_TOOL_PROFILE,
 )
+from core.mcp_auth import MCPAuthenticator
 from core.tool_catalog import TOOL_POLICIES
 from core.version import get_version_info
 from agent.memory import init_memory
@@ -155,11 +165,33 @@ def create_app() -> FastAPI:
         app.include_router(workbench_router)
 
     if ENABLE_MCP_HTTP:
-        if not MCP_API_KEY:
+        has_any_auth = bool(
+            MCP_API_KEY
+            or MCP_CLIENTS_FILE
+            or MCP_ALLOW_USER_CREDENTIAL_AUTH
+            or MCP_OIDC_JWKS_URL
+        )
+        if not has_any_auth:
             raise RuntimeError(
-                "ENABLE_MCP_HTTP=True requires MCP_API_KEY. "
+                "ENABLE_MCP_HTTP=True requires MCP_API_KEY "
+                "(or MCP_CLIENTS_FILE / MCP_OIDC_JWKS_URL / MCP_ALLOW_USER_CREDENTIAL_AUTH). "
                 "Refusing to expose Camstar write tools without authentication."
             )
+
+        authenticator = MCPAuthenticator(
+            primary_api_key=MCP_API_KEY,
+            default_profile=MCP_TOOL_PROFILE,
+            default_read_only=MCP_READ_ONLY,
+            clients_file=MCP_CLIENTS_FILE,
+            allow_user_credential_auth=MCP_ALLOW_USER_CREDENTIAL_AUTH,
+            allow_camstar_header_override=MCP_ALLOW_CAMSTAR_HEADER_OVERRIDE,
+            oidc_jwks_url=MCP_OIDC_JWKS_URL,
+            oidc_issuer=MCP_OIDC_ISSUER,
+            oidc_audience=MCP_OIDC_AUDIENCE,
+            oidc_username_claim=MCP_OIDC_USERNAME_CLAIM,
+            oidc_camstar_mode=MCP_OIDC_CAMSTAR_MODE,
+            oidc_jwks_cache_seconds=MCP_OIDC_JWKS_CACHE_SECONDS,
+        )
 
         mcp_http_app = mcp.http_app(
             path="/",
@@ -177,6 +209,7 @@ def create_app() -> FastAPI:
                 MCP_API_KEY,
                 MCP_TOOL_PROFILE,
                 read_only=MCP_READ_ONLY,
+                authenticator=authenticator,
             ),
             name="mcp",
         )

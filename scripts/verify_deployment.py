@@ -103,12 +103,30 @@ def _check_config() -> list[CheckResult]:
         results.append(CheckResult("config.interfaces", "FAIL", "Both ENABLE_WEB_UI and ENABLE_MCP_HTTP are False"))
     elif config.ENABLE_MCP_HTTP:
         key = config.MCP_API_KEY
-        if not key or key == "replace-with-a-long-random-secret" or len(key) < 16:
+        multi_modes = [
+            name
+            for name, enabled in (
+                ("api_key", bool(key and key != "replace-with-a-long-random-secret" and len(key) >= 16)),
+                ("clients_file", bool(config.MCP_CLIENTS_FILE)),
+                ("user_credential", bool(config.MCP_ALLOW_USER_CREDENTIAL_AUTH)),
+                ("oidc_jwt", bool(config.MCP_OIDC_JWKS_URL)),
+            )
+            if enabled
+        ]
+        if config.MCP_CLIENTS_FILE and not Path(config.MCP_CLIENTS_FILE).is_file():
+            results.append(
+                CheckResult(
+                    "config.mcp_clients_file",
+                    "FAIL",
+                    f"MCP_CLIENTS_FILE not found: {config.MCP_CLIENTS_FILE}",
+                )
+            )
+        if not multi_modes:
             results.append(
                 CheckResult(
                     "config.mcp_security",
                     "FAIL",
-                    "ENABLE_MCP_HTTP=True requires a strong MCP_API_KEY (>= 16 chars, not placeholder)",
+                    "ENABLE_MCP_HTTP=True requires a strong MCP_API_KEY (>= 16 chars) or MCP_CLIENTS_FILE / MCP_OIDC_JWKS_URL / MCP_ALLOW_USER_CREDENTIAL_AUTH",
                 )
             )
         else:
@@ -118,8 +136,8 @@ def _check_config() -> list[CheckResult]:
                     "PASS",
                     (
                         f"path={config.MCP_HTTP_PATH}, profile={config.MCP_TOOL_PROFILE}, "
-                        f"read_only={config.MCP_READ_ONLY}, audit_log={config.ENABLE_MCP_AUDIT_LOG}, "
-                        f"web_ui={config.ENABLE_WEB_UI}"
+                        f"auth_modes={','.join(multi_modes)}, read_only={config.MCP_READ_ONLY}, "
+                        f"audit_log={config.ENABLE_MCP_AUDIT_LOG}, web_ui={config.ENABLE_WEB_UI}"
                     ),
                 )
             )

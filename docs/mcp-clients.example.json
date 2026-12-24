@@ -1,0 +1,28 @@
+{
+  "clients": [
+    {
+      "id": "qa-readonly",
+      "api_key": "replace-with-qa-random-secret",
+      "profile": "role:quality",
+      "read_only": true,
+      "camstar_username": "MCP_QA_Reader",
+      "camstar_password_env": "CAMSTAR_QA_READER_PASSWORD"
+    },
+    {
+      "id": "shopfloor-operator",
+      "api_key_env": "MCP_SHOPFLOOR_API_KEY",
+      "profile": "shopfloor",
+      "read_only": false,
+      "camstar_username": "MCP_Shopfloor_Op",
+      "camstar_password_env": "CAMSTAR_SHOPFLOOR_OP_PASSWORD"
+    }
+  ],
+  "users": {
+    "zhangsan": {
+      "profile": "role:production",
+      "read_only": false,
+      "camstar_username": "zhangsan",
+      "camstar_password_env": "CAMSTAR_USER_ZHANGSAN_PASSWORD"
+    }
+  }
+}
