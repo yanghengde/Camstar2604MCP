@@ -5,6 +5,7 @@ from importlib.metadata import version
 from mcp.types import LATEST_PROTOCOL_VERSION
 
 from config import ENABLE_MCP_HTTP, ENABLE_WEB_UI, MCP_HTTP_PATH
+from core.mcp_auth import current_identity
 from core.mcp_directory import http_read_only
 from core.version import get_version_info
 from tools import mcp
@@ -14,6 +15,7 @@ from tools import mcp
 async def get_mcp_server_status() -> dict[str, object]:
     """Return MCP protocol/runtime information without contacting Camstar."""
     ver = get_version_info()
+    identity = current_identity.get()
     return {
         "server": "CamstarModeling",
         "version": ver["version"],
@@ -25,4 +27,7 @@ async def get_mcp_server_status() -> dict[str, object]:
         "streamable_http_path": MCP_HTTP_PATH,
         "web_ui_enabled": ENABLE_WEB_UI,
         "read_only": http_read_only.get(),
+        "auth_mode": identity.auth_mode if identity else "internal",
+        "client_id": identity.client_id if identity else None,
+        "camstar_user": identity.camstar_user if identity else None,
     }

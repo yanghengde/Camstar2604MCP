@@ -6,6 +6,7 @@
 
 import logging
 import asyncio
+import http.cookiejar
 import re
 import ssl
 import time
@@ -17,9 +18,12 @@ from contextvars import ContextVar
 from config import (
     CAMSTAR_BASE_URL,
     CAMSTAR_CONNECTION_CA_FILE,
+    CAMSTAR_METADATA_PASSWORD,
+    CAMSTAR_METADATA_USERNAME,
     CAMSTAR_PASSWORD,
     CAMSTAR_QUERY_BASE_URL,
     CAMSTAR_SHOPFLOOR_BASE_URL,
+    CAMSTAR_SWAGGER_METADATA_FALLBACK,
     CAMSTAR_TIMEOUT,
     CAMSTAR_TRUST_ENV,
     CAMSTAR_USERNAME,
@@ -27,32 +31,79 @@ from config import (
     MAX_RESPONSE_LENGTH,
 )
 from core.auth import generate_camstar_auth_token
+from core.mcp_auth import current_identity
 from core.response import smart_query_response, smart_response
 
 logger = logging.getLogger("camstar-mcp")
 
 
+class _NullCookieJar(http.cookiejar.CookieJar):
+    """Discard cookies so concurrent multi-user requests share TCP/TLS pools without session bleed."""
+
+    def extract_cookies(self, response, request):
+        return None
+
+    def set_cookie(self, cookie):
+        return None
+
+    def add_cookie_header(self, request):
+        return None
+
+
+class CamstarAuthMissingError(ValueError):
+    """Raised when an external per-user identity has no Camstar token and default fallback is disabled."""
+
+
 _cached_token: str | None = None
+_cached_metadata_token: str | None = None
 _client: httpx.AsyncClient | None = None
+_external_client: httpx.AsyncClient | None = None
 _request_client=ContextVar('camstar_verified_request_client',default=None)
+_SWAGGER_METADATA_PATH_RE = re.compile(r"^/swagger/(?:index\.html|[^/?#]+/swagger\.json)$")
+_POOL_LIMITS = httpx.Limits(max_connections=100, max_keepalive_connections=40)
 
 
 class BoundSessionChanged(ValueError):
     """A role approval cannot use an identity preview that rotates session cookies."""
 
 
-def get_headers() -> dict:
-    """Build common request headers with dynamic Bearer auth."""
+def _default_auth_token() -> str | None:
     global _cached_token
+    if _cached_token is None:
+        _cached_token = generate_camstar_auth_token(CAMSTAR_USERNAME, CAMSTAR_PASSWORD)
+    return _cached_token
+
+
+def _metadata_auth_token() -> str | None:
+    global _cached_metadata_token
+    if CAMSTAR_METADATA_USERNAME and CAMSTAR_METADATA_PASSWORD:
+        if _cached_metadata_token is None:
+            _cached_metadata_token = generate_camstar_auth_token(
+                CAMSTAR_METADATA_USERNAME, CAMSTAR_METADATA_PASSWORD
+            )
+        return _cached_metadata_token
+    return _default_auth_token()
+
+
+def get_headers() -> dict:
+    """Build common request headers with per-request or default Bearer auth."""
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
     }
+    identity = current_identity.get()
+    if identity is not None:
+        if identity.camstar_token:
+            headers["Authorization"] = f"Bearer {identity.camstar_token}"
+            return headers
+        if not identity.allow_default_camstar_fallback:
+            raise CamstarAuthMissingError(
+                "当前外部调用身份未绑定 Camstar 凭据，且策略禁止回退到默认服务账号（HTTP 401）。"
+            )
     try:
-        if _cached_token is None:
-            _cached_token = generate_camstar_auth_token(CAMSTAR_USERNAME, CAMSTAR_PASSWORD)
-        if _cached_token:
-            headers["Authorization"] = f"Bearer {_cached_token}"
+        token = _default_auth_token()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
     except Exception as e:
         logger.error(f"Failed to generate auth token: {e}")
     return headers
@@ -70,25 +121,39 @@ def _ssl_verify():
 
 
 def get_client() -> httpx.AsyncClient:
-    """Get or initialize the shared global AsyncClient."""
-    global _client
+    """Get or initialize the shared AsyncClient (cookie-free pool for external multi-user calls)."""
+    global _client, _external_client
     bound=_request_client.get()
     if bound is not None:return bound
+    if current_identity.get() is not None:
+        if _external_client is None or _external_client.is_closed:
+            _external_client = httpx.AsyncClient(
+                timeout=CAMSTAR_TIMEOUT,
+                verify=_ssl_verify(),
+                trust_env=CAMSTAR_TRUST_ENV,
+                cookies=_NullCookieJar(),
+                limits=_POOL_LIMITS,
+            )
+        return _external_client
     if _client is None or _client.is_closed:
         _client = httpx.AsyncClient(
             timeout=CAMSTAR_TIMEOUT,
             verify=_ssl_verify(),
             trust_env=CAMSTAR_TRUST_ENV,
+            limits=_POOL_LIMITS,
         )
     return _client
 
 
 async def close_client():
-    """Close the shared AsyncClient connection pool."""
-    global _client
+    """Close shared AsyncClient connection pools."""
+    global _client, _external_client
     if _client is not None and not _client.is_closed:
         await _client.aclose()
         logger.info("Shared HTTP client connection pool closed.")
+    if _external_client is not None and not _external_client.is_closed:
+        await _external_client.aclose()
+        logger.info("External stateless HTTP client connection pool closed.")
 
 
 def build_url(path: str, base_url: str = CAMSTAR_BASE_URL) -> str:
@@ -141,6 +206,25 @@ async def request(method: str, path: str, body: dict | None = None,
                 if attempt + 1 == attempts:
                     raise
             await asyncio.sleep(min(0.25, max(0, deadline - time.monotonic())))
+
+        # Optional read-only Swagger metadata fallback for non-admin Camstar users.
+        # Strictly limited to GET /swagger/.../(swagger.json|index.html); NEVER applies to /api/*.
+        if (
+            resp.status_code in (401, 403)
+            and CAMSTAR_SWAGGER_METADATA_FALLBACK
+            and bound_headers is None
+            and method.upper() == "GET"
+            and _SWAGGER_METADATA_PATH_RE.fullmatch(path)
+            and current_identity.get() is not None
+        ):
+            meta_token = _metadata_auth_token()
+            if meta_token and headers.get("Authorization") != f"Bearer {meta_token}":
+                meta_headers = {**headers, "Authorization": f"Bearer {meta_token}"}
+                remaining = max(1.0, deadline - time.monotonic())
+                resp = await asyncio.wait_for(
+                    client.request(method, url, headers=meta_headers, json=body, params=params, **options),
+                    timeout=remaining,
+                )
 
         if request_evidence is not None:
             request_evidence['http_status'] = resp.status_code

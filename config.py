@@ -42,6 +42,15 @@ CAMSTAR_QUERY_BASE_URL = os.getenv(
 )
 CAMSTAR_USERNAME = os.getenv("CAMSTAR_USERNAME", "CamstarAdmin")
 CAMSTAR_PASSWORD = os.getenv("CAMSTAR_PASSWORD", "Cam1star")
+# Optional read-only Swagger metadata fallback when non-admin users lack /swagger/* access.
+# NEVER applies to /api/* business reads or writes.
+CAMSTAR_SWAGGER_METADATA_FALLBACK = os.getenv("CAMSTAR_SWAGGER_METADATA_FALLBACK", "False").strip().lower() in (
+    "true",
+    "1",
+    "yes",
+)
+CAMSTAR_METADATA_USERNAME = os.getenv("CAMSTAR_METADATA_USERNAME", "").strip()
+CAMSTAR_METADATA_PASSWORD = os.getenv("CAMSTAR_METADATA_PASSWORD", "").strip()
 CAMSTAR_TIMEOUT = int(os.getenv("CAMSTAR_TIMEOUT", "30"))
 CAMSTAR_TRUST_ENV = os.getenv("CAMSTAR_TRUST_ENV", "True").lower() in ("true", "1", "yes")
 CAMSTAR_CONNECTION_CA_FILE = os.getenv("CAMSTAR_CONNECTION_CA_FILE", "").strip()
@@ -114,6 +123,28 @@ if not MCP_HTTP_PATH.startswith("/"):
     MCP_HTTP_PATH = f"/{MCP_HTTP_PATH}"
 MCP_HTTP_PATH = MCP_HTTP_PATH.rstrip("/") or "/mcp"
 MCP_API_KEY = os.getenv("MCP_API_KEY", "").strip()
+# Optional JSON file defining multi-client API keys and/or OIDC user-to-Camstar mappings.
+MCP_CLIENTS_FILE = os.getenv("MCP_CLIENTS_FILE", "").strip()
+# Allow ManufacturingAgents `user_credential` mode (Authorization: Bearer <password_or_camstar_token> + X-Acting-User).
+MCP_ALLOW_USER_CREDENTIAL_AUTH = os.getenv("MCP_ALLOW_USER_CREDENTIAL_AUTH", "False").strip().lower() in (
+    "true",
+    "1",
+    "yes",
+)
+# Allow authenticated platforms (MCP_API_KEY / MCP_CLIENTS_FILE) to pass per-request Camstar identity via X-Camstar-* headers.
+MCP_ALLOW_CAMSTAR_HEADER_OVERRIDE = os.getenv("MCP_ALLOW_CAMSTAR_HEADER_OVERRIDE", "True").strip().lower() not in (
+    "false",
+    "0",
+    "no",
+)
+# Optional OIDC / SSO passthrough (ManufacturingAgents `sso_passthrough` mode).
+MCP_OIDC_JWKS_URL = os.getenv("MCP_OIDC_JWKS_URL", "").strip()
+MCP_OIDC_ISSUER = os.getenv("MCP_OIDC_ISSUER", "").strip()
+MCP_OIDC_AUDIENCE = os.getenv("MCP_OIDC_AUDIENCE", "").strip()
+MCP_OIDC_USERNAME_CLAIM = os.getenv("MCP_OIDC_USERNAME_CLAIM", "preferred_username").strip() or "preferred_username"
+# "passthrough" forwards verified OIDC JWT directly to Camstar; "mapped" maps username via MCP_CLIENTS_FILE["users"].
+MCP_OIDC_CAMSTAR_MODE = os.getenv("MCP_OIDC_CAMSTAR_MODE", "passthrough").strip().lower() or "passthrough"
+MCP_OIDC_JWKS_CACHE_SECONDS = max(30, int(os.getenv("MCP_OIDC_JWKS_CACHE_SECONDS", "600")))
 # Hard read-only gate for external /mcp clients: hides and blocks all non-read tools.
 MCP_READ_ONLY = os.getenv("MCP_READ_ONLY", "False").strip().lower() in (
     "true",

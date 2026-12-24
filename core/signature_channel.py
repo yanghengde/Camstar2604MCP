@@ -24,7 +24,7 @@ def get_client():
     global _client
     if _client is None or _client.is_closed:
         context=tls_context()
-        try:_client=httpx.AsyncClient(verify=context,timeout=CAMSTAR_TIMEOUT,follow_redirects=False,trust_env=CAMSTAR_TRUST_ENV)
+        try:_client=httpx.AsyncClient(verify=context,timeout=CAMSTAR_TIMEOUT,follow_redirects=False,trust_env=CAMSTAR_TRUST_ENV,cookies=http_client._NullCookieJar())
         except Exception:raise ValueError('电子签名安全通道初始化失败，不进行不安全回退。') from None
     return _client
 
