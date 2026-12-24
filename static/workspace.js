@@ -1116,25 +1116,8 @@ $('msgs').onclick = event => {
 function renderAppVersion(config) {
     const badge = $('appVersion');
     if (!badge || !config?.app_version) return;
-    const ver = config.app_version;
-    badge.textContent = ver;
-    const meta = [
-        `版本 ${ver}`,
-        config.app_commit ? `commit ${config.app_commit}` : '',
-        config.app_committed_at ? `提交时间 ${config.app_committed_at}` : '',
-        '点击复制',
-    ].filter(Boolean).join(' · ');
-    badge.title = meta;
-    badge.setAttribute('aria-label', meta);
+    badge.textContent = `Version ${config.app_version}`;
     badge.hidden = false;
-    badge.onclick = async () => {
-        try {
-            await navigator.clipboard.writeText(ver);
-            badge.textContent = '已复制';
-            badge.classList.add('copied');
-            setTimeout(() => { badge.textContent = ver; badge.classList.remove('copied'); }, 1200);
-        } catch (_) { /* ignore clipboard errors in insecure origins */ }
-    };
 }
 async function initialize() {
     setBusy(true); setView(view,false);

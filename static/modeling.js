@@ -3,11 +3,8 @@ const $ = id => document.getElementById(id);
 fetch('/config').then(r => r.ok ? r.json() : null).then(cfg => {
     const badge = $('appVersion');
     if (!badge || !cfg?.app_version) return;
-    const ver = cfg.app_version;
-    badge.textContent = ver;
-    badge.title = [`版本 ${ver}`, cfg.app_commit ? `commit ${cfg.app_commit}` : '', cfg.app_committed_at ? `提交时间 ${cfg.app_committed_at}` : '', '点击复制'].filter(Boolean).join(' · ');
+    badge.textContent = `Version ${cfg.app_version}`;
     badge.hidden = false;
-    badge.onclick = async () => { try { await navigator.clipboard.writeText(ver); badge.textContent = '已复制'; badge.classList.add('copied'); setTimeout(() => { badge.textContent = ver; badge.classList.remove('copied'); }, 1200); } catch (_) {} };
 }).catch(() => {});
 const el = (tag, text, cls) => {const n=document.createElement(tag); if(text!==undefined)n.textContent=text; if(cls)n.className=cls; return n;};
 const val = id => $(id).value.trim();
