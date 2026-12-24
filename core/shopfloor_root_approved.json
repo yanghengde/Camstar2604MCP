@@ -1,0 +1,292 @@
+{
+ "ActivityTxn": {
+  "cdo_id": 9023,
+  "limitation": "通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果",
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "190f4317a0c40c66487d3ed7d08f1f33a849d4fd7637856b86365303c6387f52"
+ },
+ "AssignPermissions": {
+  "cdo_id": 8144,
+  "limitation": "仅核对角色权限和候选，缺授权增量、审批及权限变更审计。",
+  "request_required": [
+   "objectInstanceId"
+  ],
+  "response_only_required": [],
+  "sha256": "75a131007aabf762e20719670952a812d76b2de191ad69c4d7d7421ebf4f0dc4"
+ },
+ "AutoHold": {
+  "cdo_id": 6921,
+  "limitation": "系统自动挂起可能跳过 WIP 消息。人工挂起为不同操作。",
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "321202348de2d9473d0d32e93fffadafa2a53936c70c0b5ffb0d7c0fd431e28d"
+ },
+ "ContainerStatusChanges": {
+  "cdo_id": 8387,
+  "limitation": "通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "06d874e39c0036aa236972eaa642f6c260ec39f29479986db330c21223c87690"
+ },
+ "ContainerTxnRev": {
+  "cdo_id": 5440,
+  "limitation": "核对最后可冲销事务，缺后继依赖检查、冲销及逆向历史证据。",
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "9e834d766615a79d91aa2797cdf08997a470238aabb96363e21e00b9e0935b2a"
+ },
+ "ContainersTxn": {
+  "cdo_id": 8226,
+  "limitation": "通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "53fbbf6724490ba5d7cee8814edaa2dd72fd67e00a94aadb10362caab77f7112"
+ },
+ "ExportImportController": {
+  "cdo_id": 7392,
+  "limitation": "仅控制已绑定的原任务，不提交控制器根事务。",
+  "request_required": [],
+  "response_only_required": [
+   "exportImportType"
+  ],
+  "sha256": "a3098019d84e0b68a489dea5d3eb8a6c7a24a0c1da5c18b38b8054cd6b6ffd45"
+ },
+ "GenericTxn": {
+  "cdo_id": 8133,
+  "limitation": "通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果",
+  "request_required": [
+   "trackableObject"
+  ],
+  "response_only_required": [],
+  "sha256": "f1ec7ac985cf04d3e554958fe2219b7582fdb46c821100fc076e19df4edf961a"
+ },
+ "HoldStatusTxns": {
+  "cdo_id": 8230,
+  "limitation": "通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "bc9d7dd69f9a9184735218b6defdff2ce88ca9aea0cd2a115b794121f264cd51"
+ },
+ "InlineSPCTxn": {
+  "cdo_id": 8968,
+  "limitation": "只核对图组和自动处置风险，缺采集绑定、逐图判定和自动挂起回执。",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "e86e86006b007bf1a443f83507a5e745f8afef5cdcc070a428b9e9faa64478ed"
+ },
+ "JobTxn": {
+  "cdo_id": 4752113,
+  "limitation": "通过具体业务子类选择入口。679478557 根据 AutoCompleteMaintenance 触发 679478556 完成维修，不能作为独立无副作用工单入口",
+  "request_required": [
+   "jobOrder",
+   "resource"
+  ],
+  "response_only_required": [],
+  "sha256": "d192d00cf2da2b22bc670002b1b55d03602bdbf24d230bc81c04736f6df601e2"
+ },
+ "LogTxn": {
+  "cdo_id": 9001,
+  "limitation": "通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果",
+  "request_required": [
+   "operatorLog"
+  ],
+  "response_only_required": [],
+  "sha256": "2aff222b920a0a202afc790f4380378ca727e21abfbcaf31d25330f24ecd4ce5"
+ },
+ "MOMProdDocMaintTxn": {
+  "cdo_id": 4727019,
+  "limitation": "复合事务涉及多文档、文档集与产品，缺逐版本签入锁、附件及部分成功核对。",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "03e436b8216458c156c390a740e55e25914a15e04a57c7c1636398a3b289d4de"
+ },
+ "MfgOrderReassign": {
+  "cdo_id": 4792511,
+  "limitation": "可能自动迁移步骤并改写产品及 BOM，缺新旧订单、在制和谱系的联合核对。",
+  "request_required": [
+   "level",
+   "mfgOrder",
+   "owner",
+   "product",
+   "startReason",
+   "workflow"
+  ],
+  "response_only_required": [],
+  "sha256": "e96648e39a3157d5e5355752467bf05e30f94969c67af51c4a37276fbc47d3d5"
+ },
+ "MfgOrderStart": {
+  "cdo_id": 4792507,
+  "limitation": "按容器等级、产品和工厂编号规则自动创建父子容器，缺逐级编号与数量回执，不重复封装 ES_BulkStart。",
+  "request_required": [
+   "level",
+   "mfgOrder",
+   "owner",
+   "product",
+   "startReason",
+   "workflow"
+  ],
+  "response_only_required": [],
+  "sha256": "51db35af9c37281bf98272045c074bbbea862774bce843a46d87e251aa51edd1"
+ },
+ "MfgOrderTxn": {
+  "cdo_id": 8915,
+  "limitation": "通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "2bf1af3bfd2c061cde022f0474691feb26b65dd8fb0ca8d59af5e0e9ad4d456d"
+ },
+ "ModifyProcessObject": {
+  "cdo_id": 8046,
+  "limitation": "ProcessObjectDetails 为引用，缺少明确修改明细，保留 Load",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "1419fe653226b71222f31d509f19b1fb6ab4acde4ea5620398346e95ed1a3f63"
+ },
+ "MoveTxns": {
+  "cdo_id": 8390,
+  "limitation": "通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "c112cf3c5cc25fa4eb8a673f63cd71d8736630624b6fd487a678b6766e8f1e90"
+ },
+ "PLMApprovePackage": {
+  "cdo_id": 8582,
+  "limitation": "需指定审批条目，未验证外部审批主体及异步回执。",
+  "request_required": [
+   "approvalDecision",
+   "trackableObject"
+  ],
+  "response_only_required": [],
+  "sha256": "bbffb99b5b5403a4ac0f98f3a3b18c40286bd6f1adffa0077b24df8b10003f94"
+ },
+ "PartTxn": {
+  "cdo_id": 4752114,
+  "limitation": "通过具体业务子类选择入口。",
+  "request_required": [
+   "requestOrder",
+   "resource"
+  ],
+  "response_only_required": [],
+  "sha256": "84d70b0959c477280265a4279a77afee352609b0fe44da698e01f788611db063"
+ },
+ "PrintLabelTxn": {
+  "cdo_id": 7308,
+  "limitation": "通过具体业务子类选择入口。1167 校验模板及张数，按业务对象使用专用首印或补印入口",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "066dad7ab525578894fbf3507e05e89943d87c89f57e0de5ede01e8f225ba43f"
+ },
+ "QualityTxn": {
+  "cdo_id": 7490,
+  "limitation": "通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "866c296ec2474c143a95c4b537538fb514fbedc52e3ae7980b536f913d2e72ce"
+ },
+ "RemoteReceive": {
+  "cdo_id": 6975,
+  "limitation": "由跨站移交协调，不能单独根据目标站历史判定源站成功。",
+  "request_required": [
+   "containerStatus"
+  ],
+  "response_only_required": [],
+  "sha256": "bb1b69ceaacadf14c08488dec5e5d34a802b5bfa1f02b5270caa437296b1f123"
+ },
+ "RemoteStart": {
+  "cdo_id": 6963,
+  "limitation": "仅核对本地工厂、开工历史与 Load，缺源站移交及目标站对账。",
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "a6ead4aeb9c253db47e93e68511b00dbf628075866793abb94aeddd44dd3b182"
+ },
+ "ResourceTxnRev": {
+  "cdo_id": 5450,
+  "limitation": "核对最后可冲销事务，缺后继依赖检查、冲销及逆向历史证据。",
+  "request_required": [
+   "resource"
+  ],
+  "response_only_required": [],
+  "sha256": "3bf082db0d7ea394fb2069037ead1764b613a86cc518a11e9cd12ac53574b84a"
+ },
+ "SignatureApproval": {
+  "cdo_id": 8568,
+  "limitation": "需指定审批条目，候选不构成电子签名。",
+  "request_required": [
+   "approvalDecision",
+   "trackableObject"
+  ],
+  "response_only_required": [],
+  "sha256": "0e57e6810fb353309d7838babcdcd257f98a2938c5f6d0e5d71149a8ec439d21"
+ },
+ "UpdateEventChecklist": {
+  "cdo_id": 8762,
+  "limitation": "当前根契约未暴露 executeChecklist，保留 Load 和草稿校验，不替代正式保存",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "60a6af3e587e9da0d0da3c8a55a472570ad2b7e3d7f29c359b71e54143fc94ab"
+ },
+ "V4_ChangeAttribute": {
+  "cdo_id": 2630,
+  "limitation": "仅支持现行容器用户属性，不能将旧字段直接透传。",
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "db260e270d73083fb7be6240e38e0fbc453cab64741838b4afbe57bcfb37062c"
+ },
+ "isManageInventory": {
+  "cdo_id": 4841512,
+  "limitation": "库存管理公共入口，已有具体的移除和转移计划。",
+  "request_required": [
+   "isInventoryLocation"
+  ],
+  "response_only_required": [],
+  "sha256": "0967c2bc4c9e8e3d5efc34f322f22c0054e8cc73379a15f0e4b34c310308dd80"
+ },
+ "isManageMaterialQueue": {
+  "cdo_id": 4841523,
+  "limitation": "队列管理公共入口，已有具体装卸计划。",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "9b36e974cd8af5514a2c263657beb4f6eb4c44ec1178be060ca44163ad99ed87"
+ },
+ "isMaterialRequestAcknowledge": {
+  "cdo_id": 4841598,
+  "limitation": "设计器说明会向 Valor 发送收料确认，缺外部消息防重键与对端回执。设备和队列已有独立收料。",
+  "request_required": [
+   "serviceDetails"
+  ],
+  "response_only_required": [],
+  "sha256": "cfb5d5e9fb398b1a7567c80bb14f8cd3c2060705df2a2eee26326c4920317214"
+ },
+ "isMaterialRequestTxn": {
+  "cdo_id": 4841590,
+  "limitation": "申请公共入口，已有申请与收料计划。",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "270f5e017297184a229178a361f18268b19b93df3d76a08a19734ef6bc8625fa"
+ },
+ "isMoveStds": {
+  "cdo_id": 4841573,
+  "limitation": "普通单件和批量移动已由 ES_Move、ES_Moves 支持，未核实独立效果及部分成功回执。",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "027cab03aafe7cbd8b9e279d0fef31e992ccac2d43fb53e1d77ba691049da2fa"
+ },
+ "isOrderSchedulingTxn": {
+  "cdo_id": 4841601,
+  "limitation": "排程公共入口，已有备注、顺序互换、产线分配及状态变更计划。",
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "911937ad3f298cddc0f5301d65b9d83dbe3ec4110cc4e04d03d575d29a2a09f0"
+ }
+}

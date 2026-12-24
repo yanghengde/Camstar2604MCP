@@ -1,6 +1,6 @@
 # Camstar MCP
 
-**Camstar MCP 以 Siemens Opcenter Execution Electronics 2604（EXEL 2604）为核心封装和维护版本。** 项目基于 Opcenter 原生的 Modeling、Shopfloor 和 Query API，将 MES 建模、现场生产执行和业务查询能力封装为标准 MCP 工具，供外部应用、AI Agent 和 MCP 客户端调用。
+**Camstar MCP 以 Siemens Opcenter Execution Electronics 2604（EXEL 2604）为核心封装和维护版本。** 项目基于 Opcenter 原生的 Modeling、Shopfloor 和 Query API，将 MES 主数据建模、电子制造与现场生产执行、批量建单/开工/导入、以及受控业务查询分析能力封装为标准 MCP 工具，供外部应用、AI Agent 和 MCP 客户端调用。
 
 ![Opcenter Execution Electronics 2604](https://img.shields.io/badge/Opcenter-EXEL%202604-007D80)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)
@@ -20,53 +20,54 @@
 
 ## 核心能力
 
-Electronics 2604 分支注册了 **458 个工具**，分为 **14 个业务组**。默认 `standard` 目录展示 **426 个入口**。客户端通过 `tools/list` 获取工具和输入定义，通过 `tools/call` 执行业务操作。内置 Web 问答用于联调、测试与演示，外部客户端可直接调用 MCP 工具。
+Electronics 2604 分支注册了 **474 个 MCP 工具**，划分为 **14 个业务组**；默认 `standard` 目录展示 **442 个标准化入口**。客户端通过 `tools/list` 获取工具和输入契约，通过 `tools/call` 执行业务操作。内置 Web 工作台提供自然语言联调、建模工具台、分页明细表与图表展示，外部客户端可直接对接 MCP 服务。
 
-### 原生接口与业务范围
+### 原生接口与覆盖范围
 
-| 原生接口 | 主要用途 | 典型操作 |
+| 原生接口 | 服务组 / 具体接口覆盖 | 核心用途 |
 | --- | --- | --- |
-| **Modeling API** | 维护 MES 主数据和工艺配置 | 查询产品版本、维护工序与规范、配置工艺路线和 BOM |
-| **Shopfloor API** | 执行制造现场事务 | 容器开工、进出站、投料、报工、检验登记、拆批与合批 |
-| **Query API** | 读取生产数据与历史记录 | 查询在制分布、设备吞吐、事务履历和生产追溯数据 |
+| **Modeling API** | 780 组 / 5,112 条接口（具体接口全覆盖） | 维护 MES 主数据、工艺路线、BOM、设备与工厂模型、电子套件主数据、原生维护事件及变更包关联 |
+| **Shopfloor API** | 306 组 / 1,775 条非抽象业务接口（具体接口全覆盖；62 条抽象基类仅提供只读契约校验） | 执行容器开工、进出站、报工与工时、拆合批与装拆箱、投退料、电子套件制造事务、质量检验/事件/审批、设备维修保养与受控审批实例更新 |
+| **Query API** | 75 组 / 221 条接口（全覆盖） | 查询在制分布、工单进度与日期、设备吞吐、事务履历、多层族谱追溯、User Query / Advanced Query 与受控只读编排分析 |
 
 ### 制造业务场景
 
-| 场景 | 可用能力 |
+| 场景 | 具备的核心能力 |
 | --- | --- |
-| 产品与工艺建模 | 从产品追溯到路线、步骤、规范和工序，比较版本及 BOM 差异 |
-| 工单与生产准备 | 检查开工条件、核对用料需求、查看工单任务和完工证据 |
-| 现场执行与物料 | 管理容器流转、投退料、拆合批、装拆箱、工时与生产数量 |
-| 质量与数据采集 | 配置采集项，查询抽样检验、SPC、NCR、CAPA 和质量事件 |
-| 设备与维护 | 查询设备运行状态和吞吐明细，管理保养、维修工单和备件 |
-| 生产追溯与分析 | 追溯容器上下游、投料和事务历史，按业务条件汇总查询 |
-| 批量建模与变更 | 预检 Excel/CSV 工艺路线，生成导入计划，跟踪变更包审批和部署 |
+| **产品与工艺建模** | 产品 → 工艺路线 → 步骤/分支 → 工艺规范 → 工序全链路查询与维护；版本对比、BOM 差异对比、建模引用完整性检查与反查 |
+| **工单与生产准备** | 工单属性与用料查询、活动工单总进度与单单工步分布、开工就绪检查、前后置过程与待办任务、工单计划/首箱日期、生产汇总与整单完工就绪评估 |
+| **现场执行与电子制造** | 单容器与大工单批量开工、分步进出站与出站诊断、吞吐报工与不良处置（记录/报废）、人工工时与自动历时、拆批/合批/装拆箱/转移/序列化/分切/计时器；拼板开工、产品转换、供料器/载具装卸、组件局部卸载、电子缺陷与物料队列交易 |
+| **大批量创建与 Excel 导入** | **大工单批量创建容器**（按前缀+数量或清单一次预检创建最多 2,000 个独立容器，单次确认 + 受控并发 + 分批 SQL 核对）；**对话式批量创建主数据**（无需 Excel，支持工单/产品/规范/工序/设备/工厂/原因码等 36 类对象一次最多 500 个）；**通用 Excel/CSV 批量导入**（智能识别与映射 17 类建模对象，逐阶段预览与核对） |
+| **质量、抽检、审批与 SPC** | 抽样计划与检验任务、整批/单容器数量损失与报废/返工、NCR/CAPA 全流程、质量事件草稿/资料/日志/检查表/关闭、审批路由/转派/委托/角色替代与受控电子签名、SPC 数据源发现/参数原始走势/本地控制图判异 |
+| **设备、保养与变更包** | 工厂层级与主数据维护、设备运行状态/事件历史/吞吐与采集历史、保养要求启停与维护类激活、维修工单与备件、RPT 控制限、变更包创建/成员/状态/审批/部署/激活、建模导入导出队列与表单动作检查 |
+| **生产追溯与受控只读分析** | 容器单跳父子追溯与多层递归族谱、投料与事务冲销历史；受控多步骤 JSON 编排查询（`dataset` / SQL 下推 `aggregate` / `join` / `group`）与预置业务模板（`active_order_progress` / `order_dates` / `product_wip_progress` / `step_execution_history`） |
+| **受控写入与审计治理** | 高风险写操作统一采用“只读预检生成不可变计划（`plan_id` + `plan_digest`）→ 单次确认提交 → 只读现场核对（`reconcile` / `verify`）”闭环，内置连续失败熔断、防重放锁与未知结果禁重发保护；受限原生/带键 PUT/根 POST 路径支持部署端单次审批摘要与严格 TLS 证书校验 |
 
 <details>
-<summary>查看 14 个业务组及注册工具数量</summary>
+<summary>查看 14 个业务组及注册工具数量（共 474 个）</summary>
 
 | 业务组 | 注册数 | 代表能力 |
 | --- | ---: | --- |
-| **质量与 SPC** (`quality`) | 107 | 抽检任务与检验登记、批报废/返工/数量损失、NCR/CAPA、质量事件全生命周期、审批路由与受控电子签名、参数趋势与本地控制图 |
-| **设备、保养与变更包** (`resource`) | 61 | 设备主数据与状态、保养启停与点检、维修工单、备件申请与领用、RPT 控制限、变更包审批/部署/状态流转、导入导出队列与操作日志 |
-| **容器与生产执行** (`container`) | 55 | 单元/组/批次/拼板开工、分步进出站与关闭、分次吞吐报工、人工工时与自动历时、拆批/合批/装拆箱、发运/标签/计时器、电子套件交易 |
-| **基础参考与策略** (`reference`) | 40 | 容器层级完整维护、UOM 单位/换算与引用反查、编号规则、产线与产品类型、生产原因与原因组字典 |
-| **BOM、物料与主数据目录** (`material`) | 36 | BOM 维护与版本对比、用料需求核对、模式 2 投料/补投/退换料、电子套件/文档集/员工角色/模板等通用目录维护 |
-| **工单管理** (`mfgorder`) | 30 | 工单建模属性与子表（用料/属性/已执行任务）、开工条件检查、工单进度与工序分布、前后置过程任务、整单生产完成核对 |
-| **规格（Spec）** (`spec`) | 29 | 规格完整主属性与子表视图（事务/标签/签名/计时）、规格创建/更新/升版、引用反查、作业指导文档、原生 `SpecMaint` |
-| **工艺路线（Workflow）** (`workflow`) | 23 | 路线结构、标准路径与分支步骤、版本对比、建模完整性检查、路线模板复制与受控路线变更 |
-| **数据采集** (`collection`) | 20 | 采集定义维护与升版、容器数据采集与核实、容器采集历史与分组采集历史 |
+| **质量与 SPC** (`quality`) | 111 | 抽检任务与检验登记、批报废/返工/数量损失、NCR/CAPA、质量事件全生命周期、审批路由/委托与受控电子签名、参数原始趋势与本地控制图 |
+| **容器与生产执行** (`container`) | 62 | 单容器与大工单批量开工（最多 2,000 个）、单元/组/批次/拼板开工、分步进出站与诊断、吞吐报工与工时、拆批/合批/装拆箱/序列化/分切、计时器、电子套件与物料队列交易、Shopfloor 表单动作检查与受控审批实例更新/根事务提交 |
+| **设备、保养与变更包** (`resource`) | 61 | 工厂层级与主数据、设备主数据与运行状态、保养启停与维护类激活、维修工单与备件、RPT 控制限、变更包审批/部署/状态流转、导入导出队列控制、SignalR 广播与操作日志 |
+| **BOM、物料与主数据目录** (`material`) | 40 | BOM 维护与版本对比、用料需求核对、多模式投料/补投/退换料、36 类主数据对话式批量创建（最多 500 个）、通用与扩展目录读写/升版/原生维护事件与基类维护 |
+| **基础参考与策略** (`reference`) | 40 | 容器层级完整维护与字段契约、UOM 单位/换算与引用反查、编号规则、产线与产品类型、各类生产原因与原因组字典 |
+| **工单管理** (`mfgorder`) | 30 | 工单属性与用料/任务子表、开工条件检查、工单进度与全单工步分布、前后置过程与待办任务、报工台账/工时与整单完工就绪核对 |
+| **规格（Spec）** (`spec`) | 29 | 规格完整属性与子表视图（事务/标签/签名/计时）、规格创建/更新/升版、引用反查、作业指导文档下载与上传预查、原生 `SpecMaint` |
+| **工艺路线（Workflow）** (`workflow`) | 23 | 路线结构、标准路径与分支/子流程步骤、版本对比、建模完整性检查、线性路线模板复制与受控路线变更 |
+| **数据采集** (`collection`) | 20 | 采集定义维护与升版、容器待采集要求与值校验、普通/分组数据采集提交、历史记录与核对 |
 | **工序（Operation）** (`operation`) | 16 | 工序主数据维护、禁用事务与排程明细、原生 `OperationMaint` |
 | **产品（Product）** (`product`) | 13 | 产品建模属性、完整工艺链追溯（产品 → 路线 → 步骤 → 规格 → 工序）与 BOM 绑定 |
-| **受控只读编排与查询** (`query`) | 12 | 受控多步骤 JSON 计划（`dataset` / `aggregate` SQL 下推聚合 / `call` / `select` / `group` / `join`）、预定义模板（`order_dates` / `step_execution_history`） |
-| **Excel 批量导入** (`excel`) | 11 | Excel/CSV 线性工艺路线预检、生成不可变导入计划、受控执行与现场对账 |
-| **系统与发现** (`system`) | 5 | 实时能力目录与代码新鲜度检查、领域工具按需加载、跨组只读发现、跨业务对账与服务状态 |
+| **受控只读编排与查询** (`query`) | 13 | 受控多步骤 JSON 编排计划、预定义业务模板、User Query / Advanced Query / Inquiry 查询、AdHoc 只读 SQL 与 Query 受控带键更新 |
+| **Excel 批量导入** (`excel`) | 11 | 通用 Excel/CSV 智能识别与字段映射（17 类建模对象）、工作流导入预览、不可变计划执行与现场对账 |
+| **系统与发现** (`system`) | 5 | 实时能力目录与代码新鲜度检查、领域工具按需加载、Shopfloor 全量服务上下文查询、跨业务批量对账与服务状态 |
 
-统计包含兼容入口。当前客户端可见的工具及参数以运行中服务返回的 `tools/list` 为准。
+统计包含隐藏/兼容入口。外部客户端实际可见的工具及参数以运行中服务返回的 `tools/list` 为准。
 
 </details>
 
-[业务能力清单](docs/capabilities.md) · [工具索引](docs/mcp-tool-index.md)
+[业务能力清单](docs/capabilities.md) · [工具索引](docs/mcp-tool-index.md) · [Swagger 全量映射审计](docs/swagger-mcp-audit.md)
 
 ## 调用架构
 
@@ -78,7 +79,7 @@ flowchart TD
     Web --> Runs["后台任务队列与 SSE 事件恢复 · chat_runs.py"]
     Runs --> Agent["Agent：领域路由 / LangGraph / 确认策略 / 经验注入"]
     Agent <--> LLM["支持工具调用的 OpenAI 兼容模型"]
-    Agent --> Tools["业务工具层（458 个工具）· tools/"]
+    Agent --> Tools["业务工具层（474 个工具）· tools/"]
     Web --> Workbench["建模工具台 · workbench.py"]
     Workbench --> Tools
     Client["外部 MCP 客户端"] --> Transport["Streamable HTTP + Bearer · mcp_transport.py"]
@@ -90,7 +91,7 @@ flowchart TD
     Core --> Shopfloor["Camstar Shopfloor API"]
     Core --> Query["Camstar Query API"]
     Agent --> Sidecar["旁路视图与反馈 · chat_charts / chat_tables / response_feedback"]
-    Sidecar --> Storage[("SQLite / 会话 / 检查点 / 经验库 / 性能日志")]
+    Sidecar --> Storage[("SQLite / 批量与事务计划 / 会话 / 检查点 / 经验库 / 日志")]
     Runs --> Storage
 ```
 
@@ -123,12 +124,18 @@ CAMSTAR_USERNAME=your-username
 CAMSTAR_PASSWORD=your-password
 ```
 
+如使用部署端单次审批写入链路（Modeling 受限写/升版、Shopfloor 带键 PUT/受限根 POST、Query 带键 PUT），请在 `.env` 中配置可信 CA 证书链 `CAMSTAR_CONNECTION_CA_FILE` 与审批清单目录 `CAMSTAR_APPROVED_REQUEST_DIR`。
+
 ### 3. 启用 MCP 服务
 
 在同一份 `.env` 中配置外部访问。将 `MCP_API_KEY` 替换为独立生成的随机密钥。下列主机列表用于本机联调。
 
 ```dotenv
 ENABLE_MCP_HTTP=True
+# 仅对外提供 MCP 服务时设为 False，隐藏 Web 界面/日志/记录路由（也无需配置 LLM_API_KEY）
+ENABLE_WEB_UI=True
+# 初期上线或只读分析场景可设为 True，在协议层隐藏并拦截所有写入类工具
+MCP_READ_ONLY=False
 MCP_HTTP_PATH=/mcp
 MCP_TOOL_PROFILE=standard
 MCP_API_KEY=replace-with-a-long-random-secret
@@ -138,15 +145,21 @@ MCP_ALLOWED_ORIGINS=
 
 默认配置关闭 MCP HTTP 入口。启用后若未设置 `MCP_API_KEY`，服务会拒绝启动。外部客户端仅需获得 MCP 地址和访问令牌，MES 账号保留在服务端。
 
-### 4. 启动服务
+### 4. 启动与一键只读自检
 
-在项目根目录执行以下命令。
+在项目根目录执行以下命令启动服务：
 
 ```powershell
 .\venv\Scripts\python.exe main.py
 ```
 
-服务默认监听 `0.0.0.0:8030`，本机 MCP 地址为 `http://127.0.0.1:8030/mcp/`。向其他主机开放前，请先检查[配置与安全](#配置与安全)。
+服务默认监听 `0.0.0.0:8030`，健康检查地址为 `http://127.0.0.1:8030/health`，本机 MCP 地址为 `http://127.0.0.1:8030/mcp/`。部署完成后可运行只读自检脚本，快速校验 `.env` 配置、TLS 证书、Camstar 三类 API 连通性以及 `/health` 与 `/mcp/` 鉴权状态（全程不执行任何写操作）：
+
+```powershell
+.\venv\Scripts\python.exe -m scripts.verify_deployment --mcp-url http://127.0.0.1:8030
+```
+
+向其他主机开放前，请先检查[配置与安全](#配置与安全)。
 
 ## 客户端接入
 
@@ -181,12 +194,12 @@ MCP_ALLOWED_ORIGINS=
 
 | 配置 | 可见入口 | 适用场景 |
 | --- | ---: | --- |
-| `standard` | 426 | 默认选择，提供标准输入定义和结构化返回 |
+| `standard` | 442 | 默认选择，提供标准输入定义和结构化返回 |
 | `shopfloor` | 21 | 现场生产固定工具列表，含拆批执行 |
 | `role:maintenance` | 按业务组 | 按岗位提供固定列表，可用 `role:production,quality` 合并多个业务组 |
 | `compact` | 4 | 客户端支持按名称调用列表以外的工具，可先发现再调用 |
 | `compact:product,workflow` | 31 | 预先列出产品与工艺路线工具 |
-| `legacy` / `full` | 458 | 需要完整注册目录或旧返回格式的既有客户端 |
+| `legacy` / `full` | 474 | 需要完整注册目录（含隐藏审批/兼容入口）或旧返回格式的客户端 |
 
 `role:` 支持 `orders`、`production`、`maintenance`、`quality`、`materials`、`modeling`、`engineering`。**目录控制展示范围，不能用作权限隔离。** 实际操作权限需在接入层和 MES 侧控制。
 
@@ -198,10 +211,11 @@ MCP_ALLOWED_ORIGINS=
 | 认证失败 | 核对 Bearer 令牌及代理是否转发 `Authorization` 请求头 |
 | 本机可用，外部连接失败 | 核对访问域名、端口、允许的主机及来源、HTTPS 和网络策略 |
 | 服务状态正常，业务工具失败 | 核对 MES 接口地址、账号权限、对象名称及版本 |
+| 审批契约或受限通道提示证书校验失败 | 核对自签名/内网 CA 证书链并配置 `CAMSTAR_CONNECTION_CA_FILE` |
 
 ## 工具调用示例
 
-以下示例均为 `standard` 目录中可用的只读调用，展示 MCP `tools/call` 的 `params` 内容。请将示例名称和版本替换为现场数据。
+以下示例均为 `standard` 目录中可用的只读/预检调用，展示 MCP `tools/call` 的 `params` 内容。请将示例名称和版本替换为现场数据。
 
 ### 发现工具
 
@@ -250,6 +264,41 @@ MCP_ALLOWED_ORIGINS=
 }
 ```
 
+### 预检大工单批量创建容器（只读计划，不写入）
+
+```json
+{
+  "name": "prepare_bulk_container_start",
+  "arguments": {
+    "mfgorder_name": "MO-001",
+    "level_name": "UNIT",
+    "owner_name": "OWNER-01",
+    "start_reason_name": "NORMAL",
+    "prefix": "SN2026",
+    "count": 1000,
+    "qty_per_container": 1
+  }
+}
+```
+
+确认返回的 `plan_id`、`plan_digest`、首尾编号及工单余量后，再调用 `execute_bulk_container_start` 单次授权批量创建，并用 `reconcile_bulk_container_start_plan` 核对现场结果。
+
+### 预检批量创建主数据对象（只读计划，不写入）
+
+```json
+{
+  "name": "prepare_bulk_modeling_create",
+  "arguments": {
+    "entity": "Resources",
+    "prefix": "SMT-EQ",
+    "count": 20,
+    "description_template": "SMT 产线设备 {name}"
+  }
+}
+```
+
+确认计划摘要后，再调用 `execute_bulk_modeling_create` 批量创建，并用 `reconcile_bulk_modeling_create_plan` 核对现场结果。
+
 ### 读取结果与处理错误
 
 标准目录下先检查 `isError`，再读取 `structuredContent.mcp`。`shopfloor` 目录的文本与结构化通道提供相同的业务契约，客户端选择其中一个即可。
@@ -273,17 +322,18 @@ LLM_MODEL=your-model-name
 
 | 本机页面 | 用途 |
 | --- | --- |
-| [制造助手](http://127.0.0.1:8030/) | 体验自然语言查询，例如“查看工单 MO-001 的在制容器分布” |
+| [制造助手](http://127.0.0.1:8030/) | 体验自然语言查询与批量预检，例如“查看工单 MO-001 的在制容器分布” |
 | [建模工具台](http://127.0.0.1:8030/modeling) | 检查建模对象、预览操作计划 |
 | [操作记录](http://127.0.0.1:8030/records) | 查阅历史会话与任务进度 |
 | [运行日志](http://127.0.0.1:8030/logs) | 排查调用问题、查看演示反馈 |
 
 ## 配置与安全
 
-- **访问边界**。MCP Bearer 认证仅保护 MCP 端点。对外部署时使用 HTTPS，限制允许的主机和来源。仅提供 MCP 服务时，可通过反向代理只开放 MCP 路径，限制对 Web、日志及操作记录页面的访问。
-- **业务权限**。按最小权限配置 MES 账号。先在测试环境验证写入、审批及电子签名流程。外部调用方需自行落实操作授权，不能依赖演示页面的确认流程。
-- **凭据管理**。分别保管 MES 账号、MCP 令牌和演示模型密钥。勿将真实凭据提交到仓库或写入客户端示例。
-- **运行数据**。内置后台任务按单 Web worker 部署。`data/` 保存业务计划、会话、检查点和日志，迁移前请连同 `.env` 安全备份。
+- **访问边界与无头部署**。MCP Bearer 认证保护 MCP 端点。仅提供外部 MCP 服务时，建议设置 `ENABLE_WEB_UI=False`，此时服务端仅暴露 `/health` 和 `/mcp`（不挂载 Web 工作台、日志与操作记录路由，也无需配置 `LLM_API_KEY`）。对外部署时请使用 HTTPS，并严格配置 `MCP_ALLOWED_HOSTS` 与 `MCP_ALLOWED_ORIGINS`。
+- **只读门禁与业务权限**。按最小权限配置 MES 账号。需要严格只读接入（如生产报表、排查分析或初期灰度）时，设置 `MCP_READ_ONLY=True`，服务端会在协议层同时隐藏并硬拦截全部写入类工具。先在测试环境验证写入、批量创建、审批及电子签名流程；外部调用方需自行落实操作授权。
+- **外部调用审计日志**。外部 `/mcp` 的每次 `tools/call`（含被只读门禁拦截的调用）默认以 JSONL 格式记录至 `MCP_AUDIT_LOG_PATH`（默认 `data/mcp_audit.jsonl`，可通过 `ENABLE_MCP_AUDIT_LOG` 开关），自动对密码、令牌、签名等敏感字段脱敏，便于留痕追踪与日志系统采集。
+- **凭据与 TLS 证书**。分别保管 MES 账号、MCP 令牌和演示模型密钥，勿将真实凭据提交到仓库。生产环境建议开启 `CAMSTAR_VERIFY_SSL=True` 或配置内网 CA 证书链 `CAMSTAR_CONNECTION_CA_FILE`；受限部署审批通道与电子签名通道始终强制 HTTPS 证书校验。
+- **运行数据与监控**。服务提供轻量级 `GET /health` 健康检查接口供负载均衡或容器探针使用。内置后台任务按单 Web worker 部署，`data/` 保存业务计划、批量任务审计、MCP 调用审计日志、会话与检查点，迁移前请连同 `.env` 安全备份。
 
 完整配置见 [.env.example](.env.example)，默认值见 [config.py](config.py)。
 
@@ -293,16 +343,16 @@ LLM_MODEL=your-model-name
 CamstarModelingMCP/
 ├── main.py          # 服务启动入口
 ├── config.py        # 环境变量与默认配置
-├── tools/           # FastMCP 注册及各业务领域的工具封装
-├── core/            # MES 请求、工具策略、输入与返回契约
+├── tools/           # FastMCP 注册及各业务领域/批量工具封装
+├── core/            # MES 请求、工具策略、输入与返回契约、只读编排
 ├── web/             # MCP HTTP 传输、FastAPI 应用及 Web 路由
-├── agent/           # 内置问答和工具编排
+├── agent/           # 内置问答、领域路由与安全确认编排
 ├── static/          # Web 工作台前端资源
 ├── Swagger/         # Camstar API 接口资料
-├── docs/            # 业务清单和接口文档
+├── docs/            # 业务清单、Swagger 映射审计和接口文档
 ├── tests/           # 自动化测试
-├── scripts/         # 开发与验证脚本
-└── data/            # 本地运行数据
+├── scripts/         # 开发、审计与验证脚本
+└── data/            # 本地运行数据与批量计划审计库
 ```
 
 ## 许可证与免责声明

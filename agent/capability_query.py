@@ -12,7 +12,8 @@ BUSINESS_CAPABILITIES = (
     ('工单与开工', (
         ('get_mfgorder_production_summary', '查询工单进度、完工量和关联容器'),
         ('check_mfgorder_readiness', '检查开工条件'),
-        ('container_start', '按工单启动容器'),
+        ('container_start', '单容器开工'),
+        ('prepare_bulk_container_start', '准备按前缀批量开工（最多2000个）'),
     )),
     ('过站与报工', (
         ('get_container_details', '查看容器状态和位置'),
@@ -78,10 +79,18 @@ BUSINESS_CAPABILITIES = (
         ('prepare_production_event_labels', '准备生产事件批量标签首印'),
         ('update_catalog_item', '维护订单、发运目的地与打印队列'),
     )),
-    ('查询、追溯与导入', (
+    ('电子制造与现场服务', (
+        ('get_shopfloor_transaction_context', '查询现场服务契约、表单动作与审批范围'),
+        ('prepare_electronics_transaction', '准备拼板开工、产品转换、供料器/载具与电子缺陷交易'),
+    )),
+    ('批量建主数据与导入', (
+        ('prepare_bulk_modeling_create', '无表格准备批量创建36类主数据（最多500个）'),
+        ('inspect_excel_import', '识别并预览17类通用Excel/CSV批量导入'),
+    )),
+    ('查询、追溯与报表', (
         ('run_camstar_read_template', '核对活动工单进度、工单日期与工步容器历史明细'),
         ('execute_camstar_read_plan', '聚合编排跨表查询'),
-        ('preview_workflow_import', '预览路线导入，维护查询与报表模板'),
+        ('preview_workflow_import', '预览线性路线导入，维护查询与报表模板'),
     )),
 )
 

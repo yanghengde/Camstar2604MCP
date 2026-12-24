@@ -1,5 +1,11 @@
 'use strict';
 const $ = id => document.getElementById(id);
+fetch('/config').then(r => r.ok ? r.json() : null).then(cfg => {
+    const badge = $('appVersion');
+    if (!badge || !cfg?.app_version) return;
+    badge.textContent = `Version ${cfg.app_version}`;
+    badge.hidden = false;
+}).catch(() => {});
 const el = (tag, text, cls) => {const n=document.createElement(tag); if(text!==undefined)n.textContent=text; if(cls)n.className=cls; return n;};
 const val = id => $(id).value.trim();
 const fmt = v => v===null||v===undefined ? '未知' : typeof v==='object' ? (v.Name || JSON.stringify(v)) : String(v);

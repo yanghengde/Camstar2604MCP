@@ -452,7 +452,7 @@ async def request_query_selection_values(
     return await request_query(
         "POST",
         f"/api/{cdo_name.strip()}/RequestSelectionValues",
-        body=body,
+        body={} if body is None else body,
         params={
             "selectionValuesExpression": selection_values_expression.strip()
         },
@@ -560,3 +560,11 @@ async def execute_adhoc_query(
     if parameters is not None:
         payload["parameters"] = parameters
     return await request_query("POST", "/api/AdHoc", body=payload)
+
+
+@mcp.tool
+async def update_query_inquiry(cdo_name: str, inquiry_key: str, approved_request: str = "describe",
+                               confirm: bool = False) -> str:
+    """Query 带键 PUT。默认只读本地契约摘要，提交须核对现场契约、单次部署审批摘要及 confirm=true。HTTP 200 仍需核实效果。"""
+    from tools.query_keyed import submit
+    return json.dumps(await submit(cdo_name, inquiry_key, approved_request, confirm), ensure_ascii=False)

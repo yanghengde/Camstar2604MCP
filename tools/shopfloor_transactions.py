@@ -1,6 +1,8 @@
 """Bounded Shopfloor dispatch lookup and read-only transaction evidence."""
 import csv
 import hashlib
+import gzip
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -12,12 +14,110 @@ from core.http_client import build_url, get_client, get_headers
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS, TOOL_POLICIES
 
 DOCS = Path(__file__).resolve().parents[1] / 'docs'
+SELECTION_SUPPLEMENT = json.loads((DOCS.parent/'core/shopfloor_selection_supplement.json').read_bytes())
+from tools.shopfloor_events import INDEX
+SELECTION_SUPPLEMENT.update({g: row.copy() for g, row in INDEX.items() if row.get('selection')})
 BASES = {'抽象','框架父类'}
 
 
 def records(filename):
     with (DOCS / filename).open(encoding='utf-8-sig', newline='') as stream:
         return list(csv.DictReader(stream))
+
+
+PUT_REVIEW = {r['服务']: r for r in records('shopfloor-put-review.csv')}
+
+
+def put_contract(service):
+    from tools.shopfloor_keyed import REVIEWED
+    row = PUT_REVIEW[service]
+    if row['SHA256'] != INDEX[service]['sha256']:
+        raise ValueError('实例契约与服务版本不一致。')
+    if (row['EDM键'], row['EDM类型'], row['默认表编号'], row['维护类型编号']) != ('InstanceID', 'Edm.String', '0', '0'):
+        raise ValueError('实例标识或持久化配置已变化。')
+    info = dict(edm_key=row['EDM键'], edm_type=row['EDM类型'], designer_abstract=row['抽象']=='true',
+                cdo_id=int(row['CDO编号']), default_table_id=0, maintenance_type_id=0,
+                method='PUT', path='/api/' + service + '/{key}', key_type=row['key类型'],
+                model=row['与根POST相同的模型'], required=row['根必填字段'].split(),
+                instance_id_read_only=row['instanceID只读'] == 'True', source='snapshot',
+                swagger_sha256=row['SHA256'], write_enabled=False,
+                limitation='EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。')
+    entry = REVIEWED.get(service)
+    if entry is not None:
+        info.update(
+            approved_write_available=True,
+            approved_tool='update_shopfloor_instance',
+            approved_batch=entry['batch'],
+            request_required=entry['request_required'],
+            response_only_required=entry['response_only_required'],
+            approval_note='仅用于带键实例 PUT（不替代已绑定的主事务提交流程）：默认只读 describe，写入须调用 update_shopfloor_instance 传入部署审批摘要 approved_request 与 confirm=true，单次提交并独立核实业务结果，禁止重发或切换根 POST。',
+        )
+    else:
+        info.update(
+            approved_write_available=False,
+            approval_note='设计器抽象服务，不支持实例化或带键 PUT 审批提交。',
+        )
+    return info
+
+
+def root_approval_contract(service):
+    from tools.shopfloor_keyed import ROOT_REVIEWED
+    entry = ROOT_REVIEWED.get(service)
+    if entry is None:
+        return None
+    return dict(
+        available=True,
+        tool='execute_approved_shopfloor_transaction',
+        route=f'POST /api/{service}',
+        cdo_id=entry['cdo_id'],
+        contract=entry['sha256'],
+        request_required=entry['request_required'],
+        response_only_required=entry['response_only_required'],
+        limitation=entry['limitation'],
+        note='受限非抽象根 POST 仅支持受控部署审批提交：默认只读 describe，写入须调用 execute_approved_shopfloor_transaction 传入部署审批摘要 approved_request 与 confirm=true，单次提交并独立核实业务历史，禁止重发。',
+    )
+
+
+@lru_cache(maxsize=1)
+def put_models():
+    saved = json.loads(gzip.decompress((DOCS/'shopfloor-put-models.json.gz').read_bytes()))
+    if saved['digests'] != {g: r['SHA256'] for g, r in PUT_REVIEW.items()}:
+        raise ValueError('实例请求模型和契约清单版本不一致。')
+    return saved
+
+
+async def validate_put(service, instance_id, draft, live):
+    from tools.electronics_transactions import reject_secrets
+    from tools.shopfloor_request import check_draft
+    if service not in PUT_REVIEW or not isinstance(instance_id, str) or not re.fullmatch(
+            '[0-9a-fA-F]{16}', instance_id) or instance_id == '0'*16:
+        raise ValueError('须指定已审核服务和非零的 16 位十六进制服务实例 ID。')
+    info = put_contract(service)
+    if not isinstance(draft, dict) or len(json.dumps(draft, allow_nan=False)) > 65536:
+        raise ValueError('请提供受限的请求体。')
+    reject_secrets(draft)
+    if any(k.casefold() == 'instanceid' for k in draft):
+        raise ValueError('InstanceID 为只读路径键，不得写入正文。')
+    try:
+        saved = put_models()
+        models = saved['models'] | saved['overrides'][service]
+        if live:
+            url = build_url(f'/swagger/{service}/swagger.json', CAMSTAR_SHOPFLOOR_BASE_URL)
+            response = await get_client().get(url, headers=get_headers(), follow_redirects=False, timeout=180)
+            response.raise_for_status()
+            if hashlib.sha256(response.content).hexdigest() != info['swagger_sha256']:
+                raise ValueError('现场契约已变化，不能继续核对。')
+            models = response.json()['components']['schemas']
+            info['source'] = 'live_swagger'
+        info['response_only_required'] = [field for field in info['required']
+                                          if models[service]['properties'][field].get('readOnly')]
+        info['request_required'] = [field for field in info['required'] if field not in info['response_only_required']]
+        validation = check_draft(service, draft, models, keyed_put=True)
+    except (httpx.HTTPError, OSError, RecursionError) as exc:
+        raise ValueError('无法校验实例请求，未提交。') from exc
+    info.update(instance_id=instance_id, instance_verified=False, validation=validation,
+                route=info['path'].replace('{key}', instance_id))
+    return dict(requested=service, keyed_put=info, submitted=False, ready_for_execution=False)
 
 
 TYPES = json.loads((DOCS/'shopfloor-cdo-types.json').read_bytes())
@@ -92,7 +192,7 @@ def snapshot_contract(service, fields, draft):
 
 async def contract(service, fields, *, draft=None, include_candidates=False, container_id=None, offset=0, selection_context=None):
     url = build_url(f'/swagger/{service}/swagger.json', CAMSTAR_SHOPFLOOR_BASE_URL)
-    response = await get_client().get(url, headers=get_headers(), follow_redirects=False)
+    response = await get_client().get(url, headers=get_headers(), follow_redirects=False, timeout=180)
     response.raise_for_status()
     doc = response.json()
     path = '/api/'+service
@@ -101,14 +201,22 @@ async def contract(service, fields, *, draft=None, include_candidates=False, con
     ref = op['requestBody']['content']['application/json']['schema']['$ref']
     if ref != '#/components/schemas/'+model:
         raise ValueError('部署请求模型已变化。')
-    matches = hashlib.sha256(response.content).hexdigest()==PRIMARY[service]['Swagger SHA256']
+    stamp = hashlib.sha256(response.content).hexdigest()
+    matches = stamp == PRIMARY[service]['Swagger SHA256']
+    extra = SELECTION_SUPPLEMENT.get(service, {})
+    # Only the read-only candidate path can use the supplemental contract.
+    if include_candidates and draft is None and stamp == extra.get('sha256'):
+        matches = True
+    if include_candidates and extra.get('selection') and stamp != extra['sha256']:
+        raise ValueError('新增候选须匹配已复核的现场契约。')
     if (draft is not None or include_candidates) and (not matches or model!=service):
         raise ValueError('现场契约与核对版本不一致。')
     result = describe_contract(service, model, doc['components']['schemas'], fields, draft)
     result.update(source='live',matches_snapshot=matches)
     if include_candidates:
         from tools.shopfloor_request import candidates
-        result['selection'] = await candidates(service,doc,container_id,offset,selection_context)
+        result['selection'] = await candidates(service, doc, container_id, offset, selection_context,
+                                               selection=extra.get('selection'))
     return result
 
 
@@ -141,8 +249,8 @@ async def history(service, txn_id):
 
 
 async def inspect(service, concrete_service, txn_id, live_contract, fields, registered, *, draft=None, include_candidates=False, container_id=None, offset=0, selection_context=None, offline=False):
-    if service.startswith('ES_'):
-        from tools.electronics_transactions import context
+    from tools.electronics_transactions import context, supplement
+    if service.startswith('ES_') or service in supplement()['digests']:
         return await context(service, concrete_service, txn_id, live_contract, fields, draft, include_candidates,
                              container_id, offset, selection_context, offline)
     root = canonical(service)
@@ -163,6 +271,10 @@ async def inspect(service, concrete_service, txn_id, live_contract, fields, regi
                   limitation=item.get('限制','以具体工具参数及确认策略为准。'),
                   children=[route(n,registered) for n,t in TYPES.items() if t[1]==target],
                   restricted_calls=[], submitted=False, ready_for_execution=False)
+    result['keyed_put'] = put_contract(target)
+    if root_info := root_approval_contract(target):
+        result['root_approval'] = root_info
+    result['form_actions'] = INDEX.get(target, {}).get('actions', [])
     for op in OPS:
         if op['分组']!=target or op['类别']=='主事务' or not op['代表入口及执行链']:
             continue
@@ -175,6 +287,11 @@ async def inspect(service, concrete_service, txn_id, live_contract, fields, regi
         result['selection_context_fields'] = list(SPECIAL[target])
     if target in SELECTIONS:
         result['selection_field'] = SELECTIONS[target][0]
+    elif selection := SELECTION_SUPPLEMENT.get(target, {}).get('selection'):
+        result['selection_field'] = selection[0]
+        result['restricted_calls'].append(dict(operation=f'POST /api/{target}/RequestSelectionValues',
+                                                tools=['get_shopfloor_transaction_context'],
+                                                scope=selection[0] + ', include_candidates=true'))
     if item.get('处理方式') in BASES:
         result['concrete_routes'] = [r for name in TYPES if name!=target and target in lineage(name)
                                      and (r:=route(name,registered))['primary_bound']]

@@ -1,0 +1,30 @@
+﻿服务,主事务,状态,已有上下文或相关入口,限制,契约来源
+ApprovalTxn,POST /api/ApprovalTxn,未映射,CancelApproval | RouteApproval | SignatureApproval,设计器标为抽象服务。通过具体业务子类选择入口。,现场路径
+BPMoveTxn,POST /api/BPMoveTxn,未映射,BPMoveNonStd | BPMoveStd,设计器标为抽象服务。通过具体业务子类选择入口。,现场路径
+BPStartTxn,POST /api/BPStartTxn,未映射,StartChangePkg,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+BusinessProcessTxn,POST /api/BusinessProcessTxn,未映射,BPMoveTxn | BPStartTxn,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ChangeMgtTxn,POST /api/ChangeMgtTxn,未映射,ActivateChangePkg | AssignChangePkgContent | ChangeStatusTxn | DeployChangePkg | UpdateChangePkg,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ChangeMgtTxns,POST /api/ChangeMgtTxns,未映射,ChangeStatusTxns,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ChangeStatusTxn,POST /api/ChangeStatusTxn,未映射,CloseCPStatus | OpenCPStatus | VoidCPStatus,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ChangeStatusTxns,POST /api/ChangeStatusTxns,未映射,CloseCPStatuses | OpenCPStatuses | VoidCPStatuses,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ChgContainerAttribute,POST /api/ChgContainerAttribute,未映射,ContainerMaint | ContainerRename,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+CompoundTxn,POST /api/CompoundTxn,未映射,MoveOut | MoveWithThruput | RPTControlLimitsUpdate | RemoteReceive | RenameContainers,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ContainerStatusChange,POST /api/ContainerStatusChange,未映射,Close | Open,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ContainerTxn,POST /api/ContainerTxn,未映射,ActivityTxn | Associate | ChangeQty | ChgContainerAttribute | CollectData | CollectSamplingData | Combine | ComponentDistribute | ComponentIssue | ComponentRemove | ComponentReplace | ContainerAttrMaint | ContainerStatusChange | ContainerTxnRev | Defect | Disassociate | ExecuteProductionProcess | HVComponentIssue | HVComponentRemove | HoldStatusTxn | MoveIn | MoveTxn | PauseTaskTimer | RemoteStart | Serialize | Split | Start | StopTimer | Thruput | V4_ChangeAttribute,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ES_CompoundTxn,POST /api/ES_CompoundTxn,仅草稿,get_shopfloor_transaction_context,设计器标为抽象服务。复合事务缺少子事务原子性与逐项回执规则。,快照
+ES_ContainerTxn,POST /api/ES_ContainerTxn,仅草稿,get_shopfloor_transaction_context,设计器标为抽象服务。容器事务公共模型，需选择具体容器动作。,快照
+ES_ResourceTxn,POST /api/ES_ResourceTxn,仅草稿,get_shopfloor_transaction_context,设计器标为抽象服务。设备事务公共模型，需选择具体设备动作。,快照
+ExecuteProductionProcess,POST /api/ExecuteProductionProcess,未映射,ExecuteRecipeTask | ExecuteTask,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ExportImportTxns,POST /api/ExportImportTxns,未映射,Export | ExportImportController | Import,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+GenericTxns,POST /api/GenericTxns,未映射,DelegateTasks,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+HoldStatusTxn,POST /api/HoldStatusTxn,未映射,Hold | Release,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+MaintenanceReqTxn,POST /api/MaintenanceReqTxn,未映射,MaintClassActivation | ResourceActivation,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+MoveTxn,POST /api/MoveTxn,未映射,MoveNonStd | MoveStd | Rework,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+NCRTxn,POST /api/NCRTxn,未映射,NCRCreate | NCREscalate | NCRUpdate,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+PrintLabelsTxn,POST /api/PrintLabelsTxn,未映射,PrintPELabels,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ProcessObjectTxn,POST /api/ProcessObjectTxn,未映射,Assignment | ChangeProcess | CompleteActivity | CompleteProcessObject | DesignateProcessObject | EndCollaboration | ModifyProcessObject | OpenProcessObject | ReorderProcessObject | ReprocessActivity | RouteProcessObject | VoidProcessObject,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ResourceTxn,POST /api/ResourceTxn,未映射,CollectResourceData | CompleteMaintenance | HVResourceSetup | JobTxn | PartTxn | ResourceSetup | ResourceThruput | ResourceTxnRev,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+SPCTxn,POST /api/SPCTxn,未映射,AddSPCAnnotation | InlineSPCTxn | RecordSPCViolation,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+SamplingLotTxn,POST /api/SamplingLotTxn,未映射,CreateSamplingLot | ExecuteSamplingLot | UpdateSamplingLot,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+ShopFloor,POST /api/ShopFloor,未映射,ApprovalTxn | AssignPermissions | BroadcastMessageTxn | ChangeMgtTxn | ChangeMgtTxns | CompoundTxn | ContainerTxn | ContainersTxn | DocAttachmentsTxn | GenericTxn | GenericTxns | HistoryViewTxn | HoldManagementTxn | LogTxn | MaintenanceReqTxn | MfgOrderTxn | NCRTxn | PrintLabelTxn | PrintLabelsTxn | QualityTxn | ResourceTxn | SPCTxn | SamplingLotTxn | TrackTargetDeployment,设计器标为抽象服务。通过具体业务子类选择入口。,快照
+UpdateEventDetails,POST /api/UpdateEventDetails,未映射,UpdateEventChecklist | UpdateEventCrossRefs | UpdateEventData | UpdateEventDispositions | UpdateEventFailureActions | UpdateEventFailureCauses | UpdateEventFailures | UpdateEventLogs | UpdateEventLots,设计器标为抽象服务。通过具体业务子类选择入口。,快照

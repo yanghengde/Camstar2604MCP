@@ -30,6 +30,8 @@ async def list_production_reasons(kind: ReasonKind,
     Transaction eligibility is checked by each production plan. Use the quality reference tool for LossReasons.
     """
     if kind not in REASONS or not 1 <= top <= 100 or skip < 0:
+        if kind in ('loss', 'loss_reason', 'loss_reasons'):
+            return 'Error: LossReasons 请使用 list_quality_references(kind="loss_reason") 查询；本工具支持的 kind 见参数枚举。'
         return 'Error: invalid reason kind or pagination (top=1..100, skip>=0).'
     params = {'$top': top, '$skip': skip}
     if filter_expr:

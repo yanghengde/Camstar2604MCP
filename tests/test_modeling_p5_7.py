@@ -67,7 +67,7 @@ def test_small_response_and_unrelated_expression_preserve_behavior(monkeypatch):
     request = AsyncMock(return_value='unchanged')
     monkeypatch.setattr(specs, 'request', request)
     assert asyncio.run(specs.request_selection_values('Factory')) == 'unchanged'
-    request.assert_awaited_once_with('POST', '/api/Specs/RequestSelectionValues', body=None,
+    request.assert_awaited_once_with('POST', '/api/Specs/RequestSelectionValues', body={},
                                      params={'selectionValuesExpression': 'Factory'})
 
 

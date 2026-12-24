@@ -15,6 +15,9 @@ from tests.test_mcp_results import invoke
 from tools import operations
 
 
+STANDARD_COUNT = len(TOOL_POLICIES.keys() - STANDARD_EXCLUSIONS)
+
+
 def listed(client):
     return {t["name"]: t for t in rpc(client, "tools/list")["tools"]}
 
@@ -33,8 +36,8 @@ def test_compact_uses_full_registry_without_executing(server, monkeypatch):
         assert initial.keys() == BOOTSTRAP
         assert size(list(initial.values())) < size(list(standard.values())) / 50
         overview = discover(client)
-        assert overview["registered_tool_count"] == 426
-        assert sum(g["read"] + g["write"] for g in overview["groups"]) == 426
+        assert overview["registered_tool_count"] == STANDARD_COUNT
+        assert sum(g["read"] + g["write"] for g in overview["groups"]) == STANDARD_COUNT
         assert {g["group"] for g in overview["groups"]} == GROUPS.keys()
         assert size(overview) < 4000
         args = {"query": "修改工序原生维护字段", "include_writes": True, "limit": 3}
@@ -76,7 +79,7 @@ def test_scoped_catalog_and_discovery_paging(server):
         assert "groups" in discover(client, group="product")
         assert discover(client, brief=True)["groups"][0]["read"] > 0
         ids = []
-        for offset in range(0, 426, 10):
+        for offset in range(0, STANDARD_COUNT, 10):
             page = discover(client, group="resource", include_writes=True, offset=offset, limit=10)
             ids.extend(t["name"] for t in page["tools"])
             if not page["has_more"]:
@@ -89,7 +92,7 @@ def test_scoped_catalog_and_discovery_paging(server):
                      {"offset": -1}, {"limit": 11}, {"query": "工单", "brief": False}):
             result = invoke(client, "get_capabilities", **args)
             assert result["isError"] and result["structuredContent"]["mcp"]["error"]["code"] == "INVALID_ARGUMENT"
-        assert len(listed(client)) == 426
+        assert len(listed(client)) == STANDARD_COUNT
 
 
 def test_scenario_replay_against_wire_and_migration(server):

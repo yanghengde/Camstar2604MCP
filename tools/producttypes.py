@@ -238,7 +238,7 @@ async def request_producttype_selection_values(
     if selection_values_expression:
         params["selectionValuesExpression"] = selection_values_expression
 
-    payload = None
+    payload = {}
     if body_json:
         try:
             payload = json.loads(body_json)
