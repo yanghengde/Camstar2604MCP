@@ -209,6 +209,7 @@ ENABLE_CHAT_CHARTS = os.getenv('ENABLE_CHAT_CHARTS', 'True').lower() in ('true',
 CHAT_CHART_DB = os.getenv('CHAT_CHART_DB', os.path.join('data', 'chat_charts.sqlite3'))
 ENABLE_CHAT_TABLES = os.getenv('ENABLE_CHAT_TABLES', 'True').lower() in ('true', '1', 'yes')
 CHAT_TABLE_DB = os.getenv('CHAT_TABLE_DB', os.path.join('data', 'chat_tables.sqlite3'))
+FIELD_DICTIONARY_DB = os.getenv('FIELD_DICTIONARY_DB', os.path.join('data', 'field_dictionary.sqlite3'))
 AGENT_HISTORY_TOKEN_BUDGET = max(0, int(os.getenv("AGENT_HISTORY_TOKEN_BUDGET", "0")))
 UPLOAD_MAX_BYTES = max(1, int(os.getenv("UPLOAD_MAX_BYTES", "20971520")))
 EXCEL_MAX_SHEETS = max(1, int(os.getenv("EXCEL_MAX_SHEETS", "20")))
