@@ -53,19 +53,21 @@
         .session-item:hover { background: #e8ecef; }
         .session-item.active { background: #e6e9ed; color: var(--text); }
         .sidebar-empty { color: var(--muted); font-size: 12px; line-height: 1.8; padding: 6px 12px; }
-        .sidebar-footer { border-top: 1px solid #dde2e7; padding: 17px 8px 0; margin-top: 20px; }
+        .sidebar-footer { border-top: 1px solid #dde2e7; padding: 14px 8px 0; margin-top: auto; }
         .user-profile { display: flex; align-items: center; gap: 9px; }
         .avatar { height: 30px; width: 30px; background: #e0e5e9; border: 1px solid #d6dce1; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
         .user-name { font-size: 12px; font-weight: 550; }
         .user-caption { color: var(--muted); font-size: 10px; margin-top: 2px; }
         .siemens { font-size: 10px; letter-spacing: 1.6px; font-weight: 700; color: var(--teal); margin-left: auto; }
+        .app-version { display: block; color: var(--muted); font-size: 11px; line-height: 1.4; white-space: nowrap; }
+        .user-profile + .app-version { margin-top: 10px; }
         .workspace { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
         .topbar { height: 66px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 32px; flex-shrink: 0; }
         .breadcrumbs { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
         .breadcrumbs .icon { width: 14px; height: 14px; color: #b1b8c0; }
         .breadcrumbs h1 { color: var(--text); font-size: 13px; font-weight: 550; }
-        .top-actions { display: flex; align-items: center; gap: 14px; }
-        .app-version { color: var(--muted); font-size: 12px; line-height: 1.4; white-space: nowrap; }
+        .top-actions { display: flex; align-items: center; gap: 18px; }
+        .topbar-siemens { color: #009999; font-size: 20px; font-weight: 800; letter-spacing: .8px; line-height: 1; user-select: none; white-space: nowrap; }
         .connection { display: flex; align-items: center; gap: 7px; color: var(--secondary); font-size: 11px; }
         .status-dot { height: 6px; width: 6px; background: #a8b0b8; border-radius: 50%; }
         .connection.connected .status-dot { background: var(--teal); }

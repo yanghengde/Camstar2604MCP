@@ -331,7 +331,7 @@
             height: 16px;
         }
     </style>
-<link rel="stylesheet" href="/static/workspace.css?v=20261224-ver2"><style>
+<link rel="stylesheet" href="/static/workspace.css?v=20261224-ver3"><style>
 body{display:block;} .trace-sidebar{width:320px;min-width:0;} .app-layout{min-height:0;} .main-content{min-width:0;}
 .log-meta{gap:8px;flex-wrap:wrap;} .log-meta-user{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .log-load-status{padding:16px;text-align:center;font-size:12px;color:var(--text-tertiary);}
@@ -378,8 +378,8 @@ body{display:block;} .trace-sidebar{width:320px;min-width:0;} .app-layout{min-he
 <button class="new-chat new-chat-entry" id="newChatTopBtn" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4v-5"/><path d="m16 3-8 8-1 4 4-1 8-8a2.12 2.12 0 0 0-3-3Z"/></svg><span>新建对话</span></button>
 <nav class="nav"><a class="nav-item" id="chatNav" href="/">◈　制造助手</a><a class="nav-item" id="recordsNav" href="/records">▤　操作记录</a><a class="nav-item active" href="/logs" aria-current="page">☷　运行日志</a></nav>
 <div class="recent-heading">最近聊天</div><div class="session-list" id="sessionListUI"></div>
-<div class="sidebar-footer"><div class="user-profile"><span class="avatar">M</span><div><div class="user-name" id="username">正在连接</div></div><span class="siemens">SIEMENS</span></div></div></aside>
-<main class="workspace"><header class="topbar"><div class="breadcrumbs"><button class="menu-toggle" id="menuToggle" aria-label="展开导航" aria-expanded="false">☰</button><span>工作台</span><span>›</span><h1 id="pageTitle">运行日志</h1></div><div class="top-actions"><div class="logs-tabs" role="tablist" aria-label="日志视图"><button type="button" class="logs-tab active" id="tabTraces" role="tab" aria-selected="true">调用日志</button><button type="button" class="logs-tab" id="tabFeedback" role="tab" aria-selected="false">回答反馈</button></div><div id="envStatus"><span class="badge">监控采集中</span></div><div class="connection" id="connection" role="status" hidden><span class="status-dot"></span><span id="connectionText">正在连接</span></div><button class="guide-toggle" id="guideToggle" hidden aria-expanded="false" aria-controls="modelingGuide">建模指南</button><span class="app-version" id="appVersion" hidden></span></div></header>
+<div class="sidebar-footer"><div class="user-profile"><span class="avatar">M</span><div><div class="user-name" id="username">正在连接</div></div></div><div class="app-version" id="appVersion" hidden></div></div></aside>
+<main class="workspace"><header class="topbar"><div class="breadcrumbs"><button class="menu-toggle" id="menuToggle" aria-label="展开导航" aria-expanded="false">☰</button><span>工作台</span><span>›</span><h1 id="pageTitle">运行日志</h1></div><div class="top-actions"><div class="logs-tabs" role="tablist" aria-label="日志视图"><button type="button" class="logs-tab active" id="tabTraces" role="tab" aria-selected="true">调用日志</button><button type="button" class="logs-tab" id="tabFeedback" role="tab" aria-selected="false">回答反馈</button></div><div id="envStatus"><span class="badge">监控采集中</span></div><div class="connection" id="connection" role="status" hidden><span class="status-dot"></span><span id="connectionText">正在连接</span></div><button class="guide-toggle" id="guideToggle" hidden aria-expanded="false" aria-controls="modelingGuide">建模指南</button><span class="topbar-siemens" aria-label="SIEMENS">SIEMENS</span></div></header>
 
     <div class="app-layout" id="logsLayout">
         <!-- Sidebar -->
