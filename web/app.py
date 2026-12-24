@@ -23,6 +23,7 @@ from config import (
     MCP_TOOL_PROFILE,
 )
 from core.tool_catalog import TOOL_POLICIES
+from core.version import get_version_info
 from agent.memory import init_memory
 from agent.llm_client import oai_client, openai_tools, register_tools
 from tools import mcp
@@ -126,9 +127,12 @@ def create_app() -> FastAPI:
     # 轻量级健康检查（无头 MCP 模式和 Web 模式均始终可用）
     @app.get("/health")
     async def health_check():
+        ver = get_version_info()
         return {
             "status": "ok",
             "service": "CamstarModelingMCP",
+            "version": ver["version"],
+            "commit": ver["commit"],
             "web_ui_enabled": ENABLE_WEB_UI,
             "mcp_http_enabled": ENABLE_MCP_HTTP,
             "mcp_http_path": MCP_HTTP_PATH if ENABLE_MCP_HTTP else None,

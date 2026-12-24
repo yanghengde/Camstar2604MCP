@@ -1113,9 +1113,33 @@ $('msgs').onclick = event => {
     const card = event.target.closest('[data-prompt]');
     if (card && !busy) { setComposerText(card.dataset.prompt); $('inputBox').focus(); }
 };
+function renderAppVersion(config) {
+    const badge = $('appVersion');
+    if (!badge || !config?.app_version) return;
+    const ver = config.app_version;
+    badge.textContent = ver;
+    const meta = [
+        `版本 ${ver}`,
+        config.app_commit ? `commit ${config.app_commit}` : '',
+        config.app_committed_at ? `提交时间 ${config.app_committed_at}` : '',
+        '点击复制',
+    ].filter(Boolean).join(' · ');
+    badge.title = meta;
+    badge.setAttribute('aria-label', meta);
+    badge.hidden = false;
+    badge.onclick = async () => {
+        try {
+            await navigator.clipboard.writeText(ver);
+            badge.textContent = '已复制';
+            badge.classList.add('copied');
+            setTimeout(() => { badge.textContent = ver; badge.classList.remove('copied'); }, 1200);
+        } catch (_) { /* ignore clipboard errors in insecure origins */ }
+    };
+}
 async function initialize() {
     setBusy(true); setView(view,false);
     try { const config = await api('/config'); username = config.username;
+        renderAppVersion(config);
         operationConfirmationEnabled = config.operation_confirmation_enabled !== false;
         renderConfirmationMode();
         globalThis.ChatCharts?.configure(config.chat_charts); globalThis.ChatTables?.configure(config.chat_tables); $('username').textContent = username; $('connectionText').textContent = '服务已连接'; $('connection').classList.add('connected'); await refreshSessions(); if (!sessionId) { await newSession(); await refreshSessions(); } await loadHistory(); initialized = true; }

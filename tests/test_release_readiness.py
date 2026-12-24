@@ -167,3 +167,62 @@ def test_verify_deployment_config_only_checks():
     reg = next(item for item in results if item.name == "registry.tools")
     assert reg.status == "PASS"
     assert str(len(TOOL_POLICIES)) in reg.detail
+
+
+def test_version_formatting_and_fallback(monkeypatch, tmp_path):
+    import re
+    import core.version as ver_mod
+
+    # 2026-12-24 10:11:46 +08:00 -> 10*3600 + 11*60 + 46 = 36706
+    assert ver_mod.format_timestamp_version(1798078306) == "26.1224.36706"
+
+    # Live git resolution matches YY.MMDD.SSSSS
+    info = ver_mod.get_version_info(refresh=True)
+    assert re.fullmatch(r"\d{2}\.\d{4}\.\d{5}", info["version"])
+    assert info["source"] in {"git", "version_file"}
+
+    # Fallback to VERSION file when git is unavailable (offline customer zip)
+    fake_ver_file = tmp_path / "VERSION"
+    fake_ver_file.write_text("26.1224.36706 abc1234 2026-12-24 10:11:46 +08:00\n", encoding="utf-8")
+    monkeypatch.delenv("APP_VERSION", raising=False)
+    monkeypatch.setattr(ver_mod, "_read_git_version", lambda *a, **kw: None)
+    monkeypatch.setattr(ver_mod, "VERSION_FILE", fake_ver_file)
+    fallback = ver_mod.get_version_info(refresh=True)
+    assert fallback["version"] == "26.1224.36706"
+    assert fallback["commit"] == "abc1234"
+    assert fallback["source"] == "version_file"
+
+    # Explicit APP_VERSION env override takes highest priority
+    monkeypatch.setenv("APP_VERSION", "26.1224.40000")
+    override = ver_mod.get_version_info(refresh=True)
+    assert override["version"] == "26.1224.40000"
+    assert override["source"] == "env"
+
+    # Restore live cache
+    monkeypatch.delenv("APP_VERSION", raising=False)
+    monkeypatch.undo()
+    ver_mod.get_version_info(refresh=True)
+
+
+def test_config_and_health_expose_version(monkeypatch):
+    import re
+
+    async def no_register() -> None:
+        return None
+
+    monkeypatch.setattr(app_module, "ENABLE_WEB_UI", True)
+    monkeypatch.setattr(app_module, "ENABLE_MCP_HTTP", False)
+    monkeypatch.setattr(app_module, "AGENT_ENGINE", "legacy")
+    monkeypatch.setattr(app_module, "register_tools", no_register)
+    monkeypatch.setattr(app_module, "init_memory", lambda: None)
+
+    app = app_module.create_app()
+    with TestClient(app) as client:
+        health = client.get("/health").json()
+        cfg = client.get("/config").json()
+        assert re.fullmatch(r"\d{2}\.\d{4}\.\d{5}", health["version"])
+        assert cfg["app_version"] == health["version"]
+        assert "appVersion" in client.get("/").text
+        assert "appVersion" in client.get("/logs").text
+        assert "appVersion" in client.get("/modeling").text
+
