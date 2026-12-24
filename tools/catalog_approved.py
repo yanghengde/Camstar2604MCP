@@ -11,6 +11,7 @@ import httpx
 
 from config import CAMSTAR_USERNAME
 from tools import catalog_connections as net, catalog_reads, modeling_maintenance as native
+from tools import catalog_supplement_writes as basic
 from tools.catalog_maintenance_choices import unique
 from tools.modeling_details import raw_json
 
@@ -38,8 +39,76 @@ for action, groups, method, suffix in (
         ROUTES[group,action,"{key}" in suffix] = method, "/api/"+group+suffix
 
 TOOLS = dict(create="create_catalog_item",update="update_catalog_item",delete="delete_catalog_item",
-             native_update="update_catalog_maintenance",event="perform_catalog_maintenance_event",
-             advanced="perform_catalog_maintenance_event")
+             revise="revise_catalog_item",native_update="update_catalog_maintenance",
+             event="perform_catalog_maintenance_event",advanced="perform_catalog_maintenance_event")
+
+
+# Only concrete entity forms with an existing catalog identity read path.
+EXTRA_DELETE = frozenset('''
+CIOBindings CIOBuffers CIOCamstarConnections CIOChannelAdapters
+CIOChannelSources CIODataHandlers CIODataHubAdapters CIODataPointInstances
+CIODataPointTypes CIODatabaseAdapters CIODispatchRules CIOFileAdapters
+CIOFilters CIOFlatFileAdapters CIOFlatPosFileAdapters CIOFunctions
+CIOListProcessors CIOMOMAdapters CIOMSMQAdapters CIOMessageChannels
+CIOMessageMaps CIOMessageTypes CIOOutboundMsgDefs CIOPlugInAdapters
+CIOSMSAdapters CIOScheduleAdapters CIOSerialPortAdapters CIOSettingses
+CIOShopfloorAdapters CIOSystemDispatchRules CIOTemplates CIOWebAPIAdapters
+CIOWebAPIClientAdapters CIOWebServiceAdapters CIOWorkflows ComputerGroups
+Computers CustInventoryTransfers CustomerComplaints FeederBankFamilies
+FeederBankGroups FeederBanks FeederFamilies FeederGroups
+FeederPlans FeederSlots Feeders MaintenanceWorkOrders
+Params ProductConversionPlans SupplierProfiles TDAReasons
+TDAs YieldLimitsTxns cioQueryPortalPages isAutoStartSettingses
+isDefectMappings isDefectReasonGroups isDefectReasons isDefectSeverities
+isDeviceFamilies isDeviceGroups isDevices isInventoryLocationFamilies
+isInventoryLocations isMaterialQueues isOEESettingses isRecipePlans
+isRepairActionGroups isRepairActions isSettingses
+'''.split())
+EXTRA_WRITE = EXTRA_DELETE - basic.ENTITIES
+EXTRA_REVISE = frozenset(('CIOListProcessors', 'CIOMessageMaps', 'CIOTemplates', 'CIOWorkflows', 'FeederPlans'))
+ES_BASE_OBSERVERS = {
+    'ES_NDOses': ('Computers', 'FeederSlots', 'Params', 'ProductConversionPlans', 'TDAReasons', 'TDAs'),
+    'ES_RDOses': ('FeederPlans',),
+}
+ES_BASE_WRITE = frozenset(ES_BASE_OBSERVERS)
+ES_BASE_REVISE = frozenset(('ES_RDOses',))
+ExtraWrite = Literal[tuple(sorted(EXTRA_WRITE | ES_BASE_WRITE))]
+ExtraDelete = Literal[tuple(sorted(EXTRA_DELETE | ES_BASE_WRITE))]
+ExtraRevise = Literal[tuple(sorted(EXTRA_REVISE | ES_BASE_REVISE))]
+EXTRA_ROUTES = {
+    (g, action, action in ('update', 'delete')): (
+        method, '/api/' + g + ('' if action in ('create', 'revise') else '/{key}'))
+    for action, method, groups in [('create', 'POST', EXTRA_WRITE | ES_BASE_WRITE),
+                                   ('update', 'PUT', EXTRA_WRITE | ES_BASE_WRITE),
+                                   ('delete', 'DELETE', EXTRA_DELETE | ES_BASE_WRITE),
+                                   ('revise', 'PATCH', EXTRA_REVISE | ES_BASE_REVISE)]
+    for g in groups
+}
+
+
+def validate_extra(g, action, cfg):
+    if g in ES_BASE_OBSERVERS:
+        required = ['name', 'revision'] if g == 'ES_RDOses' else ['name']
+        require(cfg['observer'] in ES_BASE_OBSERVERS[g] and bool(cfg['revision']) == ('revision' in required))
+    else:
+        _, required, _ = catalog_reads.SUPPLEMENT_FORMS[g]
+        require(cfg['observer'] == g and bool(cfg['revision']) == ('revision' in required))
+    require(cfg['projection'] == ['Description'])
+    if action == 'revise':
+        require(g in EXTRA_REVISE | ES_BASE_REVISE and 'revision' in required)
+        body = cfg['body']
+        require(isinstance(body, dict) and set(body) == set(required) | {'description', 'isRevOfRcd'}
+                and body['isRevOfRcd'] is False and net.text(body['description'])
+                and all(body[k] is not None for k in required))
+    elif action != 'delete':
+        body = cfg['body']
+        require(isinstance(body, dict) and set(body) == set(required) | {'description'}
+                and net.text(body['description']) and all(body[k] is not None for k in required))
+    if g == 'CIOListProcessors' and action != 'delete':
+        expr = cfg['body'].get('listExpression')
+        require(isinstance(expr, str) and 0 < len(expr.strip()) <= 255 and expr == expr.strip()
+                and expr.isprintable() and '\x00' not in expr
+                and not re.search('password|secret|token|credential', expr, re.I))
 
 
 def digest(obj):
@@ -89,7 +158,8 @@ def validate_body(g,a,cfg,op,schemas,path):
         require(body is None and 'requestBody' not in op)
         return
     require(isinstance(body,dict) and body)
-    root=native.request_body_schema(op,schemas,'POST' if a in ('create','event','advanced') else 'PUT',path)
+    method = 'PATCH' if a == 'revise' else ('POST' if a in ('create','event','advanced') else 'PUT')
+    root=native.request_body_schema(op,schemas,method,path)
     if g=='SetSessionFilterTags':
         props=root['properties']
         require(set(root['required'])=={'name'} and props['name'].get('readOnly') is True
@@ -100,8 +170,11 @@ def validate_body(g,a,cfg,op,schemas,path):
         return
     require(set(root.get('required',()))<=body.keys())
     payload=body.copy()
-    if a in ('create','update'):
+    if a in ('create','update','revise'):
         require(body['name']==cfg['name'] and body.get('revision')==cfg['revision'])
+        if a=='revise':
+            ror = root['properties'].get('isRevOfRcd', {})
+            require(ror.get('type') == 'boolean' and not ror.get('readOnly') and body.get('isRevOfRcd') is False)
         if g=='ProcessLists':
             require(body['tasks']==[] and payload.pop('tasks-Expanded')==[]
                     and root['properties']['tasks-Expanded']['type']=='array' and body['executionMode'] in (1,2))
@@ -141,6 +214,8 @@ async def observe(client,cfg,a):
     columns={'Name','InstanceID',*fields}
     if cfg['revision']:
         columns.add('Revision')
+    if a == 'revise':
+        columns.add('IsRevOfRcd')
     if a in ('delete','update') and subject!='SetSessionFilterTags':
         columns.update(('IsFrozen','InstanceLocked'))
         if cfg['revision']:
@@ -163,17 +238,39 @@ async def observe(client,cfg,a):
             require(ident==cfg['key'])
         if a in ('delete','update') and subject!='SetSessionFilterTags':
             require(row['IsFrozen'] is False and row['InstanceLocked'] is False and row.get('IsRevOfRcd',False) is False)
-        # A create receives a server-generated ID. Verify it but omit it from the pre-approved projection.
-        if a=='create' and subject!='SetSessionFilterTags':
+        # A create or revise receives a server-generated ID. Verify it but omit it from the pre-approved projection.
+        if a in ('create','revise') and subject!='SetSessionFilterTags':
             columns.remove('InstanceID')
         return [{k:row[k] for k in columns}]
     return []
 
 
-async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=None):
+async def verify_ror_source(client, cfg, *, source_key=None, source_revision=None):
+    subject = cfg['observer']
+    require(re.fullmatch('[A-Za-z][A-Za-z0-9_]*', subject))
+    name = cfg['name'].replace("'", "''")
+    page = await net.read(client, '/api/' + subject, {
+        '$filter': f"Name eq '{name}' and IsRevOfRcd eq true",
+        '$top': 2,
+        '$select': 'InstanceID,Name,Revision,IsFrozen,InstanceLocked,IsRevOfRcd',
+    })
+    rows = page['value']
+    require(isinstance(rows, list) and len(rows) == 1)
+    row, = rows
+    ident = catalog_reads.instance(row['InstanceID'])
+    require(row['Name'] == cfg['name'] and row['IsRevOfRcd'] is True
+            and row['IsFrozen'] is False and row['InstanceLocked'] is False
+            and net.text(row['Revision']) and row['Revision'].casefold() != cfg['revision'].casefold())
+    if source_key is not None or source_revision is not None:
+        require(ident == source_key and row['Revision'] == source_revision)
+    return row
+
+
+async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=None,source_key=None,source_revision=None):
     out=dict(entity=g,submission_state='not_submitted',write_enabled=False)
     try:
-        method,path=ROUTES[g,a,keyed]
+        route_key = g, a, keyed
+        method, path = (EXTRA_ROUTES if route_key in EXTRA_ROUTES else ROUTES)[route_key]
         route=method+' '+path
         out.update(method=method,path=path,tool=TOOLS[a],profile_required=True)
         async with net.client() as client:
@@ -193,7 +290,7 @@ async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=Non
             require(stamp==cfg['contract'])
             if a in ('create','update'):
                 from tools.catalog_dispatch import CHILDREN
-                require(cfg['observer']==g or cfg['observer'] in CHILDREN.get(g,()))
+                require(cfg['observer']==g or cfg['observer'] in CHILDREN.get(g,()) or cfg['observer'] in ES_BASE_OBSERVERS.get(g,()))
             if g in ('SetSessionFilterTagMaint','SetSessionFilterTags'):
                 require(cfg['name']==CAMSTAR_USERNAME and cfg['observer']=='SetSessionFilterTags')
             if g=='ProcessTimerMaint':
@@ -206,21 +303,26 @@ async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=Non
                 require(cfg['key'] is None)
             if execute:
                 require((key,name,revision)==(cfg['key'],cfg['name'],cfg['revision']))
+            if route_key in EXTRA_ROUTES:
+                validate_extra(g, a, cfg)
             validate_body(g,a,cfg,op,schemas,path)
             event=a in ('advanced','event')
             require((cfg['before']==cfg['after'])==event)
             if a=='native_update':
                 require(len(set(cfg['projection'])-{'Name','InstanceID','Revision','ChangeCount'})>0)
             if a=='delete':
-                require(cfg['observer']==g and cfg['after']==digest([]))
-            creating=a=='create' and g!='SetSessionFilterTags'
+                require((cfg['observer']==g or cfg['observer'] in ES_BASE_OBSERVERS.get(g,())) and cfg['after']==digest([]))
+            creating=a in ('create','revise') and g!='SetSessionFilterTags'
             if creating:
                 require(cfg['before']==digest([]))
+            source = await verify_ror_source(client, cfg, source_key=source_key, source_revision=source_revision) if a == 'revise' else None
             before=await observe(client,cfg,a)
             require(digest(before)==cfg['before'] and bool(before)==(not creating))
             out.update(ticket=cfg['ticket'],write_enabled=True)
             if not execute:
                 return raw_json(out)
+            if a == 'revise':
+                require(await verify_ror_source(client, cfg, source_key=source_key, source_revision=source_revision) == source)
             require(await observe(client,cfg,a)==before)
             headers=net.get_headers()
             require(headers.get('Authorization') and not client.cookies)
@@ -245,13 +347,23 @@ async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=Non
             else:
                 require(not event)
             after=await observe(client,cfg,a)
+            if route_key in EXTRA_ROUTES and a != 'delete':
+                require(after[0]['Description'] == cfg['body']['description'])
+                if a == 'revise':
+                    require(after[0]['IsRevOfRcd'] is False)
             if g=='SetSessionFilterTags' and a in ('create','update'):
                 require(after==[dict(before[0],FilterTagsSession=cfg['body']['filterTagsSession'])])
             require(digest(after)==cfg['after'] and bool(after)==(a!='delete'))
             if a=='delete':
-                result=await client.get(url,headers=headers)
+                check_url = cfg['base_url'] + '/api/' + cfg['observer'] + '/' + cfg['key'] if g in ES_BASE_OBSERVERS else url
+                result=await client.get(check_url,headers=headers)
                 require(result.status_code==404)
             out.update(submission_state='acknowledged',readback_required=False,observation_verified=True)
+    except native.CertificateRejected:
+        out['write_enabled'] = False
+        out['error_code'] = 'certificate_verify_failed'
+        out['error'] = ('回执或回读未核实，禁止重发。' if out['submission_state'] == 'unknown'
+                        else 'HTTPS 证书验证失败，未提交。请核对服务证书链并配置 CAMSTAR_CONNECTION_CA_FILE 后重试。')
     except (ValueError,KeyError,IndexError,TypeError,AttributeError,OSError,httpx.HTTPError,RuntimeError,OverflowError,RecursionError):
         out['write_enabled']=False
         out['error']='回执或回读未核实，禁止重发。' if out['submission_state']=='unknown' else '部署审批、契约或目标核对失败，未提交。'

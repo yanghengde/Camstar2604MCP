@@ -17,6 +17,7 @@ from agent.memory import get_user_messages, get_sessions, create_session, set_ac
 from agent.llm_client import chat_stream
 from agent.experience import get_experience_status, list_candidates
 from core.perf_logger import get_perf_logs, get_perf_log_groups
+from core.version import get_version_info
 from web.chat_runs import RUNS, RunConflict, QueueFull, public_step
 
 router = APIRouter()
@@ -72,10 +73,18 @@ def index():
 
 @router.get("/config")
 def config_endpoint():
-    """返回前端所需的配置（如当前绑定用户名）。"""
-    return {"username": CAMSTAR_USERNAME, "agent_engine": AGENT_ENGINE, 'chat_charts': ENABLE_CHAT_CHARTS,
-            'chat_tables': ENABLE_CHAT_TABLES,
-            "operation_confirmation_enabled": ENABLE_OPERATION_CONFIRMATION}
+    """返回前端所需的配置（如当前绑定用户名与服务版本号）。"""
+    ver = get_version_info()
+    return {
+        "username": CAMSTAR_USERNAME,
+        "agent_engine": AGENT_ENGINE,
+        "chat_charts": ENABLE_CHAT_CHARTS,
+        "chat_tables": ENABLE_CHAT_TABLES,
+        "operation_confirmation_enabled": ENABLE_OPERATION_CONFIRMATION,
+        "app_version": ver["version"],
+        "app_commit": ver["commit"],
+        "app_committed_at": ver["committed_at"],
+    }
 
 
 @router.get("/workflow/{username}/{session_id}")

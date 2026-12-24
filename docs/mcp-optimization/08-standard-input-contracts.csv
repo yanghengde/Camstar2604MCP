@@ -47,7 +47,10 @@ delete_workflow_steps,"workflow_id, step_names_json",,step_names_json (string/ar
 download_document_file,document_name,,,,
 execute_adhoc_query,query_text,,parameters_json (string/null/object/array),,
 execute_advanced_query,query_name,,parameters_json (string/null/object/array),,
+execute_approved_shopfloor_transaction,service,,,,
 execute_bom_change,"plan_id, plan_digest",,,,
+execute_bulk_container_start,"plan_id, plan_digest",,,,
+execute_bulk_modeling_create,"plan_id, plan_digest",,,,
 execute_camstar_read_plan,plan,,,,
 execute_checklist,"trackable_object_id, checklist_id, answers",,,,
 execute_container_association,"plan_id, plan_digest",,,,
@@ -71,8 +74,12 @@ execute_spec_revision,"plan_id, plan_digest",,,,
 execute_user_query,query_name,,parameters_json (string/null/object/array),,
 execute_workflow_import_plan,"plan_id, plan_digest",,,,
 find_quality_execution_candidates,"plan_id, plan_digest",,,"offset, limit",100
+find_spc_trend,,,,offset,
+generate_spc_example,,,,,
 get_bom_change_plan,plan_id,,,"offset, limit",50
 get_bom_details,,,,"offset, limit",200
+get_bulk_container_start_plan,plan_id,,,"offset, limit",100
+get_bulk_modeling_create_plan,plan_id,,,"offset, limit",100
 get_camstar_read_metadata,,,,,
 get_capabilities,,,,"offset, limit",10
 get_catalog_contract,"entity, operation",,,,
@@ -206,6 +213,7 @@ get_workflows_count,,,,,
 hold_container,"container_name, reason_name",,,,
 inspect_excel_import,file_path,,,,
 inspect_quality_transaction,"plan_id, plan_digest",,,,
+inspect_shopfloor_form,"service, action",,,,
 inspect_spc_modeling_test,"plan_id, plan_digest",,,,
 issue_components,"plan_id, plan_digest",,,,
 list_approval_date_delegations,assigned_employee_id,,,"limit, after_delegation_id",50
@@ -223,11 +231,13 @@ list_operations,,,,"offset, limit, skip, top",
 list_production_reasons,kind,,,"offset, limit, skip, top",100
 list_products,,,,"offset, limit, skip, top",
 list_producttypes,,,,"offset, limit, skip, top",
+list_quality_issues,,,,"offset, limit",100
 list_quality_objects,,,,"offset, limit",100
 list_quality_references,kind,,,"offset, limit",100
 list_query_services,,,,,
 list_resource_groups,,,,"offset, limit",100
 list_resources,,,,"offset, limit",100
+list_spc_data_sources,,,,"offset, limit",100
 list_specs,,,,"offset, limit, skip, top",
 list_uoms,,,,"offset, limit",100
 list_workflow_steps,workflow_id,,,,
@@ -243,6 +253,8 @@ prepare_activity_checklist,"activity_name, activity_id, parent_id, template_name
 prepare_batch_start,"container_name, mfgorder_name, product_name, product_revision, master_recipe_name, master_recipe_revision, level_name, uom_name, owner_name, start_reason_name, qty",,,,
 prepare_bom_change,"action, name, revision, changes",,,,
 prepare_bulk_component_issue,"container_name, source_container_name, product_name, product_revision, qty",,,,
+prepare_bulk_container_start,"mfgorder_name, level_name, owner_name, start_reason_name",,,,
+prepare_bulk_modeling_create,entity,,,,
 prepare_business_process_move,"action, package_name, package_id, workflow_id, workflow_revision, from_step_id, to_step_id, path_id",,,,
 prepare_capa,"action, capa_name, organization_name",,,,
 prepare_capa_approval_revision,"name, organization_name, approval_sheet_id, previous_cycle_gmt, comments",,,,
@@ -353,6 +365,8 @@ preview_workflow_copy,"source_name, source_revision, target_name, target_revisio
 preview_workflow_import,"file_path, mapping_json",,mapping_json (string/object),,
 rebuild_workflow_route,"workflow_id, workflow_name, workflow_revision, route_json",,route_json (string/array),,
 reconcile_bom_change,"plan_id, plan_digest",,,,
+reconcile_bulk_container_start_plan,plan_id,,,,
+reconcile_bulk_modeling_create_plan,plan_id,,,,
 reconcile_collection_submission,"plan_id, txn_id",,,,
 reconcile_component_issue,"plan_id, plan_digest",,,,
 reconcile_container_transfer_plan,plan_id,,,,
@@ -412,6 +426,8 @@ update_operation,,key / instance_id,body_json (string/null/object),,
 update_operation_maintenance,"instance_id, expected_name, fields",,,,
 update_product,,key / instance_id,body_json (string/null/object),,
 update_producttype,,key / instance_id,body_json (string/null/object),,
+update_query_inquiry,"cdo_name, inquiry_key",,,,
+update_shopfloor_instance,"service, instance_id",,,,
 update_spc_test_chart_display,before_digest,,,,
 update_spec,,key / instance_id,body_json (string/null/object),,
 update_spec_maintenance,"instance_id, expected_name, expected_revision, fields",,,,

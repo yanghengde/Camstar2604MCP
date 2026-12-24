@@ -11,7 +11,7 @@ from core import maintenance_catalog as review
 from core.modeling_payload import normalize_modeling_payload
 from tools import catalog_connections as connections, catalog_special as special, catalog_events as events
 from tools import catalog_maintenance_put as maintenance_put, catalog_maintenance_scope as extra
-from tools import catalog_approved as approved
+from tools import catalog_approved as approved, catalog_supplement_writes as basic
 from tools import catalog_changes, catalog_deletion, catalog_reads, catalog_write_checks as write_checks, mcp, modeling_maintenance as native
 from tools import business_modeling as business, catalog_dispatch as dispatch
 from tools import catalog_restricted_reads as restricted_reads, catalog_service_routes as service_routes
@@ -436,6 +436,11 @@ ROUTES = {
 
 
 def _native_service(entity):
+    if entity not in EntityService:
+        for known_entity, svc_name in EntityService.items():
+            if svc_name == entity:
+                raise ValueError(f'请使用实体名 entity="{known_entity}" 并传 maintenance=true 查询 {entity} 的原生维护契约。')
+        raise ValueError(f'未知原生维护实体：{entity}。')
     return native.MaintenanceService(EntityService[entity], entity, 'item', revisioned=entity in REVISIONED)
 
 
@@ -739,6 +744,14 @@ def _managed_delta_verified(rows, delta, original):
 
 
 def _route(entity, operation):
+    if entity in catalog_reads.SUPPLEMENT_FORMS:
+        if entity in basic.ENTITIES and operation in ('create','update'):
+            method, suffix = ROUTES[operation]
+            return method, f'/api/{entity}{suffix}'
+        if entity not in catalog_reads.SUPPLEMENT or operation not in ('list', 'get', 'count'):
+            raise ValueError('扩展目录只支持身份查询和计数。')
+        method, suffix = ROUTES[operation]
+        return method, f'/api/{entity}{suffix}'
     if operation == 'delete':
         if entity in catalog_deletion.OTHER_LIMITS:
             raise ValueError(catalog_deletion.OTHER_LIMITS[entity])
@@ -2131,6 +2144,8 @@ async def _read_typed_catalog_record(ctx, entity, ref):
 
 
 async def _read_update_record(ctx, entity, ref):
+    if entity in basic.ENTITIES:
+        return await basic.record(ctx, entity, ref)
     if entity in PROJECTED:
         result = await catalog_reads.detail(entity, ref['Name'], None, ref.get('InstanceID'))
         if not result['complete']:
@@ -2303,7 +2318,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             response = '❌'
     result = {'entity': entity, 'instance_id': instance_id, 'route': path, 'mes_response': response}
     if (entity in es.SERVICES or entity in IDENTITY_ENTITIES or entity in ('SPCConnections', 'Sites')
-            or entity in PROJECTED or entity in write_checks.GUARDED):
+            or entity in PROJECTED or entity in basic.ENTITIES or entity in write_checks.GUARDED):
         result.pop('mes_response')
     if password_secret is not None:
         result['credential_readback_verified'] = False
@@ -2321,7 +2336,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
             (k.casefold() in ('error', 'errorcode') and (entity in PROJECTED or v))
             or (k.casefold() in ('ok', 'success') and v is False) for k, v in data.items()):
         acknowledged = False
-    if entity in catalog_changes.SPC:
+    if entity in catalog_changes.SPC or entity in basic.ENTITIES:
         acknowledged = native._acknowledged(response, method, strict=True)
     if entity in write_checks.GUARDED and method == 'DELETE':
         acknowledged = native._acknowledged(response, method)
@@ -2339,7 +2354,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                 result['readback_required'] = True
         else:
             ref = {'InstanceID': instance_id} if instance_id else {'Name': name}
-            if instance_id and name is not None and (entity in CHECKED_DEFINITIONS or entity in write_checks.WRITE_BASE):
+            if instance_id and name is not None and (entity in basic.ENTITIES or entity in CHECKED_DEFINITIONS or entity in write_checks.WRITE_BASE):
                 ref['Name'] = name
             if revision is not None:
                 ref['Revision'] = revision
@@ -2409,6 +2424,8 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
                 checks.update(_definition_readback_checks(entity, submitted, result['readback'], {}))
                 if not result['readback_details_complete']:
                     result['readback_required'] = True
+            if entity in basic.ENTITIES:
+                result['readback'] = {k:result['readback'][k] for k in ('Name','InstanceID')}
             if checks:
                 result['field_checks'] = checks
                 if not all(checks.values()):
@@ -2427,7 +2444,7 @@ async def _submit(entity, method, path, body, *, instance_id=None, name=None, re
     except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
         result['readback_error'] = str(exc)
         result['readback_required'] = True
-    if (entity in es.SERVICES or entity in PROJECTED or entity in write_checks.GUARDED) and result.get('readback_required'):
+    if (entity in es.SERVICES or entity in PROJECTED or entity in basic.ENTITIES or entity in write_checks.GUARDED) and result.get('readback_required'):
         result['submission_state'] = 'unknown'
         result['readback_error'] = '未完整核实写入结果，请按目标身份复核，不要自动重发。'
     return raw_json(es.public(result) if entity in es.CONNECTORS else result)
@@ -2448,12 +2465,17 @@ def _readback_matches(key, actual, requested):
 
 @mcp.tool
 async def list_catalog_items(
-    entity: BrowsableEntity | ReadEntity, name: str = '', revision: str | None = None, offset: int = 0, limit: int = 20,
+    entity: catalog_reads.SupplementEntity | catalog_reads.ESReadBase | BrowsableEntity | ReadEntity, name: str = '', revision: str | None = None, offset: int = 0, limit: int = 20,
     concrete_entity: str | None = None,
 ) -> str:
-    """可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。分页查询 Modeling 目录。基础目录如 Occupations、PriorityCodes 返回身份字段，版本对象通常附版本和 ROR。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。已支持成员展开的组用 get_catalog_item(include_details=true)。"""
+    """可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。分页查询 Modeling 目录。CIO、Feeder 等扩展目录仅返回名称、实例 ID 和适用版本。基础目录如 Occupations、PriorityCodes 返回身份字段，版本对象通常附版本和 ROR。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。已支持成员展开的组用 get_catalog_item(include_details=true)。"""
     try:
-        identity_only = entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None
+        if entity in catalog_reads.ES_READ_BASES and concrete_entity is None:
+            return raw_json(dict(complete=False, error_code='2424886',
+                                 error=f'{entity} 非持久化字段不可查询（2424886）。请指定 concrete_entity，结果仅限所选类型。',
+                                 concrete_entities=list(catalog_reads.ES_READ_BASES[entity])))
+        identity_only = (entity in catalog_reads.SUPPLEMENT or
+                         (entity in catalog_reads.IDENTITY_TYPES or entity in catalog_reads.ES_READ_BASES) and concrete_entity is not None)
         entity = catalog_reads.read_entity(entity, concrete_entity, 'list')
         _route(entity, 'list')
         if identity_only or entity in PROJECTED:
@@ -2495,12 +2517,21 @@ async def list_catalog_items(
 
 @mcp.tool
 async def get_catalog_item(
-    entity: Literal["Workflows"] | DetailEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | catalog_deletion.guarded.Entity | typed_delete.Entity, name: str = '', revision: str | None = None, instance_id: str | None = None,
+    entity: catalog_reads.SupplementEntity | catalog_reads.ESReadBase | Literal["Workflows"] | DetailEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | catalog_deletion.guarded.Entity | typed_delete.Entity, name: str = '', revision: str | None = None, instance_id: str | None = None,
     include_details: bool = False, detail_fields: list[str] | None = None,
     view: Literal['details', 'deletion_impact', 'where_used', 'copy_preview', 'change_package_impact', 'full', 'related', 'deep'] = 'details',
     concrete_entity: str | None = None,
 ) -> str:
-    """details 和受限基类 deletion_impact 可用 concrete_entity 指定具体类型。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。读取目录实体详情。组及邮件分发用 include_details=true 展开直接成员或收件人，外部地址仅返回索引。copy_preview 预览可复制的基础字段，change_package_impact 统计变更包明细与锁记录。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查员工、角色、分流规范、文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。容器缺陷原因、返工原因、AQLLevels 和 InspectionLevels 仅支持 deletion_impact。deletion_impact 只读检查目录引用。受限目标传名称和 ID，版本对象另传 revision，不执行删除。"""
+    """details 和受限基类 deletion_impact 可用 concrete_entity 指定具体类型。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。读取目录实体详情。CIO、Feeder 等扩展目录仅返回身份字段。组及邮件分发用 include_details=true 展开直接成员或收件人，外部地址仅返回索引。copy_preview 预览可复制的基础字段，change_package_impact 统计变更包明细与锁记录。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查员工、角色、分流规范、文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。容器缺陷原因、返工原因、AQLLevels 和 InspectionLevels 仅支持 deletion_impact。deletion_impact 只读检查目录引用。受限目标传名称和 ID，版本对象另传 revision，不执行删除。"""
+    if entity in catalog_reads.ES_READ_BASES:
+        if view != 'details':
+            return raw_json({'error': 'ES 基类目录仅开放具体子类身份查询，不支持扩展视图。'})
+        if concrete_entity is None:
+            return raw_json(dict(complete=False, error_code='2424886',
+                                 error=f'{entity} 非持久化字段不可查询（2424886）。请指定 concrete_entity，结果仅限所选类型。',
+                                 concrete_entities=list(catalog_reads.ES_READ_BASES[entity])))
+    if entity in catalog_reads.SUPPLEMENT and (view != "details" or concrete_entity is not None):
+        return raw_json({"error": "扩展目录仅开放身份字段，不支持扩展视图或子类分派。"})
     if entity == "Workflows":
         if (view != "details" or not name or not revision or include_details
                 or detail_fields is not None or concrete_entity):
@@ -2526,7 +2557,8 @@ async def get_catalog_item(
             return raw_json(await catalog_deletion.guarded.handle(entity,instance_id,name,revision))
         if concrete_entity is not None and view != 'details':
             raise ValueError('concrete_entity 仅用于 details 详情查询。')
-        identity_only = entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None
+        identity_only = (entity in catalog_reads.SUPPLEMENT or
+                         (entity in catalog_reads.IDENTITY_TYPES or entity in catalog_reads.ES_READ_BASES) and concrete_entity is not None)
         entity = catalog_reads.read_entity(entity, concrete_entity, 'get')
         if view == 'deletion_impact':
             if revision is not None or include_details or detail_fields is not None:
@@ -2700,7 +2732,7 @@ async def _write_preflight(entity, operation, options):
 
 @mcp.tool
 async def get_catalog_contract(
-    entity: es.Restricted | approved.Create | approved.Update | approved.Delete | approved.Service | CatalogEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | Literal['Resources'] | review.ReviewService | dispatch.Base | events.Entity | extra.EventEntity | extra.Service, operation: CatalogOperation | native.MaintenanceOperation,
+    entity: extra.SupplementEvent | catalog_reads.SupplementForm | es.Restricted | approved.Create | approved.Update | approved.Delete | approved.Service | CatalogEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | Literal['Resources'] | review.ReviewService | dispatch.Base | events.Entity | extra.EventEntity | extra.Service, operation: CatalogOperation | native.MaintenanceOperation,
     maintenance: bool = False, keyed: bool = True, key_format: native.KeyFormat = 'path',
     schema_name: str = '', preflight: dict | None = None, concrete_entity: str | None = None,
     direct_definition: bool = False, native_scope: service_routes.Scope | None = None, typed_base: bool = False,
@@ -2708,7 +2740,71 @@ async def get_catalog_contract(
 ) -> str:
     """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。typed_base=true 查看基类原路径限制，删除时须选择 concrete_entity，选择 concrete_entity 后可预查允许的修改或升版。按服务名查询受限原生路径传 maintenance=true 和 native_scope，draft 为空表单 New，identity 为实例 Load，collection_load 为集合高级 Load，package 为单包 PUT，review 仅查未开放路径的限制。独立 DataCollectionDefs 新增、修改、升版传 direct_definition=true，不传子类。基类升版可传 concrete_entity。读取现场 Swagger。维护事件传 maintenance=true，基类集合 New 不传子类，实例操作先查 concrete_entities，再传 concrete_entity。集合 keyed=false，实例 keyed=true。查看 allowed_events 和 preflight_fields，预查不提交事件。V4 安全服务用 advanced_event、keyed=false，按 context_fields 指定主体。父子记录和班次维护使用服务名查询，按 context_fields 提供 context。创建或修改基类时先查询 concrete_entities，再传 concrete_entity 取得实际子类契约。plan_entities 只生成计划。特殊定义预查传 special_profile、fields，连接配置预查传 connection_profile、fields，修改另传 instance_id、expected_name。MaintenanceReqs、DataTransports 普通查询列出可选 concrete_entities。JobControls、ProductionProcesses 写入请从 concrete_entities 选具体类型作为 entity 重新查询和提交。契约标记 preflight_input=fields 时，preflight 可传完整创建字段进行只读校验和查重。组、邮件分发、邮件模板和 SPC 基础定义更新预查传 instance_id、expected_name、fields，isImages 另传 expected_revision。JobControls、ProductionProcesses 及其写入子类和 RolePermissionses 使用身份预查。创建传 name，已有目标传 instance_id 和 name，版本对象加 revision，升版加 new_revision。非创建时 {} 仅检查样本。预查不证明写权限。maintenance=true 查原生服务契约，集合事件用 keyed=false。"""
     try:
-        if entity in es.RESTRICTED:
+        if entity in extra.SUPPLEMENT_EVENTS and maintenance and operation == 'update':
+            if (not keyed or any(v is not None for v in (concrete_entity, native_scope, approved_request))
+                    or typed_base or direct_definition or schema_name):
+                raise ValueError('单实例维护仅允许指定一个变更包。')
+            return await maintenance_put.handle(entity, key_format, args=preflight, preview=True)
+        if (entity in approved.EXTRA_DELETE or entity in approved.ES_BASE_WRITE) and approved_request is not None:
+            if (operation not in ('create', 'update', 'delete', 'revise') or maintenance or typed_base
+                    or direct_definition or schema_name or key_format != 'path'
+                    or any(v is not None for v in (preflight, concrete_entity, native_scope))):
+                raise ValueError('扩展审批仅接受实体原路径。')
+            return await approved.handle(entity, operation, operation in ('update', 'delete'), approved_request)
+        if entity in extra.SUPPLEMENT_EVENTS and maintenance and operation in native.EVENT_OPERATIONS:
+            if (any(v is not None for v in (concrete_entity, native_scope, approved_request))
+                    or typed_base or direct_definition or schema_name):
+                raise ValueError('扩展维护事件仅允许单个 New 或 Load。')
+            return await events.handle(entity, operation, keyed, key_format, args=preflight, preview=True)
+        if entity in catalog_reads.SUPPLEMENT_FORMS and not (entity in extra.BLOCKED and native_scope is not None):
+            if (any(x is not None for x in (preflight, concrete_entity, native_scope, approved_request))
+                    or typed_base or direct_definition or schema_name or key_format != 'path'
+                    or maintenance != entity.endswith('Maint')):
+                raise ValueError('扩展目录仅支持标准路径。维护服务按服务名传 maintenance=true。')
+            if operation == 'selection_values':
+                return raw_json(await _maintenance_choices(entity, identity=True, maintenance=maintenance,
+                                                           describe=True))
+            if entity in extra.BLOCKED and maintenance and operation in (*native.EVENT_OPERATIONS, 'update'):
+                recommended = service_routes.mode(entity, operation, keyed)
+                scopes = sorted({
+                    m for op, ky in (
+                        ('perform_event', False), ('perform_event', True),
+                        ('advanced_event', False), ('update', True),
+                    ) if (m := service_routes.mode(entity, op, ky))
+                })
+                return raw_json(dict(
+                    entity=entity, operation=operation, maintenance=True, keyed=keyed,
+                    write_enabled=False, submission_state='not_submitted',
+                    native_scope_required=True, recommended_native_scope=recommended,
+                    supported_native_scopes=scopes,
+                    support_note=(f'{entity} 为受限原生维护服务，查询契约须显式传入 native_scope'
+                                  + (f'="{recommended}"' if recommended else '')
+                                  + f'（可用范围：{", ".join(scopes)}；draft 仅空表单 New，identity 仅实例 Load，package 仅单包 PUT）。'),
+                ))
+            if (not maintenance and operation in ('create', 'update', 'delete', 'revise')
+                    and (entity, operation, operation in ('update', 'delete')) in approved.EXTRA_ROUTES):
+                method, path = approved.EXTRA_ROUTES[entity, operation, operation in ('update', 'delete')]
+                ops = sorted(a for g, a, _ in approved.EXTRA_ROUTES if g == entity)
+                return raw_json(dict(
+                    entity=entity, operation=operation, method=method, path=path,
+                    write_enabled=False, submission_state='not_submitted',
+                    approval_required=True, approved_request_hint='describe',
+                    tool=approved.TOOLS[operation], supported_approved_operations=ops,
+                    support_note=(f'{entity} 的 {operation}（{method} {path}）属于受限部署审批路径，'
+                                  f'请调用 get_catalog_contract(entity="{entity}", operation="{operation}", approved_request="describe") 获取审批契约与要求'
+                                  f'（本实体已开放的审批操作：{", ".join(ops)}；升版 PATCH 使用 operation="revise" 与 revise_catalog_item）。'),
+                ))
+            contract = await _contract(entity, operation)
+            method, path = contract[:2]
+            if operation in ('create','update'):
+                basic.checked_schema(entity, contract)
+                return raw_json(dict(entity=entity, method=method, path=path, write_enabled=True,
+                                     confirmation_required=True, submitted=False,
+                                     allowed_fields=(['name'] if operation=='create' else []) + sorted(basic.TEXT),
+                                     required=['name'] if operation=='create' else ['instance_id','expected_name']))
+            return raw_json(dict(entity=entity, method=method, path=path, write_enabled=False,
+                                 columns=[] if operation == 'count' else catalog_reads.identity_fields(entity)))
+        if entity in es.RESTRICTED and not (entity == 'ES_DictionaryMaintEx' and native_scope is not None):
             if any(v is not None for v in (approved_request, preflight, concrete_entity, native_scope)) or typed_base or direct_definition:
                 raise ValueError('仅支持契约查询，不支持写入预查或子类分派。')
             group = es.RESTRICTED[entity]
@@ -2728,6 +2824,15 @@ async def get_catalog_contract(
                     info['schema'] = schemas[schema_name] if schema_name else native.request_body_schema(op, schemas, method, path)
             info.update(write_enabled=False, selection_enabled=operation == 'selection_values',
                         support_note='字典目标未核实。' if entity == group else '现场 2424886，基类 Name 不持久化。')
+            if entity == 'ES_DictionaryMaintEx' and maintenance:
+                recommended = service_routes.mode(entity, operation, keyed)
+                info.update(native_scope_required=True, recommended_native_scope=recommended,
+                            supported_native_scopes=['draft', 'identity', 'package'])
+            if entity in approved.ES_BASE_WRITE and not maintenance and operation in ('create', 'update', 'delete', 'revise'):
+                ops = sorted(a for g, a, _ in approved.EXTRA_ROUTES if g == entity)
+                if operation in ops:
+                    info.update(approval_required=True, approved_request_hint='describe',
+                                tool=approved.TOOLS[operation], supported_approved_operations=ops)
             return raw_json(info)
         if approved_request is not None:
             if preflight is not None or typed_base or concrete_entity is not None or direct_definition or native_scope is not None or schema_name or key_format!='path':
@@ -2843,6 +2948,11 @@ async def get_catalog_contract(
             return await context_events.handle(entity, operation, keyed, key_format, args=preflight,
                                                preview=True, schema_name=schema_name)
         event_entity = events.ALL_SERVICES.get(entity, entity)
+        if (maintenance and entity in extra.BASES and operation not in (*native.EVENT_OPERATIONS, 'update')
+                and concrete_entity is None and preflight is None):
+            children = base_maint.candidates(entity, 'perform_event')
+            hint = f'可选 concrete_entities：{", ".join(children)}。' if children else ''
+            raise ValueError(f'{entity} 为维护基类，仅支持原生契约操作 perform_event / advanced_event / update（查询子类清单请传 maintenance=true, keyed=true）。{hint}')
         if (maintenance and (entity in extra.BLOCKED or entity in extra.BASES) and entity not in review.REVIEW_SERVICES
                 and entity not in READ_ONLY_NATIVE_CONTRACTS):
             if operation not in (*native.EVENT_OPERATIONS, 'update') or concrete_entity is not None or preflight is not None:
@@ -3108,16 +3218,21 @@ async def get_catalog_contract(
 
 @mcp.tool
 async def count_catalog_items(
-    entity: CountableEntity | ReadEntity | ReasonMaintenance | QualitySelection | DelegationReasonEntity | spc.Control,
+    entity: catalog_reads.SupplementEntity | catalog_reads.ESReadBase | CountableEntity | ReadEntity | ReasonMaintenance | QualitySelection | DelegationReasonEntity | spc.Control,
     concrete_entity: str | None = None, native_query: bool = False,
 ) -> str:
     """可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。SPCControls 需 native_query=true，非持久化拒绝不返回零。读取 BOM、目录、计量单位、资源或采集定义的现场总数。基础目录如 PriorityCodes 直接查询 $count。采集定义按指定实体单独计数。"""
     try:
+        if entity in catalog_reads.ES_READ_BASES and concrete_entity is None:
+            return raw_json(dict(complete=False, error_code='2424886',
+                                 error=f'{entity} 非持久化字段不可查询（2424886）。请指定 concrete_entity，结果仅限所选类型。',
+                                 concrete_entities=list(catalog_reads.ES_READ_BASES[entity])))
         if native_query or entity == 'SPCControls':
             if entity != 'SPCControls' or not native_query or concrete_entity is not None:
                 raise ValueError('仅 SPCControls 支持显式 native_query=true。')
             return raw_json(await restricted_reads.spc('count'))
-        scoped = entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None
+        scoped = (entity in catalog_reads.SUPPLEMENT or
+                  (entity in catalog_reads.IDENTITY_TYPES or entity in catalog_reads.ES_READ_BASES) and concrete_entity is not None)
         entity = catalog_reads.read_entity(entity, concrete_entity, 'count')
         if entity in query_report.QUERY_TYPES:
             return raw_json(await query_report.count_queries(entity))
@@ -3174,7 +3289,7 @@ def _query_result(raw, entity):
     try:
         return json.loads(raw)
     except (ValueError, TypeError):
-        if entity in FORM_PROJECTIONS or entity in catalog_reads.IDENTITY_CHILDREN or entity == 'DelegationReasonCodes':
+        if entity in FORM_PROJECTIONS or entity in catalog_reads.IDENTITY_CHILDREN or entity in catalog_reads.SUPPLEMENT or entity == 'DelegationReasonCodes':
             raise catalog_reads.read_error(entity, str(raw)) from None
         reason = str(raw).splitlines()[0] if raw and str(raw).startswith('❌ HTTP ') else '未取得有效 JSON 响应'
         raise ValueError(f'{entity} 查询失败，{reason}') from None
@@ -3190,7 +3305,7 @@ def _check_form_selection(raw, entity, expression):
     raise ValueError(f'{entity} 未返回 {expression} 的选择值列表。')
 
 
-async def _maintenance_choices(entity, *, identity=False, maintenance=True, offset=0):
+async def _maintenance_choices(entity, *, identity=False, maintenance=True, offset=0, describe=False):
     method, suffix = native.ROUTES['selection_values']
     path = f'/api/{entity}{suffix}'
     op, schemas = await native.read_operation_contract(entity, method, path)
@@ -3201,9 +3316,18 @@ async def _maintenance_choices(entity, *, identity=False, maintenance=True, offs
     # Ordinary forms share required fields with writes. Only the tested empty selection is allowed.
     required = set() if maintenance else (
         {'dsn', 'name', 'password', 'username'} if entity == 'SPCConnections' else {'name'})
+    if entity in catalog_reads.SUPPLEMENT_FORMS:
+        reference, required_fields, model = catalog_reads.SUPPLEMENT_FORMS[entity]
+        required = set(required_fields)
+        if op['requestBody']['content']['application/json']['schema'].get('$ref') != '#/components/schemas/'+model:
+            raise ValueError('扩展候选请求模型已变化。')
     if (set(schema.get('required', [])) != required or target.get('$ref') != '#/components/schemas/' + reference
             or not any(p.get('name') in params and p.get('in') == 'query' for p in op.get('parameters', []))):
         raise ValueError('维护选择值契约已变化，请重新核对表单上下文。')
+    if describe:
+        return dict(entity=entity, method=method, path=path, write_enabled=False,
+                    selection_scope=dict(selection_values_expression='ObjectToChange', fields={},
+                                         columns=['Name', 'InstanceId']))
     raw = await request(method, path, body={}, params=params, response_formatter=raw_json)
     if identity:
         return catalog_reads.choice_page(catalog_reads.identity_choices(raw), offset)
@@ -3216,14 +3340,20 @@ async def _maintenance_choices(entity, *, identity=False, maintenance=True, offs
 
 @mcp.tool
 async def request_catalog_selection_values(
-    entity: es.Restricted | CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService | context_choices.Service | maintenance_choices.Service | restricted_reads.Service,
+    entity: catalog_reads.SupplementForm | es.Restricted | CatalogEntity | FormQueryEntity | ReadEntity | ReasonMaintenance | QualitySelection | review.SelectionService | context_choices.Service | maintenance_choices.Service | restricted_reads.Service,
     selection_values_expression: str | None = None, fields: dict | None = None,
     maintenance: bool = False,
     concrete_entity: str | None = None, choice_offset: int = 0,
 ) -> str:
     """V4 安全服务仅允许空表单 MaintenanceLevel 或 Factory。RolePermissionsMaint 需明确 objectToChange 和 permissionType。RolePermissionses 和 SPCControls 普通表单须传 name 查询 ObjectToChange。其他管理目录、SPCConnections 和站点原生选择值仅支持 ObjectToChange 和空表单，仅返回名称和实例 ID，超长时按 next_offset 传 choice_offset。可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。读取目录选择值。UserConstants 的 DataType、VariableUsage，Computations 的 ResultDataType、RoundingRule 和 PortalMessageCategories 的 CategoryNotificationMap.NotificationTypes 使用普通空表单，返回整数枚举。MaintenanceReqs、DataTransports 指定子类时仅支持 ObjectToChange 和空表单。按服务名查询须 maintenance=true。保养关联、培训、角色、委托、在制消息和班次使用 get_catalog_contract 返回的 selection_scope，父对象仅允许指定类型的 parentDataObject.instanceId，不保证按父对象过滤。基类维护服务按 allowed_expressions 选一个字段，使用空表单，不执行变更包操作。其他服务仅支持 ObjectToChange 和空表单。基础目录需指定 ObjectToChange 或契约中的对象引用字段，fields 仅接受名称、实例 ID 和适用版本。计量单位、资源及三类采集定义仅支持普通表单单个字段，例如资源 Factory、采集 SPCChartDefGroup、单位 WIPMsgDefMgr。产品及产品类型的普通表单沿用专用入口。"""
     try:
-        if entity in es.RESTRICTED:
+        if entity in catalog_reads.SUPPLEMENT_FORMS:
+            if (selection_values_expression != 'ObjectToChange' or fields not in (None, {})
+                    or maintenance != entity.endswith('Maint') or concrete_entity is not None
+                    or type(choice_offset) is not int or choice_offset < 0):
+                raise ValueError('扩展目录仅接受 ObjectToChange 和空表单。维护服务按服务名传 maintenance=true。')
+            return await _maintenance_choices(entity, identity=True, maintenance=maintenance, offset=choice_offset)
+        if entity in es.RESTRICTED and not (entity == 'ES_DictionaryMaintEx' and native_scope is not None):
             if fields not in (None, {}) or concrete_entity is not None or choice_offset:
                 raise ValueError('受限候选仅支持空表单。')
             group = es.RESTRICTED[entity]
@@ -3361,19 +3491,28 @@ async def _profile_write(entity, operation, args):
 
 
 @mcp.tool
-async def create_catalog_item(entity: approved.Create | WritableCatalogEntity | catalog_changes.Create | dispatch.Base, fields: dict,
+async def create_catalog_item(entity: approved.ExtraWrite | basic.Entity | approved.Create | WritableCatalogEntity | catalog_changes.Create | dispatch.Base, fields: dict,
                               password_secret: str | None = None, copy_from: dict | None = None,
                               connection_profile: str | None = None, concrete_entity: str | None = None,
                               special_profile: str | None = None, direct_definition: bool = False,
     approved_request: str | None = None,
 ) -> str:
-    """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。独立 DataCollectionDefs 传 direct_definition=true，fields 传 name、revision 和 description 或 notes。按现场契约创建目录实体。特殊定义需服务端 special_profile，fields 仅 name、可选 description 和 notes，外部图像还须 revision。基类须传 concrete_entity，使用该子类字段。标准 BOM 和采集定义子类仅生成计划，fields 传 name、revision、changes。连接及传输配置必须传服务端 connection_profile 别名，fields 仅 name 和可选 description、notes，不传地址、账号或口令。SPCChartDefGroups 和 SPCViolations 仅创建基础定义，传 name，可选 description、notes。用户常量、计算及门户分类请先查看 required_fields 和 selection_values；表达式不在本地执行，通知映射用消息分类标签名称。EMailMessages 传 name、sender、subject，可选 message，不发信。通用分组需按 entry_types 指定 entryType 和 entries，版本成员须明确 revision。EmailGroups 用 entries 指定员工，EMailDistributions 支持 employeeRecipients、roleRecipients 和 externalRecipients。不发信。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
+    """扩展目录新增仅接受 name、description 和 notes，先查 get_catalog_contract。受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。独立 DataCollectionDefs 传 direct_definition=true，fields 传 name、revision 和 description 或 notes。按现场契约创建目录实体。特殊定义需服务端 special_profile，fields 仅 name、可选 description 和 notes，外部图像还须 revision。基类须传 concrete_entity，使用该子类字段。标准 BOM 和采集定义子类仅生成计划，fields 传 name、revision、changes。连接及传输配置必须传服务端 connection_profile 别名，fields 仅 name 和可选 description、notes，不传地址、账号或口令。SPCChartDefGroups 和 SPCViolations 仅创建基础定义，传 name，可选 description、notes。用户常量、计算及门户分类请先查看 required_fields 和 selection_values；表达式不在本地执行，通知映射用消息分类标签名称。EMailMessages 传 name、sender、subject，可选 message，不发信。通用分组需按 entry_types 指定 entryType 和 entries，版本成员须明确 revision。EmailGroups 用 entries 指定员工，EMailDistributions 支持 employeeRecipients、roleRecipients 和 externalRecipients。不发信。基础字段复制用 get_catalog_item(view=copy_preview) 返回的 copy_from，fields 仅传新 name。版本化实体须提供版本。创建 SPC 连接或站点时使用服务端 password_secret 别名。"""
     try:
+        if entity in basic.ENTITIES:
+            if direct_definition or any(v is not None for v in (password_secret, copy_from, connection_profile,
+                                                                concrete_entity, special_profile, approved_request)):
+                raise ValueError('扩展目录新增不接受复制、凭据或其他写入模式。')
+            contract = await _contract(entity, 'create')
+            body = await basic.prepare(entity, contract, fields)
+            return await _submit(entity, *contract[:2], body, name=body['name'])
         if approved_request is not None:
             if not isinstance(fields,dict) or set(fields) not in ({'name'},{'name','revision'}) or any(v is not None for v in (password_secret,copy_from,connection_profile,concrete_entity,special_profile)) or direct_definition:
                 raise ValueError('审批请求不能混用普通写入参数。')
             return await approved.handle(entity,'create',False,approved_request,execute=True,
                                          name=fields['name'],revision=fields.get('revision'))
+        if entity in approved.EXTRA_WRITE or entity in approved.ES_BASE_WRITE:
+            raise ValueError('该扩展新增须提供 approved_request。')
         if direct_definition:
             if entity != base_definition.ENTITY or any(v is not None for v in (
                     concrete_entity, password_secret, copy_from, connection_profile, special_profile)):
@@ -3443,7 +3582,7 @@ async def create_catalog_item(entity: approved.Create | WritableCatalogEntity | 
 
 @mcp.tool
 async def update_catalog_item(
-    entity: approved.Update | WritableCatalogEntity | catalog_changes.Update | dispatch.Base, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
+    entity: approved.ExtraWrite | basic.Entity | approved.Update | WritableCatalogEntity | catalog_changes.Update | dispatch.Base, instance_id: str, expected_name: str, fields: dict, expected_revision: str | None = None,
     password_secret: str | None = None, connection_profile: str | None = None, concrete_entity: str | None = None,
     special_profile: str | None = None, direct_definition: bool = False, typed_base: bool = False,
     approved_request: str | None = None,
@@ -3453,6 +3592,15 @@ async def update_catalog_item(
     """HistoryViews 可选 history_view_path=HistoryViewTxn，须给 original_ui_fields 原顺序，fields 仅含 histViewHistMainlineDtl.uiFields 的重排。结果未知禁止重发。
     受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。typed_base=true 时按契约指定 concrete_entity，原基类 PUT 仅修改 description、notes。独立 DataCollectionDefs 传 direct_definition=true、expected_revision 和 description 或 notes。按 ID 和预期名称修改目录并回读。特殊定义需目标绑定 special_profile，仅支持 description、notes。基类须传 concrete_entity。标准 BOM 和采集定义子类仅生成计划，fields 传 changes，另传 expected_revision。传输和连接配置须传绑定原目标的 connection_profile，fields 可为 {} 或仅 description、notes，仍会提交绑定配置和已启用的口令。SPCChartDefGroups、SPCViolations 和 isImages 仅支持 description、notes，外部图像须提供当前 expected_revision。组及邮件收件人用 -Expanded 增量，add 传 value，delete 传 key.instanceId；外部地址单独移除须传 index 和原地址 value。EMailMessages 可单独修改发件人、主题及正文，不发信。SPC 连接和站点通过 password_secret 选择服务端口令别名进行轮换。"""
     try:
+        if entity in basic.ENTITIES:
+            if (direct_definition or typed_base or history_view_path != 'modeling' or any(v is not None for v in (
+                    password_secret, connection_profile, concrete_entity, special_profile, approved_request,
+                    expected_revision, original_ui_fields))):
+                raise ValueError('扩展目录修改仅支持精确身份和基础文本字段。')
+            contract = await _contract(entity, 'update')
+            body = await basic.prepare(entity, contract, fields, key=instance_id, name=expected_name)
+            return await _submit(entity, contract[0], contract[1].format(key=instance_id), body,
+                                 instance_id=instance_id, name=expected_name)
         if history_view_path != 'modeling' or original_ui_fields is not None:
             if (history_view_path != 'HistoryViewTxn' or entity != 'HistoryViews' or not original_ui_fields
                     or typed_base or direct_definition or any(v is not None for v in (
@@ -3463,7 +3611,7 @@ async def update_catalog_item(
                 raise ValueError('审批请求不能混用普通写入参数。')
             return await approved.handle(entity,'update',True,approved_request,
                                          execute=True,key=instance_id,name=expected_name,revision=expected_revision)
-        if entity in approved.UPDATE-dispatch.BASES:
+        if entity in approved.EXTRA_WRITE or entity in approved.ES_BASE_WRITE or entity in approved.UPDATE-dispatch.BASES:
             raise ValueError('该修改路径仅接受已审批的单次请求。')
         if typed_base:
             if direct_definition or any(v is not None for v in (password_secret,connection_profile,special_profile)):
@@ -3564,7 +3712,7 @@ async def update_catalog_item(
 
 @mcp.tool
 async def delete_catalog_item(
-    entity: approved.Delete | DeletableCatalogEntity | catalog_deletion.Deletable | catalog_deletion.guarded.Entity | typed_delete.Entity,
+    entity: approved.ExtraDelete | approved.Delete | DeletableCatalogEntity | catalog_deletion.Deletable | catalog_deletion.guarded.Entity | typed_delete.Entity,
     instance_id: str, expected_name: str, expected_revision: str | None = None,
     typed_base: bool = False, concrete_entity: str | None = None,
     approved_request: str | None = None,
@@ -3576,7 +3724,7 @@ async def delete_catalog_item(
                 raise ValueError('审批请求不能混用普通写入参数。')
             return await approved.handle(entity,'delete',True,approved_request,
                                          execute=True,key=instance_id,name=expected_name,revision=expected_revision)
-        if entity in approved.DELETE:
+        if entity in approved.EXTRA_DELETE or entity in approved.ES_BASE_WRITE or entity in approved.DELETE:
             raise ValueError('该路径仅接受已审批的单次请求。')
         if typed_base:
             typed_delete.validate(entity,concrete_entity)
@@ -3605,11 +3753,21 @@ async def delete_catalog_item(
 
 @mcp.tool
 async def revise_catalog_item(
-    entity: RevisionEntity | Literal['isImages'] | dispatch.RevisionBase, action: Literal['create_revision', 'set_current'], name: str, revision: str,
+    entity: RevisionEntity | Literal['isImages'] | dispatch.RevisionBase | approved.ExtraRevise, action: Literal['create_revision', 'set_current'], name: str, revision: str,
     instance_id: str, expected_revision: str, fields: dict | None = None,
-    concrete_entity: str | None = None, direct_definition: bool = False, typed_base: bool = False) -> str:
-    """typed_base=true 仅支持单一当前版空 ERPBOM 的基类升版，不切换 ROR。基类 create_revision 传 concrete_entity，计划子类 fields 仅传 changes。独立 DataCollectionDefs 传 direct_definition=true，仅 description、notes。显式创建后续版本或设为 ROR。创建时 instance_id 指当前源 ROR，fields 指新版本明确配置。isImages 仅允许外部图像 create_revision，fields 仅 description、notes，不传文件。用 revision_verified 核实回读身份和当前版本。切换时 ID 和版本指现有目标。"""
+    concrete_entity: str | None = None, direct_definition: bool = False, typed_base: bool = False,
+    approved_request: str | None = None) -> str:
+    """扩展升版须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要，仅允许 create_revision 且 isRevOfRcd=false。typed_base=true 仅支持单一当前版空 ERPBOM 的基类升版，不切换 ROR。基类 create_revision 传 concrete_entity，计划子类 fields 仅传 changes。独立 DataCollectionDefs 传 direct_definition=true，仅 description、notes。显式创建后续版本或设为 ROR。创建时 instance_id 指当前源 ROR，fields 指新版本明确配置。isImages 仅允许外部图像 create_revision，fields 仅 description、notes，不传文件。用 revision_verified 核实回读身份和当前版本。切换时 ID 和版本指现有目标。"""
     try:
+        if approved_request is not None:
+            if (entity not in approved.EXTRA_REVISE | approved.ES_BASE_REVISE or action != 'create_revision'
+                    or fields is not None or concrete_entity is not None or direct_definition or typed_base):
+                raise ValueError('扩展审批升版仅支持指定实体的 create_revision，不接受额外字段或兼容模式。')
+            return await approved.handle(entity, 'revise', False, approved_request, execute=True,
+                                         key=None, name=name, revision=revision,
+                                         source_key=instance_id, source_revision=expected_revision)
+        if entity in approved.EXTRA_REVISE | approved.ES_BASE_REVISE:
+            raise ValueError('该扩展升版须提供 approved_request。')
         if typed_base:
             if action!='create_revision' or direct_definition:
                 raise ValueError('基类直连仅创建新版本。')
@@ -3678,7 +3836,7 @@ async def revise_catalog_item(
 
 @mcp.tool
 async def update_catalog_maintenance(
-    entity: approved.Service | MaintenanceEntity | events.Entity | extra.PutEntity | extra.BasePutService | extra.PackageService, instance_id: str, expected_name: str, fields: dict,
+    entity: extra.SupplementEvent | approved.Service | MaintenanceEntity | events.Entity | extra.PutEntity | extra.BasePutService | extra.PackageService, instance_id: str, expected_name: str, fields: dict,
     expected_revision: str | None = None, key_format: native.KeyFormat = 'path', special_profile: str | None = None,
     concrete_entity: str | None = None, native_scope: Literal["package"] | None = None, context: dict | None = None,
     approved_request: str | None = None,
@@ -3705,7 +3863,7 @@ async def update_catalog_maintenance(
             raise ValueError('此服务不接受基类 PUT 分派。')
         if special_profile is not None and entity not in extra.PROFILE:
             raise ValueError('此维护服务不接受 special_profile。')
-        if entity in events.ROUTES or entity in extra.PUT or entity in extra.BASE_PUT:
+        if entity in extra.SUPPLEMENT_EVENTS or entity in events.ROUTES or entity in extra.PUT or entity in extra.BASE_PUT:
             args = dict(instance_id=instance_id, expected_name=expected_name, fields=fields)
             if special_profile is not None:
                 args['special_profile'] = special_profile
@@ -3725,7 +3883,7 @@ async def update_catalog_maintenance(
 
 @mcp.tool
 async def perform_catalog_maintenance_event(
-    entity: approved.Event | MaintenanceEntity | events.Entity | extra.EventEntity | extra.ContextService | extra.BaseService | extra.SecurityService | extra.DraftService, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
+    entity: extra.SupplementEvent | approved.Event | MaintenanceEntity | events.Entity | extra.EventEntity | extra.ContextService | extra.BaseService | extra.SecurityService | extra.DraftService, event_name: str | None = None, parameters: list[dict] | None = None, fields: dict | None = None,
     instance_id: str | None = None, expected_name: str | None = None, expected_revision: str | None = None,
     key_format: native.EventKeyFormat = 'auto', advanced: bool = False, second_event_name: str | None = None,
     second_parameters: list[dict] | None = None, before_event_data: dict | None = None,
@@ -3733,8 +3891,10 @@ async def perform_catalog_maintenance_event(
     native_scope: service_routes.EventScope | None = None,
     approved_request: str | None = None,
 ) -> str:
-    """受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。SetSessionFilterTagMaint 和 WIPMsgMaint 实例 Load 用 native_scope=bound_load，前者仅当前员工，后者需 context.parent_entity 和 parent_id，expected_name 为父对象名。受限服务名传 native_scope=draft 初始化空表单 New、identity 加载指定实例、collection_load 用高级集合路由加载明确实例。基类集合 New 初始化空表单，不传子类。基类实例 Load 须按契约传 concrete_entity。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。按 allowed_events 选择事件。安全服务用服务名，V4 仅 advanced=true 的集合主体加载，RolePermissionsMaint 需 context.permission_type。受限服务禁止第二事件、变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
+    """扩展维护事件按实体名调用，集合 New 或指定实例 Load，可传 advanced=true，不保存。受限原路径须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要。SetSessionFilterTagMaint 和 WIPMsgMaint 实例 Load 用 native_scope=bound_load，前者仅当前员工，后者需 context.parent_entity 和 parent_id，expected_name 为父对象名。受限服务名传 native_scope=draft 初始化空表单 New、identity 加载指定实例、collection_load 用高级集合路由加载明确实例。基类集合 New 初始化空表单，不传子类。基类实例 Load 须按契约传 concrete_entity。父子与班次服务用服务名作 entity，按 get_catalog_contract 返回的 context_fields 传 context，实例 Load 传子记录 ID 或日历 ID。按 allowed_events 选择事件。安全服务用服务名，V4 仅 advanced=true 的集合主体加载，RolePermissionsMaint 需 context.permission_type。受限服务禁止第二事件、变更和参数。New 不保存对象。指定实例时默认使用带引号的 OData 键，自动绑定 ObjectToChange。Load 可能伴随维护审计记录，不作只读探测。advanced=true 使用高级事件契约。已有专用流程的业务动作使用专用工具。"""
     try:
+        if entity in extra.SUPPLEMENT_EVENTS and (approved_request is not None or native_scope is not None):
+            raise ValueError('扩展维护服务仅支持固定 New 和 Load，不接受其他分派。')
         if approved_request is not None:
             if event_name!='Load' or key_format!='auto' or any(v is not None for v in (
                     parameters,fields,second_event_name,second_parameters,before_event_data,after_event_data,

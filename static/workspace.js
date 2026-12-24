@@ -1113,9 +1113,16 @@ $('msgs').onclick = event => {
     const card = event.target.closest('[data-prompt]');
     if (card && !busy) { setComposerText(card.dataset.prompt); $('inputBox').focus(); }
 };
+function renderAppVersion(config) {
+    const badge = $('appVersion');
+    if (!badge || !config?.app_version) return;
+    badge.textContent = `Version ${config.app_version}`;
+    badge.hidden = false;
+}
 async function initialize() {
     setBusy(true); setView(view,false);
     try { const config = await api('/config'); username = config.username;
+        renderAppVersion(config);
         operationConfirmationEnabled = config.operation_confirmation_enabled !== false;
         renderConfirmationMode();
         globalThis.ChatCharts?.configure(config.chat_charts); globalThis.ChatTables?.configure(config.chat_tables); $('username').textContent = username; $('connectionText').textContent = '服务已连接'; $('connection').classList.add('connected'); await refreshSessions(); if (!sessionId) { await newSession(); await refreshSessions(); } await loadHistory(); initialized = true; }

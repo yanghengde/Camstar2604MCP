@@ -17,14 +17,15 @@
 | 业务功能 | 现在可以做什么 | 范围与限制 |
 | --- | --- | --- |
 | 工单维护与开工检查 | 创建、查询、修改和删除工单；检查产品工艺、设备资源、物料、采集要求，可附带前后置任务和作业文档检查 | 配置检查会列出缺失和未知项；独立“工单下发”事务尚未核实，修改工单状态不能当作下发 |
-| 容器开工与编号 | 按工单、固定产品版本、数量和层级启动容器；使用显式序列号或核实后的上下文自动编号规则 | Owner、开工原因和自动编号需按实际 Start 上下文校验；不包含开工后自动打印标签 |
+| 容器开工与编号 | 按工单、固定产品版本、数量和层级启动单个容器（显式序列号或核实后的上下文自动编号）；**大工单批量创建容器**（`prepare_bulk_container_start` → `execute_bulk_container_start` → `reconcile_bulk_container_start_plan`）支持按前缀+数量或显式清单一次预检创建最多 2,000 个独立容器，单次确认后后端受控并发执行并分批 SQL 核对；另支持单元/组/物料容器与原生批次开工 | 单容器自动编号须按实际 Start 上下文校验；大批量开工自动校验工单剩余量与全量重名（支持 `fail` / `skip_existing`），内置连续失败熔断与防重放，结果未知禁止重发旧计划，须先核对后再补建 |
+| 电子制造套件交易 | 通过 `get_shopfloor_transaction_context` 查询全部已审核 Shopfloor 服务上下文、字段契约、`form_actions`、带键 PUT 与受限根 POST 审批契约；通过 `prepare_electronics_transaction` 准备拼板开工（`ES_PanelPCBStart`）、批量单件开工（`ES_BulkStart`）、产品转换（`ProductConversion`）、单容器组件局部卸载（`ResourceComponentSetup`）、空闲载具设置清除（`isLoadUnloadCarrier`）、电子缺陷登记/备注修改/删除（`isDefectDelete`）、供料器/库位/物料队列装卸与流转交易 | 按服务固定字段与现场状态前置校验，确认后单次提交并按唯一回执标记核对主历史；设计器抽象基类仅提供只读契约检查，禁止实例化或提交 |
 | 进出站与加工量上报 | 按路线进站、分次上报加工量和出站。可准备独立关闭和非标准移站，含完整层级、跟踪载具及保留当前活动的受限场景 | 基础容器分步 MoveIn、Thruput 和 MoveStd 已完成限定现场验收。关闭、非标准移站及其扩展场景的实际提交待验收 |
 | 良品、不良与工单进度 | 区分不良登记保留在制和报废扣量；关联已核实事务登记良品/不良；查询工单在制、工序分布、原生完工量及完成日期 | 声明的良品/不良保存在应用台账；多工序吞吐不相加作为工单产量。MES 生产完成后的应用收尾不等于关闭 MES 工单 |
 | 人工工时与生产历时 | 登记员工实际分钟，通过专用采集定义落 MES；从原生进出站历史计算经过时间，分别查询两种口径 | 限定流程已验收；人工分钟与自动历时分别统计，不相加，也不猜测 TaskTime 单位 |
 | 工单或产品挂起与解除 | 用 `prepare_object_hold` 准备单张普通工单或指定版本产品的挂起、解除计划 | 不适用于容器。需核对现场状态表、历史表及关联生产影响，待现场验收 |
 | 工单过程任务 | 查询前后置任务、前置阻塞和历史；预览通过/失败结果，保存计划并单次提交 | 受限执行已接入，任务状态映射及非空现场执行仍待验收；不明结果保留整个工单占用 |
 
-主要能力入口：`check_mfgorder_readiness`、`container_start`、`prepare_production_station_transition`、`prepare_container_throughput`、`get_mfgorder_production_summary`、`get_production_worktime`。详见[生产过站与报工](production-reporting.md)、[工单任务](mfgorder-task-development.md)。
+主要能力入口：`check_mfgorder_readiness`、`container_start`、`prepare_bulk_container_start`、`execute_bulk_container_start`、`reconcile_bulk_container_start_plan`、`prepare_electronics_transaction`、`prepare_production_station_transition`、`prepare_container_throughput`、`get_mfgorder_production_summary`、`get_production_worktime`。详见[生产过站与报工](production-reporting.md)、[工单任务](mfgorder-task-development.md)。
 
 ## 建模、物料、设备与采集
 
@@ -35,7 +36,8 @@
 | 审批模板与决策清单 | 使用目录工具对 `ApprovalSheetTemplates`、`ApprovalDecisionLists` 查询和增删改。详情可展开 `ApprovalEntries` 和 `ApprovalDecisions`，修改已有明细时使用对应的 `-Expanded` 集合定位增删改项 | 配置写入待现场验收。审批分派的可用性由现有模板核验工具检查 |
 | 质量字典与流程模板 | 现有质量参考工具查询分类、优先级、处置、解决码、NCR 字典及失效字典。目录工具维护上述字典及 5 类分组，独立查询和维护计划、阶段、调查、计划处置、阶段处置模板 | 写入待现场验收。`ProcessObjectTemplates` 基类型的列表和计数返回 MES 2424886，建模按具体模板类型操作 |
 | 变更管理与变更包配置 | 目录工具查询及维护变更应用、规范、工作流、协作者模板、变更包创建模板、包类型、优先级、变更原因和状态原因。变更规范和工作流支持升版及设置当前版本 | 配置写入待现场验收。实际变更包审批需另核事务契约 |
-| 路线工具台与表格导入 | 可视化路线、比较版本；从已有线性路线生成新路线模板；解析 Excel/CSV、映射字段、校验全部行，预览后执行保存的导入计划 | 模板和导入限定线性路线；分支、子流程、返工及复杂调度配置会阻止复制/覆盖，不是全部主数据的通用导入 |
+| 批量建模与表格导入 | **对话式批量创建主数据**（`prepare_bulk_modeling_create` → `execute_bulk_modeling_create` → `reconcile_bulk_modeling_create_plan`）：无需 Excel，按前缀+数量或清单一次创建最多 500 个对象，覆盖工单/产品/规范/工序/设备/工厂/产线/计量单位/容器层级/各类原因码与字典等 36 类实体；**通用 Excel/CSV 批量导入**（`inspect_excel_import` → `preview_excel_import` → `execute_excel_import_plan`）：智能识别与映射 17 类建模对象；另支持线性工艺路线模板复制与工作流导入 | 对话式批量创建单次读取现场 Swagger 严格校验、分批查重并支持 `skip_existing` 与连续失败熔断；通用 Excel 导入按依赖顺序逐阶段预览确认，复杂路线分支/子流程仍受线性模板限制 |
+| 扩展目录与受控部署审批 | 覆盖 Modeling（780 组 / 5,112 条）、Shopfloor（306 组 / 1,775 条非抽象）与 Query（75 组 / 221 条）全量具体接口；扩展目录支持身份读取、计数、受限创建/更新/删除/升版（`approved_request="describe"`）、显式 `native_scope` 原生维护（`CIOUserQueryMaint`、`ES_DictionaryMaintEx`）及基类维护（`ES_NDOsMaint`、`ES_RDOsMaint`）；受限 Shopfloor 带键 PUT（273 个服务）、受限根 POST（34 个服务）与 Query 带键 PUT 走部署端单次审批摘要与严格 TLS 校验 | 审批通道强制校验现场 Swagger 摘要、单次审批票据与 HTTPS CA 证书链（`CAMSTAR_CONNECTION_CA_FILE`），禁止自动重发或改道；62 条设计器抽象 Shopfloor 服务仅作只读契约核对 |
 | 基础资料 | 维护产线、产品类型和容器层级，查询编号规则及生产原因。UOM 支持列表/详情/新建/修改/按身份删除、换算方向及16类直接引用检查 | 单位删除已验证有引用会拦截，实际删除待现场验收。换算表为空，因子、舍入与配置写入待核实 |
 | 容器与现场策略 | 目录工具维护容器组、自动冻结要求、普通及动态编号规则、Smart Scan 规则。普通编号和自动冻结继续使用已有查询入口 | 新建编号规则显式提供流水初值，修改已有规则保留当前流水。配置写入待现场验收 |
 | 生产与物料原因字典 | 目录工具维护发退料、冻结、报废、损失、数量调整、暂停、补打及发运原因，以及损失、暂停、数量调整和发运四类原因组。列表沿用生产原因和质量参考工具 | 原因的实际交易可用性由各事务检查。配置写入待现场验收 |
@@ -52,7 +54,7 @@
 | 数据采集配置与执行 | 维护普通/分组采集定义、点、类型、单位、限值和采样数；升版/删除定义，绑定或解绑指定 Spec；校验普通值和分组样本、提交单次计划并核对历史 | 采集配置维护及完整提交链仍有非空现场验收待补；生产人工工时落账有独立验收，不能据此推断全部采集类型已验收 |
 | 作业文档 | 查询 Spec 关联文档和文档集，维护文档主数据，上传、下载及核验文件。容器附件支持固定版本挂接和移除计划 | 当前 MES 上传返回 HTTP 400，服务端原因待查。附件挂接和移除待非空现场验收 |
 
-主要能力入口：`get_product_process`、`get_workflow_structure`、`preview_workflow_import`、`prepare_bom_change`、`prepare_component_issue`、`list_factory_hierarchy`、`prepare_resource_setup`、`prepare_data_collection_definition`。详见[建模工具台](modeling-workbench.md)、[BOM 维护](bom-maintenance.md)、[设备维护](resource-maintenance.md)、[采集工具链](collection-workflow-tools.md)。
+主要能力入口：`get_product_process`、`get_workflow_structure`、`prepare_bulk_modeling_create`、`inspect_excel_import`、`preview_excel_import`、`prepare_bom_change`、`prepare_component_issue`、`list_factory_hierarchy`、`prepare_resource_setup`、`prepare_data_collection_definition`。详见[建模工具台](modeling-workbench.md)、[BOM 维护](bom-maintenance.md)、[设备维护](resource-maintenance.md)、[采集工具链](collection-workflow-tools.md)、[Swagger 全量映射审计](swagger-mcp-audit.md)。
 
 ## 质量、抽样检验与 SPC
 

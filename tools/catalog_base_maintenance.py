@@ -5,7 +5,11 @@ from tools.modeling_details import raw_json, _has_next_link
 
 BILLS = {'BOMs': 'BOMMaint', 'ResourceBOMs': 'ResourceBOMMaint', 'ERPBOMs': 'ERPBOMMaint'}
 VERSIONED = {'BillMaint', 'DataCollectionDefMaint', 'MaintenanceReqMaint', 'ProcessListMaint',
-             'ProductionProcessMaint', 'RevisionedObjectMaint'}
+             'ProductionProcessMaint', 'RevisionedObjectMaint', 'ES_RDOsMaint'}
+ES_BASE_CHILDREN = {
+    'ES_NDOsMaint': ('Computers', 'FeederSlots', 'Params', 'ProductConversionPlans', 'TDAReasons', 'TDAs'),
+    'ES_RDOsMaint': ('FeederPlans',),
+}
 GENERIC = ('NamedDataObjectEntitySubEntities', 'RevisionedObjectEntitySubEntities')
 
 
@@ -15,6 +19,8 @@ def candidates(group, operation, *, package_only=False):
         return []
     if operation == 'update' and group not in scope.BASE_PUT and not (package_only and group=='DataTransportMaint'):
         return []
+    if group in ES_BASE_CHILDREN:
+        return list(ES_BASE_CHILDREN[group])
     if group == 'BillMaint':
         return sorted(BILLS)
     if group == 'DataTransportMaint':

@@ -6,7 +6,7 @@ import hmac
 import json
 from typing import Any, Awaitable, Callable
 
-from core.mcp_directory import directory_profile, http_profile
+from core.mcp_directory import directory_profile, http_profile, http_read_only
 
 
 class BearerTokenMiddleware:
@@ -15,9 +15,10 @@ class BearerTokenMiddleware:
     A pure ASGI implementation is used so streaming responses are not buffered.
     """
 
-    def __init__(self, app: Any, token: str, profile: str = "standard"):
+    def __init__(self, app: Any, token: str, profile: str = "standard", read_only: bool = False):
         self.app = app
         self.profile = directory_profile(profile)
+        self.read_only = bool(read_only)
         self._expected = f"Bearer {token}".encode("utf-8")
 
     async def __call__(
@@ -52,7 +53,9 @@ class BearerTokenMiddleware:
             return
 
         token = http_profile.set(self.profile)
+        ro_token = http_read_only.set(self.read_only)
         try:
             await self.app(scope, receive, send)
         finally:
+            http_read_only.reset(ro_token)
             http_profile.reset(token)

@@ -378,7 +378,7 @@ async def request_container_level_selection_values(
     body_json仅提供上下文，不自动挑选候选值；表达式由真实字段定义确定。
     """
     try:
-        payload = build_update_payload('ContainerLevels', {}, body_json, allow_empty=True) if body_json is not None else None
+        payload = build_update_payload('ContainerLevels', {}, body_json, allow_empty=True) if body_json is not None else {}
     except (ValueError, TypeError) as exc:
         return raw_json({'error':str(exc)})
     params = {'selectionValuesExpression': selection_values_expression} if selection_values_expression else None

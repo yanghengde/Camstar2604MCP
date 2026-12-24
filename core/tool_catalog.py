@@ -19,6 +19,9 @@ DISABLED_MODELING_PATCH_TOOLS = {
 }
 
 TOOL_POLICIES = {
+    'inspect_shopfloor_form': ToolPolicy('container', 'update', False, True),
+    'update_shopfloor_instance': ToolPolicy('container', 'update', False, True),
+    'execute_approved_shopfloor_transaction': ToolPolicy('container', 'update', False, True),
     'get_shopfloor_transaction_context': ToolPolicy('system'),
     'prepare_container_start_extension': ToolPolicy('container'),
     'prepare_container_slitting': ToolPolicy('container'),
@@ -430,6 +433,14 @@ TOOL_POLICIES = {
     'get_mfgorders_count': ToolPolicy('mfgorder', 'read', True, False),
     'request_mfgorder_selection_values': ToolPolicy('mfgorder', 'read', True, False),
     'container_start': ToolPolicy('container', 'create', True, False),
+    'prepare_bulk_container_start': ToolPolicy('container', 'read', True, False),
+    'execute_bulk_container_start': ToolPolicy('container', 'create', True, True),
+    'get_bulk_container_start_plan': ToolPolicy('container', 'read', True, False),
+    'reconcile_bulk_container_start_plan': ToolPolicy('container', 'read', True, False),
+    'prepare_bulk_modeling_create': ToolPolicy('material', 'read', True, False),
+    'execute_bulk_modeling_create': ToolPolicy('material', 'create', True, True),
+    'get_bulk_modeling_create_plan': ToolPolicy('material', 'read', True, False),
+    'reconcile_bulk_modeling_create_plan': ToolPolicy('material', 'read', True, False),
     'request_container_start_selection_values': ToolPolicy('container', 'read', True, False),
     'container_move': ToolPolicy('container', 'update', True, False),
     'container_move_in': ToolPolicy('container', 'update', True, False),
@@ -453,6 +464,7 @@ TOOL_POLICIES = {
     'get_query_service_schema': ToolPolicy('query', 'read', True, False),
     'execute_query_inquiry': ToolPolicy('query', 'read', True, False),
     'execute_query_inquiry_event': ToolPolicy('query', 'update', True, False),
+    'update_query_inquiry': ToolPolicy('query', 'update', default_visible=False, always_confirm=True),
     'request_query_selection_values': ToolPolicy('query', 'read', True, False),
     'execute_advanced_query': ToolPolicy('query', 'read', True, False),
     'execute_user_query': ToolPolicy('query', 'read', True, False),

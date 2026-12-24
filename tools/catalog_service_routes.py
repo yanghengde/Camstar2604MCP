@@ -13,7 +13,7 @@ Scope = Literal['draft','identity','collection_load','package','review','bound_l
 GENERIC = 'SubentityMaintenance'
 CHILDREN = {ctx.ASSIGNED,ctx.ROLE,ctx.TRAINING,ctx.PAGE}
 COLLECTION = (scope.CONTEXT - ctx.DRAFTS) | {security.PERMISSIONS}
-NAMED = {'ResourceMaint','SPCControlMaint'}
+NAMED = {'ResourceMaint','SPCControlMaint','CIOUserQueryMaint','ES_DictionaryMaintEx'}
 
 
 def mode(group, operation, keyed):

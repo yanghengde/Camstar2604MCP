@@ -9,14 +9,14 @@ import logging
 from fastmcp import FastMCP
 from core.tool_catalog import TOOL_POLICIES
 from core.mcp_guidance import MCP_INSTRUCTIONS
-from core.mcp_directory import ExternalDirectory, ImportConfirmation
+from core.mcp_directory import ExternalAccessGuard, ExternalDirectory, ImportConfirmation
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
 mcp = FastMCP(
     "CamstarModeling",
     instructions=MCP_INSTRUCTIONS,
-    middleware=[ImportConfirmation(), ExternalDirectory()],
+    middleware=[ExternalAccessGuard(), ImportConfirmation(), ExternalDirectory()],
 )
 
 # -------------------------------------------------------
@@ -29,6 +29,8 @@ from tools import workflow_steps        # Workflow 步骤与路径只读查询
 from tools import products             # Product 实体
 from tools import mfgorders            # MfgOrder 实体
 from tools import container_start       # Shopfloor Container Start 事务
+from tools import bulk_container_start  # Shopfloor 大工单批量创建 Container 工具
+from tools import bulk_modeling_create  # Modeling 36 类主数据批量创建工具
 from tools import container_moves       # Shopfloor Move/MoveIn/MoveOut 事务
 from tools import container_quality     # Shopfloor ContainerDefect/Rework 事务
 from tools import quality, quality_plans, quality_inspection, quality_definitions, quality_lots, quality_lot_execution, quality_history, quality_sampling_references, quality_lot_maintenance, quality_configuration, quality_current_sampling, quality_ncr_escalation, quality_ncr_closure, quality_lot_rework, quality_quantity_loss
@@ -143,7 +145,7 @@ def get_tool_func(name: str):
     if orchestration_tool is not None:
         return orchestration_tool
     for module in (spec_context, spec_versions, spec_maintenance, operation_maintenance, workflow_route_edit,
-                   component_corrections, component_defects, shopfloor_tasks, recipe_execution, shopfloor_relocation, shopfloor_inventory, container_batch, production_activity, container_extensions, container_auxiliary, electronics_transactions):
+                   component_corrections, component_defects, shopfloor_tasks, recipe_execution, shopfloor_relocation, shopfloor_inventory, container_batch, production_activity, container_extensions, container_auxiliary, electronics_transactions, bulk_container_start, bulk_modeling_create):
         func = getattr(module, name, None)
         if callable(func):
             return func

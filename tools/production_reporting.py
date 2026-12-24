@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Literal
 
 from config import CAMSTAR_QUERY_BASE_URL, CAMSTAR_SHOPFLOOR_BASE_URL
-from core.electronics_services import EXECUTABLE as ELECTRONICS
+from core.electronics_services import EXECUTABLE, INVENTORY, OPERATIONS
 from core.http_client import request
 from core.transfer_attempt_lock import AttemptBusy, attempt_lock
 from tools import mcp
@@ -35,6 +35,7 @@ INVENTORY_SERVICES = frozenset({'EmptyCarrier','EmptyMaterialContainer','HVCompo
 ACTIVITY_SERVICES = frozenset({'ActivityNext','ActivitySetStatus','ActivityStart','ActivityEndProcessing','ActivityComplete'})
 BATCH_SERVICES = frozenset({'DBRenameContainers','RenameContainers','Holds','Releases','Closes','Opens','Ships','MoveNonStds'})
 RECIPE_SERVICES = frozenset({'ExecuteRecipeTask','RecipeDispense'})
+ELECTRONICS = EXECUTABLE | INVENTORY | OPERATIONS
 AUXILIARY_SERVICES = ELECTRONICS | RECIPE_SERVICES | ACTIVITY_SERVICES | BATCH_SERVICES | CONTAINER_SERVICES | INVENTORY_SERVICES | frozenset({'ContainerMaint', 'XShareAttachDocument', 'Open', 'ContainerRename', 'ContainerAttrMaint', 'Ship', 'PrintContainerLabel', 'ReprintContainerLabel', 'StopTimer', 'PauseTaskTimer',
                                 'AttachDocument', 'DetachDocument'})
 
@@ -451,6 +452,9 @@ def confirmation_summary(plan_id, plan_digest):
         if snap['service']=='ContainerMaint':
             return '确认仅修改当前容器备注。'+raw_json({'request':snap['body'],
                 'original_comments':snap['dependencies']['original_comments']})
+        if snap['service'] in OPERATIONS:
+            return '请确认生产目标、原状态和交易内容。' + raw_json({
+                'service':snap['service'], 'request':snap['body'], 'targets_before':snap['dependencies']})
         if snap['service'] in AUXILIARY_SERVICES:
             return '确认容器业务事务。\n' + raw_json({'service': snap['service'], 'request': snap['body']})
         if snap['service'] in ('MoveIn', 'MoveStd', 'Close', 'DBClose', 'MoveNonStd'):

@@ -47,3 +47,42 @@ FIELDS = {
     'ES_CompleteFAI': 'container componentInspected',
     'ES_MultiContainerDefect': 'serviceDetails',
 }
+
+InventoryService = Literal['ContainerFeeder', 'isTransferInventory', 'isRemoveInventory',
+                  'isLoadMaterialQueue', 'isUnloadMaterialQueue']
+INVENTORY = frozenset(get_args(InventoryService))
+INVENTORY_FIELDS = {
+    'ContainerFeeder': 'container newFeeder',
+    'isTransferInventory': 'isContainer isInventoryLocation isToInventoryLocation',
+    'isRemoveInventory': 'isContainer isInventoryLocation',
+    'isLoadMaterialQueue': 'isContainer isMaterialQueue',
+    'isUnloadMaterialQueue': 'isContainer isMaterialQueue',
+}
+
+# Scheduling addresses a scheduled row, material requests address a queue (not ES resource orders).
+OperationsService = Literal['FeederContainer', 'isAssignUnassignLocation', 'isOrderStatusChange',
+                            'isDefect', 'isDefectUpdate', 'isDefectDelete', 'ProductConversion',
+                            'isLoadUnloadCarrier', 'ResourceComponentSetup',
+                            'isMaterialReqUpdateStatus', 'isOrderLineAssignment', 'isDefectReopen',
+                            'isOrderChangeComments', 'isOrderChangeSequence', 'isMaterialRequest',
+                            'isMaterialReqAcknowledge_v2', 'isDefectRepair']
+OPERATIONS = frozenset(get_args(OperationsService))
+OPERATIONS_FIELDS = {
+    'FeederContainer': 'resource currentContainer',
+    'isAssignUnassignLocation': 'container',
+    'isOrderStatusChange': 'isSelectedOrder resourceStatusCode',
+    'isDefect': 'container serviceDetails',
+    'isDefectUpdate': 'container serviceDetails isTransactionType',
+    'isDefectDelete': 'container serviceDetails',
+    'ProductConversion': 'container productConversionPlan toProduct skipMove',
+    'isLoadUnloadCarrier': 'isCarrier isCarrierLoadType',
+    'ResourceComponentSetup': 'resource allowPartialSetup isUnload eS_ValidateOnly serviceDetails',
+    'isMaterialReqUpdateStatus': 'isMaterialRequestStatusName isMaterialRequestState',
+    'isOrderLineAssignment': 'isSelectedScheduledOrder lineAssignment',
+    'isDefectReopen': 'container serviceDetails',
+    'isOrderChangeComments': 'isSelectedScheduledOrder isComments isClearComments',
+    'isOrderChangeSequence': 'serviceDetails',
+    'isMaterialRequest': 'isMaterialQueue serviceDetails',
+    'isMaterialReqAcknowledge_v2': 'isMaterialQueue serviceDetails',
+    'isDefectRepair': 'container serviceDetails',
+}

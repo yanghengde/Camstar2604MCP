@@ -47,7 +47,10 @@ delete_workflow_steps,删除指定工作流步骤,delete,compact:workflow,0,
 download_document_file,下载文档文件,read,compact:spec,0,
 execute_adhoc_query,运行临时只读查询,read,compact:query,0,
 execute_advanced_query,运行已定义的高级查询,read,compact:query,0,
+execute_approved_shopfloor_transaction,按审批单提交受限 Shopfloor 主事务,update,compact:container,0,
 execute_bom_change,执行物料清单变更或产品绑定,update,compact:material,0,materials
+execute_bulk_container_start,执行大工单批量容器开工计划,create,compact:container,0,
+execute_bulk_modeling_create,执行批量建模对象创建计划,create,compact:material,0,
 execute_camstar_read_plan,执行多步骤只读查询,read,compact:query,0,
 execute_checklist,执行检查表任务,update,compact:quality,0,
 execute_container_association,执行容器装箱计划,update,compact:container,0,production
@@ -75,6 +78,8 @@ find_spc_trend,查找并绘制 MES 参数趋势,read,compact:quality,0,quality
 generate_spc_example,绘制 SPC 模拟示例图,read,compact:quality,0,quality
 get_bom_change_plan,查询物料清单变更计划,read,compact:material,0,materials
 get_bom_details,查询物料清单明细,read,compact:material,0,materials
+get_bulk_container_start_plan,查询批量容器开工计划与进度,read,compact:container,0,
+get_bulk_modeling_create_plan,查询批量建模创建计划与进度,read,compact:material,0,
 get_camstar_read_metadata,查询只读编排元数据,read,compact:query,0,
 get_capabilities,查询业务能力和工具参数,read,compact:system,0,
 get_catalog_contract,查询建模字段和操作契约,read,compact:material,0,
@@ -208,6 +213,7 @@ get_workflows_count,统计工作流总数,read,compact:workflow,0,
 hold_container,直接挂起单个容器,update,compact:quality,0,
 inspect_excel_import,识别 Excel 导入模型与字段映射,read,compact:excel,0,
 inspect_quality_transaction,检查质量事务执行证据,read,compact:quality,0,quality
+inspect_shopfloor_form,核对事务表单动作、签名要求或实例身份,update,compact:container,0,
 inspect_spc_modeling_test,核查 SPC 测试建模结果,read,compact:quality,0,
 issue_components,提交组件投料或纠正计划,update,compact:material,0,materials
 list_approval_date_delegations,列出审批日期委托,read,compact:quality,0,quality
@@ -247,6 +253,8 @@ prepare_activity_checklist,准备流程活动首次分配检查表,read,compact:
 prepare_batch_start,准备单个生产批次开工,read,compact:container,0,
 prepare_bom_change,准备物料清单维护或升版,read,compact:material,0,materials
 prepare_bulk_component_issue,准备模式 2 单来源投料,read,compact:material,0,materials
+prepare_bulk_container_start,准备大工单批量容器开工计划,read,compact:container,0,
+prepare_bulk_modeling_create,准备批量建模对象创建计划,read,compact:material,0,
 prepare_business_process_move,准备变更包流程移站,read,compact:resource,0,
 prepare_capa,准备CAPA 创建或更新,read,compact:quality,0,
 prepare_capa_approval_revision,准备审批拒绝或取消后的 CAPA 修订,read,compact:quality,0,
@@ -357,6 +365,8 @@ preview_workflow_copy,预览从已有版本复制工作流,read,compact:workflow
 preview_workflow_import,预览 Excel 工作流导入,read,compact:excel,0,engineering
 rebuild_workflow_route,清空并重建整条工作流路线,update,compact:workflow,0,
 reconcile_bom_change,核对物料清单变更执行证据,update,compact:material,0,materials
+reconcile_bulk_container_start_plan,批量核对容器开工现场结果,read,compact:container,0,
+reconcile_bulk_modeling_create_plan,批量核对建模创建现场结果,read,compact:material,0,
 reconcile_collection_submission,核对采集提交执行证据,read,compact:collection,0,
 reconcile_component_issue,核对投料执行证据,update,compact:material,0,materials
 reconcile_container_transfer_plan,核对拆合批或装拆箱执行证据,read,compact:container,1,production
@@ -416,6 +426,8 @@ update_operation,修改工序,update,compact:operation,0,modeling
 update_operation_maintenance,修改工序原生维护字段,update,compact:operation,0,modeling
 update_product,修改产品,update,compact:product,0,
 update_producttype,修改产品类型,update,compact:reference,0,
+update_query_inquiry,按审批单更新带键 Inquiry,update,compact:query,0,
+update_shopfloor_instance,按审批单更新带键 Shopfloor 实例,update,compact:container,0,
 update_spc_test_chart_display,修改 SPC 测试图显示配置,update,compact:quality,0,
 update_spec,修改工艺规范,update,compact:spec,0,
 update_spec_maintenance,修改工艺规范原生维护字段,update,compact:spec,0,

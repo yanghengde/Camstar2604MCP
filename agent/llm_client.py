@@ -41,7 +41,7 @@ from core.movement_policy import movement_targets, movement_failed, movement_cal
 logger = logging.getLogger(__name__)
 
 oai_client = AsyncOpenAI(
-    api_key=LLM_API_KEY, base_url=LLM_BASE_URL,
+    api_key=LLM_API_KEY or "unconfigured", base_url=LLM_BASE_URL,
     timeout=LLM_TIMEOUT, max_retries=0,
 )
 

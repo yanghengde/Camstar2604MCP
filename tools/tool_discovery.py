@@ -362,12 +362,23 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
         'preview_mfgorder_task_result': '仅单次、未开始的通过/失败任务预览；可选execute=false回显不代表业务验证或提交。状态映射、执行及现场验收待补。',
         'get_mfgorder_task_history': '当前执行记录不是请求到事务的审计关联；Modeling任务状态为0..3，不能混同Inquiry的1..4。',
         'execute_mfgorder_task_result': '受限单次确认提交；状态映射与现场执行待验收，结果unknown保留整个工单占用，不自动重试/解锁。',
+        'prepare_bulk_container_start': '大工单按前缀+数量或清单一次只读预检最多2000个独立容器（自动解析工单产品/余量与分批SQL查重），冻结不可变计划，不写入MES。',
+        'execute_bulk_container_start': '单次确认后由后端受控并发（1..8）批量调用POST /api/Start，逐条写SQLite审计、支持连续失败熔断与防重放；结果未知禁止重发，先reconcile_bulk_container_start_plan核对。',
+        'get_bulk_container_start_plan': '只读分页查询批量容器开工计划的状态统计及成功/失败/未知/跳过明细。',
+        'reconcile_bulk_container_start_plan': '分批SQL只读核对批量容器开工计划在MES Container表中的真实创建结果与工单/数量匹配情况。',
+        'prepare_bulk_modeling_create': '无需Excel，按前缀+数量或对象清单一次只读预检最多500个主数据创建计划（覆盖工单/产品/规范/工序/设备/工厂/参考资料/原因码等36类实体），不写入MES。',
+        'execute_bulk_modeling_create': '单次确认后由后端受控并发（1..6）批量创建建模对象，逐条落库审计、支持连续失败熔断与防重放；结果未知先reconcile_bulk_modeling_create_plan核对。',
+        'get_bulk_modeling_create_plan': '只读分页查询批量建模创建计划的状态统计与明细。',
+        'reconcile_bulk_modeling_create_plan': '分批OData只读核对批量建模创建计划在MES中的真实持久化清单。',
+        'inspect_shopfloor_form': '只读核对Shopfloor表单动作、签名要求、导入导出WIP消息或服务实例身份，不执行主事务。',
+        'update_shopfloor_instance': '受限非抽象Shopfloor带键PUT（273个服务）：默认只读本地契约摘要，写入须现场Swagger核对、部署端单次审批摘要与confirm=true，禁止重发或切换根POST。',
+        'execute_approved_shopfloor_transaction': '受限非抽象Shopfloor根POST（34个服务）：默认只读契约摘要与限制，写入须现场Swagger核对、部署端单次审批摘要与confirm=true，禁止重发。',
     }
     result = {'source': 'live MCP registry + explicit tool policies', 'registered_tool_count': len(registered),
               'presentation': {'title': '当前能力说明',
                                'inventory_basis': '本次读取的工具注册表与显式策略；不是现场健康检查或事务验收。',
                                'display_rule': '能力介绍不显示处理时长、停留时间或历史盘点/核查日期。只说明当前支持范围、限制与待核实项。',
-                               'coverage': '概览覆盖已接入的建模业务和全部非空工具分组，列出核心能力的限制与现场验收状态。'},
+                               'coverage': '概览覆盖已接入的全部 14 个非空业务分组（Modeling 5112 条、Shopfloor 1775 条非抽象、Query 221 条具体接口全覆盖），突出大工单批量创建容器、36 类主数据批量创建、17 类通用 Excel 导入、电子制造套件与受控审批能力，并列出核心限制与现场验收状态。'},
               'limitations': ['工具已注册不代表现场事务验收通过；权限、配置和状态由产品校验。',
                               '独立工单下发未核实；第1部分生产与整单完工已限定验收。数量损失的基础单/双单位及同产品单单位层级/跟踪载具已限定验收，真实Batch被MES原生禁止。',
                               '确认方式取决于当前对话设置和执行层策略，不能笼统声称所有写入都需逐项确认；缺失选择/参数或用户明确要求先确认时仍等待用户。',
@@ -415,16 +426,22 @@ async def get_capabilities(group: str | None = None, tool_name: str | None = Non
 async def get_shopfloor_transaction_context(service:str, concrete_service:str|None=None,
         txn_id:str|None=None, live_contract:bool=False, fields:list[str]|None=None,
         request_draft:dict|None=None, include_candidates:bool=False,
-        selection_container_id:str|None=None, candidate_offset:int=0, selection_context:dict[str,str]|None=None, offline:bool=False)->str:
-    """按 Shopfloor 服务名查询 CDO 子类和 MCP 调用链。可用 concrete_service 指定后代，例如 MoveTxn 下的 Rework。
-    默认仅读本地目录。live_contract=true 核对现场 Swagger 和最多 20 个根字段，txn_id 查询指定原事务的主历史。
+        selection_container_id:str|None=None, candidate_offset:int=0, selection_context:dict[str,str]|None=None, offline:bool=False,
+        put_instance_id:str|None=None)->str:
+    """按 Shopfloor 服务名查询 CDO 子类、MCP 调用链、plan_fields、form_actions、带键 PUT 审批契约（keyed_put）及受限根 POST 审批契约（root_approval），覆盖全部已审核 Shopfloor 服务（含电子套件、Export/ExportImportTxns、ActivateChangePkg、AutoHold、ShopFloor 等）。可用 concrete_service 指定后代，例如 MoveTxn 下的 Rework。
+    默认仅读本地目录。put_instance_id 配合 request_draft 单独校验 PUT 路径和正文，默认离线，不验证实例存在，也不执行。live_contract=true 核对现场 Swagger 和最多 20 个根字段，txn_id 查询指定原事务的主历史。
     request_draft 仅在本地按现场契约检查请求，不传口令或签名。include_candidates=true 只查询固定字段候选。ActivityTxn 须提供 selection_container_id。每页 50 项，candidate_offset 使用上页 next_offset。两者自动读取现场 Swagger。
-    offline=true 按 P6-40 和 ES-03 本地快照校验草稿或查询字段，不访问现场。
+    offline=true 按 P6-40、ES-03 和扩展服务本地快照校验草稿或查询字段，不访问现场。
     专用候选通过 selection_context 提供默认查询返回的 selection_context_fields 所列全部参数。
     不执行 Shopfloor 事务，不生成计划，不认定审批、提交或冲销成功。
     """
-    from tools.shopfloor_transactions import inspect
+    from tools.shopfloor_transactions import inspect, validate_put
     try:
+        if put_instance_id is not None:
+            if (any(v is not None for v in (concrete_service, txn_id, fields, selection_container_id, selection_context))
+                    or candidate_offset or include_candidates or (live_contract and offline)):
+                raise ValueError('实例草稿仅可搭配服务名、请求体及一种契约来源。')
+            return json.dumps(await validate_put(service, put_instance_id, request_draft, live_contract), ensure_ascii=False)
         registered = {t.name:t for t in await mcp.list_tools()}
         result = await inspect(service, concrete_service, txn_id, live_contract, fields, registered, draft=request_draft, include_candidates=include_candidates,
                                container_id=selection_container_id,offset=candidate_offset,selection_context=selection_context,offline=offline)

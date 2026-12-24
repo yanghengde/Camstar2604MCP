@@ -64,7 +64,8 @@
         .breadcrumbs { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
         .breadcrumbs .icon { width: 14px; height: 14px; color: #b1b8c0; }
         .breadcrumbs h1 { color: var(--text); font-size: 13px; font-weight: 550; }
-        .top-actions { display: flex; align-items: center; gap: 18px; }
+        .top-actions { display: flex; align-items: center; gap: 14px; }
+        .app-version { color: var(--muted); font-size: 12px; line-height: 1.4; white-space: nowrap; }
         .connection { display: flex; align-items: center; gap: 7px; color: var(--secondary); font-size: 11px; }
         .status-dot { height: 6px; width: 6px; background: #a8b0b8; border-radius: 50%; }
         .connection.connected .status-dot { background: var(--teal); }

@@ -7,6 +7,7 @@
 import logging
 import asyncio
 import re
+import ssl
 import time
 import httpx
 from datetime import datetime, timezone
@@ -15,12 +16,14 @@ from contextvars import ContextVar
 
 from config import (
     CAMSTAR_BASE_URL,
+    CAMSTAR_CONNECTION_CA_FILE,
     CAMSTAR_PASSWORD,
     CAMSTAR_QUERY_BASE_URL,
     CAMSTAR_SHOPFLOOR_BASE_URL,
     CAMSTAR_TIMEOUT,
     CAMSTAR_TRUST_ENV,
     CAMSTAR_USERNAME,
+    CAMSTAR_VERIFY_SSL,
     MAX_RESPONSE_LENGTH,
 )
 from core.auth import generate_camstar_auth_token
@@ -55,13 +58,28 @@ def get_headers() -> dict:
     return headers
 
 
+def _ssl_verify():
+    """Resolve httpx TLS verification setting from config.
+
+    When CAMSTAR_CONNECTION_CA_FILE is configured, build a strict SSLContext
+    trusting that CA bundle. Otherwise use CAMSTAR_VERIFY_SSL.
+    """
+    if CAMSTAR_CONNECTION_CA_FILE:
+        return ssl.create_default_context(cafile=CAMSTAR_CONNECTION_CA_FILE)
+    return CAMSTAR_VERIFY_SSL
+
+
 def get_client() -> httpx.AsyncClient:
     """Get or initialize the shared global AsyncClient."""
     global _client
     bound=_request_client.get()
     if bound is not None:return bound
     if _client is None or _client.is_closed:
-        _client = httpx.AsyncClient(timeout=CAMSTAR_TIMEOUT, verify=False, trust_env=CAMSTAR_TRUST_ENV)
+        _client = httpx.AsyncClient(
+            timeout=CAMSTAR_TIMEOUT,
+            verify=_ssl_verify(),
+            trust_env=CAMSTAR_TRUST_ENV,
+        )
     return _client
 
 
@@ -105,9 +123,9 @@ async def request(method: str, path: str, body: dict | None = None,
         client = get_client()
         # Never retry a mutation or an arbitrary Query event automatically.
         attempts = 2 if method.upper() == "GET" or retry_read_only else 1
-        # Large ES maintenance Swagger documents can take over a minute to generate.
+        # Large maintenance Swagger documents can take over a minute to generate.
         options = {}
-        if method.upper() == "GET" and re.fullmatch(r"/swagger/ES_\w+Maint(?:Ex)?/swagger\.json", path):
+        if method.upper() == "GET" and re.fullmatch(r"/swagger/\w+Maint(?:Ex)?/swagger\.json", path):
             options["timeout"] = max(CAMSTAR_TIMEOUT, 150)
         deadline = time.monotonic() + options.get("timeout", CAMSTAR_TIMEOUT)
         for attempt in range(attempts):

@@ -44,6 +44,13 @@ CAMSTAR_USERNAME = os.getenv("CAMSTAR_USERNAME", "CamstarAdmin")
 CAMSTAR_PASSWORD = os.getenv("CAMSTAR_PASSWORD", "Cam1star")
 CAMSTAR_TIMEOUT = int(os.getenv("CAMSTAR_TIMEOUT", "30"))
 CAMSTAR_TRUST_ENV = os.getenv("CAMSTAR_TRUST_ENV", "True").lower() in ("true", "1", "yes")
+CAMSTAR_CONNECTION_CA_FILE = os.getenv("CAMSTAR_CONNECTION_CA_FILE", "").strip()
+_raw_verify_ssl = os.getenv("CAMSTAR_VERIFY_SSL", "").strip().lower()
+if _raw_verify_ssl:
+    CAMSTAR_VERIFY_SSL = _raw_verify_ssl in ("true", "1", "yes")
+else:
+    # Configuring a custom CA bundle implicitly enables TLS verification.
+    CAMSTAR_VERIFY_SSL = bool(CAMSTAR_CONNECTION_CA_FILE)
 
 # Maximum response characters before we trim list/collection responses to key fields only
 MAX_RESPONSE_LENGTH = int(os.getenv("MAX_RESPONSE_LENGTH", "4000"))
@@ -107,6 +114,28 @@ if not MCP_HTTP_PATH.startswith("/"):
     MCP_HTTP_PATH = f"/{MCP_HTTP_PATH}"
 MCP_HTTP_PATH = MCP_HTTP_PATH.rstrip("/") or "/mcp"
 MCP_API_KEY = os.getenv("MCP_API_KEY", "").strip()
+# Hard read-only gate for external /mcp clients: hides and blocks all non-read tools.
+MCP_READ_ONLY = os.getenv("MCP_READ_ONLY", "False").strip().lower() in (
+    "true",
+    "1",
+    "yes",
+)
+# External /mcp tools/call audit log (JSONL, secrets redacted).
+ENABLE_MCP_AUDIT_LOG = os.getenv("ENABLE_MCP_AUDIT_LOG", "True").strip().lower() in (
+    "true",
+    "1",
+    "yes",
+)
+MCP_AUDIT_LOG_PATH = os.getenv(
+    "MCP_AUDIT_LOG_PATH",
+    os.path.join("data", "mcp_audit.jsonl"),
+).strip()
+# Headless deployment toggle: set False to serve only /health and /mcp without Web UI/Agent.
+ENABLE_WEB_UI = os.getenv("ENABLE_WEB_UI", "True").strip().lower() not in (
+    "false",
+    "0",
+    "no",
+)
 
 
 def _csv_env(name: str, default: str) -> list[str]:

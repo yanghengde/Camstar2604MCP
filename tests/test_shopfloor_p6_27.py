@@ -179,3 +179,45 @@ def test_routing():
                         ('修改质量活动附件说明','prepare_quality_process_object')]:
         selected=select_tools(tools,[dict(role='user',content=prompt)])
         assert name in {t['function']['name'] for t in selected}
+
+
+@pytest.mark.parametrize('mode', ['ok','wrong_id','oversize','redirect','html','session','truncated'])
+def test_download_attachment(docs, monkeypatch, mode):
+    import base64
+    import hashlib
+    import httpx
+    from contextlib import nullcontext
+    from unittest.mock import MagicMock
+    from tools.shopfloor_events import INDEX
+
+    group = 'DocAttachmentsTxn'
+    path = '/api/DocAttachmentsTxn/Download'
+    op = {'requestBody': {'content': {'application/json': {'schema': {'$ref': '#/components/schemas/' + group}}}}}
+    schema = dict(paths={path:{'post':op}}, components=dict(schemas=DOC[group]))
+    client = MagicMock()
+    response = httpx.Response(200, json=schema)
+    monkeypatch.setitem(INDEX[group], 'sha256', hashlib.sha256(response.content).hexdigest())
+    client.get = AsyncMock(return_value=response)
+    monkeypatch.setattr(x, 'verified_channel', lambda: nullcontext(client))
+    content = b'%PDF-1.4 sample'
+    headers = {'Content-Disposition':'attachment; filename="Report.pdf"', 'Content-Type':'application/pdf'}
+    if mode == 'oversize':
+        content += b'x' * aa.MAX_DOWNLOAD
+    if mode == 'html':
+        content = b'<html>sign in</html>'
+    if mode == 'session':
+        headers['Set-Cookie'] = 'sid=test'
+    if mode == 'truncated':
+        headers['Content-Length'] = '200'
+    client.stream.return_value.__aenter__.return_value = httpx.Response(
+        302 if mode=='redirect' else 200, headers=headers, content=content)
+    out = result(x.get_quality_process_object_context('update_attachment','E',EVENT,'Org',TASK,
+                                                      download_attachment_id=TX if mode=='wrong_id' else HID))
+    if mode=='ok':
+        assert base64.b64decode(out['download']['content_base64']) == content
+        assert client.stream.call_args.kwargs['json'] == {
+            'attachments':{'instanceId':MID}, 'docDetail':dict(action=0,name='Report',version='1')}
+    else:
+        assert 'error' in out and 'download' not in out
+    assert client.stream.call_count == int(mode != 'wrong_id')
+    assert not docs['posts']
