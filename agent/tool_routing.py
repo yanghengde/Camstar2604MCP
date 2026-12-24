@@ -86,7 +86,7 @@ GROUP_TERMS = {
     "operation": r"operation|工序|工作中心",
     "product": r"product|产品|bom|物料清单",
     "mfgorder": r"mfgorder|工单|订单|\b(?:mo|wo)[-_][a-z0-9]|生产进度|报工|良品|工时|人时|历时|worktime|labor|yield|整单完工|整单收尾|完工量|开工准备|开工配置|前置任务|后置任务|过程任务|待执行任务|待办任务",
-    "container": r"拼板开工|电子过站|元件投料|物料请求|元件替换|父子投料|拼板校验|测试绑定|地址分配|指令确认|批量暂停|批量直通|未发现故障|首件检验|电子套件|es_[a-z]+|carrier|载具|container|容器|追溯|父子|拆分|合并|拆批|合批|装箱|拆箱|split|combine|associate|disassociate|序列号|批次|在制|过站|移站|进站|出站|开工|挂起|释放|返工|不良|报工|吞吐|thruput|throughput|加工量|工时|人时|worktime|labor|整单完工|工单完工|发运|标签|补打|计时器|(?:过程|运行|停止|暂停)计时|stoptimer|pausetasktimer|任务计时|\bship\b",
+    "container": r"批量(?:创建|新建|生成|开工).{0,12}(?:容器|container|序列号|sn)|bulk.?start|前缀.{0,12}(?:批量|开工|容器)|拼板开工|电子过站|元件投料|物料请求|元件替换|父子投料|拼板校验|测试绑定|地址分配|指令确认|批量暂停|批量直通|未发现故障|首件检验|电子套件|es_[a-z]+|carrier|载具|container|容器|追溯|父子|拆分|合并|拆批|合批|装箱|拆箱|split|combine|associate|disassociate|序列号|批次|在制|过站|移站|进站|出站|开工|挂起|释放|返工|不良|报工|吞吐|thruput|throughput|加工量|工时|人时|worktime|labor|整单完工|工单完工|发运|标签|补打|计时器|(?:过程|运行|停止|暂停)计时|stoptimer|pausetasktimer|任务计时|\bship\b",
     "reference": r"uom|计量单位|单位|allowmove|编号|层级|产线|产品类型|numbering|level|mfgline|producttype",
     "query": r"query|inquiry|sql|历史|状态|进度|在制|追溯",
     "excel": r"excel|csv|表格|附件|导入|上传",
@@ -119,7 +119,7 @@ ROUTING_SECTIONS = [
     (('container',), '批量冻结、解冻、关闭、重开、发运、非标准移站用 prepare_container_batch，展示完整成员名称、ID及原因、发运目的地或目的步骤。确认后 execute_production_station_transition 单次提交，verify_production_transaction 逐项核实，部分未知禁止重发。'),
     (('container', 'resource'), '查询任意 Shopfloor 服务（含电子套件、ProductConversion、ResourceComponentSetup、isLoadUnloadCarrier、导入导出 Export/ExportImportTxns、变更包激活 ActivateChangePkg、受限根事务 AutoHold 或抽象父类 ShopFloor）的事务上下文、plan_fields、form_actions、带键 PUT（keyed_put）及受限根 POST 审批契约（root_approval），直接调用 get_shopfloor_transaction_context(service=服务名) 只读查询（默认离线快照，无需先传 live_contract=true）。'),
     (('container',), '电子套件交易先用 get_shopfloor_transaction_context 查 plan_fields 和草稿。拼板开工、元件投料、换料、物料请求及确认、测试绑定、电子流转和质量交易用 prepare_electronics_transaction，展示完整内容，用户确认后执行 execute_production_station_transition，使用 verify_production_transaction 核对原事务，禁止重发。'),
-    (('container',), '跨工厂或位置转移用 prepare_container_relocation，返工和库存转移明确独立动作。已有容器序列化用 prepare_container_serialization。单个带主配方的生产批次用 prepare_batch_start，多个普通容器仍走原 Start 流程。展示完整名称、数量、目标和计划，确认后 execute_production_station_transition，按原计划 verify_production_transaction，未知禁止重放。'),
+    (('container',), '跨工厂或位置转移用 prepare_container_relocation，返工和库存转移明确独立动作。已有容器序列化用 prepare_container_serialization。单个带主配方的生产批次用 prepare_batch_start；单个普通容器开工用 container_start；大工单按前缀或名称清单批量创建多个独立容器（1 至 2000 个）优先用 prepare_bulk_container_start 一次性预检生成计划（展示编号首尾、数量、跳过项与工单余量），经用户确认一次后用 execute_bulk_container_start 受控并发批量执行，再用 reconcile_bulk_container_start_plan 批量核对，禁止重发旧计划（补建剩余项须以 conflict_policy=skip_existing 重新准备）。展示完整名称、数量、目标和计划，确认后单次提交，未知禁止重放。'),
     (('container',), '容器备注 update_comments、已有 XShare 文档挂接 attach_xshare 用 prepare_container_auxiliary_action。容器重开、改名、已有字符串属性修改用 prepare_container_auxiliary_action 的 reopen、rename、update_attribute。原名和真实ID必填，修改属性前按 attribute_name 用 get_container_auxiliary_history(kind=current_attribute) 核对旧值。核对计划后确认 execute_production_station_transition，再 verify_production_transaction。未知结果勿重发。'),
     (('container','quality'), '常规容器任务用 execute_container_task，独立检查表首次提交用 execute_checklist。事件检查表用 get_quality_event_closure_context(load_event_checklist=true) 核对原生加载，未开放事件保存，不得改走独立执行。结果未知不得重发。'),
     (('quality', 'material'), "组件缺陷登记用 component_defect。通过 get_component_issue_history 核对接收容器、IssueActualsHistoryId 和实际组件固定版本，原因用 list_production_reasons(kind=component_defect)。缺陷次数与检查量分别确认。主历史匹配不能证明明细或用量变化，未知结果不得重发。"),
@@ -270,7 +270,7 @@ _MATERIAL_SUBTOPICS = {
 _CONTAINER_SUBTOPICS = {
     'progress_history': re.compile(r'进度|序列号|容器列表|工序分布|族谱|追溯|连续追问历史|genealogy|get_container_trace|get_container_details|get_container_history|get_mfgorder_progress|get_mfgorder_execution|get_mfgorder_tasks', re.I),
     'movement': re.compile(r'过站|移站|进站|出站|移动|movein|moveout|movestd|prepare_production_station_transition|报工|吞吐|thruput|throughput|良品|不良|工时|人时|worktime|labor|整单完工|完工量|production_summary|production_report', re.I),
-    'lifecycle_batch': re.compile(r'批量|冻结|解冻|关闭|重开|改名|重命名|属性|备注|发运|转移|返工|序列化|分切|单元开工|组开工|物料容器开工|批次开工|装箱|拆箱|拆批|合批|计时器|xshare|配方|生产活动|电子套件|拼板|容器任务|检查表|container_batch|relocation|serialization|slitting|start_extension|batch_start|auxiliary|association|recipe|activity|electronics|execute_container_task|execute_checklist', re.I),
+    'lifecycle_batch': re.compile(r'批量|冻结|解冻|关闭|重开|改名|重命名|属性|备注|发运|转移|返工|序列化|分切|单元开工|组开工|物料容器开工|批次开工|装箱|拆箱|拆批|合批|计时器|xshare|配方|生产活动|电子套件|拼板|容器任务|检查表|bulk_container_start|container_batch|relocation|serialization|slitting|start_extension|batch_start|auxiliary|association|recipe|activity|electronics|execute_container_task|execute_checklist', re.I),
     'container_level': re.compile(r'层级|allowmove|container_level|containerlevel', re.I),
 }
 
