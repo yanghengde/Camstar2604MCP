@@ -203,11 +203,25 @@
             tr.append(td);
             tbody.append(tr);
         } else {
+            const bilingualCols = new Set(['字段名称', '字段说明']);
             for (const row of rows) {
                 const tr = el('tr');
                 for (const col of data.columns || []) {
                     const val = row[col.key];
-                    tr.append(el('td', '', val === undefined || val === null ? '' : String(val)));
+                    const text = val === undefined || val === null ? '' : String(val);
+                    if (bilingualCols.has(col.key) && text) {
+                        const td = el('td', col.key === '字段说明' ? 'cell-bilingual cell-field-desc' : 'cell-bilingual cell-field-name');
+                        const lines = text.split('\n').filter(Boolean);
+                        if (lines.length >= 2) {
+                            td.append(el('div', 'cell-zh', lines[0]));
+                            td.append(el('div', 'cell-en', lines.slice(1).join(' ')));
+                        } else {
+                            td.append(el('div', 'cell-single', lines[0]));
+                        }
+                        tr.append(td);
+                    } else {
+                        tr.append(el('td', '', text));
+                    }
                 }
                 tbody.append(tr);
             }
