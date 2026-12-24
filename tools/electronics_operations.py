@@ -143,7 +143,7 @@ async def material_status(name, expected):
 async def preflight(service, body, refs, participants):
     from tools.shopfloor_relocation import resolve
     if service in review.LIMITS:
-        return await review.preflight(service, body, participants)
+        return await review.preflight(service, body, participants, refs)
     if service == ACCEPT:
         row = await material_status(body['isMaterialRequestStatusName'], 0)
         participants.update(row[k] for k in ('isMaterialRequestStatusId','isMaterialQueueId','isMaterialRequestStatusDetaiId'))

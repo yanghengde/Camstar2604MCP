@@ -69,7 +69,7 @@ def test_event(monkeypatch, action):
 
 def test_no_blind_routes():
     assert not approved.EXTRA_ROUTES.keys() & approved.ROUTES.keys()
-    assert len(approved.EXTRA_ROUTES) == 165
+    assert len(approved.EXTRA_ROUTES) == 169
     assert approved.EXTRA_WRITE.isdisjoint(approved.basic.ENTITIES)
     cfg = dict(observer='CIOBindings', revision=None, projection=['Description'],
                body=dict(name='A', description='B'))

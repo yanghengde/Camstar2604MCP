@@ -44,11 +44,9 @@ PartTxn,POST /api/PartTxn,未映射,PartCreate | PartRequest | PartRequestAcknow
 PrintLabelTxn,POST /api/PrintLabelTxn,未映射,PrintContainerLabel | PrintNCRLabel | PrintPELabel | PrintQualityObjectLabel | ReprintLabel,通过具体业务子类选择入口。1167 校验模板及张数，按业务对象使用专用首印或补印入口,快照
 PrintLabelsTxn,POST /api/PrintLabelsTxn,未映射,PrintPELabels,设计器标为抽象服务。通过具体业务子类选择入口。,快照
 ProcessObjectTxn,POST /api/ProcessObjectTxn,未映射,Assignment | ChangeProcess | CompleteActivity | CompleteProcessObject | DesignateProcessObject | EndCollaboration | ModifyProcessObject | OpenProcessObject | ReorderProcessObject | ReprocessActivity | RouteProcessObject | VoidProcessObject,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-ProductConversion,POST /api/ProductConversion,仅草稿,get_shopfloor_transaction_context,转换涉及产品版本、数量换算和谱系，缺转换后追溯核对。,现场路径
 QualityTxn,POST /api/QualityTxn,未映射,AssignChecklistToEvent | CancelApprovalSheet | ChangeCategory | ChangeOwner | CloseQualityObject | CompleteRiskAssessment | CreateCAPA | CreateEvent | DeleteQualityObject | OpenQualityObject | ProcessObjectTxn | RecordDecisionTree | RouteApprovalSheet | SignApproval | TriageQualityObject | UpdateCAPA | UpdateEvent | UpdateEventDetails,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
 RemoteReceive,POST /api/RemoteReceive,未映射,,由跨站移交协调，不能单独根据目标站历史判定源站成功。,快照
 RemoteStart,POST /api/RemoteStart,未映射,get_remote_start_context,仅核对本地工厂、开工历史与 Load，缺源站移交及目标站对账。,快照
-ResourceComponentSetup,POST /api/ResourceComponentSetup,仅草稿,get_shopfloor_transaction_context,需核实与已有上料、换料的差异及设备槽位原状态。,现场路径
 ResourceTxn,POST /api/ResourceTxn,未映射,CollectResourceData | CompleteMaintenance | HVResourceSetup | JobTxn | PartTxn | ResourceSetup | ResourceThruput | ResourceTxnRev,设计器标为抽象服务。通过具体业务子类选择入口。,快照
 ResourceTxnRev,POST /api/ResourceTxnRev,未映射,get_transaction_reversal_context,核对最后可冲销事务，缺后继依赖检查、冲销及逆向历史证据。,快照
 SPCTxn,POST /api/SPCTxn,未映射,AddSPCAnnotation | InlineSPCTxn | RecordSPCViolation,设计器标为抽象服务。通过具体业务子类选择入口。,快照
@@ -58,8 +56,6 @@ SignatureApproval,POST /api/SignatureApproval,未映射,get_change_package_conte
 UpdateEventChecklist,POST /api/UpdateEventChecklist,未映射,get_quality_event_closure_context,当前根契约未暴露 executeChecklist，保留 Load 和草稿校验，不替代正式保存,快照
 UpdateEventDetails,POST /api/UpdateEventDetails,未映射,UpdateEventChecklist | UpdateEventCrossRefs | UpdateEventData | UpdateEventDispositions | UpdateEventFailureActions | UpdateEventFailureCauses | UpdateEventFailures | UpdateEventLogs | UpdateEventLots,设计器标为抽象服务。通过具体业务子类选择入口。,快照
 V4_ChangeAttribute,POST /api/V4_ChangeAttribute,未映射,prepare_container_auxiliary_action execute_production_station_transition,仅支持现行容器用户属性，不能将旧字段直接透传。,快照
-isDefectDelete,POST /api/isDefectDelete,仅草稿,get_shopfloor_transaction_context,缺删除授权和缺陷维修历史保留规则。,现场路径
-isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier,仅草稿,get_shopfloor_transaction_context,装卸已有载具 WCF，Update 和 Clear Setup 缺槽位范围与清除后回读依据。,现场路径
 isManageInventory,POST /api/isManageInventory,仅草稿,get_shopfloor_transaction_context,库存管理公共入口，已有具体的移除和转移计划。,现场路径
 isManageMaterialQueue,POST /api/isManageMaterialQueue,仅草稿,get_shopfloor_transaction_context,队列管理公共入口，已有具体装卸计划。,现场路径
 isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge,仅草稿,get_shopfloor_transaction_context,设计器说明会向 Valor 发送收料确认，缺外部消息防重键与对端回执。设备和队列已有独立收料。,现场路径

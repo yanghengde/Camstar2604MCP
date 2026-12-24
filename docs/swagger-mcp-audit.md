@@ -6,19 +6,38 @@
 
 | 模块 | 归一化操作 | 已映射 | 审批适配 | 仅契约 | 仅草稿 | 未映射 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Modeling | 5,112 | 4,857 | 215 | 28 | 0 | 12 |
-| Shopfloor | 1,837 | 1,459 | 0 | 0 | 322 | 56 |
+| Modeling | 5,112 | 4,857 | 219 | 28 | 0 | 8 |
+| Shopfloor | 1,837 | 1,463 | 0 | 0 | 318 | 56 |
 | Query | 221 | 148 | 73 | 0 | 0 | 0 |
-| 合计 | 7,170 | 6,464 | 288 | 28 | 322 | 68 |
+| 合计 | 7,170 | 6,468 | 292 | 28 | 318 | 64 |
 
-上轮按[批次记录](swagger-batches.md)连续复核。覆盖表的范围列记录各未开放操作的原因。306 个 Shopfloor 根 POST 中 239 个有受限执行链（78.10%），剩余 16 个仅草稿、51 个未映射，见 [67 个待处理主事务](swagger-shopfloor-pending.csv)。
+上轮按[批次记录](swagger-batches.md)连续复核。覆盖表的范围列记录各未开放操作的原因。306 个 Shopfloor 根 POST 中 243 个有受限执行链（79.41%），剩余 12 个仅草稿、51 个未映射，见 [63 个待处理主事务](swagger-shopfloor-pending.csv)。
 
 - 现场目录有 Modeling 780 组、Shopfloor 306 组、Query 75 组。Modeling 使用 P5 的 586 组、ES-01/02 的 49 组快照及 145 组新契约。Shopfloor 使用 P6 的 249 组、ES-03 的 26 组及 31 组新契约，另复核 P6 中 87 组。Query 全部取自现场。合计 338 份现场契约、823 组快照。匿名 Swagger GET 沿用项目现场配置，未校验服务器证书。快照行未逐一向现场重新请求。
 - 同一模块、分组、HTTP 方法与路径为一项，普通键和 OData 括号键合并。原始 Query 294 条路径归并后是 221 项。工具数量不能直接换算覆盖率。已映射指有受限调用链，不代表所有事件、字段、权限或业务结果均已验证。审批适配、仅契约和仅草稿单列。
 - 注册检查核对 FastMCP 名称、显式策略、Agent 函数和关键参数。464 个注册工具，标准外部目录排除 32 个兼容入口。CSV 的默认隐藏列指 Agent 策略。静态映射依赖既有逐项评审及服务分派表，不能证明现场执行成功。
 - 上一轮现场业务抽查读取 Feeders、CIOBindings、isDevices、FeederPlans 的列表和计数。列表均为空，详情、候选值和 PUT 使用模拟验证。未向现场提交业务事务、候选 POST 或写入。
 
-## 本批 306 个带键 PUT 和 1 个附件下载
+## 本批 4 个 Shopfloor 主事务与 4 条 Modeling 审批升版
+
+本批按现场设计器 CLF 逻辑与导出 Swagger 复核，新增 4 项 Shopfloor 受限主事务（`仅草稿` 转 `已映射`）和 4 条 Modeling 集合 `PATCH` 审批升版（`未映射` 转 `审批适配`）。未新增 MCP 工具（保持 464 个注册工具）。现场只读运行 11 条 SQL 确认表结构与字段可解析，未提交真实业务写入，实际回执仍须在隔离环境验收。
+
+### 4 个 Shopfloor 主事务
+
+复用 `prepare_electronics_transaction` → `execute_production_station_transition` → `verify_production_transaction`，执行前复核前置状态和版本，未知结果禁止重发。
+
+| 服务 | 设计器依据与受限范围 | 提交后核验 |
+| --- | --- | --- |
+| isDefectDelete | 689963501、689963718、689963433、689963380。单独立容器删除一条开放且非致败、未维修、无组件关联的电子缺陷；由计划固定绑定 `isCurrentDefectsToDelete` 和 `isOldDefectHistoryDetail`，防止空列表触发全表删除 | 唯一主历史、`isDefectHistory`/`isDefectHistoryDetail` 新记录、`isDefectOldValue` 指向旧历史，且原 `isCurrentDefects` 记录已删除 |
+| ProductConversion | 689963134、689963135、689963136。单独立无子容器仅按工单或产品已绑定的 `ProductConversionPlan` 转换 `toProduct`，必须 `skipMove=true` 且计划明细 `ToProductForChildId IS NULL`，禁止跨工艺路线触发 `MoveNonStd` | 唯一主历史、`A_ProductConversionHistory` 匹配计划及新旧产品、无 `MoveNonStd` 子历史、容器 `ProductId` 更新且数量/工单/工序未变 |
+| isLoadUnloadCarrier | 689963635、702546130、702546161。仅开放 `isCarrierLoadType=4`（Clear Setup）清除空闲载具已绑定的 `isResource` 与 `isSpec`，要求存在跟踪容器且无子容器，禁止创建载具或装卸容器 | 唯一主历史（绑定跟踪容器）、`isLoadUnloadCarrierHistory` 匹配载具及 `isCarrierLoadType=4`、无明细行、`ResourceDef` 的 `isResourceId`/`isSpecId` 清空且版本增加 |
+| ResourceComponentSetup | 689963397、689963040、689969293、689969321。仅开放单容器局部卸载（`allowPartialSetup=true`、`isUnload=true`、`eS_ValidateOnly=false`），限非供料器直挂的 Bulk(1) 或 Serialized(2) 非载具在制容器，禁止全量清料或解绑供料器 | 唯一主历史（绑定设备）、`A_ResourceComponentSetupHist`（`IsUnload=1`）及明细匹配容器与 `IssueControl`、原 `A_ResourceComponents` 记录删除且设备组件总数减 1 |
+
+### 4 条 Modeling 集合 PATCH 审批升版
+
+为 `CIOMessageMaps`、`CIOTemplates`、`CIOWorkflows`、`FeederPlans` 复用 `revise_catalog_item(action="create_revision", approved_request=...)`（先以 `get_catalog_contract(..., operation="revise", approved_request="describe")` 获取契约摘要）。审批正文限定契约必填项、`description` 及 `isRevOfRcd=false`。提交前同时核对：目标新版本不存在（`before == digest([])`）、存在唯一未冻结未锁定的现行 ROR 源且与 `instance_id`/`expected_revision` 一致、目标版本与源版本不同；提交后核对新版本 `Description` 与 `IsRevOfRcd=false`。`CIOListProcessors` 因必填可执行表达式 `listExpression` 继续保留限制。
+
+## 上轮 306 个带键 PUT 和 1 个附件下载
 
 本批核对 307 项，新增 306 项本地草稿校验、1 项受限下载。没有新增 PUT 写入能力，主事务数量不变。合并回归 1,233 项通过，包含 306 个服务逐项校验、质量活动权限、下载响应边界、目录和既有事务。
 
@@ -150,17 +169,16 @@
 
 传 approved_request=摘要 先核对部署身份、有效期、现场契约和请求。确认后以同一参数加 confirm=true 提交。目录中的 .used 文件在发送前排他创建，审批号不可重用。HTTP 200 只标记 http_200_unverified。无论是否收到回执均须按目标核实实际效果，超时不切换协议或路径重发。
 
-## 保留限制的 418 条操作
+## 保留限制的 410 条操作
 
 | 类别 | 条数 | 处理依据 |
 | --- | ---: | --- |
 | Shopfloor 实例 PUT | 306 | 仅草稿。已确认键为 InstanceID，未核实实例恢复、可重入条件和写后回读 |
-| Shopfloor 根事务 | 67 | 51 条缺独立业务效果或安全提交依据，另 16 条止于草稿。逐项见[主事务限制](swagger-shopfloor-pending.csv) |
+| Shopfloor 根事务 | 63 | 51 条缺独立业务效果或安全提交依据，另 12 条止于草稿。逐项见[主事务限制](swagger-shopfloor-pending.csv) |
 | 导入导出事件 | 5 | 4 组未声明 GetESigRequirements，ExportImportTxns 也未声明 GetActions |
 | ES 基类和字典扩展 | 28 | 仅契约，缺具体类型或独立的维护目标 |
 | CIOUserQueryMaint | 5 | 与已有 UserQueries 目标重叠 |
-| Modeling 集合 PATCH | 5 | 新增、升版边界不明确 |
-| CIOListProcessors 创建与修改 | 2 | 必填 listExpression 缺少隔离和表达式校验 |
+| CIOListProcessors 创建、修改与升版 | 3 | 必填 listExpression 缺少隔离和表达式校验 |
 
 ## 复核与剩余工作
 

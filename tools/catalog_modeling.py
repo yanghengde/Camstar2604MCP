@@ -2730,11 +2730,11 @@ async def get_catalog_contract(
                 raise ValueError('单实例维护仅允许指定一个变更包。')
             return await maintenance_put.handle(entity, key_format, args=preflight, preview=True)
         if entity in approved.EXTRA_DELETE and approved_request is not None:
-            if (operation not in ('create', 'update', 'delete') or maintenance or typed_base
+            if (operation not in ('create', 'update', 'delete', 'revise') or maintenance or typed_base
                     or direct_definition or schema_name or key_format != 'path'
                     or any(v is not None for v in (preflight, concrete_entity, native_scope))):
                 raise ValueError('扩展审批仅接受实体原路径。')
-            return await approved.handle(entity, operation, operation != 'create', approved_request)
+            return await approved.handle(entity, operation, operation in ('update', 'delete'), approved_request)
         if entity in extra.SUPPLEMENT_EVENTS and maintenance and operation in native.EVENT_OPERATIONS:
             if (any(v is not None for v in (concrete_entity, native_scope, approved_request))
                     or typed_base or direct_definition or schema_name):
@@ -3689,11 +3689,21 @@ async def delete_catalog_item(
 
 @mcp.tool
 async def revise_catalog_item(
-    entity: RevisionEntity | Literal['isImages'] | dispatch.RevisionBase, action: Literal['create_revision', 'set_current'], name: str, revision: str,
+    entity: RevisionEntity | Literal['isImages'] | dispatch.RevisionBase | approved.ExtraRevise, action: Literal['create_revision', 'set_current'], name: str, revision: str,
     instance_id: str, expected_revision: str, fields: dict | None = None,
-    concrete_entity: str | None = None, direct_definition: bool = False, typed_base: bool = False) -> str:
-    """typed_base=true 仅支持单一当前版空 ERPBOM 的基类升版，不切换 ROR。基类 create_revision 传 concrete_entity，计划子类 fields 仅传 changes。独立 DataCollectionDefs 传 direct_definition=true，仅 description、notes。显式创建后续版本或设为 ROR。创建时 instance_id 指当前源 ROR，fields 指新版本明确配置。isImages 仅允许外部图像 create_revision，fields 仅 description、notes，不传文件。用 revision_verified 核实回读身份和当前版本。切换时 ID 和版本指现有目标。"""
+    concrete_entity: str | None = None, direct_definition: bool = False, typed_base: bool = False,
+    approved_request: str | None = None) -> str:
+    """扩展升版须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要，仅允许 create_revision 且 isRevOfRcd=false。typed_base=true 仅支持单一当前版空 ERPBOM 的基类升版，不切换 ROR。基类 create_revision 传 concrete_entity，计划子类 fields 仅传 changes。独立 DataCollectionDefs 传 direct_definition=true，仅 description、notes。显式创建后续版本或设为 ROR。创建时 instance_id 指当前源 ROR，fields 指新版本明确配置。isImages 仅允许外部图像 create_revision，fields 仅 description、notes，不传文件。用 revision_verified 核实回读身份和当前版本。切换时 ID 和版本指现有目标。"""
     try:
+        if approved_request is not None:
+            if (entity not in approved.EXTRA_REVISE or action != 'create_revision'
+                    or fields is not None or concrete_entity is not None or direct_definition or typed_base):
+                raise ValueError('扩展审批升版仅支持指定实体的 create_revision，不接受额外字段或兼容模式。')
+            return await approved.handle(entity, 'revise', False, approved_request, execute=True,
+                                         key=None, name=name, revision=revision,
+                                         source_key=instance_id, source_revision=expected_revision)
+        if entity in approved.EXTRA_REVISE:
+            raise ValueError('该扩展升版须提供 approved_request。')
         if typed_base:
             if action!='create_revision' or direct_definition:
                 raise ValueError('基类直连仅创建新版本。')

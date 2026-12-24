@@ -274,7 +274,8 @@ async def audit():
                         if (catalog_approved.EXTRA_ROUTES[g, action, '{key}' in path] != (method, path)
                                 or not mapper.accepts(names, g) or not TOOL_POLICIES[names].always_confirm):
                             raise ValueError((g, names))
-                        note = '部署端单次审批，核对身份及 Description，删除须再核对 404'
+                        note = ('部署端单次审批，核对现行 ROR 源、目标新版本不存在、Description 及 IsRevOfRcd=false'
+                                if action == 'revise' else '部署端单次审批，核对身份及 Description，删除须再核对 404')
                         status = '审批适配'
                     elif g in events_by_service and action in ("event","advanced"):
                         entity = events_by_service[g]

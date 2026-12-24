@@ -236,7 +236,7 @@ async def snapshot(args):
 
 @mcp.tool
 async def prepare_electronics_transaction(service: Service | InventoryService | OperationsService, fields: dict, comments: str = '') -> str:
-    """按固定字段准备供料器解绑、库位释放、排程启动、电子缺陷登记和备注修改、首次产线分配、缺陷重开、单行物料申请接受、排程备注和顺序互换、队列补料申请与收料、无换料缺陷维修、单容器供料器绑定、库存库位移除或转移、物料队列装卸、开工、投料、换料、收料、测试绑定、地址、指令、流转或质量交易。先查 get_shopfloor_transaction_context 的 plan_fields。
+    """按固定字段准备供料器解绑、库位释放、排程启动、电子缺陷登记/备注修改/删除、产品转换、空闲载具设置清除、单容器组件局部卸载、首次产线分配、缺陷重开、单行物料申请接受、排程备注和顺序互换、队列补料申请与收料、无换料缺陷维修、单容器供料器绑定、库存库位移除或转移、物料队列装卸、开工、投料、换料、收料、测试绑定、地址、指令、流转或质量交易。先查 get_shopfloor_transaction_context 的 plan_fields。
     展示完整计划，确认后用 execute_production_station_transition 单次提交，结果未知禁止重发。"""
     try:
         args = dict(service=service, fields=fields, comments=comments, _receipt_marker='MCP-PROD:' + uuid.uuid4().hex)

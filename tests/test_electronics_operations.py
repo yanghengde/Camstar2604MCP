@@ -18,6 +18,14 @@ EXAMPLES = {
     ops.review.ADD: dict(container=HOST,serviceDetails=[DEFECT]),
     ops.review.EDIT: dict(container=HOST,isTransactionType='Update',serviceDetails=[dict(
         DEFECT,isCurrentDefects=dict(instanceId=B),isOldHistDetail=dict(instanceId=C))]),
+    ops.review.DELETE: dict(container=HOST,serviceDetails=[dict(
+        isGUID=GUID,isDefectReason=dict(name='Minor'),
+        isCurrentDefects=dict(instanceId=B),isOldHistDetail=dict(instanceId=C))]),
+    ops.review.CONVERT: dict(container=HOST,productConversionPlan=dict(name='PlanA'),
+        toProduct=dict(name='P2',revision='2'),skipMove=True),
+    ops.review.CARRIER_CLEAR: dict(isCarrier=dict(name='Car1'),isCarrierLoadType=4),
+    ops.review.UNLOAD_COMPONENT: dict(resource=dict(name='Line'),allowPartialSetup=True,
+        isUnload=True,eS_ValidateOnly=False,serviceDetails=[dict(issueControl=1,fromContainer=HOST)]),
     ops.review.DETACH: dict(resource=dict(name='Feeder'),currentContainer=HOST),
     ops.review.RELEASE: dict(container=HOST),
     ops.review.START: dict(isSelectedOrder=A,resourceStatusCode=dict(name='Started')),
@@ -44,7 +52,11 @@ def run(call):
 def test_full_lifecycle(service, monkeypatch, tmp_path):
     monkeypatch.setattr(p,'PLAN_DB',tmp_path/'plans.db')
     async def resolve(ctx,entity,name,revision=None):
-        return dict(name=name, instanceId={'P':C,'Q':D,'EA':E,'Clean':F,'Line':H,'Feeder':F}[name]), dict(IsFrozen=False,InstanceLocked=False)
+        ids = {'P':C,'P2':G,'PlanA':D,'Car1':D,'Q':D,'EA':E,'Clean':F,'Line':H,'Feeder':F}
+        ref = dict(name=name, instanceId=ids[name])
+        if revision is not None:
+            ref['revision'] = revision
+        return ref, dict(IsFrozen=False,InstanceLocked=False)
     monkeypatch.setattr(relocation,'resolve',resolve)
     monkeypatch.setattr(relocation.lifecycle,'persistent_state',AsyncMock(return_value={
         'ContainerName':'PCB','Status':1,'CurrentHoldCount':0}))
@@ -57,10 +69,49 @@ def test_full_lifecycle(service, monkeypatch, tmp_path):
     async def sql(query):
         after = post.await_count > 0
         if 'FROM HistoryMainline' in query:
+            if "TxnServiceName='MoveNonStd'" in query:
+                return [dict(HistoryMainlineId=G)] if mismatch else []
+            cid_val = (B if service == ops.review.CARRIER_CLEAR else
+                       (A if ('container' in EXAMPLES[service] or service == ops.review.UNLOAD_COMPONENT) else None))
+            rid_val = F if service == ops.review.DETACH else (H if service == ops.review.UNLOAD_COMPONENT else None)
             return [dict(TxnId=F,HistoryMainlineId=E,TxnTypeName=service,TxnServiceName=service,
-                         ContainerId=A if 'container' in EXAMPLES[service] else None,
-                         ResourceId=F if service==ops.review.DETACH else None,
+                         ContainerId=cid_val, ResourceId=rid_val,
                          Comments=post.await_args.kwargs['body']['comments'],isFailed=0,ReversalStatus=1)]
+        if 'FROM ResourceDef r JOIN ProductionStatus' in query:
+            return [dict(ChangeCount=version,isResourceId=H,isSpecId=C,ProductionStatusId=E,isTrackingContainerId=B)]
+        if 'FROM isLoadUnloadCarrierHistory ' in query:
+            return [dict(isCarrierId=D,isCarrierLoadType=3 if mismatch else 4)]
+        if 'FROM isLoadUnloadCarrierHistoryDtl' in query:
+            return []
+        if 'FROM ResourceDef WHERE ResourceId=' in query:
+            return [dict(ChangeCount=version+int(after),isResourceId=None,isSpecId=None,ProductionStatusId=E)]
+        if 'FROM ResourceDef r WHERE' in query:
+            return [dict(ResourceId=H,CDOTypeId=1490,ChangeCount=version,ComponentCount=2)]
+        if 'FROM A_ResourceComponents WHERE ResourceId=' in query and 'COUNT_BIG' not in query:
+            return [dict(ResourceComponentsId=G,ChangeCount=version,IssueControl=1,FromFeederId=None,ResourceSlotId=None)]
+        if 'FROM A_ResourceComponentSetupHist h' in query:
+            return [dict(IsUnload=1,FromContainerId=B if mismatch else A,IssueControl=1)]
+        if 'FROM A_ResourceComponents WHERE ResourceComponentsId=' in query:
+            return []
+        if 'COUNT_BIG(*) AS ComponentCount FROM A_ResourceComponents' in query:
+            return [dict(ComponentCount=1)]
+        if 'FROM Container c JOIN CurrentStatus cs' in query:
+            return [dict(ChangeCount=version+int(after),ProductId=G if after else C,Qty=1,MfgOrderId=E,
+                         CurrentStatusId=B,SpecId=F,WorkflowStepId=H,ProductPlanId=D,OrderPlanId=D,
+                         ProductConversionRequirement=1)]
+        if 'FROM A_ProductConversionPlan pl' in query:
+            return [dict(PlanVersion=version,ProductConversionPlanDetailsId=H,ChangeCount=1,
+                         FromProductId=C,FromSpecId=F,ToProductId=G)]
+        if 'FROM A_ProductConversionHistory' in query:
+            return [dict(ProductConversionPlanId=D,FromProductId=C,ToProductId=B if mismatch else G,
+                         ToProductForChildId=None,FromWorkflowId=H,ToWorkflowId=H)]
+        if 'FROM Container WHERE ContainerId=' in query and 'COALESCE(isCarrier,0)' in query:
+            return [dict(ChangeCount=version,Qty=1,IsCarrier=0)]
+        if 'FROM isDefectHistory h' in query and service == ops.review.DELETE:
+            return [dict(isDefectHistoryDetailId=H,isGUID=GUID,
+                         isDefectReasonId=D if mismatch else E,OldDetailId=C)]
+        if 'FROM isCurrentDefects WHERE isCurrentDefectsId=' in query:
+            return []
         if 'FROM MfgOrder o JOIN Factory' in query:
             return [dict(ToStatusId=H,OldStatus='Ready',ModelVersion=version)]
         if 'FROM A_ContainerFeederHistory' in query:
@@ -139,6 +190,17 @@ def test_full_lifecycle(service, monkeypatch, tmp_path):
     elif service == ops.review.EDIT:
         assert plan['request']['isCurrentDefectsToDelete'] == [dict(instanceId=B)]
         assert plan['request']['isOldDefectHistoryDetail'] == [dict(instanceId=C)]
+    elif service == ops.review.DELETE:
+        assert plan['request']['isCurrentDefectsToDelete'] == [dict(instanceId=B)]
+        assert plan['request']['isOldDefectHistoryDetail'] == [dict(instanceId=C)]
+        assert plan['request']['serviceDetails'][0]['isDefectReason'] == dict(name='Minor', instanceId=E)
+    elif service == ops.review.CONVERT:
+        assert plan['request']['productConversionPlan'] == dict(name='PlanA', instanceId=D)
+        assert plan['request']['toProduct'] == dict(name='P2', revision='2', instanceId=G)
+    elif service == ops.review.CARRIER_CLEAR:
+        assert plan['request']['isCarrier'] == dict(name='Car1', instanceId=D)
+    elif service == ops.review.UNLOAD_COMPONENT:
+        assert plan['request']['resource'] == dict(name='Line', instanceId=H)
     elif service == ops.review.START:
         assert plan['request']['resourceStatusCode'] == dict(name='Started', instanceId=H)
     elif service == ops.review.RELEASE:
@@ -176,6 +238,10 @@ def test_invalid_operations():
     invalid = deepcopy(EXAMPLES)
     invalid[ops.review.ADD]['serviceDetails'][0]['isStatus']=1
     invalid[ops.review.EDIT]['isTransactionType']='Resolve'
+    invalid[ops.review.DELETE]['serviceDetails'][0]['isGUID']='invalid'
+    invalid[ops.review.CONVERT]['skipMove']=False
+    invalid[ops.review.CARRIER_CLEAR]['isCarrierLoadType']=3
+    invalid[ops.review.UNLOAD_COMPONENT]['allowPartialSetup']=False
     invalid[ops.review.DETACH]['newContainer']=HOST
     invalid[ops.review.RELEASE]['isAssignment']='Assign'
     invalid[ops.review.START]['resourceStatusCode']['name']='Finished'

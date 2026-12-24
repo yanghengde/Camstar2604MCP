@@ -10,10 +10,6 @@ DRAFT = {
     'MOMProdDocMaintTxn': '复合事务涉及多文档、文档集与产品，缺逐版本签入锁、附件及部分成功核对。',
     'MfgOrderReassign': '可能自动迁移步骤并改写产品及 BOM，缺新旧订单、在制和谱系的联合核对。',
     'MfgOrderStart': '按容器等级、产品和工厂编号规则自动创建父子容器，缺逐级编号与数量回执，不重复封装 ES_BulkStart。',
-    'ProductConversion': '转换涉及产品版本、数量换算和谱系，缺转换后追溯核对。',
-    'ResourceComponentSetup': '需核实与已有上料、换料的差异及设备槽位原状态。',
-    'isDefectDelete': '缺删除授权和缺陷维修历史保留规则。',
-    'isLoadUnloadCarrier': '装卸已有载具 WCF，Update 和 Clear Setup 缺槽位范围与清除后回读依据。',
     'isManageInventory': '库存管理公共入口，已有具体的移除和转移计划。',
     'isManageMaterialQueue': '队列管理公共入口，已有具体装卸计划。',
     'isMaterialRequestAcknowledge': '设计器说明会向 Valor 发送收料确认，缺外部消息防重键与对端回执。设备和队列已有独立收料。',
@@ -39,10 +35,10 @@ def annotate(report, rows):
                           '通用基类未绑定具体实体与类型，需使用具体子类。')
             elif g == 'CIOUserQueryMaint':
                 reason = '目标与已有 UserQueries 重叠，未确认独立维护效果。'
-            elif op.startswith('PATCH'):
-                reason = '集合 PATCH 的升版和新增边界未经核实，禁止作为部分更新。'
             elif g == 'CIOListProcessors':
                 reason = '必填 listExpression 涉及可执行表达式，缺表达式校验与隔离。'
+            elif op.startswith('PATCH'):
+                reason = '集合 PATCH 的升版和新增边界未经核实，禁止作为部分更新。'
             else:
                 raise ValueError((g, op))
         elif op == 'POST /api/' + g:

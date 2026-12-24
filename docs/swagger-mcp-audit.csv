@@ -581,7 +581,7 @@ Modeling,CIOListProcessors,DELETE /api/CIOListProcessors/{key},审批适配,dele
 Modeling,CIOListProcessors,GET /api/CIOListProcessors,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,CIOListProcessors,GET /api/CIOListProcessors/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,CIOListProcessors,GET /api/CIOListProcessors/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,CIOListProcessors,PATCH /api/CIOListProcessors,未映射,,集合 PATCH 的升版和新增边界未经核实，禁止作为部分更新。,,现场路径
+Modeling,CIOListProcessors,PATCH /api/CIOListProcessors,未映射,,必填 listExpression 涉及可执行表达式，缺表达式校验与隔离。,,现场路径
 Modeling,CIOListProcessors,POST /api/CIOListProcessors,未映射,,必填 listExpression 涉及可执行表达式，缺表达式校验与隔离。,,现场路径
 Modeling,CIOListProcessors,POST /api/CIOListProcessors/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOListProcessors,PUT /api/CIOListProcessors/{key},未映射,,必填 listExpression 涉及可执行表达式，缺表达式校验与隔离。,,现场路径
@@ -634,7 +634,7 @@ Modeling,CIOMessageMaps,DELETE /api/CIOMessageMaps/{key},审批适配,delete_cat
 Modeling,CIOMessageMaps,GET /api/CIOMessageMaps,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,CIOMessageMaps,GET /api/CIOMessageMaps/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,CIOMessageMaps,GET /api/CIOMessageMaps/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,CIOMessageMaps,PATCH /api/CIOMessageMaps,未映射,,集合 PATCH 的升版和新增边界未经核实，禁止作为部分更新。,,现场路径
+Modeling,CIOMessageMaps,PATCH /api/CIOMessageMaps,审批适配,revise_catalog_item,部署端单次审批，核对现行 ROR 源、目标新版本不存在、Description 及 IsRevOfRcd=false,,现场路径
 Modeling,CIOMessageMaps,POST /api/CIOMessageMaps,审批适配,create_catalog_item,部署端单次审批，核对身份及 Description，删除须再核对 404,,现场路径
 Modeling,CIOMessageMaps,POST /api/CIOMessageMaps/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOMessageMaps,PUT /api/CIOMessageMaps/{key},审批适配,update_catalog_item,部署端单次审批，核对身份及 Description，删除须再核对 404,,现场路径
@@ -765,7 +765,7 @@ Modeling,CIOTemplates,DELETE /api/CIOTemplates/{key},审批适配,delete_catalog
 Modeling,CIOTemplates,GET /api/CIOTemplates,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,CIOTemplates,GET /api/CIOTemplates/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,CIOTemplates,GET /api/CIOTemplates/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,CIOTemplates,PATCH /api/CIOTemplates,未映射,,集合 PATCH 的升版和新增边界未经核实，禁止作为部分更新。,,现场路径
+Modeling,CIOTemplates,PATCH /api/CIOTemplates,审批适配,revise_catalog_item,部署端单次审批，核对现行 ROR 源、目标新版本不存在、Description 及 IsRevOfRcd=false,,现场路径
 Modeling,CIOTemplates,POST /api/CIOTemplates,审批适配,create_catalog_item,部署端单次审批，核对身份及 Description，删除须再核对 404,,现场路径
 Modeling,CIOTemplates,POST /api/CIOTemplates/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOTemplates,PUT /api/CIOTemplates/{key},审批适配,update_catalog_item,部署端单次审批，核对身份及 Description，删除须再核对 404,,现场路径
@@ -824,7 +824,7 @@ Modeling,CIOWorkflows,DELETE /api/CIOWorkflows/{key},审批适配,delete_catalog
 Modeling,CIOWorkflows,GET /api/CIOWorkflows,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,CIOWorkflows,GET /api/CIOWorkflows/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,CIOWorkflows,GET /api/CIOWorkflows/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,CIOWorkflows,PATCH /api/CIOWorkflows,未映射,,集合 PATCH 的升版和新增边界未经核实，禁止作为部分更新。,,现场路径
+Modeling,CIOWorkflows,PATCH /api/CIOWorkflows,审批适配,revise_catalog_item,部署端单次审批，核对现行 ROR 源、目标新版本不存在、Description 及 IsRevOfRcd=false,,现场路径
 Modeling,CIOWorkflows,POST /api/CIOWorkflows,审批适配,create_catalog_item,部署端单次审批，核对身份及 Description，删除须再核对 404,,现场路径
 Modeling,CIOWorkflows,POST /api/CIOWorkflows/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOWorkflows,PUT /api/CIOWorkflows/{key},审批适配,update_catalog_item,部署端单次审批，核对身份及 Description，删除须再核对 404,,现场路径
@@ -2072,7 +2072,7 @@ Modeling,FeederPlans,DELETE /api/FeederPlans/{key},审批适配,delete_catalog_i
 Modeling,FeederPlans,GET /api/FeederPlans,已映射,list_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederPlans,GET /api/FeederPlans/$count,已映射,count_catalog_items,仅目录身份或计数,,现场路径
 Modeling,FeederPlans,GET /api/FeederPlans/{key},已映射,get_catalog_item,仅目录身份或计数,,现场路径
-Modeling,FeederPlans,PATCH /api/FeederPlans,未映射,,集合 PATCH 的升版和新增边界未经核实，禁止作为部分更新。,,现场路径
+Modeling,FeederPlans,PATCH /api/FeederPlans,审批适配,revise_catalog_item,部署端单次审批，核对现行 ROR 源、目标新版本不存在、Description 及 IsRevOfRcd=false,,现场路径
 Modeling,FeederPlans,POST /api/FeederPlans,审批适配,create_catalog_item,部署端单次审批，核对身份及 Description，删除须再核对 404,,现场路径
 Modeling,FeederPlans,POST /api/FeederPlans/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,FeederPlans,PUT /api/FeederPlans/{key},审批适配,update_catalog_item,部署端单次审批，核对身份及 Description，删除须再核对 404,,现场路径
@@ -6605,7 +6605,7 @@ Shopfloor,ProcessObjectTxn,POST /api/ProcessObjectTxn/PerformEvent,已映射,ins
 Shopfloor,ProcessObjectTxn,POST /api/ProcessObjectTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 QualityObject, include_candidates=true",,快照
 Shopfloor,ProcessObjectTxn,POST /api/ProcessObjectTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ProcessObjectTxn,PUT /api/ProcessObjectTxn/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，设计器抽象服务，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
-Shopfloor,ProductConversion,POST /api/ProductConversion,仅草稿,get_shopfloor_transaction_context,转换涉及产品版本、数量换算和谱系，缺转换后追溯核对。,,现场路径
+Shopfloor,ProductConversion,POST /api/ProductConversion,已映射,prepare_electronics_transaction execute_production_station_transition,container productConversionPlan toProduct skipMove，单独立无子容器仅按工单或产品已绑定转换计划转换产品，必须 skipMove=true，禁止换工艺路线或批量转换子容器。,,现场路径
 Shopfloor,ProductConversion,POST /api/ProductConversion/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ProductConversion,POST /api/ProductConversion/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ProductConversion,POST /api/ProductConversion/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
@@ -6725,7 +6725,7 @@ Shopfloor,ResourceActivation,POST /api/ResourceActivation/PerformEvent,已映射
 Shopfloor,ResourceActivation,POST /api/ResourceActivation/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,ResourceActivation,POST /api/ResourceActivation/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceActivation,PUT /api/ResourceActivation/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
-Shopfloor,ResourceComponentSetup,POST /api/ResourceComponentSetup,仅草稿,get_shopfloor_transaction_context,需核实与已有上料、换料的差异及设备槽位原状态。,,现场路径
+Shopfloor,ResourceComponentSetup,POST /api/ResourceComponentSetup,已映射,prepare_electronics_transaction execute_production_station_transition,resource allowPartialSetup isUnload eS_ValidateOnly serviceDetails，仅单容器局部卸载（allowPartialSetup=true、isUnload=true、eS_ValidateOnly=false），限非供料器直挂 Bulk(1) 或 Serialized(2) 组件。,,现场路径
 Shopfloor,ResourceComponentSetup,POST /api/ResourceComponentSetup/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceComponentSetup,POST /api/ResourceComponentSetup/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceComponentSetup,POST /api/ResourceComponentSetup/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
@@ -7037,7 +7037,7 @@ Shopfloor,isDefect,POST /api/isDefect/PerformEvent,已映射,inspect_shopfloor_f
 Shopfloor,isDefect,POST /api/isDefect/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isDefect,POST /api/isDefect/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefect,PUT /api/isDefect/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
-Shopfloor,isDefectDelete,POST /api/isDefectDelete,仅草稿,get_shopfloor_transaction_context,缺删除授权和缺陷维修历史保留规则。,,现场路径
+Shopfloor,isDefectDelete,POST /api/isDefectDelete,已映射,prepare_electronics_transaction execute_production_station_transition,container serviceDetails，单容器删除一条开放的非致败电子缺陷，绑定当前缺陷及旧历史，禁止批量删除或删除已维修、关联组件缺陷。,,现场路径
 Shopfloor,isDefectDelete,POST /api/isDefectDelete/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectDelete,POST /api/isDefectDelete/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectDelete,POST /api/isDefectDelete/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
@@ -7067,7 +7067,7 @@ Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue/PerformEvent,已映�
 Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isLoadMaterialQueue,PUT /api/isLoadMaterialQueue/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
-Shopfloor,isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier,仅草稿,get_shopfloor_transaction_context,装卸已有载具 WCF，Update 和 Clear Setup 缺槽位范围与清除后回读依据。,,现场路径
+Shopfloor,isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier,已映射,prepare_electronics_transaction execute_production_station_transition,isCarrier isCarrierLoadType，仅支持 isCarrierLoadType=4 清除空闲载具已绑定的工序和设备设置，禁止创建载具、装卸容器或覆盖槽位。,,现场路径
 Shopfloor,isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径

@@ -57,6 +57,8 @@ def test_approved_contract(route):
         root = approved.native.request_body_schema(op, schemas, method, path)
         assert root['required'] == required
         body = {'description': 'Review'}
+        if action == 'revise':
+            body['isRevOfRcd'] = False
         for k in required:
             prop = root['properties'][k]
             body[k] = {'name':'Fixture'} if '$ref' in prop else {
@@ -65,3 +67,90 @@ def test_approved_contract(route):
                projection=['Description'], name='Fixture', body=body)
     approved.validate_extra(g, action, cfg)
     approved.validate_body(g, action, cfg, op, schemas, path)
+
+
+@pytest.mark.parametrize('entity', sorted(approved.EXTRA_REVISE))
+def test_approved_revise_lifecycle(monkeypatch, tmp_path, entity):
+    import time
+    from unittest.mock import Mock
+    doc = contract(entity)
+    op = doc['paths'][f'/api/{entity}']['patch']
+    schemas = doc['components']['schemas']
+    stamp = approved.digest([op, schemas])
+    monkeypatch.setenv('CAMSTAR_APPROVED_REQUEST_DIR', str(tmp_path))
+    monkeypatch.setattr(approved, 'CAMSTAR_USERNAME', 'reviewer')
+    monkeypatch.setattr(approved.net, 'CAMSTAR_BASE_URL', 'https://camstar.example/Modeling')
+    monkeypatch.setattr(approved.native, 'read_operation_contract', AsyncMock(return_value=(op, schemas)))
+
+    source_id = '1' * 16
+    new_id = '2' * 16
+    before_rows = []
+    after_rows = [dict(Name='ItemA', Revision='R2', Description='Rev 2', IsRevOfRcd=False)]
+    ror_row = dict(InstanceID=source_id, Name='ItemA', Revision='R1', IsFrozen=False,
+                   InstanceLocked=False, IsRevOfRcd=True)
+    cfg = dict(
+        ticket=f'CHG-{entity}-1', expires=int(time.time()) + 3600,
+        base_url='https://camstar.example/Modeling', username='reviewer',
+        route=f'PATCH /api/{entity}', name='ItemA', key=None, revision='R2',
+        body=dict(name='ItemA', revision='R2', description='Rev 2', isRevOfRcd=False),
+        contract=stamp, observer=entity, projection=['Description'],
+        before=approved.digest(before_rows), after=approved.digest(after_rows),
+        evidence='unit-test', nonce='a' * 64,
+    )
+    token = approved.digest(cfg)
+    (tmp_path / f'{token}.json').write_text(json.dumps(cfg), encoding='utf-8')
+
+    created = {'done': False}
+
+    async def fake_read(client, path, params):
+        assert path == f'/api/{entity}'
+        if 'IsRevOfRcd eq true' in params['$filter']:
+            return dict(value=[ror_row])
+        if created['done']:
+            return dict(value=[dict(InstanceID=new_id, **after_rows[0])])
+        return dict(value=[])
+
+    class FakeClient:
+        cookies = {}
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def request(self, method, url, headers=None, **kwargs):
+            assert method == 'PATCH'
+            assert url == f'https://camstar.example/Modeling/api/{entity}'
+            assert kwargs.get('json') == cfg['body']
+            created['done'] = True
+            return Mock(status_code=200, content=json.dumps(dict(InstanceID=new_id, Name='ItemA', Revision='R2')).encode())
+
+    monkeypatch.setattr(approved.net, 'client', lambda: FakeClient())
+    monkeypatch.setattr(approved.net, 'read', fake_read)
+    monkeypatch.setattr(approved.net, 'get_headers', lambda: {'Authorization': 'Basic test'})
+
+    # Missing approved_request is refused
+    missing = json.loads(asyncio.run(catalog.revise_catalog_item(
+        entity, 'create_revision', 'ItemA', 'R2', source_id, 'R1')))
+    assert 'error' in missing
+
+    # Describe contract
+    described = json.loads(asyncio.run(catalog.get_catalog_contract(
+        entity, 'revise', keyed=False, approved_request='describe')))
+    assert described['contract'] == stamp and described['method'] == 'PATCH' and described['tool'] == 'revise_catalog_item'
+
+    # Preview with valid token
+    preview = json.loads(asyncio.run(catalog.get_catalog_contract(
+        entity, 'revise', keyed=False, approved_request=token)))
+    assert preview['write_enabled'] is True and preview['submission_state'] == 'not_submitted'
+
+    # Reject wrong source ROR key
+    wrong_src = json.loads(asyncio.run(catalog.revise_catalog_item(
+        entity, 'create_revision', 'ItemA', 'R2', '9' * 16, 'R1', approved_request=token)))
+    assert wrong_src['submission_state'] == 'not_submitted' and not created['done']
+
+    # Execute approved PATCH
+    executed = json.loads(asyncio.run(catalog.revise_catalog_item(
+        entity, 'create_revision', 'ItemA', 'R2', source_id, 'R1', approved_request=token)))
+    assert executed['submission_state'] == 'acknowledged' and executed['observation_verified'] is True
+
+    # Replay with same ticket is blocked
+    replay = json.loads(asyncio.run(catalog.revise_catalog_item(
+        entity, 'create_revision', 'ItemA', 'R2', source_id, 'R1', approved_request=token)))
+    assert replay['submission_state'] == 'not_submitted' and 'error' in replay

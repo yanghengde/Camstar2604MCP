@@ -39,8 +39,8 @@ for action, groups, method, suffix in (
         ROUTES[group,action,"{key}" in suffix] = method, "/api/"+group+suffix
 
 TOOLS = dict(create="create_catalog_item",update="update_catalog_item",delete="delete_catalog_item",
-             native_update="update_catalog_maintenance",event="perform_catalog_maintenance_event",
-             advanced="perform_catalog_maintenance_event")
+             revise="revise_catalog_item",native_update="update_catalog_maintenance",
+             event="perform_catalog_maintenance_event",advanced="perform_catalog_maintenance_event")
 
 
 # Only concrete entity forms with an existing catalog identity read path.
@@ -65,12 +65,15 @@ isInventoryLocations isMaterialQueues isOEESettingses isRecipePlans
 isRepairActionGroups isRepairActions isSettingses
 '''.split())
 EXTRA_WRITE = EXTRA_DELETE - basic.ENTITIES - {'CIOListProcessors'}
+EXTRA_REVISE = frozenset(('CIOMessageMaps', 'CIOTemplates', 'CIOWorkflows', 'FeederPlans'))
 ExtraWrite = Literal[tuple(sorted(EXTRA_WRITE))]
 ExtraDelete = Literal[tuple(sorted(EXTRA_DELETE))]
+ExtraRevise = Literal[tuple(sorted(EXTRA_REVISE))]
 EXTRA_ROUTES = {
-    (g, action, action != 'create'): (method, '/api/' + g + ('' if action == 'create' else '/{key}'))
+    (g, action, action in ('update', 'delete')): (
+        method, '/api/' + g + ('' if action in ('create', 'revise') else '/{key}'))
     for action, method, groups in [('create', 'POST', EXTRA_WRITE), ('update', 'PUT', EXTRA_WRITE),
-                                   ('delete', 'DELETE', EXTRA_DELETE)]
+                                   ('delete', 'DELETE', EXTRA_DELETE), ('revise', 'PATCH', EXTRA_REVISE)]
     for g in groups
 }
 
@@ -79,7 +82,13 @@ def validate_extra(g, action, cfg):
     _, required, _ = catalog_reads.SUPPLEMENT_FORMS[g]
     require(cfg['observer'] == g and bool(cfg['revision']) == ('revision' in required))
     require(cfg['projection'] == ['Description'])
-    if action != 'delete':
+    if action == 'revise':
+        require(g in EXTRA_REVISE and 'revision' in required)
+        body = cfg['body']
+        require(isinstance(body, dict) and set(body) == set(required) | {'description', 'isRevOfRcd'}
+                and body['isRevOfRcd'] is False and net.text(body['description'])
+                and all(body[k] is not None for k in required))
+    elif action != 'delete':
         body = cfg['body']
         require(isinstance(body, dict) and set(body) == set(required) | {'description'}
                 and net.text(body['description']) and all(body[k] is not None for k in required))
@@ -132,7 +141,8 @@ def validate_body(g,a,cfg,op,schemas,path):
         require(body is None and 'requestBody' not in op)
         return
     require(isinstance(body,dict) and body)
-    root=native.request_body_schema(op,schemas,'POST' if a in ('create','event','advanced') else 'PUT',path)
+    method = 'PATCH' if a == 'revise' else ('POST' if a in ('create','event','advanced') else 'PUT')
+    root=native.request_body_schema(op,schemas,method,path)
     if g=='SetSessionFilterTags':
         props=root['properties']
         require(set(root['required'])=={'name'} and props['name'].get('readOnly') is True
@@ -143,8 +153,11 @@ def validate_body(g,a,cfg,op,schemas,path):
         return
     require(set(root.get('required',()))<=body.keys())
     payload=body.copy()
-    if a in ('create','update'):
+    if a in ('create','update','revise'):
         require(body['name']==cfg['name'] and body.get('revision')==cfg['revision'])
+        if a=='revise':
+            ror = root['properties'].get('isRevOfRcd', {})
+            require(ror.get('type') == 'boolean' and not ror.get('readOnly') and body.get('isRevOfRcd') is False)
         if g=='ProcessLists':
             require(body['tasks']==[] and payload.pop('tasks-Expanded')==[]
                     and root['properties']['tasks-Expanded']['type']=='array' and body['executionMode'] in (1,2))
@@ -184,6 +197,8 @@ async def observe(client,cfg,a):
     columns={'Name','InstanceID',*fields}
     if cfg['revision']:
         columns.add('Revision')
+    if a == 'revise':
+        columns.add('IsRevOfRcd')
     if a in ('delete','update') and subject!='SetSessionFilterTags':
         columns.update(('IsFrozen','InstanceLocked'))
         if cfg['revision']:
@@ -206,14 +221,35 @@ async def observe(client,cfg,a):
             require(ident==cfg['key'])
         if a in ('delete','update') and subject!='SetSessionFilterTags':
             require(row['IsFrozen'] is False and row['InstanceLocked'] is False and row.get('IsRevOfRcd',False) is False)
-        # A create receives a server-generated ID. Verify it but omit it from the pre-approved projection.
-        if a=='create' and subject!='SetSessionFilterTags':
+        # A create or revise receives a server-generated ID. Verify it but omit it from the pre-approved projection.
+        if a in ('create','revise') and subject!='SetSessionFilterTags':
             columns.remove('InstanceID')
         return [{k:row[k] for k in columns}]
     return []
 
 
-async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=None):
+async def verify_ror_source(client, cfg, *, source_key=None, source_revision=None):
+    subject = cfg['observer']
+    require(re.fullmatch('[A-Za-z][A-Za-z0-9_]*', subject))
+    name = cfg['name'].replace("'", "''")
+    page = await net.read(client, '/api/' + subject, {
+        '$filter': f"Name eq '{name}' and IsRevOfRcd eq true",
+        '$top': 2,
+        '$select': 'InstanceID,Name,Revision,IsFrozen,InstanceLocked,IsRevOfRcd',
+    })
+    rows = page['value']
+    require(isinstance(rows, list) and len(rows) == 1)
+    row, = rows
+    ident = catalog_reads.instance(row['InstanceID'])
+    require(row['Name'] == cfg['name'] and row['IsRevOfRcd'] is True
+            and row['IsFrozen'] is False and row['InstanceLocked'] is False
+            and net.text(row['Revision']) and row['Revision'].casefold() != cfg['revision'].casefold())
+    if source_key is not None or source_revision is not None:
+        require(ident == source_key and row['Revision'] == source_revision)
+    return row
+
+
+async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=None,source_key=None,source_revision=None):
     out=dict(entity=g,submission_state='not_submitted',write_enabled=False)
     try:
         route_key = g, a, keyed
@@ -259,14 +295,17 @@ async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=Non
                 require(len(set(cfg['projection'])-{'Name','InstanceID','Revision','ChangeCount'})>0)
             if a=='delete':
                 require(cfg['observer']==g and cfg['after']==digest([]))
-            creating=a=='create' and g!='SetSessionFilterTags'
+            creating=a in ('create','revise') and g!='SetSessionFilterTags'
             if creating:
                 require(cfg['before']==digest([]))
+            source = await verify_ror_source(client, cfg, source_key=source_key, source_revision=source_revision) if a == 'revise' else None
             before=await observe(client,cfg,a)
             require(digest(before)==cfg['before'] and bool(before)==(not creating))
             out.update(ticket=cfg['ticket'],write_enabled=True)
             if not execute:
                 return raw_json(out)
+            if a == 'revise':
+                require(await verify_ror_source(client, cfg, source_key=source_key, source_revision=source_revision) == source)
             require(await observe(client,cfg,a)==before)
             headers=net.get_headers()
             require(headers.get('Authorization') and not client.cookies)
@@ -293,6 +332,8 @@ async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=Non
             after=await observe(client,cfg,a)
             if route_key in EXTRA_ROUTES and a != 'delete':
                 require(after[0]['Description'] == cfg['body']['description'])
+                if a == 'revise':
+                    require(after[0]['IsRevOfRcd'] is False)
             if g=='SetSessionFilterTags' and a in ('create','update'):
                 require(after==[dict(before[0],FilterTagsSession=cfg['body']['filterTagsSession'])])
             require(digest(after)==cfg['after'] and bool(after)==(a!='delete'))
