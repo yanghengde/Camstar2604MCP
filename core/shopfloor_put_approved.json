@@ -1784,5 +1784,622 @@
   ],
   "response_only_required": [],
   "sha256": "222d9724bbd5d54fa4f23184978d090bb742ed0291c7a450a77d0e4e300f4933"
+ },
+ "ReprintQualityObjectLabel": {
+  "batch": 2,
+  "cdo_id": 8175,
+  "request_required": [
+   "labelHistorySummary"
+  ],
+  "response_only_required": [],
+  "sha256": "52ce6f3acfdc6519003acab4d7f1eb03555511652c3e0b68f2a7bb8b577c6520"
+ },
+ "ReprocessActivity": {
+  "batch": 2,
+  "cdo_id": 8047,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "9515f7776473ccfb94e37a98ab0f3150b735c66c1a6c64a1e2dc2a1853cbfbe5"
+ },
+ "ResolveCAR": {
+  "batch": 2,
+  "cdo_id": 7733,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "e5d76cec4d98627b14406d3f856d6134ef4b553fb777bc2a7e23589403cd3518"
+ },
+ "ResourceActivation": {
+  "batch": 2,
+  "cdo_id": 8245,
+  "request_required": [
+   "maintenanceReq"
+  ],
+  "response_only_required": [],
+  "sha256": "ad672d00d36188869eb4fce191da253c802fc6829b5ba07482eedc494fbcc7ca"
+ },
+ "ResourceComponentSetup": {
+  "batch": 2,
+  "cdo_id": 4792484,
+  "request_required": [
+   "resource"
+  ],
+  "response_only_required": [],
+  "sha256": "18a9384c1efd81895cb1360ae98b006b46093908706dcac516116ab416a50cee"
+ },
+ "ResourceSetup": {
+  "batch": 2,
+  "cdo_id": 3160,
+  "request_required": [
+   "resource"
+  ],
+  "response_only_required": [],
+  "sha256": "4929aacf23be82312ce70b7dddfc479a46c7b5bc48c3f8a750df3159093b6c49"
+ },
+ "ResourceSetupTransition": {
+  "batch": 2,
+  "cdo_id": 8333,
+  "request_required": [
+   "availability",
+   "resource",
+   "resourceStatusCode"
+  ],
+  "response_only_required": [],
+  "sha256": "8b5d6bfe5b3c86b23a5e5be4378e5c82a78fdcb401a3a76be6cfd902acd12338"
+ },
+ "ResourceThruput": {
+  "batch": 2,
+  "cdo_id": 6859,
+  "request_required": [
+   "resource"
+  ],
+  "response_only_required": [],
+  "sha256": "3b25f1fc4ff9c855a3039dc49d94fe5843d338173fd4352333dc237f494c9b22"
+ },
+ "ResourceTxnRev": {
+  "batch": 2,
+  "cdo_id": 5450,
+  "request_required": [
+   "resource"
+  ],
+  "response_only_required": [],
+  "sha256": "3bf082db0d7ea394fb2069037ead1764b613a86cc518a11e9cd12ac53574b84a"
+ },
+ "Rework": {
+  "batch": 2,
+  "cdo_id": 6660,
+  "request_required": [
+   "container",
+   "reworkReason"
+  ],
+  "response_only_required": [],
+  "sha256": "6358028ea3eaf4dcb2d9def9c885e09d3148d2e3795d937c5a32d39059bcdb46"
+ },
+ "RouteApproval": {
+  "batch": 2,
+  "cdo_id": 8567,
+  "request_required": [
+   "trackableObject"
+  ],
+  "response_only_required": [],
+  "sha256": "aa08977c62011a9173b7307b636a6ea808d39ac25608dbbb6a9aabf9e27386c1"
+ },
+ "RouteApprovalSheet": {
+  "batch": 2,
+  "cdo_id": 7838,
+  "request_required": [
+   "approvalSheet"
+  ],
+  "response_only_required": [],
+  "sha256": "f991fc6b3a08036edd04a1862627e1ddf0676a41c4b260d4b5c4e1937a80af55"
+ },
+ "RouteProcessObject": {
+  "batch": 2,
+  "cdo_id": 7742,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "e259bc543ff9591ec381cc5aca1b4da8eacd8a736fc393b363a89a391644b99c"
+ },
+ "Serialize": {
+  "batch": 2,
+  "cdo_id": 6989,
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "f8cffff36289c3da363c30cb7de4d37d185853f04fce5e908b207e5e9d9220f9"
+ },
+ "SerializePrimaryQty": {
+  "batch": 2,
+  "cdo_id": 7014,
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "3065c70c5fe200b58a64d2404eaa1f8df57f773d83f7a28207e800151584ae98"
+ },
+ "SerializeSecondaryQty": {
+  "batch": 2,
+  "cdo_id": 7015,
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "33445f577d3b25b35f42536e8a0c8bef8af5ea9ec63dbcfa87745bd18e137330"
+ },
+ "Ship": {
+  "batch": 2,
+  "cdo_id": 6937,
+  "request_required": [
+   "container",
+   "shipmentDestination"
+  ],
+  "response_only_required": [],
+  "sha256": "0ac2064b88a320bca050865beb1019a38e24f03a0969701939877e4f3e505d71"
+ },
+ "Ships": {
+  "batch": 2,
+  "cdo_id": 8832,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "27f44b9003ec5ae5a99ead34290da2516a92511fc26651ecf337f7de1dedb583"
+ },
+ "SignApproval": {
+  "batch": 2,
+  "cdo_id": 7839,
+  "request_required": [
+   "approvalDecision",
+   "approvalSheetEntry"
+  ],
+  "response_only_required": [],
+  "sha256": "054d1e28652e98adbe2ec7fd8d78f4c7e2f7e5973ef962bee88036b435c624fb"
+ },
+ "SignatureApproval": {
+  "batch": 2,
+  "cdo_id": 8568,
+  "request_required": [
+   "approvalDecision",
+   "trackableObject"
+  ],
+  "response_only_required": [],
+  "sha256": "0e57e6810fb353309d7838babcdcd257f98a2938c5f6d0e5d71149a8ec439d21"
+ },
+ "Slitting": {
+  "batch": 2,
+  "cdo_id": 8950,
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "cda57022c94660a4c1e02c3f2287062a41adfec82a8671ae3ea6e8aa17632ec2"
+ },
+ "Split": {
+  "batch": 2,
+  "cdo_id": 5490,
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "b53e02f2bdbcc01a217eb85b60dd5772dd3b962a2c503a0781bd2e750fcc8d20"
+ },
+ "Start": {
+  "batch": 2,
+  "cdo_id": 2400,
+  "request_required": [
+   "details"
+  ],
+  "response_only_required": [],
+  "sha256": "d72511ae902a9c7df07a30aa084c120ebd596f55f0c7b80591477280ff4c0b1d"
+ },
+ "StartChangePkg": {
+  "batch": 2,
+  "cdo_id": 8500,
+  "request_required": [
+   "trackableName",
+   "trackableObject",
+   "workflow"
+  ],
+  "response_only_required": [],
+  "sha256": "b0563183c96ad59610ae39a34fa1860b57e8173395ad8842b296e1c5df2ef0fa"
+ },
+ "StopTimer": {
+  "batch": 2,
+  "cdo_id": 8692,
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "22434bbfcd123bcaa0687275d5a54eecc8c006058d4c5c8634905477e1af75a0"
+ },
+ "Thruput": {
+  "batch": 2,
+  "cdo_id": 3390,
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "703391625d6fc94a46d8449911f3a8a14a7cd687901cf870b6a367e42119e342"
+ },
+ "TrackTargetDeployment": {
+  "batch": 2,
+  "cdo_id": 8507,
+  "request_required": [
+   "status"
+  ],
+  "response_only_required": [],
+  "sha256": "108195d86878392932c26458f4d8efc1e4ac820e6126de8b43138f15cf7c8e95"
+ },
+ "Transfer": {
+  "batch": 2,
+  "cdo_id": 6913,
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "8e9095d08c54a71e900b855bf0988da376b92efe1633375e8d4a9f48b7f8fbdc"
+ },
+ "TransferRework": {
+  "batch": 2,
+  "cdo_id": 6914,
+  "request_required": [
+   "container",
+   "reworkReason"
+  ],
+  "response_only_required": [],
+  "sha256": "6b17c54f05394dc48781b9862bc3e63e4a425017a7c2d15d687ee77d0c7db1d4"
+ },
+ "TriageQualityObject": {
+  "batch": 2,
+  "cdo_id": 7788,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "4c5198ed6c8238bf87a111faed6dcb1cb54c54e34db27bd88fbe5d05c8ffb35c"
+ },
+ "UnitStart": {
+  "batch": 2,
+  "cdo_id": 2410,
+  "request_required": [
+   "details"
+  ],
+  "response_only_required": [],
+  "sha256": "c99cb8f105e6d8d4eb5c8fe2ab0cb90b0f1cf42d8f3fd2fb64b8a38cd377b6dd"
+ },
+ "UpdateCAPA": {
+  "batch": 2,
+  "cdo_id": 7654,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "32d96b2682b6efd79c7634de5d7e8719c1d2b65d890f71eaecee35821476fc66"
+ },
+ "UpdateChangePkg": {
+  "batch": 2,
+  "cdo_id": 8485,
+  "request_required": [
+   "changePackage"
+  ],
+  "response_only_required": [],
+  "sha256": "a0fa1c916329b75b5577c5732486b78d1a11d490f561d6658b059d8170ae9ec3"
+ },
+ "UpdateEvent": {
+  "batch": 2,
+  "cdo_id": 7578,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "d58335e5b83cf7930d872a64a38d031f25635cadce6ca97e8950ad44bdbdfb79"
+ },
+ "UpdateEventChecklist": {
+  "batch": 2,
+  "cdo_id": 8762,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "60a6af3e587e9da0d0da3c8a55a472570ad2b7e3d7f29c359b71e54143fc94ab"
+ },
+ "UpdateEventCrossRefs": {
+  "batch": 2,
+  "cdo_id": 8763,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "1a460a4e790e7278ceda3cc4b569341617c6aa9ab29b153da37d8b93459c3ca7"
+ },
+ "UpdateEventData": {
+  "batch": 2,
+  "cdo_id": 8764,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "70c1965155e0e1791f532ea541fecee33be14375ae4551725e4da92aa3c62a06"
+ },
+ "UpdateEventDispositions": {
+  "batch": 2,
+  "cdo_id": 8765,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "92ee4f6d5ea75c9fa775a7c592b2785bcbef593202fb5f4176ad00c3d902c16a"
+ },
+ "UpdateEventFailureActions": {
+  "batch": 2,
+  "cdo_id": 8767,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "45ab16111bf07c5c4e9ef5ecc4bb9d2ab083e3bf46fe197916c6fa29448a8f95"
+ },
+ "UpdateEventFailureCauses": {
+  "batch": 2,
+  "cdo_id": 8766,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "42c1c68430a52bc854c96bdf577456cc3c90405e740caaf65788df45e32288f4"
+ },
+ "UpdateEventFailures": {
+  "batch": 2,
+  "cdo_id": 8760,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "e4af14e70903ecbbb9aece6361837f120e8b11325ae2ebcf60e9c334575fe114"
+ },
+ "UpdateEventLogs": {
+  "batch": 2,
+  "cdo_id": 8761,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "72957e298f8663360f8869ea40d793f7cc69fbfe64eef3250306a3a0ed179134"
+ },
+ "UpdateEventLots": {
+  "batch": 2,
+  "cdo_id": 8759,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "4fb1026533226b20499ee7545dcc789eddf663ab327f13e1118862fccd5269df"
+ },
+ "UpdateSamplingLot": {
+  "batch": 2,
+  "cdo_id": 8592,
+  "request_required": [
+   "samplingLot"
+  ],
+  "response_only_required": [],
+  "sha256": "869072f7d0f8cc1257068e0e0a8e9703d5c3d47997b5ebab8b7743ee5686f22b"
+ },
+ "V4_ChangeAttribute": {
+  "batch": 2,
+  "cdo_id": 2630,
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "db260e270d73083fb7be6240e38e0fbc453cab64741838b4afbe57bcfb37062c"
+ },
+ "VoidCPStatus": {
+  "batch": 2,
+  "cdo_id": 8710,
+  "request_required": [
+   "changePackage"
+  ],
+  "response_only_required": [],
+  "sha256": "50c76bd555a8e40fe75239a6d3b81ae650eedceda42cd7fd90a1c91dfe624a42"
+ },
+ "VoidCPStatuses": {
+  "batch": 2,
+  "cdo_id": 8727,
+  "request_required": [
+   "changePackages"
+  ],
+  "response_only_required": [],
+  "sha256": "808d6888431587826697a6355889aed5284c321c138fe4dcd736e76786722f57"
+ },
+ "VoidProcessObject": {
+  "batch": 2,
+  "cdo_id": 8048,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "2e843a300bae2861e8f7e6a7e8c4cecb1b347b42dfe56c9fb52acbcf06f63f53"
+ },
+ "XShareAttachDocument": {
+  "batch": 2,
+  "cdo_id": 8868,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "ea1c6979f5331b469c69264f615029aa4f120acbd06d726f5939ac0ac5ba9faa"
+ },
+ "isAssignUnassignLocation": {
+  "batch": 2,
+  "cdo_id": 4841654,
+  "request_required": [
+   "container"
+  ],
+  "response_only_required": [],
+  "sha256": "285c4b23ed25c8705e1bf100b8c7f05f7c706f7cf66d543d3b2fd776003aa105"
+ },
+ "isDefect": {
+  "batch": 2,
+  "cdo_id": 4841554,
+  "request_required": [
+   "container",
+   "serviceDetails"
+  ],
+  "response_only_required": [],
+  "sha256": "679d6afa2113e1cf4f61d47df77b0d897e38293ae5bf95c3f4ffe76544bad5aa"
+ },
+ "isDefectDelete": {
+  "batch": 2,
+  "cdo_id": 4841574,
+  "request_required": [
+   "container",
+   "serviceDetails"
+  ],
+  "response_only_required": [],
+  "sha256": "44b463cf7b36d8f2235d4315a000aae0d83b8364052991b632bafa4013fda772"
+ },
+ "isDefectReopen": {
+  "batch": 2,
+  "cdo_id": 4841557,
+  "request_required": [
+   "container",
+   "serviceDetails"
+  ],
+  "response_only_required": [],
+  "sha256": "0e796d9829f9c05344d462dbcf1a87161891e28d359f49e4909fe6d49265049d"
+ },
+ "isDefectRepair": {
+  "batch": 2,
+  "cdo_id": 4841555,
+  "request_required": [
+   "container",
+   "serviceDetails"
+  ],
+  "response_only_required": [],
+  "sha256": "304c7ea5bff64dc80a1e0deaf762684de61eec160fcd12d3663cd43c58cf10ae"
+ },
+ "isDefectUpdate": {
+  "batch": 2,
+  "cdo_id": 4841556,
+  "request_required": [
+   "container",
+   "serviceDetails"
+  ],
+  "response_only_required": [],
+  "sha256": "52ebc69fea34b146bb869c53402a77209709697562274cb2e517b9a0eb3f66bb"
+ },
+ "isLoadMaterialQueue": {
+  "batch": 2,
+  "cdo_id": 4841528,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "f6c61b86b735f2950169a0205c21441be6eca12788bd2971a3f466c6638f8f8f"
+ },
+ "isLoadUnloadCarrier": {
+  "batch": 2,
+  "cdo_id": 4841615,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "d9a72a92d4f3fafe487c83bf46eb1bde8a98f91fa50f1897fbca738c84bc1ba0"
+ },
+ "isManageInventory": {
+  "batch": 2,
+  "cdo_id": 4841512,
+  "request_required": [
+   "isInventoryLocation"
+  ],
+  "response_only_required": [],
+  "sha256": "0967c2bc4c9e8e3d5efc34f322f22c0054e8cc73379a15f0e4b34c310308dd80"
+ },
+ "isManageMaterialQueue": {
+  "batch": 2,
+  "cdo_id": 4841523,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "9b36e974cd8af5514a2c263657beb4f6eb4c44ec1178be060ca44163ad99ed87"
+ },
+ "isMaterialReqAcknowledge_v2": {
+  "batch": 2,
+  "cdo_id": 4841630,
+  "request_required": [
+   "isMaterialQueue",
+   "serviceDetails"
+  ],
+  "response_only_required": [],
+  "sha256": "726c502165c2bb38065eea9b0fa6600049d6efaeb956b2be8696180943785247"
+ },
+ "isMaterialReqUpdateStatus": {
+  "batch": 2,
+  "cdo_id": 4841643,
+  "request_required": [
+   "isMaterialRequestState",
+   "isMaterialRequestStatusName"
+  ],
+  "response_only_required": [],
+  "sha256": "84e53066990f06b06737282ca5c5f6d2c4b067a113e9bb03eb3a5e9df8d97964"
+ },
+ "isMaterialRequest": {
+  "batch": 2,
+  "cdo_id": 4841591,
+  "request_required": [
+   "serviceDetails"
+  ],
+  "response_only_required": [],
+  "sha256": "78bf841befbb985a4eb31f148ce0b166279cd9c19255b6aeac53321641da0cb0"
+ },
+ "isMaterialRequestAcknowledge": {
+  "batch": 2,
+  "cdo_id": 4841598,
+  "request_required": [
+   "serviceDetails"
+  ],
+  "response_only_required": [],
+  "sha256": "cfb5d5e9fb398b1a7567c80bb14f8cd3c2060705df2a2eee26326c4920317214"
+ },
+ "isMaterialRequestTxn": {
+  "batch": 2,
+  "cdo_id": 4841590,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "270f5e017297184a229178a361f18268b19b93df3d76a08a19734ef6bc8625fa"
+ },
+ "isMoveStds": {
+  "batch": 2,
+  "cdo_id": 4841573,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "027cab03aafe7cbd8b9e279d0fef31e992ccac2d43fb53e1d77ba691049da2fa"
+ },
+ "isOrderChangeComments": {
+  "batch": 2,
+  "cdo_id": 4841644,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "aa1fc2c1368ede5afa9c34256354841254245b5d880c7ff13f5b29ea4b0fc53d"
+ },
+ "isOrderChangeSequence": {
+  "batch": 2,
+  "cdo_id": 4841605,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "42be278ac1444ed7334d500ccdad6606266ed46a3866c0cadf1540ac833a670d"
+ },
+ "isOrderLineAssignment": {
+  "batch": 2,
+  "cdo_id": 4841603,
+  "request_required": [
+   "lineAssignment"
+  ],
+  "response_only_required": [],
+  "sha256": "a43f767cc05769fee6d989a2396649ebfde3accad3ad5ea21823c23d60b9b382"
+ },
+ "isOrderSchedulingTxn": {
+  "batch": 2,
+  "cdo_id": 4841601,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "911937ad3f298cddc0f5301d65b9d83dbe3ec4110cc4e04d03d575d29a2a09f0"
+ },
+ "isOrderStatusChange": {
+  "batch": 2,
+  "cdo_id": 4841606,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "558e10b3973c5c2ff16dfe2956222e1a32cf87fb4258e9b2b731b946f8e2a0e5"
+ },
+ "isRemoveInventory": {
+  "batch": 2,
+  "cdo_id": 4841515,
+  "request_required": [
+   "isInventoryLocation"
+  ],
+  "response_only_required": [],
+  "sha256": "ee7d3acd53b7040139527fb3a65ac82bb30468bb6ab6bdae687d59da0c539d2d"
+ },
+ "isTransferInventory": {
+  "batch": 2,
+  "cdo_id": 4841516,
+  "request_required": [
+   "isInventoryLocation"
+  ],
+  "response_only_required": [],
+  "sha256": "42efb336cebffdf5063a3efc18645ad15a3509694394bebe73919eb1f47e7049"
+ },
+ "isUnloadMaterialQueue": {
+  "batch": 2,
+  "cdo_id": 4841529,
+  "request_required": [],
+  "response_only_required": [],
+  "sha256": "ba9d1295f53b982b2d4fc8ed6e2601eb0baf8ffb9b1940b1a5c69b9dd84cdb88"
  }
 }

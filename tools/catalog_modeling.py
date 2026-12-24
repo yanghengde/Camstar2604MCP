@@ -2729,7 +2729,7 @@ async def get_catalog_contract(
                     or typed_base or direct_definition or schema_name):
                 raise ValueError('单实例维护仅允许指定一个变更包。')
             return await maintenance_put.handle(entity, key_format, args=preflight, preview=True)
-        if entity in approved.EXTRA_DELETE and approved_request is not None:
+        if (entity in approved.EXTRA_DELETE or entity in approved.ES_BASE_WRITE) and approved_request is not None:
             if (operation not in ('create', 'update', 'delete', 'revise') or maintenance or typed_base
                     or direct_definition or schema_name or key_format != 'path'
                     or any(v is not None for v in (preflight, concrete_entity, native_scope))):
@@ -2740,7 +2740,7 @@ async def get_catalog_contract(
                     or typed_base or direct_definition or schema_name):
                 raise ValueError('扩展维护事件仅允许单个 New 或 Load。')
             return await events.handle(entity, operation, keyed, key_format, args=preflight, preview=True)
-        if entity in catalog_reads.SUPPLEMENT_FORMS:
+        if entity in catalog_reads.SUPPLEMENT_FORMS and not (entity in extra.BLOCKED and native_scope is not None):
             if (any(x is not None for x in (preflight, concrete_entity, native_scope, approved_request))
                     or typed_base or direct_definition or schema_name or key_format != 'path'
                     or maintenance != entity.endswith('Maint')):
@@ -2758,7 +2758,7 @@ async def get_catalog_contract(
                                      required=['name'] if operation=='create' else ['instance_id','expected_name']))
             return raw_json(dict(entity=entity, method=method, path=path, write_enabled=False,
                                  columns=[] if operation == 'count' else catalog_reads.identity_fields(entity)))
-        if entity in es.RESTRICTED:
+        if entity in es.RESTRICTED and not (entity == 'ES_DictionaryMaintEx' and native_scope is not None):
             if any(v is not None for v in (approved_request, preflight, concrete_entity, native_scope)) or typed_base or direct_definition:
                 raise ValueError('仅支持契约查询，不支持写入预查或子类分派。')
             group = es.RESTRICTED[entity]
@@ -3289,7 +3289,7 @@ async def request_catalog_selection_values(
                     or type(choice_offset) is not int or choice_offset < 0):
                 raise ValueError('扩展目录仅接受 ObjectToChange 和空表单。维护服务按服务名传 maintenance=true。')
             return await _maintenance_choices(entity, identity=True, maintenance=maintenance, offset=choice_offset)
-        if entity in es.RESTRICTED:
+        if entity in es.RESTRICTED and not (entity == 'ES_DictionaryMaintEx' and native_scope is not None):
             if fields not in (None, {}) or concrete_entity is not None or choice_offset:
                 raise ValueError('受限候选仅支持空表单。')
             group = es.RESTRICTED[entity]
@@ -3447,7 +3447,7 @@ async def create_catalog_item(entity: approved.ExtraWrite | basic.Entity | appro
                 raise ValueError('审批请求不能混用普通写入参数。')
             return await approved.handle(entity,'create',False,approved_request,execute=True,
                                          name=fields['name'],revision=fields.get('revision'))
-        if entity in approved.EXTRA_WRITE:
+        if entity in approved.EXTRA_WRITE or entity in approved.ES_BASE_WRITE:
             raise ValueError('该扩展新增须提供 approved_request。')
         if direct_definition:
             if entity != base_definition.ENTITY or any(v is not None for v in (
@@ -3547,7 +3547,7 @@ async def update_catalog_item(
                 raise ValueError('审批请求不能混用普通写入参数。')
             return await approved.handle(entity,'update',True,approved_request,
                                          execute=True,key=instance_id,name=expected_name,revision=expected_revision)
-        if entity in approved.EXTRA_WRITE or entity in approved.UPDATE-dispatch.BASES:
+        if entity in approved.EXTRA_WRITE or entity in approved.ES_BASE_WRITE or entity in approved.UPDATE-dispatch.BASES:
             raise ValueError('该修改路径仅接受已审批的单次请求。')
         if typed_base:
             if direct_definition or any(v is not None for v in (password_secret,connection_profile,special_profile)):
@@ -3660,7 +3660,7 @@ async def delete_catalog_item(
                 raise ValueError('审批请求不能混用普通写入参数。')
             return await approved.handle(entity,'delete',True,approved_request,
                                          execute=True,key=instance_id,name=expected_name,revision=expected_revision)
-        if entity in approved.EXTRA_DELETE or entity in approved.DELETE:
+        if entity in approved.EXTRA_DELETE or entity in approved.ES_BASE_WRITE or entity in approved.DELETE:
             raise ValueError('该路径仅接受已审批的单次请求。')
         if typed_base:
             typed_delete.validate(entity,concrete_entity)
@@ -3696,13 +3696,13 @@ async def revise_catalog_item(
     """扩展升版须先用 get_catalog_contract 的 approved_request=describe 查契约，再传部署端一次性审批摘要，仅允许 create_revision 且 isRevOfRcd=false。typed_base=true 仅支持单一当前版空 ERPBOM 的基类升版，不切换 ROR。基类 create_revision 传 concrete_entity，计划子类 fields 仅传 changes。独立 DataCollectionDefs 传 direct_definition=true，仅 description、notes。显式创建后续版本或设为 ROR。创建时 instance_id 指当前源 ROR，fields 指新版本明确配置。isImages 仅允许外部图像 create_revision，fields 仅 description、notes，不传文件。用 revision_verified 核实回读身份和当前版本。切换时 ID 和版本指现有目标。"""
     try:
         if approved_request is not None:
-            if (entity not in approved.EXTRA_REVISE or action != 'create_revision'
+            if (entity not in approved.EXTRA_REVISE | approved.ES_BASE_REVISE or action != 'create_revision'
                     or fields is not None or concrete_entity is not None or direct_definition or typed_base):
                 raise ValueError('扩展审批升版仅支持指定实体的 create_revision，不接受额外字段或兼容模式。')
             return await approved.handle(entity, 'revise', False, approved_request, execute=True,
                                          key=None, name=name, revision=revision,
                                          source_key=instance_id, source_revision=expected_revision)
-        if entity in approved.EXTRA_REVISE:
+        if entity in approved.EXTRA_REVISE | approved.ES_BASE_REVISE:
             raise ValueError('该扩展升版须提供 approved_request。')
         if typed_base:
             if action!='create_revision' or direct_definition:

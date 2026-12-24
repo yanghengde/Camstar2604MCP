@@ -66,24 +66,36 @@ isRepairActionGroups isRepairActions isSettingses
 '''.split())
 EXTRA_WRITE = EXTRA_DELETE - basic.ENTITIES - {'CIOListProcessors'}
 EXTRA_REVISE = frozenset(('CIOMessageMaps', 'CIOTemplates', 'CIOWorkflows', 'FeederPlans'))
-ExtraWrite = Literal[tuple(sorted(EXTRA_WRITE))]
-ExtraDelete = Literal[tuple(sorted(EXTRA_DELETE))]
-ExtraRevise = Literal[tuple(sorted(EXTRA_REVISE))]
+ES_BASE_OBSERVERS = {
+    'ES_NDOses': ('Computers', 'FeederSlots', 'Params', 'ProductConversionPlans', 'TDAReasons', 'TDAs'),
+    'ES_RDOses': ('FeederPlans',),
+}
+ES_BASE_WRITE = frozenset(ES_BASE_OBSERVERS)
+ES_BASE_REVISE = frozenset(('ES_RDOses',))
+ExtraWrite = Literal[tuple(sorted(EXTRA_WRITE | ES_BASE_WRITE))]
+ExtraDelete = Literal[tuple(sorted(EXTRA_DELETE | ES_BASE_WRITE))]
+ExtraRevise = Literal[tuple(sorted(EXTRA_REVISE | ES_BASE_REVISE))]
 EXTRA_ROUTES = {
     (g, action, action in ('update', 'delete')): (
         method, '/api/' + g + ('' if action in ('create', 'revise') else '/{key}'))
-    for action, method, groups in [('create', 'POST', EXTRA_WRITE), ('update', 'PUT', EXTRA_WRITE),
-                                   ('delete', 'DELETE', EXTRA_DELETE), ('revise', 'PATCH', EXTRA_REVISE)]
+    for action, method, groups in [('create', 'POST', EXTRA_WRITE | ES_BASE_WRITE),
+                                   ('update', 'PUT', EXTRA_WRITE | ES_BASE_WRITE),
+                                   ('delete', 'DELETE', EXTRA_DELETE | ES_BASE_WRITE),
+                                   ('revise', 'PATCH', EXTRA_REVISE | ES_BASE_REVISE)]
     for g in groups
 }
 
 
 def validate_extra(g, action, cfg):
-    _, required, _ = catalog_reads.SUPPLEMENT_FORMS[g]
-    require(cfg['observer'] == g and bool(cfg['revision']) == ('revision' in required))
+    if g in ES_BASE_OBSERVERS:
+        required = ['name', 'revision'] if g == 'ES_RDOses' else ['name']
+        require(cfg['observer'] in ES_BASE_OBSERVERS[g] and bool(cfg['revision']) == ('revision' in required))
+    else:
+        _, required, _ = catalog_reads.SUPPLEMENT_FORMS[g]
+        require(cfg['observer'] == g and bool(cfg['revision']) == ('revision' in required))
     require(cfg['projection'] == ['Description'])
     if action == 'revise':
-        require(g in EXTRA_REVISE and 'revision' in required)
+        require(g in EXTRA_REVISE | ES_BASE_REVISE and 'revision' in required)
         body = cfg['body']
         require(isinstance(body, dict) and set(body) == set(required) | {'description', 'isRevOfRcd'}
                 and body['isRevOfRcd'] is False and net.text(body['description'])
@@ -273,7 +285,7 @@ async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=Non
             require(stamp==cfg['contract'])
             if a in ('create','update'):
                 from tools.catalog_dispatch import CHILDREN
-                require(cfg['observer']==g or cfg['observer'] in CHILDREN.get(g,()))
+                require(cfg['observer']==g or cfg['observer'] in CHILDREN.get(g,()) or cfg['observer'] in ES_BASE_OBSERVERS.get(g,()))
             if g in ('SetSessionFilterTagMaint','SetSessionFilterTags'):
                 require(cfg['name']==CAMSTAR_USERNAME and cfg['observer']=='SetSessionFilterTags')
             if g=='ProcessTimerMaint':
@@ -294,7 +306,7 @@ async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=Non
             if a=='native_update':
                 require(len(set(cfg['projection'])-{'Name','InstanceID','Revision','ChangeCount'})>0)
             if a=='delete':
-                require(cfg['observer']==g and cfg['after']==digest([]))
+                require((cfg['observer']==g or cfg['observer'] in ES_BASE_OBSERVERS.get(g,())) and cfg['after']==digest([]))
             creating=a in ('create','revise') and g!='SetSessionFilterTags'
             if creating:
                 require(cfg['before']==digest([]))
@@ -338,7 +350,8 @@ async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=Non
                 require(after==[dict(before[0],FilterTagsSession=cfg['body']['filterTagsSession'])])
             require(digest(after)==cfg['after'] and bool(after)==(a!='delete'))
             if a=='delete':
-                result=await client.get(url,headers=headers)
+                check_url = cfg['base_url'] + '/api/' + cfg['observer'] + '/' + cfg['key'] if g in ES_BASE_OBSERVERS else url
+                result=await client.get(check_url,headers=headers)
                 require(result.status_code==404)
             out.update(submission_state='acknowledged',readback_required=False,observation_verified=True)
     except (ValueError,KeyError,IndexError,TypeError,AttributeError,OSError,httpx.HTTPError,RuntimeError,OverflowError,RecursionError):

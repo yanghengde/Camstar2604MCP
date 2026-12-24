@@ -11,10 +11,10 @@ from tools.catalog_maintenance_scope import SUPPLEMENT_EVENTS
 
 
 def contract(group):
-    path = Path('tmp/full-swagger') / f'Modeling-{group}.json'
-    if not path.exists():
-        pytest.skip('requires exported Modeling contract')
-    return json.loads(path.read_bytes())
+    for path in (Path('tmp/full-swagger') / f'Modeling-{group}.json', Path('tmp/es02') / f'{group}.json'):
+        if path.exists():
+            return json.loads(path.read_bytes())
+    pytest.skip('requires exported Modeling contract')
 
 
 @pytest.mark.parametrize('entity', sorted(SUPPLEMENT_EVENTS))
@@ -50,7 +50,12 @@ def test_approved_contract(route):
     op = doc['paths'][path][method.lower()]
     approved.validate_path(op, action, keyed)
     assert '200' in op['responses']
-    _, required, _ = approved.catalog_reads.SUPPLEMENT_FORMS[g]
+    if g in approved.ES_BASE_OBSERVERS:
+        required = ['name', 'revision'] if g == 'ES_RDOses' else ['name']
+        observer = approved.ES_BASE_OBSERVERS[g][0]
+    else:
+        _, required, _ = approved.catalog_reads.SUPPLEMENT_FORMS[g]
+        observer = g
     schemas = doc['components']['schemas']
     body = None
     if action != 'delete':
@@ -63,7 +68,7 @@ def test_approved_contract(route):
             prop = root['properties'][k]
             body[k] = {'name':'Fixture'} if '$ref' in prop else {
                 'string':'Fixture', 'integer':1, 'boolean':True, 'number':1}[prop['type']]
-    cfg = dict(observer=g, revision='Fixture' if 'revision' in required else None,
+    cfg = dict(observer=observer, revision='Fixture' if 'revision' in required else None,
                projection=['Description'], name='Fixture', body=body)
     approved.validate_extra(g, action, cfg)
     approved.validate_body(g, action, cfg, op, schemas, path)
@@ -154,3 +159,96 @@ def test_approved_revise_lifecycle(monkeypatch, tmp_path, entity):
     replay = json.loads(asyncio.run(catalog.revise_catalog_item(
         entity, 'create_revision', 'ItemA', 'R2', source_id, 'R1', approved_request=token)))
     assert replay['submission_state'] == 'not_submitted' and 'error' in replay
+
+
+@pytest.mark.parametrize('service,target', [
+    ('CIOUserQueryMaint', 'UserQueries'),
+    ('ES_DictionaryMaintEx', 'Dictionaries'),
+])
+def test_named_service_routes_preview(monkeypatch, service, target):
+    doc = contract(service)
+    schemas = doc['components']['schemas']
+    events_list = catalog.native.context_events(doc)
+
+    async def read_op(group, method, path):
+        assert group == service
+        op = dict(doc['paths'][path][method.lower()])
+        if method == 'POST':
+            op['declared_context_events'] = events_list
+        return op, schemas
+
+    monkeypatch.setattr(catalog.native, 'read_operation_contract', read_op)
+    monkeypatch.setattr(put.extra.connections, 'client', lambda: nullcontext(object()))
+    monkeypatch.setattr(put, 'snapshot', AsyncMock(return_value=({}, {}, ())))
+    monkeypatch.setattr(catalog.events, 'verify_target', AsyncMock(return_value=None))
+    send = AsyncMock()
+    monkeypatch.setattr(catalog.native, 'request', send)
+
+    # 1. Draft New preview
+    draft = json.loads(asyncio.run(catalog.get_catalog_contract(
+        service, 'perform_event', maintenance=True, keyed=False, native_scope='draft',
+        preflight={'event_name': 'New'})))
+    assert draft['native_scope'] == 'draft' and draft['preflight']['status'] == 'checks_passed'
+
+    # 2. Identity Load preview
+    ident = json.loads(asyncio.run(catalog.get_catalog_contract(
+        service, 'advanced_event', maintenance=True, keyed=True, native_scope='identity',
+        preflight={'event_name': 'Load', 'instance_id': '1' * 16, 'expected_name': 'ItemA'})))
+    assert ident['native_scope'] == 'identity' and ident['preflight']['status'] == 'checks_passed'
+
+    # 3. Single-package PUT preview
+    pkg = json.loads(asyncio.run(catalog.get_catalog_contract(
+        service, 'update', maintenance=True, keyed=True, native_scope='package',
+        preflight={'instance_id': '1' * 16, 'expected_name': 'ItemA',
+                   'fields': {'comments': 'assign', put.ASSIGN: {'name': 'Pkg', 'instanceId': '2' * 16}}})))
+    assert pkg['identity_entity'] == target and pkg['allowed_actions'] == [put.ASSIGN, put.REMOVE]
+    assert pkg['preflight']['status'] == 'checks_passed'
+    send.assert_not_awaited()
+
+
+@pytest.mark.parametrize('service,child,revisioned', [
+    ('ES_NDOsMaint', 'Computers', False),
+    ('ES_RDOsMaint', 'FeederPlans', True),
+])
+def test_es_base_maintenance_preview(monkeypatch, service, child, revisioned):
+    doc = contract(service)
+    schemas = doc['components']['schemas']
+    events_list = catalog.native.context_events(doc)
+
+    async def read_op(group, method, path):
+        assert group == service
+        op = dict(doc['paths'][path][method.lower()])
+        if method == 'POST':
+            op['declared_context_events'] = events_list
+        return op, schemas
+
+    monkeypatch.setattr(catalog.native, 'read_operation_contract', read_op)
+    monkeypatch.setattr(put.extra.connections, 'client', lambda: nullcontext(object()))
+    monkeypatch.setattr(put, 'snapshot', AsyncMock(return_value=({}, {}, ())))
+    monkeypatch.setattr(catalog.events, 'verify_target', AsyncMock(return_value=None))
+    send = AsyncMock()
+    monkeypatch.setattr(catalog.native, 'request', send)
+
+    # Collection New
+    draft = json.loads(asyncio.run(catalog.get_catalog_contract(
+        service, 'perform_event', maintenance=True, keyed=False, preflight={'event_name': 'New'})))
+    assert draft['preflight']['status'] == 'checks_passed'
+
+    # Keyed Load requires concrete_entity
+    load_args = {'event_name': 'Load', 'instance_id': '1' * 16, 'expected_name': 'ItemA'}
+    if revisioned:
+        load_args['expected_revision'] = 'R1'
+    loaded = json.loads(asyncio.run(catalog.get_catalog_contract(
+        service, 'advanced_event', maintenance=True, keyed=True, concrete_entity=child, preflight=load_args)))
+    assert loaded['concrete_entity'] == child and loaded['preflight']['status'] == 'checks_passed'
+
+    # Keyed single-package PUT
+    put_args = {'instance_id': '1' * 16, 'expected_name': 'ItemA',
+                'fields': {'comments': 'assign', put.ASSIGN: {'name': 'Pkg', 'instanceId': '2' * 16}}}
+    if revisioned:
+        put_args['expected_revision'] = 'R1'
+    pkg = json.loads(asyncio.run(catalog.get_catalog_contract(
+        service, 'update', maintenance=True, keyed=True, concrete_entity=child, preflight=put_args)))
+    assert pkg['concrete_entity'] == child and pkg['allowed_actions'] == [put.ASSIGN, put.REMOVE]
+    assert pkg['preflight']['status'] == 'checks_passed'
+    send.assert_not_awaited()

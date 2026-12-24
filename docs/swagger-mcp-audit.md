@@ -6,10 +6,10 @@
 
 | 模块 | 归一化操作 | 已映射 | 审批适配 | 仅契约 | 仅草稿 | 未映射 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Modeling | 5,112 | 4,857 | 219 | 28 | 0 | 8 |
-| Shopfloor | 1,837 | 1,463 | 200 | 0 | 118 | 56 |
+| Modeling | 5,112 | 4,877 | 226 | 6 | 0 | 3 |
+| Shopfloor | 1,837 | 1,463 | 273 | 0 | 45 | 56 |
 | Query | 221 | 148 | 73 | 0 | 0 | 0 |
-| 合计 | 7,170 | 6,468 | 492 | 28 | 118 | 64 |
+| 合计 | 7,170 | 6,488 | 572 | 6 | 45 | 59 |
 
 上轮按[批次记录](swagger-batches.md)连续复核。覆盖表的范围列记录各未开放操作的原因。306 个 Shopfloor 根 POST 中 243 个有受限执行链（79.41%），剩余 12 个仅草稿、51 个未映射，见 [63 个待处理主事务](swagger-shopfloor-pending.csv)。
 
@@ -18,9 +18,17 @@
 - 注册检查核对 FastMCP 名称、显式策略、Agent 函数和关键参数。465 个注册工具，标准外部目录排除 32 个兼容入口。CSV 的默认隐藏列指 Agent 策略。静态映射依赖既有逐项评审及服务分派表，不能证明现场执行成功。
 - 上一轮现场业务抽查读取 Feeders、CIOBindings、isDevices、FeederPlans 的列表和计数。列表均为空，详情、候选值和 PUT 使用模拟验证。未向现场提交业务事务、候选 POST 或写入。
 
-## 本批第 1 批 200 个 Shopfloor 带键 PUT 审批适配
+## 本批第 2 批 73 个 Shopfloor 带键 PUT 与 27 条 Modeling 补齐（合计 +100）
 
-本批将 273 个非抽象 Shopfloor 实例 PUT 中的前 200 项（`ActivateChangePkg` 至 `ReprintNCRLabel`，见 [审批清单](../core/shopfloor_put_approved.json)）从 `仅草稿` 升级为 `审批适配`，新增 1 个默认隐藏且强制确认的工具 `update_shopfloor_instance`（共 465 个注册工具）。33 个设计器抽象服务禁止进入审批清单；其余 73 个非抽象服务留待下一批。
+本批完成剩余 **73** 个非抽象 Shopfloor 实例 PUT（`ReprintQualityObjectLabel` 至 `isUnloadMaterialQueue`，记为 [审批清单](../core/shopfloor_put_approved.json) 第 2 批）的审批适配，全部 **273** 个非抽象 Shopfloor 实例 PUT 现已 100% 接入 `update_shopfloor_instance`；未新增 MCP 工具（保持 465 个注册工具）。同时按既有服务路由、基类维护与审批模式补齐 **27** 条 Modeling 路由：
+
+- **服务路由（10 条 `已映射`）**：`CIOUserQueryMaint`（目标 `UserQueries`）与 `ES_DictionaryMaintEx`（目标 `Dictionaries`）接入显式 `native_scope`（集合 `draft` 仅空表单 `New`、实例 `identity` 仅 `Load`、实例 `package` 仅单变更包分配/移除），不开放 `objectChanges` 且不影响原有未传 `native_scope` 时的受限契约行为。
+- **ES 基类维护（10 条 `已映射`）**：`ES_NDOsMaint`（具体子类 `Computers`、`FeederSlots`、`Params`、`ProductConversionPlans`、`TDAReasons`、`TDAs`）与 `ES_RDOsMaint`（具体子类 `FeederPlans`）接入 `BASES`，集合仅空表单 `New`，实例 `Load` 与单变更包 `PUT` 均须显式指定 `concrete_entity` 并核对 `cdoTypeName`。
+- **ES 基类实体审批写入（7 条 `审批适配`）**：`ES_NDOses`（`POST`/`PUT`/`DELETE`）与 `ES_RDOses`（`POST`/`PUT`/`PATCH`/`DELETE`）接入 `approved_request`，强制 `observer` 指向上述持久化具体子类（避免基类 2424886 非持久化 `Name`），删除时复核具体子类 404；基类 6 条 `GET` 路径保留 `仅契约`。
+
+## 上轮第 1 批 200 个 Shopfloor 带键 PUT 审批适配
+
+上轮将 273 个非抽象 Shopfloor 实例 PUT 中的前 200 项（`ActivateChangePkg` 至 `ReprintNCRLabel`，见 [审批清单](../core/shopfloor_put_approved.json)）从 `仅草稿` 升级为 `审批适配`，新增 1 个默认隐藏且强制确认的工具 `update_shopfloor_instance`。33 个设计器抽象服务禁止进入审批清单。
 
 调用 `update_shopfloor_instance(service, instance_id, approved_request="describe", confirm=False)` 默认仅返回离线契约摘要与必填字段清单，不访问网络。提交须提供部署端单次审批摘要（存放在权限隔离绝对目录 `CAMSTAR_APPROVED_REQUEST_DIR`，字段为 `ticket`、`expires`、`base_url`、`username`、`route`、`key`、`contract`、`body`，校验 24 小时有效期与一次性 `.used` 排他锁）。工具通过可信 TLS 核对现场 Swagger SHA-256、路径键参数及正文模型（复用 `check_draft(..., keyed_put=True)`、禁止只读字段、`InstanceID`、`cio*`/`__*` 及凭据字段），`confirm=true` 时单次发送 `PUT /api/{service}/{instance_id}`。HTTP 200 仅标记 `http_200_unverified`，禁止重试或切换根 POST，须按目标独立回读核实业务结果。
 
@@ -175,15 +183,14 @@
 
 传 approved_request=摘要 先核对部署身份、有效期、现场契约和请求。确认后以同一参数加 confirm=true 提交。目录中的 .used 文件在发送前排他创建，审批号不可重用。HTTP 200 只标记 http_200_unverified。无论是否收到回执均须按目标核实实际效果，超时不切换协议或路径重发。
 
-## 保留限制的 210 条操作
+## 保留限制的 110 条操作
 
 | 类别 | 条数 | 处理依据 |
 | --- | ---: | --- |
-| Shopfloor 实例 PUT | 106 | 仅草稿。其中 33 个为设计器抽象服务禁止直接提交，其余 73 个非抽象服务待下一批审核接入 |
+| Shopfloor 抽象实例 PUT | 33 | 仅草稿。设计器标为抽象服务，禁止直接提交实例更新（273 个非抽象服务已 100% 接入审批适配） |
 | Shopfloor 根事务 | 63 | 51 条缺独立业务效果或安全提交依据，另 12 条止于草稿。逐项见[主事务限制](swagger-shopfloor-pending.csv) |
 | 导入导出事件 | 5 | 4 组未声明 GetESigRequirements，ExportImportTxns 也未声明 GetActions |
-| ES 基类和字典扩展 | 28 | 仅契约，缺具体类型或独立的维护目标 |
-| CIOUserQueryMaint | 5 | 与已有 UserQueries 目标重叠 |
+| ES 基类实体只读 GET | 6 | 仅契约。`ES_NDOses`/`ES_RDOses` 现场 2424886（基类 Name 不持久化），须通过具体子类查询 |
 | CIOListProcessors 创建、修改与升版 | 3 | 必填 listExpression 缺少隔离和表达式校验 |
 
 ## 复核与剩余工作

@@ -55,7 +55,7 @@ def check(service, operation, keyed, op, root, schemas):
         raise ValueError
     if keyed or advanced:
         ref(props[ctx], service.name)
-    if service.entity in extra.SUPPLEMENT_EVENTS:
+    if service.entity in extra.SUPPLEMENT_EVENTS and service.name not in extra.BASES:
         from tools.catalog_reads import SUPPLEMENT_FORMS
         model = 'MfgLineEntity' if service.entity == 'MfgLines' else SUPPLEMENT_FORMS[service.entity][2]
         if schemas[service.name]['properties']['objectChanges'].get('$ref') != '#/components/schemas/'+model:
@@ -64,7 +64,7 @@ def check(service, operation, keyed, op, root, schemas):
     if typed:
         bases.validate(service, schemas)
     if service.name in extra.BLOCKED:
-        if not keyed or service.name not in ('ResourceMaint','SPCControlMaint'):
+        if not keyed or service.name not in ('ResourceMaint','SPCControlMaint','CIOUserQueryMaint','ES_DictionaryMaintEx'):
             raise ValueError
         kind = 'NamedObjectRef'
     else:

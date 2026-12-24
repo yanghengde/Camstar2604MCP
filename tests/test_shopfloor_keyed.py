@@ -68,19 +68,24 @@ def invoke(tmp_path, cfg, service='ActivateChangePkg', key=KEY, confirm=True):
 def test_policy_and_batch_integrity():
     policy = TOOL_POLICIES['update_shopfloor_instance']
     assert policy.always_confirm is True and policy.default_visible is False
-    assert len(keyed.REVIEWED) == 200
+    assert len(keyed.REVIEWED) == 273
+    batches = {1: 0, 2: 0}
     for svc, entry in keyed.REVIEWED.items():
         info = tx.put_contract(svc)
         assert not info['designer_abstract'], svc
         assert entry['sha256'] == info['swagger_sha256']
         assert entry['cdo_id'] == info['cdo_id']
-        assert entry['batch'] == 1
+        assert entry['batch'] in batches
+        batches[entry['batch']] += 1
+    assert batches == {1: 200, 2: 73}
     # Designer abstract services must never be accepted.
     for svc, row in tx.PUT_REVIEW.items():
         if row['抽象'] == 'true':
             assert svc not in keyed.REVIEWED
             out = json.loads(asyncio.run(es.update_shopfloor_instance(svc, KEY)))
             assert 'error' in out and out['submission_state'] == 'not_submitted'
+        else:
+            assert svc in keyed.REVIEWED
 
 
 @pytest.mark.parametrize('service', sorted(keyed.REVIEWED))

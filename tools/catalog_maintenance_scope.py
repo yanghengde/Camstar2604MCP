@@ -42,6 +42,7 @@ BASES = {
     'ProductionProcessMaint': 'ProductionProcesses', 'RevisionedObjectMaint': 'RevisionedObjectEntitySubEntities',
     'UIProviderComponentMaint': 'UIProviderComponents', 'UserCodeMaint': 'UserCodes',
     'UserCodeWithWMMaint': 'UserCodeWithWMs', 'Maintenance': None,
+    'ES_NDOsMaint': 'ES_NDOses', 'ES_RDOsMaint': 'ES_RDOses',
 }
 BASE_DRAFT = frozenset(BASES)
 BASE_PUT = frozenset(BASES) - {'DataTransportMaint'}
@@ -56,6 +57,8 @@ BLOCKED = {
     'ProcessTimerMaint': 'target_echo_unverified',
     'SPCControlMaint': 'persistent_identity_unverified',
     'SetSessionFilterTagMaint': 'session_target_unverified',
+    'CIOUserQueryMaint': 'shared_user_query_target',
+    'ES_DictionaryMaintEx': 'extended_dictionary_service',
 }
 
 
@@ -82,6 +85,7 @@ PACKAGE_TARGETS = {
     )},
     'EmployeeMaint':'Employees', 'RoleMaint':'Roles',
     'ResourceMaint':'Resources', 'SPCControlMaint':'SPCControls',
+    'CIOUserQueryMaint':'UserQueries', 'ES_DictionaryMaintEx':'Dictionaries',
 }
 PACKAGE_SERVICES = frozenset(PACKAGE_TARGETS) | {'DataTransportMaint'}
 ContextPackage = CONTEXT | {'SubentityMaintenance'}

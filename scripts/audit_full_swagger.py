@@ -194,13 +194,43 @@ async def audit():
             status, names, note = "审批适配", catalog_approved.TOOLS[action], "approved_request"
         add("Modeling", g, op, status, names, note)
 
+    from tools import catalog_service_routes as svc_routes, catalog_maintenance_scope as maint_scope
     for i in (1, 2):
         for r in rows(f"es-0{i}-routes"):
             g, name = r["group"], r["tool"]
-            if not any(mapper.accepts(name, r[k]) for k in ("entity", "group")):
-                raise ValueError((g, name))
+            op_key = r["method"] + " " + r["path"]
+            op_name = r["operation"]
+            keyed = r["keyed"] == "1"
             status = "仅契约" if name == "get_catalog_contract" else "已映射"
-            add("Modeling", g, r["method"]+" "+r["path"], status, name, r["operation"])
+            note = op_name
+            if status == "仅契约":
+                if g in svc_routes.NAMED and (selected := svc_routes.mode(g, op_name, keyed)):
+                    name = "update_catalog_maintenance" if op_name == "update" else "perform_catalog_maintenance_event"
+                    if (not mapper.accepts(name, g) or not mapper.accepts(name, selected, "native_scope")
+                            or not TOOL_POLICIES[name].always_confirm):
+                        raise ValueError((g, name, selected))
+                    status = "已映射"
+                    note = (f"entity={g},native_scope=package，仅单包关联或移除" if selected == "package"
+                            else f"entity={g},native_scope={selected},advanced={op_name=='advanced_event'},event_name={'Load' if keyed else 'New'}")
+                elif g in maint_scope.BASES and op_name in ("perform_event", "advanced_event", "update"):
+                    name = "update_catalog_maintenance" if op_name == "update" else "perform_catalog_maintenance_event"
+                    if not mapper.accepts(name, g) or not TOOL_POLICIES[name].always_confirm:
+                        raise ValueError((g, name))
+                    status = "已映射"
+                    note = (f"entity={g}，显式 concrete_entity，仅单个变更包操作" if op_name == "update"
+                            else (f"entity={g}，显式 concrete_entity，Load,advanced={op_name=='advanced_event'}" if keyed
+                                  else f"entity={g},advanced={op_name=='advanced_event'}，仅基类空表单 New"))
+                elif (g, op_name, keyed) in catalog_approved.EXTRA_ROUTES:
+                    name = catalog_approved.TOOLS[op_name]
+                    if (catalog_approved.EXTRA_ROUTES[g, op_name, keyed] != (r["method"], r["path"])
+                            or not mapper.accepts(name, g) or not TOOL_POLICIES[name].always_confirm):
+                        raise ValueError((g, name, op_name))
+                    status = "审批适配"
+                    note = ("部署端单次审批，显式具体子类 observer，核对现行 ROR 源、目标新版本不存在、Description 及 IsRevOfRcd=false"
+                            if op_name == "revise" else "部署端单次审批，显式具体子类 observer，核对身份及 Description，删除须再核对 404")
+            elif not any(mapper.accepts(name, r[k]) for k in ("entity", "group")):
+                raise ValueError((g, name))
+            add("Modeling", g, op_key, status, name, note)
 
     for r in rows("shopfloor-operations-review"):
         g = r["分组"]
@@ -263,6 +293,16 @@ async def audit():
                         names = dict(get="get_mfgline", list="list_mfglines", delete="delete_mfgline",
                                      create="create_mfgline", update="update_mfgline", count="get_mfglines_count",
                                      selection_values="request_mfgline_selection_values").get(action, "")
+                    elif g in svc_routes.NAMED and action in ("event", "advanced", "native_update"):
+                        op_kind = {"event": "perform_event", "advanced": "advanced_event", "native_update": "update"}[action]
+                        selected = svc_routes.mode(g, op_kind, "{key}" in path)
+                        names = "update_catalog_maintenance" if op_kind == "update" else "perform_catalog_maintenance_event"
+                        if (not selected or not mapper.accepts(names, g)
+                                or not mapper.accepts(names, selected, "native_scope")
+                                or not TOOL_POLICIES[names].always_confirm):
+                            raise ValueError((g, names, selected))
+                        note = (f"entity={g},native_scope=package，仅单包关联或移除" if selected == "package"
+                                else f"entity={g},native_scope={selected},advanced={action=='advanced'},event_name={'Load' if '{key}' in path else 'New'}")
                     elif g in events_by_service and method == 'PUT' and path == f'/api/{g}/{{key}}':
                         names = 'update_catalog_maintenance'
                         entity = events_by_service[g]

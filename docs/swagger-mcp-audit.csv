@@ -769,12 +769,12 @@ Modeling,CIOTemplates,PATCH /api/CIOTemplates,审批适配,revise_catalog_item,�
 Modeling,CIOTemplates,POST /api/CIOTemplates,审批适配,create_catalog_item,部署端单次审批，核对身份及 Description，删除须再核对 404,,现场路径
 Modeling,CIOTemplates,POST /api/CIOTemplates/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=false",,现场路径
 Modeling,CIOTemplates,PUT /api/CIOTemplates/{key},审批适配,update_catalog_item,部署端单次审批，核对身份及 Description，删除须再核对 404,,现场路径
-Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/AdvancedPerformEvent,未映射,,目标与已有 UserQueries 重叠，未确认独立维护效果。,,现场路径
-Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/PerformEvent,未映射,,目标与已有 UserQueries 重叠，未确认独立维护效果。,,现场路径
+Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOUserQueryMaint,native_scope=draft,advanced=True,event_name=New",,现场路径
+Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOUserQueryMaint,native_scope=draft,advanced=False,event_name=New",,现场路径
 Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
-Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/{key}/AdvancedPerformEvent,未映射,,目标与已有 UserQueries 重叠，未确认独立维护效果。,,现场路径
-Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/{key}/PerformEvent,未映射,,目标与已有 UserQueries 重叠，未确认独立维护效果。,,现场路径
-Modeling,CIOUserQueryMaint,PUT /api/CIOUserQueryMaint/{key},未映射,,目标与已有 UserQueries 重叠，未确认独立维护效果。,,现场路径
+Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOUserQueryMaint,native_scope=identity,advanced=True,event_name=Load",,现场路径
+Modeling,CIOUserQueryMaint,POST /api/CIOUserQueryMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOUserQueryMaint,native_scope=identity,advanced=False,event_name=Load",,现场路径
+Modeling,CIOUserQueryMaint,PUT /api/CIOUserQueryMaint/{key},已映射,update_catalog_maintenance,"entity=CIOUserQueryMaint,native_scope=package，仅单包关联或移除",,现场路径
 Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebAPIAdapters, event_name=New, advanced=true，不保存",,现场路径
 Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=CIOWebAPIAdapters, event_name=New, advanced=false，不保存",,现场路径
 Modeling,CIOWebAPIAdapterMaint,POST /api/CIOWebAPIAdapterMaint/RequestSelectionValues,已映射,request_catalog_selection_values,"ObjectToChange, maintenance=true",,现场路径
@@ -1530,12 +1530,12 @@ Modeling,ES_CIONPIAdapters,GET /api/ES_CIONPIAdapters/{key},已映射,get_catalo
 Modeling,ES_CIONPIAdapters,POST /api/ES_CIONPIAdapters,已映射,create_catalog_item,create,,快照
 Modeling,ES_CIONPIAdapters,POST /api/ES_CIONPIAdapters/RequestSelectionValues,已映射,request_catalog_selection_values,selection_values,,快照
 Modeling,ES_CIONPIAdapters,PUT /api/ES_CIONPIAdapters/{key},已映射,update_catalog_item,update,,快照
-Modeling,ES_DictionaryMaintEx,POST /api/ES_DictionaryMaintEx/AdvancedPerformEvent,仅契约,get_catalog_contract,扩展字典无独立实体回读和维护目标绑定。,,快照
-Modeling,ES_DictionaryMaintEx,POST /api/ES_DictionaryMaintEx/PerformEvent,仅契约,get_catalog_contract,扩展字典无独立实体回读和维护目标绑定。,,快照
+Modeling,ES_DictionaryMaintEx,POST /api/ES_DictionaryMaintEx/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_DictionaryMaintEx,native_scope=draft,advanced=True,event_name=New",,快照
+Modeling,ES_DictionaryMaintEx,POST /api/ES_DictionaryMaintEx/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_DictionaryMaintEx,native_scope=draft,advanced=False,event_name=New",,快照
 Modeling,ES_DictionaryMaintEx,POST /api/ES_DictionaryMaintEx/RequestSelectionValues,已映射,request_catalog_selection_values,selection_values,,快照
-Modeling,ES_DictionaryMaintEx,POST /api/ES_DictionaryMaintEx/{key}/AdvancedPerformEvent,仅契约,get_catalog_contract,扩展字典无独立实体回读和维护目标绑定。,,快照
-Modeling,ES_DictionaryMaintEx,POST /api/ES_DictionaryMaintEx/{key}/PerformEvent,仅契约,get_catalog_contract,扩展字典无独立实体回读和维护目标绑定。,,快照
-Modeling,ES_DictionaryMaintEx,PUT /api/ES_DictionaryMaintEx/{key},仅契约,get_catalog_contract,扩展字典无独立实体回读和维护目标绑定。,,快照
+Modeling,ES_DictionaryMaintEx,POST /api/ES_DictionaryMaintEx/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_DictionaryMaintEx,native_scope=identity,advanced=True,event_name=Load",,快照
+Modeling,ES_DictionaryMaintEx,POST /api/ES_DictionaryMaintEx/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_DictionaryMaintEx,native_scope=identity,advanced=False,event_name=Load",,快照
+Modeling,ES_DictionaryMaintEx,PUT /api/ES_DictionaryMaintEx/{key},已映射,update_catalog_maintenance,"entity=ES_DictionaryMaintEx,native_scope=package，仅单包关联或移除",,快照
 Modeling,ES_DisplayOptionsMaint,POST /api/ES_DisplayOptionsMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,advanced_event,,快照
 Modeling,ES_DisplayOptionsMaint,POST /api/ES_DisplayOptionsMaint/PerformEvent,已映射,perform_catalog_maintenance_event,perform_event,,快照
 Modeling,ES_DisplayOptionsMaint,POST /api/ES_DisplayOptionsMaint/RequestSelectionValues,已映射,request_catalog_selection_values,selection_values,,快照
@@ -1616,19 +1616,19 @@ Modeling,ES_MultiContainerDefectMatrixs,GET /api/ES_MultiContainerDefectMatrixs/
 Modeling,ES_MultiContainerDefectMatrixs,POST /api/ES_MultiContainerDefectMatrixs,已映射,create_catalog_item,create,,快照
 Modeling,ES_MultiContainerDefectMatrixs,POST /api/ES_MultiContainerDefectMatrixs/RequestSelectionValues,已映射,request_catalog_selection_values,selection_values,,快照
 Modeling,ES_MultiContainerDefectMatrixs,PUT /api/ES_MultiContainerDefectMatrixs/{key},已映射,update_catalog_item,update,,快照
-Modeling,ES_NDOsMaint,POST /api/ES_NDOsMaint/AdvancedPerformEvent,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
-Modeling,ES_NDOsMaint,POST /api/ES_NDOsMaint/PerformEvent,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
+Modeling,ES_NDOsMaint,POST /api/ES_NDOsMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_NDOsMaint,advanced=True，仅基类空表单 New",,快照
+Modeling,ES_NDOsMaint,POST /api/ES_NDOsMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_NDOsMaint,advanced=False，仅基类空表单 New",,快照
 Modeling,ES_NDOsMaint,POST /api/ES_NDOsMaint/RequestSelectionValues,已映射,request_catalog_selection_values,selection_values,,快照
-Modeling,ES_NDOsMaint,POST /api/ES_NDOsMaint/{key}/AdvancedPerformEvent,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
-Modeling,ES_NDOsMaint,POST /api/ES_NDOsMaint/{key}/PerformEvent,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
-Modeling,ES_NDOsMaint,PUT /api/ES_NDOsMaint/{key},仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
-Modeling,ES_NDOses,DELETE /api/ES_NDOses/{key},仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
+Modeling,ES_NDOsMaint,POST /api/ES_NDOsMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_NDOsMaint，显式 concrete_entity，Load,advanced=True",,快照
+Modeling,ES_NDOsMaint,POST /api/ES_NDOsMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_NDOsMaint，显式 concrete_entity，Load,advanced=False",,快照
+Modeling,ES_NDOsMaint,PUT /api/ES_NDOsMaint/{key},已映射,update_catalog_maintenance,entity=ES_NDOsMaint，显式 concrete_entity，仅单个变更包操作,,快照
+Modeling,ES_NDOses,DELETE /api/ES_NDOses/{key},审批适配,delete_catalog_item,部署端单次审批，显式具体子类 observer，核对身份及 Description，删除须再核对 404,,快照
 Modeling,ES_NDOses,GET /api/ES_NDOses,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
 Modeling,ES_NDOses,GET /api/ES_NDOses/$count,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
 Modeling,ES_NDOses,GET /api/ES_NDOses/{key},仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
-Modeling,ES_NDOses,POST /api/ES_NDOses,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
+Modeling,ES_NDOses,POST /api/ES_NDOses,审批适配,create_catalog_item,部署端单次审批，显式具体子类 observer，核对身份及 Description，删除须再核对 404,,快照
 Modeling,ES_NDOses,POST /api/ES_NDOses/RequestSelectionValues,已映射,request_catalog_selection_values,selection_values,,快照
-Modeling,ES_NDOses,PUT /api/ES_NDOses/{key},仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
+Modeling,ES_NDOses,PUT /api/ES_NDOses/{key},审批适配,update_catalog_item,部署端单次审批，显式具体子类 observer，核对身份及 Description，删除须再核对 404,,快照
 Modeling,ES_NPIJobMaint,POST /api/ES_NPIJobMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,advanced_event,,快照
 Modeling,ES_NPIJobMaint,POST /api/ES_NPIJobMaint/PerformEvent,已映射,perform_catalog_maintenance_event,perform_event,,快照
 Modeling,ES_NPIJobMaint,POST /api/ES_NPIJobMaint/RequestSelectionValues,已映射,request_catalog_selection_values,selection_values,,快照
@@ -1683,20 +1683,20 @@ Modeling,ES_ProductionBOMs,PATCH /api/ES_ProductionBOMs,已映射,revise_catalog
 Modeling,ES_ProductionBOMs,POST /api/ES_ProductionBOMs,已映射,create_catalog_item,create,,快照
 Modeling,ES_ProductionBOMs,POST /api/ES_ProductionBOMs/RequestSelectionValues,已映射,request_catalog_selection_values,selection_values,,快照
 Modeling,ES_ProductionBOMs,PUT /api/ES_ProductionBOMs/{key},已映射,update_catalog_item,update,,快照
-Modeling,ES_RDOsMaint,POST /api/ES_RDOsMaint/AdvancedPerformEvent,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
-Modeling,ES_RDOsMaint,POST /api/ES_RDOsMaint/PerformEvent,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
+Modeling,ES_RDOsMaint,POST /api/ES_RDOsMaint/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_RDOsMaint,advanced=True，仅基类空表单 New",,快照
+Modeling,ES_RDOsMaint,POST /api/ES_RDOsMaint/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_RDOsMaint,advanced=False，仅基类空表单 New",,快照
 Modeling,ES_RDOsMaint,POST /api/ES_RDOsMaint/RequestSelectionValues,已映射,request_catalog_selection_values,selection_values,,快照
-Modeling,ES_RDOsMaint,POST /api/ES_RDOsMaint/{key}/AdvancedPerformEvent,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
-Modeling,ES_RDOsMaint,POST /api/ES_RDOsMaint/{key}/PerformEvent,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
-Modeling,ES_RDOsMaint,PUT /api/ES_RDOsMaint/{key},仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
-Modeling,ES_RDOses,DELETE /api/ES_RDOses/{key},仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
+Modeling,ES_RDOsMaint,POST /api/ES_RDOsMaint/{key}/AdvancedPerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_RDOsMaint，显式 concrete_entity，Load,advanced=True",,快照
+Modeling,ES_RDOsMaint,POST /api/ES_RDOsMaint/{key}/PerformEvent,已映射,perform_catalog_maintenance_event,"entity=ES_RDOsMaint，显式 concrete_entity，Load,advanced=False",,快照
+Modeling,ES_RDOsMaint,PUT /api/ES_RDOsMaint/{key},已映射,update_catalog_maintenance,entity=ES_RDOsMaint，显式 concrete_entity，仅单个变更包操作,,快照
+Modeling,ES_RDOses,DELETE /api/ES_RDOses/{key},审批适配,delete_catalog_item,部署端单次审批，显式具体子类 observer，核对身份及 Description，删除须再核对 404,,快照
 Modeling,ES_RDOses,GET /api/ES_RDOses,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
 Modeling,ES_RDOses,GET /api/ES_RDOses/$count,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
 Modeling,ES_RDOses,GET /api/ES_RDOses/{key},仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
-Modeling,ES_RDOses,PATCH /api/ES_RDOses,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
-Modeling,ES_RDOses,POST /api/ES_RDOses,仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
+Modeling,ES_RDOses,PATCH /api/ES_RDOses,审批适配,revise_catalog_item,部署端单次审批，显式具体子类 observer，核对现行 ROR 源、目标新版本不存在、Description 及 IsRevOfRcd=false,,快照
+Modeling,ES_RDOses,POST /api/ES_RDOses,审批适配,create_catalog_item,部署端单次审批，显式具体子类 observer，核对身份及 Description，删除须再核对 404,,快照
 Modeling,ES_RDOses,POST /api/ES_RDOses/RequestSelectionValues,已映射,request_catalog_selection_values,selection_values,,快照
-Modeling,ES_RDOses,PUT /api/ES_RDOses/{key},仅契约,get_catalog_contract,通用基类未绑定具体实体与类型，需使用具体子类。,,快照
+Modeling,ES_RDOses,PUT /api/ES_RDOses/{key},审批适配,update_catalog_item,部署端单次审批，显式具体子类 observer，核对身份及 Description，删除须再核对 404,,快照
 Modeling,ES_ResourceCategories,DELETE /api/ES_ResourceCategories/{key},已映射,delete_catalog_item,delete,,快照
 Modeling,ES_ResourceCategories,GET /api/ES_ResourceCategories,已映射,list_catalog_items,list,,快照
 Modeling,ES_ResourceCategories,GET /api/ES_ResourceCategories/$count,已映射,count_catalog_items,count,,快照
@@ -6706,49 +6706,49 @@ Shopfloor,ReprintQualityObjectLabel,POST /api/ReprintQualityObjectLabel/Advanced
 Shopfloor,ReprintQualityObjectLabel,POST /api/ReprintQualityObjectLabel/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ReprintQualityObjectLabel,POST /api/ReprintQualityObjectLabel/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,ReprintQualityObjectLabel,POST /api/ReprintQualityObjectLabel/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,ReprintQualityObjectLabel,PUT /api/ReprintQualityObjectLabel/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,ReprintQualityObjectLabel,PUT /api/ReprintQualityObjectLabel/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,ReprocessActivity,POST /api/ReprocessActivity,已映射,prepare_quality_process_object execute_quality_transaction,主事务 action=reprocess,,快照
 Shopfloor,ReprocessActivity,POST /api/ReprocessActivity/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ReprocessActivity,POST /api/ReprocessActivity/PerformEvent,已映射,get_quality_process_object_context,普通事件 Load,,快照
 Shopfloor,ReprocessActivity,POST /api/ReprocessActivity/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,ReprocessActivity,POST /api/ReprocessActivity/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,ReprocessActivity,PUT /api/ReprocessActivity/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,ReprocessActivity,PUT /api/ReprocessActivity/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,ResolveCAR,POST /api/ResolveCAR,已映射,prepare_quality_lifecycle_action execute_quality_transaction,主事务 ,,快照
 Shopfloor,ResolveCAR,POST /api/ResolveCAR/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ResolveCAR,POST /api/ResolveCAR/PerformEvent,已映射,prepare_quality_lifecycle_action,普通事件 Load,,快照
 Shopfloor,ResolveCAR,POST /api/ResolveCAR/RequestSelectionValues,已映射,prepare_quality_lifecycle_action,候选值 ,,快照
 Shopfloor,ResolveCAR,POST /api/ResolveCAR/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,ResolveCAR,PUT /api/ResolveCAR/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,ResolveCAR,PUT /api/ResolveCAR/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,ResourceActivation,POST /api/ResourceActivation,已映射,prepare_resource_activation execute_resource_change,主事务 ,,现场路径
 Shopfloor,ResourceActivation,POST /api/ResourceActivation/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceActivation,POST /api/ResourceActivation/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceActivation,POST /api/ResourceActivation/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,ResourceActivation,POST /api/ResourceActivation/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,ResourceActivation,PUT /api/ResourceActivation/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,ResourceActivation,PUT /api/ResourceActivation/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,ResourceComponentSetup,POST /api/ResourceComponentSetup,已映射,prepare_electronics_transaction execute_production_station_transition,resource allowPartialSetup isUnload eS_ValidateOnly serviceDetails，仅单容器局部卸载（allowPartialSetup=true、isUnload=true、eS_ValidateOnly=false），限非供料器直挂 Bulk(1) 或 Serialized(2) 组件。,,现场路径
 Shopfloor,ResourceComponentSetup,POST /api/ResourceComponentSetup/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceComponentSetup,POST /api/ResourceComponentSetup/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceComponentSetup,POST /api/ResourceComponentSetup/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,ResourceComponentSetup,POST /api/ResourceComponentSetup/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,ResourceComponentSetup,PUT /api/ResourceComponentSetup/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,ResourceComponentSetup,PUT /api/ResourceComponentSetup/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,ResourceSetup,POST /api/ResourceSetup,已映射,prepare_resource_setup execute_resource_change,主事务 transition=false,,现场路径
 Shopfloor,ResourceSetup,POST /api/ResourceSetup/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceSetup,POST /api/ResourceSetup/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceSetup,POST /api/ResourceSetup/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,ResourceSetup,POST /api/ResourceSetup/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,ResourceSetup,PUT /api/ResourceSetup/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,ResourceSetup,PUT /api/ResourceSetup/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,ResourceSetupTransition,POST /api/ResourceSetupTransition,已映射,prepare_resource_setup execute_resource_change,主事务 transition=true,,现场路径
 Shopfloor,ResourceSetupTransition,POST /api/ResourceSetupTransition/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceSetupTransition,POST /api/ResourceSetupTransition/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceSetupTransition,POST /api/ResourceSetupTransition/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,ResourceSetupTransition,POST /api/ResourceSetupTransition/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,ResourceSetupTransition,PUT /api/ResourceSetupTransition/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,ResourceSetupTransition,PUT /api/ResourceSetupTransition/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,ResourceThruput,POST /api/ResourceThruput,已映射,prepare_resource_throughput execute_resource_change,主事务 ,,现场路径
 Shopfloor,ResourceThruput,POST /api/ResourceThruput/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceThruput,POST /api/ResourceThruput/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,ResourceThruput,POST /api/ResourceThruput/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,ResourceThruput,POST /api/ResourceThruput/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,ResourceThruput,PUT /api/ResourceThruput/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,ResourceThruput,PUT /api/ResourceThruput/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,ResourceTxn,POST /api/ResourceTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ResourceTxn,POST /api/ResourceTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ResourceTxn,POST /api/ResourceTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
@@ -6760,31 +6760,31 @@ Shopfloor,ResourceTxnRev,POST /api/ResourceTxnRev/AdvancedPerformEvent,已映射
 Shopfloor,ResourceTxnRev,POST /api/ResourceTxnRev/PerformEvent,已映射,get_transaction_reversal_context,普通事件 GetLastTxnHistory,,快照
 Shopfloor,ResourceTxnRev,POST /api/ResourceTxnRev/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Resource, include_candidates=true",,快照
 Shopfloor,ResourceTxnRev,POST /api/ResourceTxnRev/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,ResourceTxnRev,PUT /api/ResourceTxnRev/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,ResourceTxnRev,PUT /api/ResourceTxnRev/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,Rework,POST /api/Rework,已映射,rework,主事务 ,,现场路径
 Shopfloor,Rework,POST /api/Rework/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,Rework,POST /api/Rework/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,Rework,POST /api/Rework/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,Rework,POST /api/Rework/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,Rework,PUT /api/Rework/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,Rework,PUT /api/Rework/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,RouteApproval,POST /api/RouteApproval,已映射,prepare_change_package_approval execute_resource_change,主事务 action=route,,快照
 Shopfloor,RouteApproval,POST /api/RouteApproval/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,RouteApproval,POST /api/RouteApproval/PerformEvent,已映射,prepare_change_package_approval,普通事件 Load,,快照
 Shopfloor,RouteApproval,POST /api/RouteApproval/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,RouteApproval,POST /api/RouteApproval/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,RouteApproval,PUT /api/RouteApproval/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,RouteApproval,PUT /api/RouteApproval/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,RouteApprovalSheet,POST /api/RouteApprovalSheet,已映射,prepare_quality_approval_action execute_quality_transaction,主事务 action=route,,现场路径
 Shopfloor,RouteApprovalSheet,POST /api/RouteApprovalSheet/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,RouteApprovalSheet,POST /api/RouteApprovalSheet/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,RouteApprovalSheet,POST /api/RouteApprovalSheet/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,RouteApprovalSheet,POST /api/RouteApprovalSheet/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,RouteApprovalSheet,PUT /api/RouteApprovalSheet/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,RouteApprovalSheet,PUT /api/RouteApprovalSheet/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,RouteProcessObject,POST /api/RouteProcessObject,已映射,prepare_quality_process_object execute_quality_transaction,主事务 action=route,,快照
 Shopfloor,RouteProcessObject,POST /api/RouteProcessObject/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,RouteProcessObject,POST /api/RouteProcessObject/PerformEvent,已映射,get_quality_process_object_context,普通事件 Load,,快照
 Shopfloor,RouteProcessObject,POST /api/RouteProcessObject/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,RouteProcessObject,POST /api/RouteProcessObject/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,RouteProcessObject,PUT /api/RouteProcessObject/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,RouteProcessObject,PUT /api/RouteProcessObject/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,SPCTxn,POST /api/SPCTxn,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,SPCTxn,POST /api/SPCTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SPCTxn,POST /api/SPCTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
@@ -6802,31 +6802,31 @@ Shopfloor,Serialize,POST /api/Serialize/AdvancedPerformEvent,已映射,inspect_s
 Shopfloor,Serialize,POST /api/Serialize/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,Serialize,POST /api/Serialize/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,Serialize,POST /api/Serialize/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,Serialize,PUT /api/Serialize/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,Serialize,PUT /api/Serialize/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,SerializePrimaryQty,POST /api/SerializePrimaryQty,已映射,prepare_container_serialization execute_production_station_transition,主事务 ,,快照
 Shopfloor,SerializePrimaryQty,POST /api/SerializePrimaryQty/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SerializePrimaryQty,POST /api/SerializePrimaryQty/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SerializePrimaryQty,POST /api/SerializePrimaryQty/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,SerializePrimaryQty,POST /api/SerializePrimaryQty/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,SerializePrimaryQty,PUT /api/SerializePrimaryQty/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,SerializePrimaryQty,PUT /api/SerializePrimaryQty/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,SerializeSecondaryQty,POST /api/SerializeSecondaryQty,已映射,prepare_container_serialization execute_production_station_transition,主事务 ,,快照
 Shopfloor,SerializeSecondaryQty,POST /api/SerializeSecondaryQty/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SerializeSecondaryQty,POST /api/SerializeSecondaryQty/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SerializeSecondaryQty,POST /api/SerializeSecondaryQty/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,SerializeSecondaryQty,POST /api/SerializeSecondaryQty/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,SerializeSecondaryQty,PUT /api/SerializeSecondaryQty/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,SerializeSecondaryQty,PUT /api/SerializeSecondaryQty/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,Ship,POST /api/Ship,已映射,prepare_container_auxiliary_action execute_production_station_transition,主事务 action=ship,,快照
 Shopfloor,Ship,POST /api/Ship/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,Ship,POST /api/Ship/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,Ship,POST /api/Ship/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,快照
 Shopfloor,Ship,POST /api/Ship/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,Ship,PUT /api/Ship/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,Ship,PUT /api/Ship/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,Ships,POST /api/Ships,已映射,prepare_container_batch execute_production_station_transition,主事务 ,,快照
 Shopfloor,Ships,POST /api/Ships/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,Ships,POST /api/Ships/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,Ships,POST /api/Ships/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,快照
 Shopfloor,Ships,POST /api/Ships/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,Ships,PUT /api/Ships/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,Ships,PUT /api/Ships/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,ShopFloor,POST /api/ShopFloor,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,ShopFloor,POST /api/ShopFloor/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,ShopFloor,POST /api/ShopFloor/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
@@ -6838,115 +6838,115 @@ Shopfloor,SignApproval,POST /api/SignApproval/AdvancedPerformEvent,已映射,ins
 Shopfloor,SignApproval,POST /api/SignApproval/PerformEvent,已映射,prepare_quality_approval_decision,普通事件 LoadESigDetails,,现场路径
 Shopfloor,SignApproval,POST /api/SignApproval/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,SignApproval,POST /api/SignApproval/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,SignApproval,PUT /api/SignApproval/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,SignApproval,PUT /api/SignApproval/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,SignatureApproval,POST /api/SignatureApproval,未映射,,需指定审批条目，候选不构成电子签名。,,快照
 Shopfloor,SignatureApproval,POST /api/SignatureApproval/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SignatureApproval,POST /api/SignatureApproval/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,SignatureApproval,POST /api/SignatureApproval/RequestSelectionValues,已映射,get_change_package_context,候选值 ,,快照
 Shopfloor,SignatureApproval,POST /api/SignatureApproval/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,SignatureApproval,PUT /api/SignatureApproval/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,SignatureApproval,PUT /api/SignatureApproval/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,Slitting,POST /api/Slitting,已映射,prepare_container_slitting execute_production_station_transition,主事务 ,,快照
 Shopfloor,Slitting,POST /api/Slitting/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,Slitting,POST /api/Slitting/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,Slitting,POST /api/Slitting/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,Slitting,POST /api/Slitting/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,Slitting,PUT /api/Slitting/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,Slitting,PUT /api/Slitting/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,Split,POST /api/Split,已映射,prepare_container_split execute_container_split,主事务 ,,现场路径
 Shopfloor,Split,POST /api/Split/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,Split,POST /api/Split/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,Split,POST /api/Split/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,Split,POST /api/Split/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,Split,PUT /api/Split/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,Split,PUT /api/Split/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,Start,POST /api/Start,已映射,container_start,主事务 ,,现场路径
 Shopfloor,Start,POST /api/Start/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,Start,POST /api/Start/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,Start,POST /api/Start/RequestSelectionValues,已映射,request_container_start_selection_values,候选值 ,,现场路径
 Shopfloor,Start,POST /api/Start/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,Start,PUT /api/Start/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,Start,PUT /api/Start/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,StartChangePkg,POST /api/StartChangePkg,已映射,prepare_change_package execute_resource_change,主事务 action=create,,快照
 Shopfloor,StartChangePkg,POST /api/StartChangePkg/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,StartChangePkg,POST /api/StartChangePkg/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,StartChangePkg,POST /api/StartChangePkg/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,StartChangePkg,POST /api/StartChangePkg/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,StartChangePkg,PUT /api/StartChangePkg/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,StartChangePkg,PUT /api/StartChangePkg/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,StopTimer,POST /api/StopTimer,已映射,prepare_container_auxiliary_action execute_production_station_transition,主事务 action=stop_timer,,现场路径
 Shopfloor,StopTimer,POST /api/StopTimer/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,StopTimer,POST /api/StopTimer/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,StopTimer,POST /api/StopTimer/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,StopTimer,POST /api/StopTimer/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,StopTimer,PUT /api/StopTimer/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,StopTimer,PUT /api/StopTimer/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,Thruput,POST /api/Thruput,已映射,prepare_container_throughput execute_container_throughput,主事务 service=Thruput,,现场路径
 Shopfloor,Thruput,POST /api/Thruput/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,Thruput,POST /api/Thruput/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,Thruput,POST /api/Thruput/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,Thruput,POST /api/Thruput/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,Thruput,PUT /api/Thruput/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,Thruput,PUT /api/Thruput/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,TrackTargetDeployment,POST /api/TrackTargetDeployment,已映射,prepare_change_package_deployment execute_resource_change,主事务 action=reprocess,,快照
 Shopfloor,TrackTargetDeployment,POST /api/TrackTargetDeployment/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,TrackTargetDeployment,POST /api/TrackTargetDeployment/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,TrackTargetDeployment,POST /api/TrackTargetDeployment/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,TrackTargetDeployment,POST /api/TrackTargetDeployment/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,TrackTargetDeployment,PUT /api/TrackTargetDeployment/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,TrackTargetDeployment,PUT /api/TrackTargetDeployment/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,Transfer,POST /api/Transfer,已映射,prepare_container_relocation execute_production_station_transition,主事务 action=transfer,,快照
 Shopfloor,Transfer,POST /api/Transfer/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,Transfer,POST /api/Transfer/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,Transfer,POST /api/Transfer/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,快照
 Shopfloor,Transfer,POST /api/Transfer/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,Transfer,PUT /api/Transfer/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,Transfer,PUT /api/Transfer/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,TransferRework,POST /api/TransferRework,已映射,prepare_container_relocation execute_production_station_transition,主事务 action=transfer_rework,,快照
 Shopfloor,TransferRework,POST /api/TransferRework/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,TransferRework,POST /api/TransferRework/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,TransferRework,POST /api/TransferRework/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,快照
 Shopfloor,TransferRework,POST /api/TransferRework/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,TransferRework,PUT /api/TransferRework/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,TransferRework,PUT /api/TransferRework/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,TriageQualityObject,POST /api/TriageQualityObject,已映射,prepare_quality_event_triage execute_quality_transaction,主事务 ,,现场路径
 Shopfloor,TriageQualityObject,POST /api/TriageQualityObject/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,TriageQualityObject,POST /api/TriageQualityObject/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,TriageQualityObject,POST /api/TriageQualityObject/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,TriageQualityObject,POST /api/TriageQualityObject/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,TriageQualityObject,PUT /api/TriageQualityObject/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,TriageQualityObject,PUT /api/TriageQualityObject/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,UnitStart,POST /api/UnitStart,已映射,prepare_container_start_extension execute_production_station_transition,主事务 ,,快照
 Shopfloor,UnitStart,POST /api/UnitStart/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UnitStart,POST /api/UnitStart/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UnitStart,POST /api/UnitStart/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,快照
 Shopfloor,UnitStart,POST /api/UnitStart/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,UnitStart,PUT /api/UnitStart/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,UnitStart,PUT /api/UnitStart/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,UpdateCAPA,POST /api/UpdateCAPA,已映射,prepare_capa execute_quality_transaction,主事务 action=update,,现场路径
 Shopfloor,UpdateCAPA,POST /api/UpdateCAPA/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,UpdateCAPA,POST /api/UpdateCAPA/PerformEvent,已映射,prepare_capa_approval_revision,普通事件 Load,,现场路径
 Shopfloor,UpdateCAPA,POST /api/UpdateCAPA/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,UpdateCAPA,POST /api/UpdateCAPA/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,UpdateCAPA,PUT /api/UpdateCAPA/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,UpdateCAPA,PUT /api/UpdateCAPA/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,UpdateChangePkg,POST /api/UpdateChangePkg,已映射,prepare_change_package execute_resource_change,主事务 action=update,,快照
 Shopfloor,UpdateChangePkg,POST /api/UpdateChangePkg/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UpdateChangePkg,POST /api/UpdateChangePkg/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UpdateChangePkg,POST /api/UpdateChangePkg/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,UpdateChangePkg,POST /api/UpdateChangePkg/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,UpdateChangePkg,PUT /api/UpdateChangePkg/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,UpdateChangePkg,PUT /api/UpdateChangePkg/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,UpdateEvent,POST /api/UpdateEvent,已映射,prepare_quality_event_update execute_quality_transaction,主事务 ,,现场路径
 Shopfloor,UpdateEvent,POST /api/UpdateEvent/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,UpdateEvent,POST /api/UpdateEvent/PerformEvent,已映射,get_quality_event_update_context,普通事件 Load,,现场路径
 Shopfloor,UpdateEvent,POST /api/UpdateEvent/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,UpdateEvent,POST /api/UpdateEvent/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,UpdateEvent,PUT /api/UpdateEvent/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,UpdateEvent,PUT /api/UpdateEvent/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,UpdateEventChecklist,POST /api/UpdateEventChecklist,未映射,,当前根契约未暴露 executeChecklist，保留 Load 和草稿校验，不替代正式保存,,快照
 Shopfloor,UpdateEventChecklist,POST /api/UpdateEventChecklist/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UpdateEventChecklist,POST /api/UpdateEventChecklist/PerformEvent,已映射,get_quality_event_closure_context,"普通事件 Load, load_event_checklist=true",,快照
 Shopfloor,UpdateEventChecklist,POST /api/UpdateEventChecklist/RequestSelectionValues,已映射,get_quality_transaction_candidates,候选值 ,,快照
 Shopfloor,UpdateEventChecklist,POST /api/UpdateEventChecklist/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,UpdateEventChecklist,PUT /api/UpdateEventChecklist/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,UpdateEventChecklist,PUT /api/UpdateEventChecklist/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,UpdateEventCrossRefs,POST /api/UpdateEventCrossRefs,已映射,prepare_quality_event_extension execute_quality_transaction,主事务 ,,快照
 Shopfloor,UpdateEventCrossRefs,POST /api/UpdateEventCrossRefs/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UpdateEventCrossRefs,POST /api/UpdateEventCrossRefs/PerformEvent,已映射,get_quality_event_extension_context,普通事件 Load,,快照
 Shopfloor,UpdateEventCrossRefs,POST /api/UpdateEventCrossRefs/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,UpdateEventCrossRefs,POST /api/UpdateEventCrossRefs/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,UpdateEventCrossRefs,PUT /api/UpdateEventCrossRefs/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,UpdateEventCrossRefs,PUT /api/UpdateEventCrossRefs/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,UpdateEventData,POST /api/UpdateEventData,已映射,prepare_quality_event_data_update execute_quality_transaction,主事务 ,,现场路径
 Shopfloor,UpdateEventData,POST /api/UpdateEventData/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,UpdateEventData,POST /api/UpdateEventData/PerformEvent,已映射,get_quality_event_data_context,普通事件 Load,,现场路径
 Shopfloor,UpdateEventData,POST /api/UpdateEventData/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,UpdateEventData,POST /api/UpdateEventData/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,UpdateEventData,PUT /api/UpdateEventData/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,UpdateEventData,PUT /api/UpdateEventData/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,UpdateEventDetails,POST /api/UpdateEventDetails,未映射,,设计器标为抽象服务。通过具体业务子类选择入口。,,快照
 Shopfloor,UpdateEventDetails,POST /api/UpdateEventDetails/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UpdateEventDetails,POST /api/UpdateEventDetails/PerformEvent,已映射,get_quality_event_update_context,"普通事件 Load, purpose=verify_pending_details",,快照
@@ -6958,214 +6958,214 @@ Shopfloor,UpdateEventDispositions,POST /api/UpdateEventDispositions/AdvancedPerf
 Shopfloor,UpdateEventDispositions,POST /api/UpdateEventDispositions/PerformEvent,已映射,get_quality_event_extension_context,普通事件 Load,,快照
 Shopfloor,UpdateEventDispositions,POST /api/UpdateEventDispositions/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,UpdateEventDispositions,POST /api/UpdateEventDispositions/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,UpdateEventDispositions,PUT /api/UpdateEventDispositions/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,UpdateEventDispositions,PUT /api/UpdateEventDispositions/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,UpdateEventFailureActions,POST /api/UpdateEventFailureActions,已映射,prepare_quality_event_extension execute_quality_transaction,主事务 ,,快照
 Shopfloor,UpdateEventFailureActions,POST /api/UpdateEventFailureActions/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UpdateEventFailureActions,POST /api/UpdateEventFailureActions/PerformEvent,已映射,get_quality_event_extension_context,普通事件 Load,,快照
 Shopfloor,UpdateEventFailureActions,POST /api/UpdateEventFailureActions/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,UpdateEventFailureActions,POST /api/UpdateEventFailureActions/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,UpdateEventFailureActions,PUT /api/UpdateEventFailureActions/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,UpdateEventFailureActions,PUT /api/UpdateEventFailureActions/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,UpdateEventFailureCauses,POST /api/UpdateEventFailureCauses,已映射,prepare_quality_event_extension execute_quality_transaction,主事务 ,,快照
 Shopfloor,UpdateEventFailureCauses,POST /api/UpdateEventFailureCauses/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UpdateEventFailureCauses,POST /api/UpdateEventFailureCauses/PerformEvent,已映射,get_quality_event_extension_context,普通事件 Load,,快照
 Shopfloor,UpdateEventFailureCauses,POST /api/UpdateEventFailureCauses/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,UpdateEventFailureCauses,POST /api/UpdateEventFailureCauses/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,UpdateEventFailureCauses,PUT /api/UpdateEventFailureCauses/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,UpdateEventFailureCauses,PUT /api/UpdateEventFailureCauses/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,UpdateEventFailures,POST /api/UpdateEventFailures,已映射,prepare_quality_event_extension execute_quality_transaction,主事务 ,,快照
 Shopfloor,UpdateEventFailures,POST /api/UpdateEventFailures/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UpdateEventFailures,POST /api/UpdateEventFailures/PerformEvent,已映射,get_quality_event_extension_context,普通事件 Load,,快照
 Shopfloor,UpdateEventFailures,POST /api/UpdateEventFailures/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,UpdateEventFailures,POST /api/UpdateEventFailures/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,UpdateEventFailures,PUT /api/UpdateEventFailures/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,UpdateEventFailures,PUT /api/UpdateEventFailures/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,UpdateEventLogs,POST /api/UpdateEventLogs,已映射,prepare_quality_event_log_append execute_quality_transaction,主事务 ,,现场路径
 Shopfloor,UpdateEventLogs,POST /api/UpdateEventLogs/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,UpdateEventLogs,POST /api/UpdateEventLogs/PerformEvent,已映射,get_quality_event_log_context,普通事件 Load,,现场路径
 Shopfloor,UpdateEventLogs,POST /api/UpdateEventLogs/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,UpdateEventLogs,POST /api/UpdateEventLogs/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,UpdateEventLogs,PUT /api/UpdateEventLogs/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,UpdateEventLogs,PUT /api/UpdateEventLogs/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,UpdateEventLots,POST /api/UpdateEventLots,已映射,prepare_quality_event_extension execute_quality_transaction,主事务 ,,快照
 Shopfloor,UpdateEventLots,POST /api/UpdateEventLots/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,UpdateEventLots,POST /api/UpdateEventLots/PerformEvent,已映射,get_quality_event_extension_context,普通事件 Load,,快照
 Shopfloor,UpdateEventLots,POST /api/UpdateEventLots/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,UpdateEventLots,POST /api/UpdateEventLots/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,UpdateEventLots,PUT /api/UpdateEventLots/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,UpdateEventLots,PUT /api/UpdateEventLots/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,UpdateSamplingLot,POST /api/UpdateSamplingLot,已映射,prepare_sampling_lot_update execute_quality_transaction,主事务 ,,现场路径
 Shopfloor,UpdateSamplingLot,POST /api/UpdateSamplingLot/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,UpdateSamplingLot,POST /api/UpdateSamplingLot/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,UpdateSamplingLot,POST /api/UpdateSamplingLot/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,UpdateSamplingLot,POST /api/UpdateSamplingLot/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,UpdateSamplingLot,PUT /api/UpdateSamplingLot/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,UpdateSamplingLot,PUT /api/UpdateSamplingLot/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,V4_ChangeAttribute,POST /api/V4_ChangeAttribute,未映射,,仅支持现行容器用户属性，不能将旧字段直接透传。,,快照
 Shopfloor,V4_ChangeAttribute,POST /api/V4_ChangeAttribute/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,V4_ChangeAttribute,POST /api/V4_ChangeAttribute/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,V4_ChangeAttribute,POST /api/V4_ChangeAttribute/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"候选值 Container, include_candidates=true",,快照
 Shopfloor,V4_ChangeAttribute,POST /api/V4_ChangeAttribute/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,V4_ChangeAttribute,PUT /api/V4_ChangeAttribute/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,V4_ChangeAttribute,PUT /api/V4_ChangeAttribute/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,VoidCPStatus,POST /api/VoidCPStatus,已映射,prepare_change_package_status execute_resource_change,主事务 action=void,,快照
 Shopfloor,VoidCPStatus,POST /api/VoidCPStatus/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,VoidCPStatus,POST /api/VoidCPStatus/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,VoidCPStatus,POST /api/VoidCPStatus/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,VoidCPStatus,POST /api/VoidCPStatus/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,VoidCPStatus,PUT /api/VoidCPStatus/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,VoidCPStatus,PUT /api/VoidCPStatus/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,VoidCPStatuses,POST /api/VoidCPStatuses,已映射,prepare_change_package_status_batch execute_resource_change,主事务 action=void,,快照
 Shopfloor,VoidCPStatuses,POST /api/VoidCPStatuses/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,VoidCPStatuses,POST /api/VoidCPStatuses/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,VoidCPStatuses,POST /api/VoidCPStatuses/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,VoidCPStatuses,POST /api/VoidCPStatuses/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,VoidCPStatuses,PUT /api/VoidCPStatuses/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,VoidCPStatuses,PUT /api/VoidCPStatuses/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,VoidProcessObject,POST /api/VoidProcessObject,已映射,prepare_quality_process_object execute_quality_transaction,主事务 action=void,,快照
 Shopfloor,VoidProcessObject,POST /api/VoidProcessObject/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,VoidProcessObject,POST /api/VoidProcessObject/PerformEvent,已映射,get_quality_process_object_context,普通事件 Load,,快照
 Shopfloor,VoidProcessObject,POST /api/VoidProcessObject/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,VoidProcessObject,POST /api/VoidProcessObject/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,VoidProcessObject,PUT /api/VoidProcessObject/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,VoidProcessObject,PUT /api/VoidProcessObject/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,XShareAttachDocument,POST /api/XShareAttachDocument,已映射,prepare_container_auxiliary_action execute_production_station_transition,主事务 action=attach_xshare,,快照
 Shopfloor,XShareAttachDocument,POST /api/XShareAttachDocument/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,XShareAttachDocument,POST /api/XShareAttachDocument/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,快照
 Shopfloor,XShareAttachDocument,POST /api/XShareAttachDocument/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,快照
 Shopfloor,XShareAttachDocument,POST /api/XShareAttachDocument/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,快照
-Shopfloor,XShareAttachDocument,PUT /api/XShareAttachDocument/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,快照
+Shopfloor,XShareAttachDocument,PUT /api/XShareAttachDocument/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,快照
 Shopfloor,isAssignUnassignLocation,POST /api/isAssignUnassignLocation,已映射,prepare_electronics_transaction execute_production_station_transition,container，仅释放已有位置并归还一个容量单位，确认原库位和位置。禁止混用库存移除、转移。,,现场路径
 Shopfloor,isAssignUnassignLocation,POST /api/isAssignUnassignLocation/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isAssignUnassignLocation,POST /api/isAssignUnassignLocation/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isAssignUnassignLocation,POST /api/isAssignUnassignLocation/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isAssignUnassignLocation,POST /api/isAssignUnassignLocation/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isAssignUnassignLocation,PUT /api/isAssignUnassignLocation/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isAssignUnassignLocation,PUT /api/isAssignUnassignLocation/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isDefect,POST /api/isDefect,已映射,prepare_electronics_transaction execute_production_station_transition,container serviceDetails，单容器登记一条非致败电子缺陷。传唯一 GUID、原因名称、检查备注、状态 0，不触发原因邮件。,,现场路径
 Shopfloor,isDefect,POST /api/isDefect/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefect,POST /api/isDefect/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefect,POST /api/isDefect/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isDefect,POST /api/isDefect/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isDefect,PUT /api/isDefect/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isDefect,PUT /api/isDefect/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isDefectDelete,POST /api/isDefectDelete,已映射,prepare_electronics_transaction execute_production_station_transition,container serviceDetails，单容器删除一条开放的非致败电子缺陷，绑定当前缺陷及旧历史，禁止批量删除或删除已维修、关联组件缺陷。,,现场路径
 Shopfloor,isDefectDelete,POST /api/isDefectDelete/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectDelete,POST /api/isDefectDelete/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectDelete,POST /api/isDefectDelete/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isDefectDelete,POST /api/isDefectDelete/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isDefectDelete,PUT /api/isDefectDelete/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isDefectDelete,PUT /api/isDefectDelete/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isDefectReopen,POST /api/isDefectReopen,已映射,prepare_electronics_transaction execute_production_station_transition,container serviceDetails，仅重开单容器最近一次已修复的缺陷，绑定原维修历史和 GUID，不接受已有活动缺陷。,,现场路径
 Shopfloor,isDefectReopen,POST /api/isDefectReopen/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectReopen,POST /api/isDefectReopen/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectReopen,POST /api/isDefectReopen/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isDefectReopen,POST /api/isDefectReopen/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isDefectReopen,PUT /api/isDefectReopen/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isDefectReopen,PUT /api/isDefectReopen/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isDefectRepair,POST /api/isDefectRepair,已映射,prepare_electronics_transaction execute_production_station_transition,container serviceDetails，单容器单缺陷，指定当前缺陷、原历史、维修备注和一项无需换料的维修动作。,,现场路径
 Shopfloor,isDefectRepair,POST /api/isDefectRepair/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectRepair,POST /api/isDefectRepair/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectRepair,POST /api/isDefectRepair/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isDefectRepair,POST /api/isDefectRepair/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isDefectRepair,PUT /api/isDefectRepair/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isDefectRepair,PUT /api/isDefectRepair/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isDefectUpdate,POST /api/isDefectUpdate,已映射,prepare_electronics_transaction execute_production_station_transition,container serviceDetails isTransactionType，isTransactionType=Update，只改一条开放缺陷的检查备注，绑定当前缺陷及旧历史，不解决或合并。,,现场路径
 Shopfloor,isDefectUpdate,POST /api/isDefectUpdate/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectUpdate,POST /api/isDefectUpdate/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isDefectUpdate,POST /api/isDefectUpdate/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isDefectUpdate,POST /api/isDefectUpdate/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isDefectUpdate,PUT /api/isDefectUpdate/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isDefectUpdate,PUT /api/isDefectUpdate/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue,已映射,prepare_electronics_transaction execute_production_station_transition,单容器 isContainer isMaterialQueue,,现场路径
 Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isLoadMaterialQueue,POST /api/isLoadMaterialQueue/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isLoadMaterialQueue,PUT /api/isLoadMaterialQueue/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isLoadMaterialQueue,PUT /api/isLoadMaterialQueue/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier,已映射,prepare_electronics_transaction execute_production_station_transition,isCarrier isCarrierLoadType，仅支持 isCarrierLoadType=4 清除空闲载具已绑定的工序和设备设置，禁止创建载具、装卸容器或覆盖槽位。,,现场路径
 Shopfloor,isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isLoadUnloadCarrier,POST /api/isLoadUnloadCarrier/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isLoadUnloadCarrier,PUT /api/isLoadUnloadCarrier/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isLoadUnloadCarrier,PUT /api/isLoadUnloadCarrier/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isManageInventory,POST /api/isManageInventory,仅草稿,get_shopfloor_transaction_context,库存管理公共入口，已有具体的移除和转移计划。,,现场路径
 Shopfloor,isManageInventory,POST /api/isManageInventory/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isManageInventory,POST /api/isManageInventory/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isManageInventory,POST /api/isManageInventory/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isManageInventory,POST /api/isManageInventory/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isManageInventory,PUT /api/isManageInventory/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isManageInventory,PUT /api/isManageInventory/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isManageMaterialQueue,POST /api/isManageMaterialQueue,仅草稿,get_shopfloor_transaction_context,队列管理公共入口，已有具体装卸计划。,,现场路径
 Shopfloor,isManageMaterialQueue,POST /api/isManageMaterialQueue/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isManageMaterialQueue,POST /api/isManageMaterialQueue/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isManageMaterialQueue,POST /api/isManageMaterialQueue/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isManageMaterialQueue,POST /api/isManageMaterialQueue/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isManageMaterialQueue,PUT /api/isManageMaterialQueue/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isManageMaterialQueue,PUT /api/isManageMaterialQueue/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isMaterialReqAcknowledge_v2,POST /api/isMaterialReqAcknowledge_v2,已映射,prepare_electronics_transaction execute_production_station_transition,isMaterialQueue serviceDetails，队列收料，绑定原申请明细与产品、单位、数量，仅支持首次收料。,,现场路径
 Shopfloor,isMaterialReqAcknowledge_v2,POST /api/isMaterialReqAcknowledge_v2/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialReqAcknowledge_v2,POST /api/isMaterialReqAcknowledge_v2/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialReqAcknowledge_v2,POST /api/isMaterialReqAcknowledge_v2/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isMaterialReqAcknowledge_v2,POST /api/isMaterialReqAcknowledge_v2/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isMaterialReqAcknowledge_v2,PUT /api/isMaterialReqAcknowledge_v2/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isMaterialReqAcknowledge_v2,PUT /api/isMaterialReqAcknowledge_v2/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isMaterialReqUpdateStatus,POST /api/isMaterialReqUpdateStatus,已映射,prepare_electronics_transaction execute_production_station_transition,isMaterialRequestStatusName isMaterialRequestState，仅单行队列申请从 Requested(0) 到 Accepted(1)，未取消、未收料，余量等于申请量。,,现场路径
 Shopfloor,isMaterialReqUpdateStatus,POST /api/isMaterialReqUpdateStatus/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialReqUpdateStatus,POST /api/isMaterialReqUpdateStatus/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialReqUpdateStatus,POST /api/isMaterialReqUpdateStatus/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isMaterialReqUpdateStatus,POST /api/isMaterialReqUpdateStatus/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isMaterialReqUpdateStatus,PUT /api/isMaterialReqUpdateStatus/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isMaterialReqUpdateStatus,PUT /api/isMaterialReqUpdateStatus/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isMaterialRequest,POST /api/isMaterialRequest,已映射,prepare_electronics_transaction execute_production_station_transition,isMaterialQueue serviceDetails，按启用的非套件队列申请单行固定版本产品，须指定单位，禁止重复未结申请。,,现场路径
 Shopfloor,isMaterialRequest,POST /api/isMaterialRequest/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialRequest,POST /api/isMaterialRequest/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialRequest,POST /api/isMaterialRequest/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isMaterialRequest,POST /api/isMaterialRequest/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isMaterialRequest,PUT /api/isMaterialRequest/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isMaterialRequest,PUT /api/isMaterialRequest/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge,仅草稿,get_shopfloor_transaction_context,设计器说明会向 Valor 发送收料确认，缺外部消息防重键与对端回执。设备和队列已有独立收料。,,现场路径
 Shopfloor,isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isMaterialRequestAcknowledge,PUT /api/isMaterialRequestAcknowledge/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isMaterialRequestAcknowledge,PUT /api/isMaterialRequestAcknowledge/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isMaterialRequestTxn,POST /api/isMaterialRequestTxn,仅草稿,get_shopfloor_transaction_context,申请公共入口，已有申请与收料计划。,,现场路径
 Shopfloor,isMaterialRequestTxn,POST /api/isMaterialRequestTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialRequestTxn,POST /api/isMaterialRequestTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMaterialRequestTxn,POST /api/isMaterialRequestTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isMaterialRequestTxn,POST /api/isMaterialRequestTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isMaterialRequestTxn,PUT /api/isMaterialRequestTxn/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isMaterialRequestTxn,PUT /api/isMaterialRequestTxn/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isMoveStds,POST /api/isMoveStds,仅草稿,get_shopfloor_transaction_context,普通单件和批量移动已由 ES_Move、ES_Moves 支持，未核实独立效果及部分成功回执。,,现场路径
 Shopfloor,isMoveStds,POST /api/isMoveStds/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMoveStds,POST /api/isMoveStds/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isMoveStds,POST /api/isMoveStds/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Resource, include_candidates=true",,现场路径
 Shopfloor,isMoveStds,POST /api/isMoveStds/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isMoveStds,PUT /api/isMoveStds/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isMoveStds,PUT /api/isMoveStds/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isOrderChangeComments,POST /api/isOrderChangeComments,已映射,prepare_electronics_transaction execute_production_station_transition,isSelectedScheduledOrder isComments isClearComments，按排程行 instanceId 修改非空备注，isClearComments=false。,,现场路径
 Shopfloor,isOrderChangeComments,POST /api/isOrderChangeComments/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderChangeComments,POST /api/isOrderChangeComments/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderChangeComments,POST /api/isOrderChangeComments/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isOrderChangeComments,POST /api/isOrderChangeComments/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isOrderChangeComments,PUT /api/isOrderChangeComments/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isOrderChangeComments,PUT /api/isOrderChangeComments/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isOrderChangeSequence,POST /api/isOrderChangeSequence,已映射,prepare_electronics_transaction execute_production_station_transition,serviceDetails，仅交换同一排程同一产线两个未完成行的现有正整数顺序。,,现场路径
 Shopfloor,isOrderChangeSequence,POST /api/isOrderChangeSequence/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderChangeSequence,POST /api/isOrderChangeSequence/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderChangeSequence,POST /api/isOrderChangeSequence/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isOrderChangeSequence,POST /api/isOrderChangeSequence/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isOrderChangeSequence,PUT /api/isOrderChangeSequence/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isOrderChangeSequence,PUT /api/isOrderChangeSequence/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isOrderLineAssignment,POST /api/isOrderLineAssignment,已映射,prepare_electronics_transaction execute_production_station_transition,isSelectedScheduledOrder lineAssignment，仅首次为未完成且未分配的排程行指定一个 Resource，禁止覆盖原分配。,,现场路径
 Shopfloor,isOrderLineAssignment,POST /api/isOrderLineAssignment/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderLineAssignment,POST /api/isOrderLineAssignment/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderLineAssignment,POST /api/isOrderLineAssignment/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isOrderLineAssignment,POST /api/isOrderLineAssignment/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isOrderLineAssignment,PUT /api/isOrderLineAssignment/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isOrderLineAssignment,PUT /api/isOrderLineAssignment/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn,仅草稿,get_shopfloor_transaction_context,排程公共入口，已有备注、顺序互换、产线分配及状态变更计划。,,现场路径
 Shopfloor,isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isOrderSchedulingTxn,PUT /api/isOrderSchedulingTxn/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isOrderSchedulingTxn,PUT /api/isOrderSchedulingTxn/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange,已映射,prepare_electronics_transaction execute_production_station_transition,isSelectedOrder resourceStatusCode，仅将未完成且已分配的排程行 isSelectedOrder 按工厂模型转为 Started，禁止完工或清空顺序。,,现场路径
 Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isOrderStatusChange,POST /api/isOrderStatusChange/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isOrderStatusChange,PUT /api/isOrderStatusChange/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isOrderStatusChange,PUT /api/isOrderStatusChange/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isRemoveInventory,POST /api/isRemoveInventory,已映射,prepare_electronics_transaction execute_production_station_transition,单容器 isContainer isInventoryLocation,,现场路径
 Shopfloor,isRemoveInventory,POST /api/isRemoveInventory/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isRemoveInventory,POST /api/isRemoveInventory/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isRemoveInventory,POST /api/isRemoveInventory/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isRemoveInventory,POST /api/isRemoveInventory/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isRemoveInventory,PUT /api/isRemoveInventory/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isRemoveInventory,PUT /api/isRemoveInventory/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isTransferInventory,POST /api/isTransferInventory,已映射,prepare_electronics_transaction execute_production_station_transition,单容器 isContainer isInventoryLocation isToInventoryLocation,,现场路径
 Shopfloor,isTransferInventory,POST /api/isTransferInventory/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isTransferInventory,POST /api/isTransferInventory/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isTransferInventory,POST /api/isTransferInventory/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isTransferInventory,POST /api/isTransferInventory/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isTransferInventory,PUT /api/isTransferInventory/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isTransferInventory,PUT /api/isTransferInventory/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
 Shopfloor,isUnloadMaterialQueue,POST /api/isUnloadMaterialQueue,已映射,prepare_electronics_transaction execute_production_station_transition,单容器 isContainer isMaterialQueue,,现场路径
 Shopfloor,isUnloadMaterialQueue,POST /api/isUnloadMaterialQueue/AdvancedPerformEvent,已映射,inspect_shopfloor_form,signature_requirements，仅 GetESigRequirements，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isUnloadMaterialQueue,POST /api/isUnloadMaterialQueue/PerformEvent,已映射,inspect_shopfloor_form,actions，仅 GetActions，不提交主事务,inspect_shopfloor_form,现场路径
 Shopfloor,isUnloadMaterialQueue,POST /api/isUnloadMaterialQueue/RequestSelectionValues,已映射,get_shopfloor_transaction_context,"Factory, include_candidates=true",,现场路径
 Shopfloor,isUnloadMaterialQueue,POST /api/isUnloadMaterialQueue/{key}/AdvancedPerformEvent,已映射,inspect_shopfloor_form,load_instance，仅 Load，不提交主事务,inspect_shopfloor_form,现场路径
-Shopfloor,isUnloadMaterialQueue,PUT /api/isUnloadMaterialQueue/{key},仅草稿,get_shopfloor_transaction_context,keyed_put，put_instance_id + request_draft，EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。,,现场路径
+Shopfloor,isUnloadMaterialQueue,PUT /api/isUnloadMaterialQueue/{key},审批适配,update_shopfloor_instance,部署端单次审批（第 2 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。,update_shopfloor_instance,现场路径
