@@ -286,3 +286,37 @@ def test_cio_list_processor_expression_guard():
     good = dict(observer='CIOListProcessors', revision='R1', projection=['Description'],
                 body=dict(name='P', revision='R1', description='D', listExpression='Items'))
     approved.validate_extra('CIOListProcessors', 'create', good)
+
+
+def test_contract_guidance_without_optional_flags():
+    # Extended approved entity without approved_request should surface describe guidance instead of blocking.
+    rev = json.loads(asyncio.run(catalog.get_catalog_contract('CIOMessageMaps', 'revise', keyed=False)))
+    assert rev['write_enabled'] is False and rev['approval_required'] is True
+    assert rev['approved_request_hint'] == 'describe' and rev['tool'] == 'revise_catalog_item'
+    assert 'revise' in rev['supported_approved_operations']
+
+    upd = json.loads(asyncio.run(catalog.get_catalog_contract('CIOMessageMaps', 'update')))
+    assert upd['approval_required'] is True and 'revise' in upd['supported_approved_operations']
+
+    # Restricted maintenance service without native_scope should surface recommended & supported scopes.
+    scope_hint = json.loads(asyncio.run(catalog.get_catalog_contract(
+        'CIOUserQueryMaint', 'perform_event', maintenance=True, keyed=True)))
+    assert scope_hint['write_enabled'] is False and scope_hint['native_scope_required'] is True
+    assert scope_hint['recommended_native_scope'] == 'identity'
+    assert scope_hint['supported_native_scopes'] == ['draft', 'identity', 'package']
+
+    # Maintenance base queried with non-maintenance operation should name valid ops and concrete children.
+    base_err = json.loads(asyncio.run(catalog.get_catalog_contract('ES_NDOsMaint', 'list', maintenance=True)))
+    assert 'error' in base_err and 'perform_event' in base_err['error']
+    for child in ('Computers', 'FeederSlots', 'Params', 'ProductConversionPlans', 'TDAReasons', 'TDAs'):
+        assert child in base_err['error']
+
+
+def test_approved_handle_reports_certificate_rejected(monkeypatch):
+    monkeypatch.setattr(approved.net, 'client', lambda: nullcontext(object()))
+    monkeypatch.setattr(approved.native, 'read_operation_contract',
+                        AsyncMock(side_effect=approved.native.CertificateRejected('tls failed')))
+    res = json.loads(asyncio.run(approved.handle('CIOMessageMaps', 'revise', False, 'describe')))
+    assert res['submission_state'] == 'not_submitted' and res['write_enabled'] is False
+    assert res['error_code'] == 'certificate_verify_failed'
+    assert 'CAMSTAR_CONNECTION_CA_FILE' in res['error']

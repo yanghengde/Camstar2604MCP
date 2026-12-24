@@ -42,7 +42,7 @@ def reject_secrets(value):
 
 
 async def context(service, concrete, txn_id, live, fields, draft, include, container_id, offset, inputs, offline):
-    from tools.shopfloor_transactions import describe_contract, put_contract
+    from tools.shopfloor_transactions import describe_contract, put_contract, root_approval_contract
     saved = catalog() if service.startswith('ES_') else supplement()
     if service not in saved['digests'] or concrete is not None or txn_id is not None or container_id is not None or inputs is not None:
         raise ValueError('请指定已审核的 Shopfloor 服务。该入口不支持子类、原事务或额外的候选上下文。')
@@ -59,6 +59,8 @@ async def context(service, concrete, txn_id, live, fields, draft, include, conta
                              tools=['prepare_electronics_transaction', 'execute_production_station_transition',
                                     'verify_production_transaction'] if service in p.ELECTRONICS else []))
     result['keyed_put'] = put_contract(service)
+    if root_info := root_approval_contract(service):
+        result['root_approval'] = root_info
     result['form_actions'] = shopfloor_events.INDEX.get(service, {}).get('actions', [])
     models = saved['models']
     if live or include or draft is not None and not offline:

@@ -359,6 +359,11 @@ async def handle(g,a,keyed,token,*,execute=False,key=None,name=None,revision=Non
                 result=await client.get(check_url,headers=headers)
                 require(result.status_code==404)
             out.update(submission_state='acknowledged',readback_required=False,observation_verified=True)
+    except native.CertificateRejected:
+        out['write_enabled'] = False
+        out['error_code'] = 'certificate_verify_failed'
+        out['error'] = ('回执或回读未核实，禁止重发。' if out['submission_state'] == 'unknown'
+                        else 'HTTPS 证书验证失败，未提交。请核对服务证书链并配置 CAMSTAR_CONNECTION_CA_FILE 后重试。')
     except (ValueError,KeyError,IndexError,TypeError,AttributeError,OSError,httpx.HTTPError,RuntimeError,OverflowError,RecursionError):
         out['write_enabled']=False
         out['error']='回执或回读未核实，禁止重发。' if out['submission_state']=='unknown' else '部署审批、契约或目标核对失败，未提交。'

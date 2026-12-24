@@ -29,18 +29,53 @@ PUT_REVIEW = {r['服务']: r for r in records('shopfloor-put-review.csv')}
 
 
 def put_contract(service):
+    from tools.shopfloor_keyed import REVIEWED
     row = PUT_REVIEW[service]
     if row['SHA256'] != INDEX[service]['sha256']:
         raise ValueError('实例契约与服务版本不一致。')
     if (row['EDM键'], row['EDM类型'], row['默认表编号'], row['维护类型编号']) != ('InstanceID', 'Edm.String', '0', '0'):
         raise ValueError('实例标识或持久化配置已变化。')
-    return dict(edm_key=row['EDM键'], edm_type=row['EDM类型'], designer_abstract=row['抽象']=='true',
+    info = dict(edm_key=row['EDM键'], edm_type=row['EDM类型'], designer_abstract=row['抽象']=='true',
                 cdo_id=int(row['CDO编号']), default_table_id=0, maintenance_type_id=0,
                 method='PUT', path='/api/' + service + '/{key}', key_type=row['key类型'],
                 model=row['与根POST相同的模型'], required=row['根必填字段'].split(),
                 instance_id_read_only=row['instanceID只读'] == 'True', source='snapshot',
                 swagger_sha256=row['SHA256'], write_enabled=False,
                 limitation='EDM 键为系统生成的 InstanceID，设计器无默认表和维护类型，未核实重入和回执。禁止切换根 POST 重发。')
+    entry = REVIEWED.get(service)
+    if entry is not None:
+        info.update(
+            approved_write_available=True,
+            approved_tool='update_shopfloor_instance',
+            approved_batch=entry['batch'],
+            request_required=entry['request_required'],
+            response_only_required=entry['response_only_required'],
+            approval_note='仅用于带键实例 PUT（不替代已绑定的主事务提交流程）：默认只读 describe，写入须调用 update_shopfloor_instance 传入部署审批摘要 approved_request 与 confirm=true，单次提交并独立核实业务结果，禁止重发或切换根 POST。',
+        )
+    else:
+        info.update(
+            approved_write_available=False,
+            approval_note='设计器抽象服务，不支持实例化或带键 PUT 审批提交。',
+        )
+    return info
+
+
+def root_approval_contract(service):
+    from tools.shopfloor_keyed import ROOT_REVIEWED
+    entry = ROOT_REVIEWED.get(service)
+    if entry is None:
+        return None
+    return dict(
+        available=True,
+        tool='execute_approved_shopfloor_transaction',
+        route=f'POST /api/{service}',
+        cdo_id=entry['cdo_id'],
+        contract=entry['sha256'],
+        request_required=entry['request_required'],
+        response_only_required=entry['response_only_required'],
+        limitation=entry['limitation'],
+        note='受限非抽象根 POST 仅支持受控部署审批提交：默认只读 describe，写入须调用 execute_approved_shopfloor_transaction 传入部署审批摘要 approved_request 与 confirm=true，单次提交并独立核实业务历史，禁止重发。',
+    )
 
 
 @lru_cache(maxsize=1)
@@ -237,6 +272,8 @@ async def inspect(service, concrete_service, txn_id, live_contract, fields, regi
                   children=[route(n,registered) for n,t in TYPES.items() if t[1]==target],
                   restricted_calls=[], submitted=False, ready_for_execution=False)
     result['keyed_put'] = put_contract(target)
+    if root_info := root_approval_contract(target):
+        result['root_approval'] = root_info
     result['form_actions'] = INDEX.get(target, {}).get('actions', [])
     for op in OPS:
         if op['分组']!=target or op['类别']=='主事务' or not op['代表入口及执行链']:

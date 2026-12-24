@@ -2759,6 +2759,36 @@ async def get_catalog_contract(
             if operation == 'selection_values':
                 return raw_json(await _maintenance_choices(entity, identity=True, maintenance=maintenance,
                                                            describe=True))
+            if entity in extra.BLOCKED and maintenance and operation in (*native.EVENT_OPERATIONS, 'update'):
+                recommended = service_routes.mode(entity, operation, keyed)
+                scopes = sorted({
+                    m for op, ky in (
+                        ('perform_event', False), ('perform_event', True),
+                        ('advanced_event', False), ('update', True),
+                    ) if (m := service_routes.mode(entity, op, ky))
+                })
+                return raw_json(dict(
+                    entity=entity, operation=operation, maintenance=True, keyed=keyed,
+                    write_enabled=False, submission_state='not_submitted',
+                    native_scope_required=True, recommended_native_scope=recommended,
+                    supported_native_scopes=scopes,
+                    support_note=(f'{entity} 为受限原生维护服务，查询契约须显式传入 native_scope'
+                                  + (f'="{recommended}"' if recommended else '')
+                                  + f'（可用范围：{", ".join(scopes)}；draft 仅空表单 New，identity 仅实例 Load，package 仅单包 PUT）。'),
+                ))
+            if (not maintenance and operation in ('create', 'update', 'delete', 'revise')
+                    and (entity, operation, operation in ('update', 'delete')) in approved.EXTRA_ROUTES):
+                method, path = approved.EXTRA_ROUTES[entity, operation, operation in ('update', 'delete')]
+                ops = sorted(a for g, a, _ in approved.EXTRA_ROUTES if g == entity)
+                return raw_json(dict(
+                    entity=entity, operation=operation, method=method, path=path,
+                    write_enabled=False, submission_state='not_submitted',
+                    approval_required=True, approved_request_hint='describe',
+                    tool=approved.TOOLS[operation], supported_approved_operations=ops,
+                    support_note=(f'{entity} 的 {operation}（{method} {path}）属于受限部署审批路径，'
+                                  f'请调用 get_catalog_contract(entity="{entity}", operation="{operation}", approved_request="describe") 获取审批契约与要求'
+                                  f'（本实体已开放的审批操作：{", ".join(ops)}；升版 PATCH 使用 operation="revise" 与 revise_catalog_item）。'),
+                ))
             contract = await _contract(entity, operation)
             method, path = contract[:2]
             if operation in ('create','update'):
@@ -2789,6 +2819,15 @@ async def get_catalog_contract(
                     info['schema'] = schemas[schema_name] if schema_name else native.request_body_schema(op, schemas, method, path)
             info.update(write_enabled=False, selection_enabled=operation == 'selection_values',
                         support_note='字典目标未核实。' if entity == group else '现场 2424886，基类 Name 不持久化。')
+            if entity == 'ES_DictionaryMaintEx' and maintenance:
+                recommended = service_routes.mode(entity, operation, keyed)
+                info.update(native_scope_required=True, recommended_native_scope=recommended,
+                            supported_native_scopes=['draft', 'identity', 'package'])
+            if entity in approved.ES_BASE_WRITE and not maintenance and operation in ('create', 'update', 'delete', 'revise'):
+                ops = sorted(a for g, a, _ in approved.EXTRA_ROUTES if g == entity)
+                if operation in ops:
+                    info.update(approval_required=True, approved_request_hint='describe',
+                                tool=approved.TOOLS[operation], supported_approved_operations=ops)
             return raw_json(info)
         if approved_request is not None:
             if preflight is not None or typed_base or concrete_entity is not None or direct_definition or native_scope is not None or schema_name or key_format!='path':
@@ -2907,6 +2946,10 @@ async def get_catalog_contract(
         if (maintenance and (entity in extra.BLOCKED or entity in extra.BASES) and entity not in review.REVIEW_SERVICES
                 and entity not in READ_ONLY_NATIVE_CONTRACTS):
             if operation not in (*native.EVENT_OPERATIONS, 'update') or concrete_entity is not None or preflight is not None:
+                if entity in extra.BASES and concrete_entity is None and preflight is None:
+                    children = base_maint.candidates(entity, 'perform_event')
+                    hint = f'可选 concrete_entities：{", ".join(children)}。' if children else ''
+                    raise ValueError(f'{entity} 为维护基类，仅支持原生契约操作 perform_event / advanced_event / update（查询子类清单请传 maintenance=true, keyed=true）。{hint}')
                 raise ValueError('该服务名仅用于查询原生 PUT 或事件契约。')
             return await native.get_contract(native.MaintenanceService(entity, '', 'item'),
                                              operation, keyed, key_format, schema_name)

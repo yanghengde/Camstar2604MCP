@@ -292,3 +292,57 @@ def test_root_preview_submit_and_fail_closed(tmp_path, monkeypatch):
     replay = json.loads(asyncio.run(es.execute_approved_shopfloor_transaction(service, token, True)))
     assert 'error' in replay and replay['submission_state'] == 'not_submitted'
     assert client.post.await_count == 1
+
+
+def test_context_exposes_keyed_put_and_root_approval_metadata():
+    from tools.tool_discovery import get_shopfloor_transaction_context
+
+    acp = json.loads(asyncio.run(get_shopfloor_transaction_context('ActivateChangePkg')))
+    assert acp['keyed_put']['approved_write_available'] is True
+    assert acp['keyed_put']['approved_tool'] == 'update_shopfloor_instance'
+    assert acp['keyed_put']['write_enabled'] is False
+
+    ah = json.loads(asyncio.run(get_shopfloor_transaction_context('AutoHold')))
+    assert ah['root_approval']['available'] is True
+    assert ah['root_approval']['tool'] == 'execute_approved_shopfloor_transaction'
+    assert ah['root_approval']['route'] == 'POST /api/AutoHold'
+
+    sf = json.loads(asyncio.run(get_shopfloor_transaction_context('ShopFloor')))
+    assert sf['designer_abstract'] is True
+    assert sf['keyed_put']['approved_write_available'] is False
+    assert 'root_approval' not in sf
+
+    exp_txns = json.loads(asyncio.run(get_shopfloor_transaction_context('ExportImportTxns')))
+    exp = json.loads(asyncio.run(get_shopfloor_transaction_context('Export')))
+    assert {'wip_messages', 'wip_messages_advanced'} <= set(exp_txns['form_actions'])
+    assert 'wip_messages_advanced' in exp['form_actions']
+
+
+def test_tool_routing_for_new_shopfloor_and_modeling_queries():
+    from agent.llm_client import register_tools
+    from agent.tool_routing import routing_instructions, select_tools
+
+    tools = asyncio.run(register_tools())
+    for prompt in (
+        '我想做 ProductConversion 产品转换，查一下它的事务上下文和 plan_fields',
+        '帮我查 ResourceComponentSetup 和 isLoadUnloadCarrier 的事务上下文',
+        '查看 ActivateChangePkg 带键 PUT 实例更新的契约和审批要求',
+        '帮我查 ExportImportTxns 和 Export 支持哪些 form_actions',
+    ):
+        names = {t['function']['name'] for t in select_tools(tools, [{'role': 'user', 'content': prompt}])}
+        assert 'get_shopfloor_transaction_context' in names, prompt
+
+    for prompt, expected_tool in (
+        ('帮我查系统里有多少个 Feeders 和 FeederPlans', 'count_catalog_items'),
+        ('我想给 CIOMessageMaps 升版（PATCH），查一下契约和审批要求', 'get_catalog_contract'),
+        ('帮我查 CIOUserQueryMaint 的 Load 事件契约和 native_scope', 'get_catalog_contract'),
+        ('帮我查 ES_NDOsMaint 的原生维护契约和子类', 'get_catalog_contract'),
+    ):
+        msgs = [{'role': 'user', 'content': prompt}]
+        selected = select_tools(tools, msgs)
+        names = {t['function']['name'] for t in selected}
+        assert expected_tool in names, (prompt, expected_tool)
+
+    cio_msgs = [{'role': 'user', 'content': '我想给 CIOMessageMaps 升版（PATCH），查一下契约和审批要求'}]
+    ri = routing_instructions(select_tools(tools, cio_msgs), cio_msgs)
+    assert "operation='revise'" in ri and "approved_request='describe'" in ri
