@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import hmac
 import json
 from typing import Any, Awaitable, Callable
 
+from core.mcp_auth import MCPAuthError, MCPAuthenticator, current_identity
 from core.mcp_directory import directory_profile, http_profile, http_read_only
 
 
@@ -13,13 +13,27 @@ class BearerTokenMiddleware:
     """Small ASGI middleware that protects every request to the mounted MCP app.
 
     A pure ASGI implementation is used so streaming responses are not buffered.
+    Supports multi-mode authentication via MCPAuthenticator while keeping the
+    simple `(app, token, profile, read_only)` constructor backward-compatible.
     """
 
-    def __init__(self, app: Any, token: str, profile: str = "standard", read_only: bool = False):
+    def __init__(
+        self,
+        app: Any,
+        token: str = "",
+        profile: str = "standard",
+        read_only: bool = False,
+        *,
+        authenticator: MCPAuthenticator | None = None,
+    ):
         self.app = app
         self.profile = directory_profile(profile)
         self.read_only = bool(read_only)
-        self._expected = f"Bearer {token}".encode("utf-8")
+        self.authenticator = authenticator or MCPAuthenticator(
+            primary_api_key=token,
+            default_profile=self.profile,
+            default_read_only=self.read_only,
+        )
 
     async def __call__(
         self,
@@ -32,30 +46,35 @@ class BearerTokenMiddleware:
             return
 
         headers = {key.lower(): value for key, value in scope.get("headers", [])}
-        supplied = headers.get(b"authorization", b"")
-        if not hmac.compare_digest(supplied, self._expected):
+        try:
+            identity = self.authenticator.authenticate(headers)
+        except MCPAuthError as exc:
             body = json.dumps(
-                {"error": "MCP endpoint requires a valid Bearer token."},
+                {"error": str(exc)},
                 ensure_ascii=False,
             ).encode("utf-8")
+            resp_headers = [
+                (b"content-type", b"application/json; charset=utf-8"),
+                (b"content-length", str(len(body)).encode("ascii")),
+            ]
+            if exc.status_code == 401:
+                resp_headers.append((b"www-authenticate", b"Bearer"))
             await send(
                 {
                     "type": "http.response.start",
-                    "status": 401,
-                    "headers": [
-                        (b"content-type", b"application/json; charset=utf-8"),
-                        (b"content-length", str(len(body)).encode("ascii")),
-                        (b"www-authenticate", b"Bearer"),
-                    ],
+                    "status": exc.status_code,
+                    "headers": resp_headers,
                 }
             )
             await send({"type": "http.response.body", "body": body})
             return
 
-        token = http_profile.set(self.profile)
-        ro_token = http_read_only.set(self.read_only)
+        profile_token = http_profile.set(identity.profile)
+        ro_token = http_read_only.set(identity.read_only)
+        id_token = current_identity.set(identity)
         try:
             await self.app(scope, receive, send)
         finally:
+            current_identity.reset(id_token)
             http_read_only.reset(ro_token)
-            http_profile.reset(token)
+            http_profile.reset(profile_token)

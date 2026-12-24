@@ -11,6 +11,7 @@ import threading
 from typing import Any
 
 from config import ENABLE_MCP_AUDIT_LOG, MCP_AUDIT_LOG_PATH
+from core.mcp_auth import current_identity
 from core.tool_catalog import TOOL_POLICIES
 
 logger = logging.getLogger("camstar-mcp.audit")
@@ -86,8 +87,12 @@ def record_mcp_audit(
     if not ENABLE_MCP_AUDIT_LOG or not MCP_AUDIT_LOG_PATH:
         return
     policy = TOOL_POLICIES.get(tool)
+    identity = current_identity.get()
     entry = {
         "ts_utc": datetime.now(timezone.utc).isoformat(),
+        "auth_mode": identity.auth_mode if identity else None,
+        "client_id": identity.client_id if identity else None,
+        "camstar_user": identity.camstar_user if identity else None,
         "profile": profile,
         "read_only": read_only,
         "tool": tool,
