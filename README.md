@@ -132,6 +132,10 @@ CAMSTAR_PASSWORD=your-password
 
 ```dotenv
 ENABLE_MCP_HTTP=True
+# 仅对外提供 MCP 服务时设为 False，隐藏 Web 界面/日志/记录路由（也无需配置 LLM_API_KEY）
+ENABLE_WEB_UI=True
+# 初期上线或只读分析场景可设为 True，在协议层隐藏并拦截所有写入类工具
+MCP_READ_ONLY=False
 MCP_HTTP_PATH=/mcp
 MCP_TOOL_PROFILE=standard
 MCP_API_KEY=replace-with-a-long-random-secret
@@ -141,15 +145,21 @@ MCP_ALLOWED_ORIGINS=
 
 默认配置关闭 MCP HTTP 入口。启用后若未设置 `MCP_API_KEY`，服务会拒绝启动。外部客户端仅需获得 MCP 地址和访问令牌，MES 账号保留在服务端。
 
-### 4. 启动服务
+### 4. 启动与一键只读自检
 
-在项目根目录执行以下命令。
+在项目根目录执行以下命令启动服务：
 
 ```powershell
 .\venv\Scripts\python.exe main.py
 ```
 
-服务默认监听 `0.0.0.0:8030`，本机 MCP 地址为 `http://127.0.0.1:8030/mcp/`。向其他主机开放前，请先检查[配置与安全](#配置与安全)。
+服务默认监听 `0.0.0.0:8030`，健康检查地址为 `http://127.0.0.1:8030/health`，本机 MCP 地址为 `http://127.0.0.1:8030/mcp/`。部署完成后可运行只读自检脚本，快速校验 `.env` 配置、TLS 证书、Camstar 三类 API 连通性以及 `/health` 与 `/mcp/` 鉴权状态（全程不执行任何写操作）：
+
+```powershell
+.\venv\Scripts\python.exe -m scripts.verify_deployment --mcp-url http://127.0.0.1:8030
+```
+
+向其他主机开放前，请先检查[配置与安全](#配置与安全)。
 
 ## 客户端接入
 
@@ -319,10 +329,11 @@ LLM_MODEL=your-model-name
 
 ## 配置与安全
 
-- **访问边界**。MCP Bearer 认证仅保护 MCP 端点。对外部署时使用 HTTPS，限制允许的主机和来源。仅提供 MCP 服务时，可通过反向代理只开放 MCP 路径，限制对 Web、日志及操作记录页面的访问。
-- **业务权限**。按最小权限配置 MES 账号。先在测试环境验证写入、批量创建、审批及电子签名流程。外部调用方需自行落实操作授权，不能依赖演示页面的确认流程。
-- **凭据与证书**。分别保管 MES 账号、MCP 令牌和演示模型密钥，勿将真实凭据提交到仓库。受限部署审批通道强制执行 HTTPS 证书验证，请按现场信任链配置 `CAMSTAR_CONNECTION_CA_FILE`。
-- **运行数据**。内置后台任务按单 Web worker 部署。`data/` 保存业务计划、批量任务审计、会话、检查点和日志，迁移前请连同 `.env` 安全备份。
+- **访问边界与无头部署**。MCP Bearer 认证保护 MCP 端点。仅提供外部 MCP 服务时，建议设置 `ENABLE_WEB_UI=False`，此时服务端仅暴露 `/health` 和 `/mcp`（不挂载 Web 工作台、日志与操作记录路由，也无需配置 `LLM_API_KEY`）。对外部署时请使用 HTTPS，并严格配置 `MCP_ALLOWED_HOSTS` 与 `MCP_ALLOWED_ORIGINS`。
+- **只读门禁与业务权限**。按最小权限配置 MES 账号。需要严格只读接入（如生产报表、排查分析或初期灰度）时，设置 `MCP_READ_ONLY=True`，服务端会在协议层同时隐藏并硬拦截全部写入类工具。先在测试环境验证写入、批量创建、审批及电子签名流程；外部调用方需自行落实操作授权。
+- **外部调用审计日志**。外部 `/mcp` 的每次 `tools/call`（含被只读门禁拦截的调用）默认以 JSONL 格式记录至 `MCP_AUDIT_LOG_PATH`（默认 `data/mcp_audit.jsonl`，可通过 `ENABLE_MCP_AUDIT_LOG` 开关），自动对密码、令牌、签名等敏感字段脱敏，便于留痕追踪与日志系统采集。
+- **凭据与 TLS 证书**。分别保管 MES 账号、MCP 令牌和演示模型密钥，勿将真实凭据提交到仓库。生产环境建议开启 `CAMSTAR_VERIFY_SSL=True` 或配置内网 CA 证书链 `CAMSTAR_CONNECTION_CA_FILE`；受限部署审批通道与电子签名通道始终强制 HTTPS 证书校验。
+- **运行数据与监控**。服务提供轻量级 `GET /health` 健康检查接口供负载均衡或容器探针使用。内置后台任务按单 Web worker 部署，`data/` 保存业务计划、批量任务审计、MCP 调用审计日志、会话与检查点，迁移前请连同 `.env` 安全备份。
 
 完整配置见 [.env.example](.env.example)，默认值见 [config.py](config.py)。
 

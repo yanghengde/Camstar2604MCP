@@ -32,6 +32,10 @@ memory.json
 # Development / test artifacts: live-capture fixtures, evaluation reports and
 # probe scripts are local evidence only; they stay on disk but out of git.
 tmp/
+scratch/
+output/
+.pytest_tmp_*/
+settings.local.json
 docs/quality-fixtures/
 docs/t05-fixtures/
 docs/t09-fixtures/

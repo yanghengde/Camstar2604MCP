@@ -4,7 +4,8 @@ from importlib.metadata import version
 
 from mcp.types import LATEST_PROTOCOL_VERSION
 
-from config import ENABLE_MCP_HTTP, MCP_HTTP_PATH
+from config import ENABLE_MCP_HTTP, ENABLE_WEB_UI, MCP_HTTP_PATH
+from core.mcp_directory import http_read_only
 from tools import mcp
 
 
@@ -18,4 +19,6 @@ async def get_mcp_server_status() -> dict[str, object]:
         "mcp_sdk_version": version("mcp"),
         "streamable_http_enabled": ENABLE_MCP_HTTP,
         "streamable_http_path": MCP_HTTP_PATH,
+        "web_ui_enabled": ENABLE_WEB_UI,
+        "read_only": http_read_only.get(),
     }

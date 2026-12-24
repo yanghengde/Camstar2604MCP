@@ -14,12 +14,15 @@ from config import (
     AGENT_ENGINE,
     CAMSTAR_BASE_URL,
     ENABLE_MCP_HTTP,
+    ENABLE_WEB_UI,
     MCP_ALLOWED_HOSTS,
     MCP_ALLOWED_ORIGINS,
     MCP_API_KEY,
     MCP_HTTP_PATH,
+    MCP_READ_ONLY,
     MCP_TOOL_PROFILE,
 )
+from core.tool_catalog import TOOL_POLICIES
 from agent.memory import init_memory
 from agent.llm_client import oai_client, openai_tools, register_tools
 from tools import mcp
@@ -46,23 +49,31 @@ async def lifespan(app: FastAPI):
     if not CAMSTAR_BASE_URL or CAMSTAR_BASE_URL == "http://localhost/Modeling":
         print("[WARN] 未找到有效的 CAMSTAR_BASE_URL，请检查 .env 配置。")
 
-    # 恢复历史记忆
-    await asyncio.to_thread(initialize_context_budget)
-    await asyncio.to_thread(init_memory)
-    await asyncio.to_thread(RUNS.initialize)
+    web_ui_enabled = getattr(app.state, "web_ui_enabled", ENABLE_WEB_UI)
+    signature_reaper = None
+    maintenance = None
 
-    # 注册 MCP 工具
-    await register_tools()
+    if web_ui_enabled:
+        # 恢复历史记忆
+        await asyncio.to_thread(initialize_context_budget)
+        await asyncio.to_thread(init_memory)
+        await asyncio.to_thread(RUNS.initialize)
 
-    if AGENT_ENGINE == "langgraph":
-        from agent.langgraph_runtime import init_langgraph_runtime
+        # 注册 MCP 工具
+        await register_tools()
 
-        await init_langgraph_runtime(oai_client, openai_tools)
+        if AGENT_ENGINE == "langgraph":
+            from agent.langgraph_runtime import init_langgraph_runtime
 
-    print("[READY] Web 服务启动就绪！")
-    quality_signature_ui.activate()
-    signature_reaper=asyncio.create_task(expire_signature_inputs())
-    maintenance = asyncio.create_task(maintenance_loop(RUNS))
+            await init_langgraph_runtime(oai_client, openai_tools)
+
+        print("[READY] Web 服务启动就绪！")
+        quality_signature_ui.activate()
+        signature_reaper = asyncio.create_task(expire_signature_inputs())
+        maintenance = asyncio.create_task(maintenance_loop(RUNS))
+    else:
+        print("[READY] 无头 MCP 服务启动就绪（ENABLE_WEB_UI=False）！")
+
     mcp_http_app = getattr(app.state, "mcp_http_app", None)
     try:
         # Mounted Starlette applications do not run their lifespan implicitly.
@@ -73,16 +84,21 @@ async def lifespan(app: FastAPI):
         else:
             yield
     finally:
-        maintenance.cancel()
-        with suppress(asyncio.CancelledError):
-            await maintenance
-        await RUNS.shutdown()
-        signature_reaper.cancel()
-        with suppress(asyncio.CancelledError):await signature_reaper
-        await quality_signature_ui.close()
+        if maintenance is not None:
+            maintenance.cancel()
+            with suppress(asyncio.CancelledError):
+                await maintenance
+        if web_ui_enabled:
+            await RUNS.shutdown()
+        if signature_reaper is not None:
+            signature_reaper.cancel()
+            with suppress(asyncio.CancelledError):
+                await signature_reaper
+        if web_ui_enabled:
+            await quality_signature_ui.close()
         from core.signature_channel import close_client as close_signature_client
         await close_signature_client()
-        if AGENT_ENGINE == "langgraph":
+        if web_ui_enabled and AGENT_ENGINE == "langgraph":
             from agent.langgraph_runtime import close_langgraph_runtime
 
             await close_langgraph_runtime()
@@ -95,21 +111,44 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     """创建并返回配置完毕的 FastAPI 实例。"""
+    if not ENABLE_WEB_UI and not ENABLE_MCP_HTTP:
+        raise RuntimeError(
+            "ENABLE_WEB_UI and ENABLE_MCP_HTTP cannot both be False; "
+            "at least one interface must be enabled."
+        )
+
     app = FastAPI(
         title="Siemens Opcenter Modeling AI Agent",
         lifespan=lifespan
     )
-    app.add_middleware(UploadLimitMiddleware)
+    app.state.web_ui_enabled = ENABLE_WEB_UI
 
-    # 挂载静态资源
-    svg_dir = os.path.join("static", "svg")
-    if os.path.isdir(svg_dir):
-        app.mount("/svg", StaticFiles(directory=svg_dir), name="svg")
+    # 轻量级健康检查（无头 MCP 模式和 Web 模式均始终可用）
+    @app.get("/health")
+    async def health_check():
+        return {
+            "status": "ok",
+            "service": "CamstarModelingMCP",
+            "web_ui_enabled": ENABLE_WEB_UI,
+            "mcp_http_enabled": ENABLE_MCP_HTTP,
+            "mcp_http_path": MCP_HTTP_PATH if ENABLE_MCP_HTTP else None,
+            "mcp_tool_profile": MCP_TOOL_PROFILE if ENABLE_MCP_HTTP else None,
+            "mcp_read_only": MCP_READ_ONLY if ENABLE_MCP_HTTP else None,
+            "registered_tool_count": len(TOOL_POLICIES),
+        }
 
-    # 注册路由
-    app.mount("/static", StaticFiles(directory="static"), name="static")
-    app.include_router(router)
-    app.include_router(workbench_router)
+    if ENABLE_WEB_UI:
+        app.add_middleware(UploadLimitMiddleware)
+
+        # 挂载静态资源
+        svg_dir = os.path.join("static", "svg")
+        if os.path.isdir(svg_dir):
+            app.mount("/svg", StaticFiles(directory=svg_dir), name="svg")
+
+        # 注册路由
+        app.mount("/static", StaticFiles(directory="static"), name="static")
+        app.include_router(router)
+        app.include_router(workbench_router)
 
     if ENABLE_MCP_HTTP:
         if not MCP_API_KEY:
@@ -129,10 +168,16 @@ def create_app() -> FastAPI:
         app.state.mcp_http_app = mcp_http_app
         app.mount(
             MCP_HTTP_PATH,
-            BearerTokenMiddleware(mcp_http_app, MCP_API_KEY, MCP_TOOL_PROFILE),
+            BearerTokenMiddleware(
+                mcp_http_app,
+                MCP_API_KEY,
+                MCP_TOOL_PROFILE,
+                read_only=MCP_READ_ONLY,
+            ),
             name="mcp",
         )
-        print(f"[MCP] Streamable HTTP endpoint: {MCP_HTTP_PATH}/")
+        mode_note = " [READ-ONLY]" if MCP_READ_ONLY else ""
+        print(f"[MCP] Streamable HTTP endpoint: {MCP_HTTP_PATH}/{mode_note}")
     else:
         app.state.mcp_http_app = None
         print("[MCP] 外部 Streamable HTTP 未启用（ENABLE_MCP_HTTP=False）。")

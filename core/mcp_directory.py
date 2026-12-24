@@ -2,12 +2,14 @@
 
 from contextvars import ContextVar
 from datetime import datetime, timezone
+import time
 from uuid import uuid4
 import json
 from fastmcp.tools.base import ToolResult
 
 from fastmcp.server.middleware import Middleware
 
+from core.mcp_audit import record_mcp_audit
 from core.tool_catalog import DISABLED_MODELING_PATCH_TOOLS, TOOL_POLICIES
 from core.mcp_discovery import BOOTSTRAP, CALL_HINTS, GROUPS, OPTIONS, discovery_options, options
 from core.tool_descriptions import CHOICE_HINTS, PLAN_EXECUTORS, TITLES
@@ -18,6 +20,14 @@ from core.mcp_roles import ROLES, ROLE_HINTS, role_names, role_instructions
 
 # None means an internal registry lookup outside the HTTP transport.
 http_profile: ContextVar[str | None] = ContextVar("mcp_http_profile", default=None)
+# True when the external HTTP transport enforces strict read-only governance.
+http_read_only: ContextVar[bool] = ContextVar("mcp_http_read_only", default=False)
+
+
+def is_read_only_allowed(name: str) -> bool:
+    """Return True only when the tool is explicitly registered with effect == 'read'."""
+    policy = TOOL_POLICIES.get(name)
+    return policy is not None and policy.effect == "read"
 
 # R029–R032 retain exact-name access for persisted read plans and older clients.
 DETAIL_TARGETS = {
@@ -253,6 +263,99 @@ def external_definition(tool):
             description = f"{title}。{ROLE_HINTS[name]}"
     return tool.model_copy(update={"title": title, "description": description, "parameters": schema,
                                    "output_schema": output})
+
+
+def _read_only_blocked_result(name: str, profile: str) -> ToolResult:
+    message = f"Error: 当前外部 MCP 服务处于只读模式（MCP_READ_ONLY=True），已拒绝写入类工具 {name}。"
+    uses_contract = (
+        profile in ("standard", "shopfloor")
+        or profile.startswith(("compact", "role:"))
+    ) and name not in STANDARD_EXCLUSIONS
+    if uses_contract:
+        contract = {
+            "status": "error",
+            "data": None,
+            "complete": False,
+            "pages": {},
+            "coverage": {
+                "scope": "current_response",
+                "result": "blocked",
+                "verified_complete": False,
+            },
+            "error": {"code": "READ_ONLY_MODE", "message": message},
+            "retryable": False,
+            "next_action": "当前服务为只读模式，请勿重试写入；如需写入请由管理员调整 MCP_READ_ONLY 配置。",
+        }
+        return ToolResult(
+            content=message,
+            structured_content={"result": message, "mcp": contract},
+            is_error=True,
+        )
+    return ToolResult(
+        content=message,
+        structured_content={"result": message, "error_code": "READ_ONLY_MODE"},
+        is_error=True,
+    )
+
+
+class ExternalAccessGuard(Middleware):
+    """Outermost external HTTP guard: enforces MCP_READ_ONLY and writes sanitized audit logs."""
+
+    async def on_list_tools(self, context, call_next):
+        tools = await call_next(context)
+        if http_profile.get() is None or not http_read_only.get():
+            return tools
+        return [tool for tool in tools if is_read_only_allowed(tool.name)]
+
+    async def on_call_tool(self, context, call_next):
+        profile = http_profile.get()
+        if profile is None:
+            return await call_next(context)
+
+        msg = context.message
+        read_only = http_read_only.get()
+        started = time.monotonic()
+
+        if read_only and not is_read_only_allowed(msg.name):
+            blocked = _read_only_blocked_result(msg.name, profile)
+            record_mcp_audit(
+                tool=msg.name,
+                args=msg.arguments,
+                profile=profile,
+                read_only=True,
+                status="blocked_read_only",
+                is_error=True,
+                duration_ms=int((time.monotonic() - started) * 1000),
+                error="READ_ONLY_MODE",
+            )
+            return blocked
+
+        status = "ok"
+        is_error = False
+        err_text: str | None = None
+        try:
+            result = await call_next(context)
+            is_error = bool(getattr(result, "is_error", False))
+            if is_error:
+                status = "error"
+                err_text = "tool_returned_error"
+            return result
+        except Exception as exc:
+            status = "error"
+            is_error = True
+            err_text = f"{type(exc).__name__}: {exc}"
+            raise
+        finally:
+            record_mcp_audit(
+                tool=msg.name,
+                args=msg.arguments,
+                profile=profile,
+                read_only=read_only,
+                status=status,
+                is_error=is_error,
+                duration_ms=int((time.monotonic() - started) * 1000),
+                error=err_text,
+            )
 
 
 class ImportConfirmation(Middleware):
