@@ -2,8 +2,11 @@
 const $ = id => document.getElementById(id);
 fetch('/config').then(r => r.ok ? r.json() : null).then(cfg => {
     const badge = $('appVersion');
+    const text = $('appVersionText');
     if (!badge || !cfg?.app_version) return;
-    badge.textContent = `Version ${cfg.app_version}`;
+    const label = `Version ${cfg.app_version}`;
+    if (text) text.textContent = label;
+    badge.setAttribute('aria-label', label);
     badge.hidden = false;
 }).catch(() => {});
 const el = (tag, text, cls) => {const n=document.createElement(tag); if(text!==undefined)n.textContent=text; if(cls)n.className=cls; return n;};

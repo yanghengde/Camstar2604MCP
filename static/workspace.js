@@ -1115,8 +1115,12 @@ $('msgs').onclick = event => {
 };
 function renderAppVersion(config) {
     const badge = $('appVersion');
+    const text = $('appVersionText');
     if (!badge || !config?.app_version) return;
-    badge.textContent = `Version ${config.app_version}`;
+    const label = `Version ${config.app_version}`;
+    if (text) text.textContent = label;
+    else badge.textContent = label;
+    badge.setAttribute('aria-label', label);
     badge.hidden = false;
 }
 async function initialize() {
