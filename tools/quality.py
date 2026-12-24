@@ -271,7 +271,9 @@ async def list_quality_references(kind:ReferenceKind,name_contains:str='',offset
     """spc_control 需 native_query=true 执行原生身份查询，权限或持久化拒绝不作空列表。只读质量原因/失败/解决代码、组织分类、处置、抽检计划/测试、自动冻结和SPC配置。固定实体白名单；多取1条判后页。列出原因不证明适用于当前事务；不自动挑选原因，不计算质量结论。"""
     try:
         kind=NCR_ALIASES.get(kind,kind)
-        if kind not in REFERENCES:raise ValueError('未知参考类型，NCR 使用 ncr_failure、ncr_type、ncr_cause 或 ncr_resolution。')
+        if kind not in REFERENCES:
+            extra = ' 生产原因（如 hold/release/scrap/rework/issue/removal/component_defect）请改用 list_production_reasons。'
+            raise ValueError('未知参考类型，NCR 使用 ncr_failure、ncr_type、ncr_cause 或 ncr_resolution。' + extra)
         paging(offset,limit);entity,revisioned,_=REFERENCES[kind]
         if native_query:
             from tools.catalog_restricted_reads import spc

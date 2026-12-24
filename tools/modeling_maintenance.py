@@ -295,7 +295,7 @@ async def invoke(service, operation, payload, instance_id=None, expected_name=No
         return _error(exc)
 
     if operation == 'selection_values':
-        return await request(method, path, body=body, params=params, response_formatter=raw_json)
+        return await request(method, path, body={} if body is None else body, params=params, response_formatter=raw_json)
     result = {'route': path, f'{service.result_prefix}_instance_id': instance_id,
               'submission_state': 'unknown', 'effect_verified': False, 'readback_required': True,
               'note': '回执和对象回读不证明事件效果，须核对原事务与审计记录，不能自动重发。'}

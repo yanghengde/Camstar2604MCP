@@ -282,7 +282,7 @@ async def request_choices(request, entity, expression, body_json, offset):
     if type(offset) is not int or offset < 0 or (offset and not direct):
         return json.dumps({'error': 'choice_offset 仅适用于 ObjectToChange，须为非负整数。'}, ensure_ascii=False)
     try:
-        payload = json.loads(body_json) if body_json else None
+        payload = json.loads(body_json) if body_json else {}
     except json.JSONDecodeError as exc:
         return f'❌ Invalid body_json: {exc}'
     params = {'selectionValuesExpression': expression} if expression else None

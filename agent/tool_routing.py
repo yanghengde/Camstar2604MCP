@@ -73,7 +73,7 @@ GROUP_TERMS = {
     "collection": r"采集|采样|测量|collection|datapoint",
     "material": (r"电子套件|电子制造|拼板定义|地址池|良率限制|工具计划矩阵|es_[a-z]+|cio[a-z_]+|feeders?|feederplans?|feederslots?|feederbanks?|feeder(?:families|groups)|productconversionplans?|tdareasons?|\btdas\b|supplierprofiles?|yieldlimitstxns?|isdefect[a-z]*|isinventory[a-z]*|ismaterial[a-z]*|isrepair[a-z]*|isdevice[a-z]*|bom|物料|用料|耗料|投料|补投|退料|换料|退换料|component(?:remove|replace|distribute)|零件|产品族|产品升版|产品维护|产品.*(?:变更包|升版|变更记录版本)|productfamily|productfamilies|product(?:type)?maint|\bparts?\b|partfamily|partfamilies|partmaint|billtype|substitutionreason|文档集|文档.{0,6}主数据|documentsets?|documentmaint"
                  r"|配方|派工规则|维修(?:代码|工单|模型|阶段|控制)|故障(?:原因码|现象码)|培训(?:要求|计划|记录|组)|过程计时器|recipes?|dispatchrules?|job(?:orders?|models?|stages?|controls?|(?:repair|cause|symptom)codes?)|training(?:requirements?|plans?|records?|reqgroups?)|processtimer|电子作业指导|作业指导(?:建模|模板|程序|维护)|任务清单|工单作业程序|electronicprocedures?|(?:mfgorder)?tasklists?|mfgorderprocedures?"
-                 r"|换型配置|保养(?:类别|原因|要求)|载具(?:组|族|状态|主数据)|工装|量具|称重|发运目的地|打印队列|标签定义|排程路线|ERP路线|工序清单|生产过程|检查表模板|响应集|(?:流程模型|活动|分流)模板|员工(?:组|主数据|资料|角色|登录)|维护员工|角色(?:权限|定义|成员|建模)|签名(?:要求|含义|角色组)|\bemployees?\b|现场设置|销售订单|客户主数据|供应商|订单类型|所有者|开工原因|释放原因|releasereasons?|委托原因|delegationreasoncodes?"
+                 r"|换型配置|保养(?:类别|原因|要求)|载具(?:组|族|状态|主数据)|工装|量具|称重|发运目的地|打印队列|标签定义|排程路线|ERP路线|工序清单|生产过程|检查表模板|响应集|(?:流程模型|活动|分流)模板|员工(?:组|主数据|资料|角色|登录)|维护员工|角色.{0,12}(?:权限|定义|成员|建模|列表|清单|主数据)|\broles\b|签名(?:要求|含义|角色组)|\bemployees?\b|现场设置|销售订单|客户主数据|供应商|订单类型|所有者|开工原因|释放原因|releasereasons?|委托原因|delegationreasoncodes?"
                  r"|maintenance(?:classes|reasons)|(?:recurring)?datereqs|thruputreqs|setupaccesses|carrier(?:families|groups|statuscodes|statusreasons)|tool(?:plans|groups|families)|scales|scale(?:groups|families)|shipmentdestination|printqueues|printerlabeldefinitions|schedulingroutes|erproutes|billofprocesses|productionprocesses|checklisttemplates|responsesets|processmodeltemplates|activitytemplates|triagespecs|employeegroups|rolepermissions|esig(?:requirements|meanings|rolegroups)|shopfloorsettings|salesorders|vendors|ordertypes|startreasons"
                  r"|" + BUSINESS_MODELING_TERMS + r"|" + APPROVAL_MODELING_TERMS + r"|" + QUALITY_MODELING_TERMS
                  + r"|" + CHANGE_MODELING_TERMS + r"|" + SPC_MODELING_TERMS + r"|" + SITE_POLICY_TERMS
@@ -439,7 +439,7 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
         groups.discard("workflow")
     if "product" in groups and "workflow" in groups:
         groups.update({"spec", "operation"})
-    if (re.search(r"完整性|版本对比|版本比较|复制|检查产品|compare.*revisions?", context)
+    if (re.search(r"完整性|(?:对比|比较).{0,16}版本|版本.{0,8}(?:对比|比较|差异)|复制|检查产品|compare.*revisions?", context)
             or "spec" in groups and re.search(r"对比|比较|差异|compare|diff", context)):
         groups.add("workflow")
     if "container" in groups and wants_write:
@@ -474,7 +474,7 @@ def select_tools(all_tools: list[dict], messages: list[dict]) -> list[dict]:
     base = {"get_capabilities", "load_tool_group", "get_mcp_server_status", "search_camstar_read_tools"}
     if re.search(r'shopfloor|事务(?:上下文|类型|父类|子类|契约|历史|调用链|准备)|plan_fields|form_actions|表单(?:查询)?动作|带键\s*put|实例更新|根事务|抽象服务|审批契约|txn(?:rev|s)?(?![a-z])|executeproductionprocess|modifyprocessobject|exportimport(?:controller|txns)|v4_changeattribute|plmapprovepackage|assignpermissions|signatureapproval|autohold|chgcontainerattribute|containerstatuschanges?|remote(?:start|receive)|updateevent(?:checklist|details)|productconversion|resourcecomponentsetup|isloadunloadcarrier|isdefect[a-z]*|isorder[a-z]*|ismaterial[a-z]*|isassignunassignlocation|ismanage[a-z]*|ismovestds|feedercontainer|containerfeeder|activatechangepkg', current, re.I):
         base.add('get_shopfloor_transaction_context')
-    if re.search(r'原生维护\s*PUT|update_catalog_maintenance|[a-z0-9_]+maint\b.{0,32}\bput\b', current, re.I):
+    if re.search(r'原生维护\s*PUT|update_catalog_maintenance|[a-z0-9_]+maint\b.{0,32}\bput\b|(?:datacollectiondefs?|datacollectiondefmaint).{0,24}(?:契约|contract|子类|创建|维护)', current, re.I):
         base.add('get_catalog_contract')
         if (re.search(r'执行|调用|提交|invoke|execute|submit', current, re.I)
                 and not re.search(r'只读|预查|预览|仅查|不执行|不要|禁止|preview|preflight', current, re.I)

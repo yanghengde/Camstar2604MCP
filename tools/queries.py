@@ -451,7 +451,7 @@ async def request_query_selection_values(
     return await request_query(
         "POST",
         f"/api/{cdo_name.strip()}/RequestSelectionValues",
-        body=body,
+        body={} if body is None else body,
         params={
             "selectionValuesExpression": selection_values_expression.strip()
         },

@@ -436,6 +436,11 @@ ROUTES = {
 
 
 def _native_service(entity):
+    if entity not in EntityService:
+        for known_entity, svc_name in EntityService.items():
+            if svc_name == entity:
+                raise ValueError(f'请使用实体名 entity="{known_entity}" 并传 maintenance=true 查询 {entity} 的原生维护契约。')
+        raise ValueError(f'未知原生维护实体：{entity}。')
     return native.MaintenanceService(EntityService[entity], entity, 'item', revisioned=entity in REVISIONED)
 
 
@@ -2943,13 +2948,14 @@ async def get_catalog_contract(
             return await context_events.handle(entity, operation, keyed, key_format, args=preflight,
                                                preview=True, schema_name=schema_name)
         event_entity = events.ALL_SERVICES.get(entity, entity)
+        if (maintenance and entity in extra.BASES and operation not in (*native.EVENT_OPERATIONS, 'update')
+                and concrete_entity is None and preflight is None):
+            children = base_maint.candidates(entity, 'perform_event')
+            hint = f'可选 concrete_entities：{", ".join(children)}。' if children else ''
+            raise ValueError(f'{entity} 为维护基类，仅支持原生契约操作 perform_event / advanced_event / update（查询子类清单请传 maintenance=true, keyed=true）。{hint}')
         if (maintenance and (entity in extra.BLOCKED or entity in extra.BASES) and entity not in review.REVIEW_SERVICES
                 and entity not in READ_ONLY_NATIVE_CONTRACTS):
             if operation not in (*native.EVENT_OPERATIONS, 'update') or concrete_entity is not None or preflight is not None:
-                if entity in extra.BASES and concrete_entity is None and preflight is None:
-                    children = base_maint.candidates(entity, 'perform_event')
-                    hint = f'可选 concrete_entities：{", ".join(children)}。' if children else ''
-                    raise ValueError(f'{entity} 为维护基类，仅支持原生契约操作 perform_event / advanced_event / update（查询子类清单请传 maintenance=true, keyed=true）。{hint}')
                 raise ValueError('该服务名仅用于查询原生 PUT 或事件契约。')
             return await native.get_contract(native.MaintenanceService(entity, '', 'item'),
                                              operation, keyed, key_format, schema_name)
