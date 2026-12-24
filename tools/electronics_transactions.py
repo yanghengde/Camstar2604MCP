@@ -304,3 +304,11 @@ async def inspect_shopfloor_form(service: str, action: shopfloor_events.Action,
                                 instance_id: str | None = None, confirm: bool = False) -> str:
     """先查 get_shopfloor_transaction_context 的 form_actions。actions 查询空表动作，signature_requirements 查询空表签名要求，load_instance 仅核对服务实例 ID。confirm=true 单次调用，不执行主事务，不证明有权提交。"""
     return raw_json(await shopfloor_events.run(service, action, instance_id, confirm))
+
+
+@mcp.tool
+async def update_shopfloor_instance(service: str, instance_id: str, approved_request: str = 'describe',
+                                    confirm: bool = False) -> str:
+    """Shopfloor 非抽象服务带键 PUT（按批次审核）。默认只读本地契约摘要，提交须核对现场 Swagger 摘要、单次部署审批摘要及 confirm=true。HTTP 200 仍须独立核实业务结果，禁止重发或切换根 POST。"""
+    from tools.shopfloor_keyed import submit
+    return raw_json(await submit(service, instance_id, approved_request, confirm))

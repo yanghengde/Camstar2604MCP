@@ -7,20 +7,26 @@
 | 模块 | 归一化操作 | 已映射 | 审批适配 | 仅契约 | 仅草稿 | 未映射 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Modeling | 5,112 | 4,857 | 219 | 28 | 0 | 8 |
-| Shopfloor | 1,837 | 1,463 | 0 | 0 | 318 | 56 |
+| Shopfloor | 1,837 | 1,463 | 200 | 0 | 118 | 56 |
 | Query | 221 | 148 | 73 | 0 | 0 | 0 |
-| 合计 | 7,170 | 6,468 | 292 | 28 | 318 | 64 |
+| 合计 | 7,170 | 6,468 | 492 | 28 | 118 | 64 |
 
 上轮按[批次记录](swagger-batches.md)连续复核。覆盖表的范围列记录各未开放操作的原因。306 个 Shopfloor 根 POST 中 243 个有受限执行链（79.41%），剩余 12 个仅草稿、51 个未映射，见 [63 个待处理主事务](swagger-shopfloor-pending.csv)。
 
 - 现场目录有 Modeling 780 组、Shopfloor 306 组、Query 75 组。Modeling 使用 P5 的 586 组、ES-01/02 的 49 组快照及 145 组新契约。Shopfloor 使用 P6 的 249 组、ES-03 的 26 组及 31 组新契约，另复核 P6 中 87 组。Query 全部取自现场。合计 338 份现场契约、823 组快照。匿名 Swagger GET 沿用项目现场配置，未校验服务器证书。快照行未逐一向现场重新请求。
 - 同一模块、分组、HTTP 方法与路径为一项，普通键和 OData 括号键合并。原始 Query 294 条路径归并后是 221 项。工具数量不能直接换算覆盖率。已映射指有受限调用链，不代表所有事件、字段、权限或业务结果均已验证。审批适配、仅契约和仅草稿单列。
-- 注册检查核对 FastMCP 名称、显式策略、Agent 函数和关键参数。464 个注册工具，标准外部目录排除 32 个兼容入口。CSV 的默认隐藏列指 Agent 策略。静态映射依赖既有逐项评审及服务分派表，不能证明现场执行成功。
+- 注册检查核对 FastMCP 名称、显式策略、Agent 函数和关键参数。465 个注册工具，标准外部目录排除 32 个兼容入口。CSV 的默认隐藏列指 Agent 策略。静态映射依赖既有逐项评审及服务分派表，不能证明现场执行成功。
 - 上一轮现场业务抽查读取 Feeders、CIOBindings、isDevices、FeederPlans 的列表和计数。列表均为空，详情、候选值和 PUT 使用模拟验证。未向现场提交业务事务、候选 POST 或写入。
 
-## 本批 4 个 Shopfloor 主事务与 4 条 Modeling 审批升版
+## 本批第 1 批 200 个 Shopfloor 带键 PUT 审批适配
 
-本批按现场设计器 CLF 逻辑与导出 Swagger 复核，新增 4 项 Shopfloor 受限主事务（`仅草稿` 转 `已映射`）和 4 条 Modeling 集合 `PATCH` 审批升版（`未映射` 转 `审批适配`）。未新增 MCP 工具（保持 464 个注册工具）。现场只读运行 11 条 SQL 确认表结构与字段可解析，未提交真实业务写入，实际回执仍须在隔离环境验收。
+本批将 273 个非抽象 Shopfloor 实例 PUT 中的前 200 项（`ActivateChangePkg` 至 `ReprintNCRLabel`，见 [审批清单](../core/shopfloor_put_approved.json)）从 `仅草稿` 升级为 `审批适配`，新增 1 个默认隐藏且强制确认的工具 `update_shopfloor_instance`（共 465 个注册工具）。33 个设计器抽象服务禁止进入审批清单；其余 73 个非抽象服务留待下一批。
+
+调用 `update_shopfloor_instance(service, instance_id, approved_request="describe", confirm=False)` 默认仅返回离线契约摘要与必填字段清单，不访问网络。提交须提供部署端单次审批摘要（存放在权限隔离绝对目录 `CAMSTAR_APPROVED_REQUEST_DIR`，字段为 `ticket`、`expires`、`base_url`、`username`、`route`、`key`、`contract`、`body`，校验 24 小时有效期与一次性 `.used` 排他锁）。工具通过可信 TLS 核对现场 Swagger SHA-256、路径键参数及正文模型（复用 `check_draft(..., keyed_put=True)`、禁止只读字段、`InstanceID`、`cio*`/`__*` 及凭据字段），`confirm=true` 时单次发送 `PUT /api/{service}/{instance_id}`。HTTP 200 仅标记 `http_200_unverified`，禁止重试或切换根 POST，须按目标独立回读核实业务结果。
+
+## 上轮 4 个 Shopfloor 主事务与 4 条 Modeling 审批升版
+
+上轮按现场设计器 CLF 逻辑与导出 Swagger 复核，新增 4 项 Shopfloor 受限主事务（`仅草稿` 转 `已映射`）和 4 条 Modeling 集合 `PATCH` 审批升版（`未映射` 转 `审批适配`），未新增 MCP 工具。现场只读运行 11 条 SQL 确认表结构与字段可解析，未提交真实业务写入，实际回执仍须在隔离环境验收。
 
 ### 4 个 Shopfloor 主事务
 
@@ -169,11 +175,11 @@
 
 传 approved_request=摘要 先核对部署身份、有效期、现场契约和请求。确认后以同一参数加 confirm=true 提交。目录中的 .used 文件在发送前排他创建，审批号不可重用。HTTP 200 只标记 http_200_unverified。无论是否收到回执均须按目标核实实际效果，超时不切换协议或路径重发。
 
-## 保留限制的 410 条操作
+## 保留限制的 210 条操作
 
 | 类别 | 条数 | 处理依据 |
 | --- | ---: | --- |
-| Shopfloor 实例 PUT | 306 | 仅草稿。已确认键为 InstanceID，未核实实例恢复、可重入条件和写后回读 |
+| Shopfloor 实例 PUT | 106 | 仅草稿。其中 33 个为设计器抽象服务禁止直接提交，其余 73 个非抽象服务待下一批审核接入 |
 | Shopfloor 根事务 | 63 | 51 条缺独立业务效果或安全提交依据，另 12 条止于草稿。逐项见[主事务限制](swagger-shopfloor-pending.csv) |
 | 导入导出事件 | 5 | 4 组未声明 GetESigRequirements，ExportImportTxns 也未声明 GetActions |
 | ES 基类和字典扩展 | 28 | 仅契约，缺具体类型或独立的维护目标 |

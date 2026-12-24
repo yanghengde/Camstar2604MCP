@@ -448,6 +448,7 @@ update_product_by_odata_key,兼容键 · 修改产品,False,高,R017,兼容键 �
 update_producttype,修改产品类型,True,高,R005 | R021,修改产品类型。key 用目标 InstanceID，至少给一个变更字段。显式参数和 body_json 避免重复，重名时 JSON 优先。,key,update_producttype,
 update_producttype_by_odata_key,兼容键 · 修改产品类型,False,高,R021,兼容键 · 修改产品类型。保留 OData 括号键。新调用优先 update_producttype。不要换键重发结果未知的写入。除 key 外至少给一个变更字段，避免与 body_json 重复。,key,update_producttype,
 update_query_inquiry,按审批单更新带键 Inquiry,True,,,按审批单更新带键 Inquiry。仅限 Query 的带键 PUT。指定 cdo_name 和 inquiry_key，默认只查契约。提交须提供 approved_request 和 confirm=true，结果不明禁止重发。,"cdo_name, inquiry_key",update_query_inquiry,
+update_shopfloor_instance,按审批单更新带键 Shopfloor 实例,True,,,按审批单更新带键 Shopfloor 实例。仅限已审核非抽象 Shopfloor 服务的带键 PUT。指定 service 和 16 位十六进制 instance_id，默认只查契约。提交须提供 approved_request 和 confirm=true，结果不明禁止重发或切换根 POST。,"service, instance_id",update_shopfloor_instance,
 update_spc_test_chart_display,修改 SPC 测试图显示配置,True,,,修改 SPC 测试图显示配置。,before_digest,update_spc_test_chart_display,
 update_spec,修改工艺规范,True,高,R006 | R016 | R105,修改工艺规范。key 用目标 InstanceID，至少给一个变更字段。显式参数和 body_json 避免重复，重名时 JSON 优先。,key,update_spec,
 update_spec_by_odata_key,兼容键 · 修改工艺规范,False,高,R016,兼容键 · 修改工艺规范。保留 OData 括号键。新调用优先 update_spec。不要换键重发结果未知的写入。除 key 外至少给一个变更字段，避免与 body_json 重复。,key,update_spec,

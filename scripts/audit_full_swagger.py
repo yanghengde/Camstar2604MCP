@@ -344,6 +344,7 @@ async def audit():
                 raise ValueError((g, op, action))
             row[:4] = ['已映射', name, f'{action}，仅 {event}，不提交主事务', name]
     from tools.shopfloor_transactions import PUT_REVIEW, put_contract, put_models
+    from tools import shopfloor_keyed
     saved_put = put_models()
     file_row = report['Shopfloor', 'DocAttachmentsTxn', 'POST /api/DocAttachmentsTxn/Download']
     file_tool = 'get_quality_process_object_context'
@@ -355,6 +356,12 @@ async def audit():
         raise ValueError('Missing keyed request validator')
     if PUT_REVIEW.keys() != INDEX.keys():
         raise ValueError('Shopfloor PUT coverage drift')
+    if not shopfloor_keyed.REVIEWED.keys() <= PUT_REVIEW.keys():
+        raise ValueError('Unknown Shopfloor approved PUT service')
+    if ('update_shopfloor_instance' not in registry
+            or not TOOL_POLICIES['update_shopfloor_instance'].always_confirm
+            or TOOL_POLICIES['update_shopfloor_instance'].default_visible):
+        raise ValueError('Shopfloor approved PUT tool policy drift')
     for g in PUT_REVIEW:
         info = put_contract(g)
         row = report['Shopfloor', g, 'PUT ' + info['path']]
@@ -362,8 +369,23 @@ async def audit():
         if (row[1] or info['model'] != g or not info['instance_id_read_only']
                 or model.get('required', []) != info['required'] or not model['properties']['instanceID']['readOnly']):
             raise ValueError(('Shopfloor PUT conflict', g))
-        scope = '设计器抽象服务，' if info['designer_abstract'] else ''
-        row[:3] = ['仅草稿', 'get_shopfloor_transaction_context', scope + 'put_instance_id + request_draft，' + info['limitation']]
+        if g in shopfloor_keyed.REVIEWED:
+            entry = shopfloor_keyed.REVIEWED[g]
+            ro_req = [k for k in info['required'] if model['properties'][k].get('readOnly')]
+            req_body = [k for k in info['required'] if k not in ro_req]
+            if (info['designer_abstract'] or entry['sha256'] != info['swagger_sha256']
+                    or entry['cdo_id'] != info['cdo_id']
+                    or entry['request_required'] != req_body
+                    or entry['response_only_required'] != ro_req):
+                raise ValueError(('Shopfloor approved PUT drift', g))
+            row[:4] = [
+                '审批适配', 'update_shopfloor_instance',
+                f"部署端单次审批（第 {entry['batch']} 批），校验 16 位实例 ID、现场 Swagger 摘要与正文模型，禁止重发或切换根 POST，HTTP 200 须独立核实。",
+                'update_shopfloor_instance',
+            ]
+        else:
+            scope = '设计器抽象服务，' if info['designer_abstract'] else ''
+            row[:3] = ['仅草稿', 'get_shopfloor_transaction_context', scope + 'put_instance_id + request_draft，' + info['limitation']]
     from scripts.swagger_limits import annotate, summary
     annotate(report, rows)
     summary(DOCS, report, live, len(registry))
