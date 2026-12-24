@@ -14,11 +14,13 @@ from core.http_client import get_headers
 from tools.catalog_approved import require, unique
 
 INDEX = json.loads((Path(__file__).resolve().parents[1] / 'core/shopfloor_forms.json').read_bytes())
-Action = Literal['actions', 'signature_requirements', 'load_instance']
+Action = Literal['actions', 'signature_requirements', 'load_instance', 'wip_messages', 'wip_messages_advanced']
 ROUTES = {
     'actions': ('PerformEvent', 'event', 'GetActions', 'actionDetails'),
     'signature_requirements': ('AdvancedPerformEvent', 'firstEvent', 'GetESigRequirements', 'eSigRequirement'),
     'load_instance': ('{key}/AdvancedPerformEvent', 'firstEvent', 'Load', 'instanceID'),
+    'wip_messages': ('PerformEvent', 'event', 'GetWIPMsgs', 'wipMsgMgr'),
+    'wip_messages_advanced': ('AdvancedPerformEvent', 'firstEvent', 'GetWIPMsgs', 'wipMsgMgr'),
 }
 
 

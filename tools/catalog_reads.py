@@ -21,6 +21,11 @@ IDENTITY_TYPES = {
     'DataTransports': ('FTPTransports', 'MSMQTransports', 'SMTPTransports', 'WebServiceTransports'),
 }
 IDENTITY_CHILDREN = frozenset(child for group in IDENTITY_TYPES.values() for child in group)
+ES_READ_BASES = {
+    'ES_NDOses': ('Computers', 'FeederSlots', 'Params', 'ProductConversionPlans', 'TDAReasons', 'TDAs'),
+    'ES_RDOses': ('FeederPlans',),
+}
+ESReadBase = Literal['ES_NDOses', 'ES_RDOses']
 # Reviewed independently of the live audit. Refreshing Swagger cannot enable new entities.
 SUPPLEMENT_FORMS = json.loads((Path(__file__).resolve().parents[1] / 'core' / 'catalog_supplement.json').read_bytes())
 SUPPLEMENT = frozenset(g for g in SUPPLEMENT_FORMS if not g.endswith('Maint'))
@@ -46,7 +51,7 @@ def children(entity, action, maintenance=False):
         return []
     if maintenance and (action != 'selection_values' or entity not in MAINTENANCE_BASES):
         return []
-    types = IDENTITY_TYPES.get(entity, SUBTYPES.get(entity, ()))
+    types = ES_READ_BASES.get(entity, IDENTITY_TYPES.get(entity, SUBTYPES.get(entity, ())))
     return [name for name in types if not (action == 'get' and name == 'BOMs')]
 
 

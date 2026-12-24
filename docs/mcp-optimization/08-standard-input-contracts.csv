@@ -47,6 +47,7 @@ delete_workflow_steps,"workflow_id, step_names_json",,step_names_json (string/ar
 download_document_file,document_name,,,,
 execute_adhoc_query,query_text,,parameters_json (string/null/object/array),,
 execute_advanced_query,query_name,,parameters_json (string/null/object/array),,
+execute_approved_shopfloor_transaction,service,,,,
 execute_bom_change,"plan_id, plan_digest",,,,
 execute_camstar_read_plan,plan,,,,
 execute_checklist,"trackable_object_id, checklist_id, answers",,,,

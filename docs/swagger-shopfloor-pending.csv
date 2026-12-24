@@ -1,8 +1,5 @@
 ﻿服务,主事务,状态,已有上下文或相关入口,限制,契约来源
-ActivityTxn,POST /api/ActivityTxn,未映射,ActivityComplete | ActivityEndProcessing | ActivityNext | ActivitySetStatus | ActivityStart,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,现场路径
 ApprovalTxn,POST /api/ApprovalTxn,未映射,CancelApproval | RouteApproval | SignatureApproval,设计器标为抽象服务。通过具体业务子类选择入口。,现场路径
-AssignPermissions,POST /api/AssignPermissions,未映射,get_page_role_permissions,仅核对角色权限和候选，缺授权增量、审批及权限变更审计。,现场路径
-AutoHold,POST /api/AutoHold,未映射,,系统自动挂起可能跳过 WIP 消息。人工挂起为不同操作。,现场路径
 BPMoveTxn,POST /api/BPMoveTxn,未映射,BPMoveNonStd | BPMoveStd,设计器标为抽象服务。通过具体业务子类选择入口。,现场路径
 BPStartTxn,POST /api/BPStartTxn,未映射,StartChangePkg,设计器标为抽象服务。通过具体业务子类选择入口。,快照
 BusinessProcessTxn,POST /api/BusinessProcessTxn,未映射,BPMoveTxn | BPStartTxn,设计器标为抽象服务。通过具体业务子类选择入口。,快照
@@ -13,52 +10,21 @@ ChangeStatusTxns,POST /api/ChangeStatusTxns,未映射,CloseCPStatuses | OpenCPSt
 ChgContainerAttribute,POST /api/ChgContainerAttribute,未映射,ContainerMaint | ContainerRename,设计器标为抽象服务。通过具体业务子类选择入口。,快照
 CompoundTxn,POST /api/CompoundTxn,未映射,MoveOut | MoveWithThruput | RPTControlLimitsUpdate | RemoteReceive | RenameContainers,设计器标为抽象服务。通过具体业务子类选择入口。,快照
 ContainerStatusChange,POST /api/ContainerStatusChange,未映射,Close | Open,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-ContainerStatusChanges,POST /api/ContainerStatusChanges,未映射,Closes | Opens,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
 ContainerTxn,POST /api/ContainerTxn,未映射,ActivityTxn | Associate | ChangeQty | ChgContainerAttribute | CollectData | CollectSamplingData | Combine | ComponentDistribute | ComponentIssue | ComponentRemove | ComponentReplace | ContainerAttrMaint | ContainerStatusChange | ContainerTxnRev | Defect | Disassociate | ExecuteProductionProcess | HVComponentIssue | HVComponentRemove | HoldStatusTxn | MoveIn | MoveTxn | PauseTaskTimer | RemoteStart | Serialize | Split | Start | StopTimer | Thruput | V4_ChangeAttribute,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-ContainerTxnRev,POST /api/ContainerTxnRev,未映射,get_transaction_reversal_context,核对最后可冲销事务，缺后继依赖检查、冲销及逆向历史证据。,快照
-ContainersTxn,POST /api/ContainersTxn,未映射,ContainerStatusChanges | HoldStatusTxns | MoveTxns,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
 ES_CompoundTxn,POST /api/ES_CompoundTxn,仅草稿,get_shopfloor_transaction_context,设计器标为抽象服务。复合事务缺少子事务原子性与逐项回执规则。,快照
 ES_ContainerTxn,POST /api/ES_ContainerTxn,仅草稿,get_shopfloor_transaction_context,设计器标为抽象服务。容器事务公共模型，需选择具体容器动作。,快照
 ES_ResourceTxn,POST /api/ES_ResourceTxn,仅草稿,get_shopfloor_transaction_context,设计器标为抽象服务。设备事务公共模型，需选择具体设备动作。,快照
 ExecuteProductionProcess,POST /api/ExecuteProductionProcess,未映射,ExecuteRecipeTask | ExecuteTask,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-ExportImportController,POST /api/ExportImportController,未映射,prepare_export_import_control execute_resource_change,仅控制已绑定的原任务，不提交控制器根事务。,快照
 ExportImportTxns,POST /api/ExportImportTxns,未映射,Export | ExportImportController | Import,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-GenericTxn,POST /api/GenericTxn,未映射,AssignChecklist | AttachDocument | BusinessProcessTxn | CollectDataPoints | CurrentSamplingStatusUpdate | DelegateTask | ExecuteChecklist | MfgOperation,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
 GenericTxns,POST /api/GenericTxns,未映射,DelegateTasks,设计器标为抽象服务。通过具体业务子类选择入口。,快照
 HoldStatusTxn,POST /api/HoldStatusTxn,未映射,Hold | Release,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-HoldStatusTxns,POST /api/HoldStatusTxns,未映射,Holds | Releases,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
-InlineSPCTxn,POST /api/InlineSPCTxn,未映射,get_inline_spc_context,只核对图组和自动处置风险，缺采集绑定、逐图判定和自动挂起回执。,快照
-JobTxn,POST /api/JobTxn,未映射,JobAcknowledge | JobAssign | JobCancel | JobClockOff | JobClockOn | JobComplete | JobCreate | JobProgress,通过具体业务子类选择入口。679478557 根据 AutoCompleteMaintenance 触发 679478556 完成维修，不能作为独立无副作用工单入口,快照
-LogTxn,POST /api/LogTxn,未映射,RecordLogEntry,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
-MOMProdDocMaintTxn,POST /api/MOMProdDocMaintTxn,仅草稿,get_shopfloor_transaction_context,复合事务涉及多文档、文档集与产品，缺逐版本签入锁、附件及部分成功核对。,现场路径
 MaintenanceReqTxn,POST /api/MaintenanceReqTxn,未映射,MaintClassActivation | ResourceActivation,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-MfgOrderReassign,POST /api/MfgOrderReassign,仅草稿,get_shopfloor_transaction_context,可能自动迁移步骤并改写产品及 BOM，缺新旧订单、在制和谱系的联合核对。,现场路径
-MfgOrderStart,POST /api/MfgOrderStart,仅草稿,get_shopfloor_transaction_context,按容器等级、产品和工厂编号规则自动创建父子容器，缺逐级编号与数量回执，不重复封装 ES_BulkStart。,现场路径
-MfgOrderTxn,POST /api/MfgOrderTxn,未映射,ExecuteMfgOrdertask,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
-ModifyProcessObject,POST /api/ModifyProcessObject,未映射,get_quality_process_object_context,ProcessObjectDetails 为引用，缺少明确修改明细，保留 Load,快照
 MoveTxn,POST /api/MoveTxn,未映射,MoveNonStd | MoveStd | Rework,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-MoveTxns,POST /api/MoveTxns,未映射,MoveNonStds,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
 NCRTxn,POST /api/NCRTxn,未映射,NCRCreate | NCREscalate | NCRUpdate,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-PLMApprovePackage,POST /api/PLMApprovePackage,未映射,get_change_package_context,需指定审批条目，未验证外部审批主体及异步回执。,快照
-PartTxn,POST /api/PartTxn,未映射,PartCreate | PartRequest | PartRequestAcknowledge | PartRequestAssign | PartRequestCancel | PartRequestCancelAcknowledge | PartRequestComplete | PartRequestIssue | PartRequestUpdate | PartScrap,通过具体业务子类选择入口。,快照
-PrintLabelTxn,POST /api/PrintLabelTxn,未映射,PrintContainerLabel | PrintNCRLabel | PrintPELabel | PrintQualityObjectLabel | ReprintLabel,通过具体业务子类选择入口。1167 校验模板及张数，按业务对象使用专用首印或补印入口,快照
 PrintLabelsTxn,POST /api/PrintLabelsTxn,未映射,PrintPELabels,设计器标为抽象服务。通过具体业务子类选择入口。,快照
 ProcessObjectTxn,POST /api/ProcessObjectTxn,未映射,Assignment | ChangeProcess | CompleteActivity | CompleteProcessObject | DesignateProcessObject | EndCollaboration | ModifyProcessObject | OpenProcessObject | ReorderProcessObject | ReprocessActivity | RouteProcessObject | VoidProcessObject,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-QualityTxn,POST /api/QualityTxn,未映射,AssignChecklistToEvent | CancelApprovalSheet | ChangeCategory | ChangeOwner | CloseQualityObject | CompleteRiskAssessment | CreateCAPA | CreateEvent | DeleteQualityObject | OpenQualityObject | ProcessObjectTxn | RecordDecisionTree | RouteApprovalSheet | SignApproval | TriageQualityObject | UpdateCAPA | UpdateEvent | UpdateEventDetails,通过具体业务子类选择入口。按具体子类核实；未确认独立提交效果,快照
-RemoteReceive,POST /api/RemoteReceive,未映射,,由跨站移交协调，不能单独根据目标站历史判定源站成功。,快照
-RemoteStart,POST /api/RemoteStart,未映射,get_remote_start_context,仅核对本地工厂、开工历史与 Load，缺源站移交及目标站对账。,快照
 ResourceTxn,POST /api/ResourceTxn,未映射,CollectResourceData | CompleteMaintenance | HVResourceSetup | JobTxn | PartTxn | ResourceSetup | ResourceThruput | ResourceTxnRev,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-ResourceTxnRev,POST /api/ResourceTxnRev,未映射,get_transaction_reversal_context,核对最后可冲销事务，缺后继依赖检查、冲销及逆向历史证据。,快照
 SPCTxn,POST /api/SPCTxn,未映射,AddSPCAnnotation | InlineSPCTxn | RecordSPCViolation,设计器标为抽象服务。通过具体业务子类选择入口。,快照
 SamplingLotTxn,POST /api/SamplingLotTxn,未映射,CreateSamplingLot | ExecuteSamplingLot | UpdateSamplingLot,设计器标为抽象服务。通过具体业务子类选择入口。,快照
 ShopFloor,POST /api/ShopFloor,未映射,ApprovalTxn | AssignPermissions | BroadcastMessageTxn | ChangeMgtTxn | ChangeMgtTxns | CompoundTxn | ContainerTxn | ContainersTxn | DocAttachmentsTxn | GenericTxn | GenericTxns | HistoryViewTxn | HoldManagementTxn | LogTxn | MaintenanceReqTxn | MfgOrderTxn | NCRTxn | PrintLabelTxn | PrintLabelsTxn | QualityTxn | ResourceTxn | SPCTxn | SamplingLotTxn | TrackTargetDeployment,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-SignatureApproval,POST /api/SignatureApproval,未映射,get_change_package_context,需指定审批条目，候选不构成电子签名。,快照
-UpdateEventChecklist,POST /api/UpdateEventChecklist,未映射,get_quality_event_closure_context,当前根契约未暴露 executeChecklist，保留 Load 和草稿校验，不替代正式保存,快照
 UpdateEventDetails,POST /api/UpdateEventDetails,未映射,UpdateEventChecklist | UpdateEventCrossRefs | UpdateEventData | UpdateEventDispositions | UpdateEventFailureActions | UpdateEventFailureCauses | UpdateEventFailures | UpdateEventLogs | UpdateEventLots,设计器标为抽象服务。通过具体业务子类选择入口。,快照
-V4_ChangeAttribute,POST /api/V4_ChangeAttribute,未映射,prepare_container_auxiliary_action execute_production_station_transition,仅支持现行容器用户属性，不能将旧字段直接透传。,快照
-isManageInventory,POST /api/isManageInventory,仅草稿,get_shopfloor_transaction_context,库存管理公共入口，已有具体的移除和转移计划。,现场路径
-isManageMaterialQueue,POST /api/isManageMaterialQueue,仅草稿,get_shopfloor_transaction_context,队列管理公共入口，已有具体装卸计划。,现场路径
-isMaterialRequestAcknowledge,POST /api/isMaterialRequestAcknowledge,仅草稿,get_shopfloor_transaction_context,设计器说明会向 Valor 发送收料确认，缺外部消息防重键与对端回执。设备和队列已有独立收料。,现场路径
-isMaterialRequestTxn,POST /api/isMaterialRequestTxn,仅草稿,get_shopfloor_transaction_context,申请公共入口，已有申请与收料计划。,现场路径
-isMoveStds,POST /api/isMoveStds,仅草稿,get_shopfloor_transaction_context,普通单件和批量移动已由 ES_Move、ES_Moves 支持，未核实独立效果及部分成功回执。,现场路径
-isOrderSchedulingTxn,POST /api/isOrderSchedulingTxn,仅草稿,get_shopfloor_transaction_context,排程公共入口，已有备注、顺序互换、产线分配及状态变更计划。,现场路径

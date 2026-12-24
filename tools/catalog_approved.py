@@ -64,8 +64,8 @@ isDeviceFamilies isDeviceGroups isDevices isInventoryLocationFamilies
 isInventoryLocations isMaterialQueues isOEESettingses isRecipePlans
 isRepairActionGroups isRepairActions isSettingses
 '''.split())
-EXTRA_WRITE = EXTRA_DELETE - basic.ENTITIES - {'CIOListProcessors'}
-EXTRA_REVISE = frozenset(('CIOMessageMaps', 'CIOTemplates', 'CIOWorkflows', 'FeederPlans'))
+EXTRA_WRITE = EXTRA_DELETE - basic.ENTITIES
+EXTRA_REVISE = frozenset(('CIOListProcessors', 'CIOMessageMaps', 'CIOTemplates', 'CIOWorkflows', 'FeederPlans'))
 ES_BASE_OBSERVERS = {
     'ES_NDOses': ('Computers', 'FeederSlots', 'Params', 'ProductConversionPlans', 'TDAReasons', 'TDAs'),
     'ES_RDOses': ('FeederPlans',),
@@ -104,6 +104,11 @@ def validate_extra(g, action, cfg):
         body = cfg['body']
         require(isinstance(body, dict) and set(body) == set(required) | {'description'}
                 and net.text(body['description']) and all(body[k] is not None for k in required))
+    if g == 'CIOListProcessors' and action != 'delete':
+        expr = cfg['body'].get('listExpression')
+        require(isinstance(expr, str) and 0 < len(expr.strip()) <= 255 and expr == expr.strip()
+                and expr.isprintable() and '\x00' not in expr
+                and not re.search('password|secret|token|credential', expr, re.I))
 
 
 def digest(obj):

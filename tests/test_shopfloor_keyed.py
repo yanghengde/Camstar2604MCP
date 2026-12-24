@@ -183,3 +183,112 @@ def test_changed_live_swagger_rejected(tmp_path, monkeypatch):
     out = invoke(tmp_path, cfg, service, confirm=True)
     assert 'error' in out and out['submission_state'] == 'not_submitted'
     client.put.assert_not_awaited()
+
+
+def test_root_policy_and_inventory():
+    policy = TOOL_POLICIES['execute_approved_shopfloor_transaction']
+    assert policy.always_confirm is True and policy.default_visible is False
+    assert len(keyed.ROOT_REVIEWED) == 34
+    for svc, entry in keyed.ROOT_REVIEWED.items():
+        info = tx.put_contract(svc)
+        assert not info['designer_abstract'], svc
+        assert entry['sha256'] == info['swagger_sha256']
+        assert entry['cdo_id'] == info['cdo_id']
+        assert entry['limitation'].strip()
+    # Designer abstract services must never be accepted for root POST approval.
+    for svc, row in tx.PUT_REVIEW.items():
+        if row['抽象'] == 'true':
+            assert svc not in keyed.ROOT_REVIEWED
+            out = json.loads(asyncio.run(es.execute_approved_shopfloor_transaction(svc)))
+            assert 'error' in out and out['submission_state'] == 'not_submitted'
+
+
+@pytest.mark.parametrize('service', sorted(keyed.ROOT_REVIEWED))
+def test_root_describe_and_body_validation_all(service, monkeypatch, tmp_path):
+    monkeypatch.setattr(keyed.httpx, 'AsyncClient', lambda **kw: pytest.fail('unexpected network'))
+    described = json.loads(asyncio.run(es.execute_approved_shopfloor_transaction(service)))
+    assert described['submission_state'] == 'not_submitted'
+    assert described['contract'] == keyed.ROOT_REVIEWED[service]['sha256']
+    assert described['source'] == 'snapshot' and described['live_verified'] is False
+    assert described['route'] == f'POST /api/{service}'
+
+    saved = tx.put_models()
+    models = saved['models'] | saved['overrides'][service]
+    body = sample(models[service], models)
+    body['comments'] = 'Root review'
+    monkeypatch.setenv('CAMSTAR_APPROVED_REQUEST_DIR', str(tmp_path))
+    monkeypatch.setattr(keyed, 'BASE', 'https://example.invalid/Shopfloor')
+    monkeypatch.setattr(keyed, 'CAMSTAR_USERNAME', 'tester')
+    cfg = dict(
+        ticket=f'ROOT-{service}',
+        username='tester',
+        expires=int(time.time()) + 300,
+        base_url=keyed.BASE,
+        route=f'POST /api/{service}',
+        body=body,
+        contract=keyed.ROOT_REVIEWED[service]['sha256'],
+    )
+    token = keyed.digest(cfg)
+    (tmp_path / (token + '.json')).write_text(json.dumps(cfg), encoding='utf8')
+    checked_body, receipt = keyed.approved_root(token, service, cfg['contract'], models)
+    assert checked_body == body and not receipt.exists()
+
+
+def test_root_preview_submit_and_fail_closed(tmp_path, monkeypatch):
+    service = 'AutoHold'
+    saved = tx.put_models()
+    models = saved['models'] | saved['overrides'][service]
+    doc = {
+        'paths': {f'/api/{service}': {'post': {
+            'requestBody': {'content': {'application/json': {'schema': {'$ref': '#/components/schemas/' + service}}}},
+            'responses': {'200': {'description': 'Success'}},
+        }}},
+        'components': {'schemas': models},
+    }
+    raw = json.dumps(doc, sort_keys=True).encode()
+    stamp = hashlib.sha256(raw).hexdigest()
+    body = sample(models[service], models)
+    body['comments'] = 'Approved AutoHold'
+
+    monkeypatch.setenv('CAMSTAR_APPROVED_REQUEST_DIR', str(tmp_path))
+    monkeypatch.setattr(keyed, 'BASE', 'https://example.invalid/Shopfloor')
+    monkeypatch.setattr(keyed, 'CAMSTAR_USERNAME', 'tester')
+    monkeypatch.setattr(keyed, 'get_headers', lambda: {'Authorization': 'Basic test'})
+    monkeypatch.setitem(keyed.ROOT_REVIEWED, service, {**keyed.ROOT_REVIEWED[service], 'sha256': stamp})
+
+    client = MagicMock(cookies={})
+    client.get = AsyncMock(return_value=MagicMock(status_code=200, content=raw, json=lambda: doc))
+    client.post = AsyncMock(return_value=MagicMock(status_code=200))
+    mgr = MagicMock()
+    mgr.__aenter__.return_value = client
+    monkeypatch.setattr(keyed.httpx, 'AsyncClient', lambda **kw: mgr)
+    monkeypatch.setattr(keyed.ssl, 'create_default_context', lambda **kw: None)
+
+    cfg = dict(
+        ticket='SF-ROOT-1',
+        username='tester',
+        expires=int(time.time()) + 300,
+        base_url=keyed.BASE,
+        route=f'POST /api/{service}',
+        body=body,
+        contract=stamp,
+    )
+    token = keyed.digest(cfg)
+    (tmp_path / (token + '.json')).write_text(json.dumps(cfg), encoding='utf8')
+
+    preview = json.loads(asyncio.run(es.execute_approved_shopfloor_transaction(service, token, False)))
+    assert preview['approved'] is True and preview['submission_state'] == 'not_submitted'
+    client.post.assert_not_awaited()
+
+    submitted = json.loads(asyncio.run(es.execute_approved_shopfloor_transaction(service, token, True)))
+    assert submitted['submission_state'] == 'http_200_unverified'
+    assert submitted['readback_required'] is True and submitted['retry'] is False
+    client.post.assert_awaited_once_with(
+        f'{keyed.BASE}/api/{service}',
+        headers={'Authorization': 'Basic test'},
+        json=body,
+    )
+    # Replay is blocked.
+    replay = json.loads(asyncio.run(es.execute_approved_shopfloor_transaction(service, token, True)))
+    assert 'error' in replay and replay['submission_state'] == 'not_submitted'
+    assert client.post.await_count == 1

@@ -54,6 +54,7 @@ delete_workflow_steps,删除指定工作流步骤,True,,,删除指定工作流�
 download_document_file,下载文档文件,True,,,下载文档文件。,document_name,download_document_file,
 execute_adhoc_query,运行临时只读查询,True,中,R093,运行临时只读查询。仅作兜底。已审核的数据集优先 execute_camstar_read_plan。,query_text,execute_adhoc_query,
 execute_advanced_query,运行已定义的高级查询,True,中,,运行已定义的高级查询。使用 Advanced Query 定义，用户查询用 execute_user_query。,query_name,execute_advanced_query,
+execute_approved_shopfloor_transaction,按审批单提交受限 Shopfloor 主事务,True,,,按审批单提交受限 Shopfloor 主事务。仅限已审核非抽象受限 Shopfloor 服务的根 POST。指定 service，默认只查契约和限制。提交须提供 approved_request 和 confirm=true，结果不明禁止重发。,service,execute_approved_shopfloor_transaction,
 execute_bom_change,执行物料清单变更或产品绑定,True,,,执行物料清单变更或产品绑定。使用同一计划的 plan_id 和 plan_digest。结果未知时先核验，不重发。,"plan_id, plan_digest",execute_bom_change,
 execute_camstar_read_plan,执行多步骤只读查询,True,中,,执行多步骤只读查询。适合跨表关联、批量筛选和汇总。只能调用审核过的只读操作。,plan,execute_camstar_read_plan,
 execute_checklist,执行检查表任务,True,,,执行检查表任务。,"trackable_object_id, checklist_id, answers",execute_checklist,

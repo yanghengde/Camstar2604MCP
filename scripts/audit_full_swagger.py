@@ -228,6 +228,12 @@ async def audit():
                     status = "审批适配"
                     note = ("部署端单次审批，显式具体子类 observer，核对现行 ROR 源、目标新版本不存在、Description 及 IsRevOfRcd=false"
                             if op_name == "revise" else "部署端单次审批，显式具体子类 observer，核对身份及 Description，删除须再核对 404")
+                elif g in catalog_reads.ES_READ_BASES and op_name in ("list", "get", "count"):
+                    name = model.CATALOG[op_name]
+                    if not mapper.accepts(name, g):
+                        raise ValueError((g, name, op_name))
+                    status = "已映射"
+                    note = f"entity={g}，须指定 concrete_entity（基类 Name 不持久化 2424886，返回子类指引）"
             elif not any(mapper.accepts(name, r[k]) for k in ("entity", "group")):
                 raise ValueError((g, name))
             add("Modeling", g, op_key, status, name, note)
@@ -402,6 +408,30 @@ async def audit():
             or not TOOL_POLICIES['update_shopfloor_instance'].always_confirm
             or TOOL_POLICIES['update_shopfloor_instance'].default_visible):
         raise ValueError('Shopfloor approved PUT tool policy drift')
+    if not shopfloor_keyed.ROOT_REVIEWED.keys() <= PUT_REVIEW.keys():
+        raise ValueError('Unknown Shopfloor approved root POST service')
+    if ('execute_approved_shopfloor_transaction' not in registry
+            or not TOOL_POLICIES['execute_approved_shopfloor_transaction'].always_confirm
+            or TOOL_POLICIES['execute_approved_shopfloor_transaction'].default_visible):
+        raise ValueError('Shopfloor approved root POST tool policy drift')
+    for g, entry in shopfloor_keyed.ROOT_REVIEWED.items():
+        info = put_contract(g)
+        model = saved_put['overrides'][g].get(g, saved_put['models'][g])
+        ro_req = [k for k in info['required'] if model['properties'][k].get('readOnly')]
+        req_body = [k for k in info['required'] if k not in ro_req]
+        if (info['designer_abstract'] or entry['sha256'] != info['swagger_sha256']
+                or entry['cdo_id'] != info['cdo_id']
+                or entry['request_required'] != req_body
+                or entry['response_only_required'] != ro_req):
+            raise ValueError(('Shopfloor approved root POST drift', g))
+        root_row = report['Shopfloor', g, 'POST /api/' + g]
+        if root_row[0] == '已映射':
+            raise ValueError(('Duplicate Shopfloor root POST mapping', g))
+        root_row[:4] = [
+            '审批适配', 'execute_approved_shopfloor_transaction',
+            f"部署端单次审批，校验现场 Swagger 摘要与正文模型，禁止重发，HTTP 200 须独立核实。{entry['limitation']}",
+            'execute_approved_shopfloor_transaction',
+        ]
     for g in PUT_REVIEW:
         info = put_contract(g)
         row = report['Shopfloor', g, 'PUT ' + info['path']]
@@ -439,7 +469,7 @@ async def audit():
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["服务", "主事务", "状态", "已有上下文或相关入口", "限制", "契约来源"])
         for (area, g, op), (status, names, _, _, source) in sorted(report.items()):
-            if area != "Shopfloor" or op != f"POST /api/{g}" or status == "已映射":
+            if area != "Shopfloor" or op != f"POST /api/{g}" or status in ("已映射", "审批适配"):
                 continue
             previous = context.get(g, {})
             limit = report[area, g, op][2]

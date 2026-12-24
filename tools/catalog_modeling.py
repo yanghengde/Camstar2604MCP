@@ -2460,13 +2460,17 @@ def _readback_matches(key, actual, requested):
 
 @mcp.tool
 async def list_catalog_items(
-    entity: catalog_reads.SupplementEntity | BrowsableEntity | ReadEntity, name: str = '', revision: str | None = None, offset: int = 0, limit: int = 20,
+    entity: catalog_reads.SupplementEntity | catalog_reads.ESReadBase | BrowsableEntity | ReadEntity, name: str = '', revision: str | None = None, offset: int = 0, limit: int = 20,
     concrete_entity: str | None = None,
 ) -> str:
     """可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。分页查询 Modeling 目录。CIO、Feeder 等扩展目录仅返回名称、实例 ID 和适用版本。基础目录如 Occupations、PriorityCodes 返回身份字段，版本对象通常附版本和 ROR。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。人员、权限、签名、现场设置、容器缺陷原因组和返工原因组仅返回名称和实例ID。已支持成员展开的组用 get_catalog_item(include_details=true)。"""
     try:
+        if entity in catalog_reads.ES_READ_BASES and concrete_entity is None:
+            return raw_json(dict(complete=False, error_code='2424886',
+                                 error=f'{entity} 非持久化字段不可查询（2424886）。请指定 concrete_entity，结果仅限所选类型。',
+                                 concrete_entities=list(catalog_reads.ES_READ_BASES[entity])))
         identity_only = (entity in catalog_reads.SUPPLEMENT or
-                         entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None)
+                         (entity in catalog_reads.IDENTITY_TYPES or entity in catalog_reads.ES_READ_BASES) and concrete_entity is not None)
         entity = catalog_reads.read_entity(entity, concrete_entity, 'list')
         _route(entity, 'list')
         if identity_only or entity in PROJECTED:
@@ -2508,12 +2512,19 @@ async def list_catalog_items(
 
 @mcp.tool
 async def get_catalog_item(
-    entity: catalog_reads.SupplementEntity | Literal["Workflows"] | DetailEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | catalog_deletion.guarded.Entity | typed_delete.Entity, name: str = '', revision: str | None = None, instance_id: str | None = None,
+    entity: catalog_reads.SupplementEntity | catalog_reads.ESReadBase | Literal["Workflows"] | DetailEntity | ReadEntity | ReasonMaintenance | catalog_deletion.dependencies.SamplingLevel | catalog_deletion.guarded.Entity | typed_delete.Entity, name: str = '', revision: str | None = None, instance_id: str | None = None,
     include_details: bool = False, detail_fields: list[str] | None = None,
     view: Literal['details', 'deletion_impact', 'where_used', 'copy_preview', 'change_package_impact', 'full', 'related', 'deep'] = 'details',
     concrete_entity: str | None = None,
 ) -> str:
     """details 和受限基类 deletion_impact 可用 concrete_entity 指定具体类型。MaintenanceReqs、DataTransports 指定子类后仅返回身份字段。读取目录实体详情。CIO、Feeder 等扩展目录仅返回身份字段。组及邮件分发用 include_details=true 展开直接成员或收件人，外部地址仅返回索引。copy_preview 预览可复制的基础字段，change_package_impact 统计变更包明细与锁记录。版本化实体须明确名称及版本，或使用真实 InstanceID。where_used 反查员工、角色、分流规范、文档查看器、门户菜单、邮件消息与分发、容器缺陷及返工原因组的直接引用。容器缺陷原因、返工原因、AQLLevels 和 InspectionLevels 仅支持 deletion_impact。deletion_impact 只读检查目录引用。受限目标传名称和 ID，版本对象另传 revision，不执行删除。"""
+    if entity in catalog_reads.ES_READ_BASES:
+        if view != 'details':
+            return raw_json({'error': 'ES 基类目录仅开放具体子类身份查询，不支持扩展视图。'})
+        if concrete_entity is None:
+            return raw_json(dict(complete=False, error_code='2424886',
+                                 error=f'{entity} 非持久化字段不可查询（2424886）。请指定 concrete_entity，结果仅限所选类型。',
+                                 concrete_entities=list(catalog_reads.ES_READ_BASES[entity])))
     if entity in catalog_reads.SUPPLEMENT and (view != "details" or concrete_entity is not None):
         return raw_json({"error": "扩展目录仅开放身份字段，不支持扩展视图或子类分派。"})
     if entity == "Workflows":
@@ -2542,7 +2553,7 @@ async def get_catalog_item(
         if concrete_entity is not None and view != 'details':
             raise ValueError('concrete_entity 仅用于 details 详情查询。')
         identity_only = (entity in catalog_reads.SUPPLEMENT or
-                         entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None)
+                         (entity in catalog_reads.IDENTITY_TYPES or entity in catalog_reads.ES_READ_BASES) and concrete_entity is not None)
         entity = catalog_reads.read_entity(entity, concrete_entity, 'get')
         if view == 'deletion_impact':
             if revision is not None or include_details or detail_fields is not None:
@@ -3158,17 +3169,21 @@ async def get_catalog_contract(
 
 @mcp.tool
 async def count_catalog_items(
-    entity: catalog_reads.SupplementEntity | CountableEntity | ReadEntity | ReasonMaintenance | QualitySelection | DelegationReasonEntity | spc.Control,
+    entity: catalog_reads.SupplementEntity | catalog_reads.ESReadBase | CountableEntity | ReadEntity | ReasonMaintenance | QualitySelection | DelegationReasonEntity | spc.Control,
     concrete_entity: str | None = None, native_query: bool = False,
 ) -> str:
     """可从契约 concrete_entities 选择 concrete_entity，仅查该具体类型。SPCControls 需 native_query=true，非持久化拒绝不返回零。读取 BOM、目录、计量单位、资源或采集定义的现场总数。基础目录如 PriorityCodes 直接查询 $count。采集定义按指定实体单独计数。"""
     try:
+        if entity in catalog_reads.ES_READ_BASES and concrete_entity is None:
+            return raw_json(dict(complete=False, error_code='2424886',
+                                 error=f'{entity} 非持久化字段不可查询（2424886）。请指定 concrete_entity，结果仅限所选类型。',
+                                 concrete_entities=list(catalog_reads.ES_READ_BASES[entity])))
         if native_query or entity == 'SPCControls':
             if entity != 'SPCControls' or not native_query or concrete_entity is not None:
                 raise ValueError('仅 SPCControls 支持显式 native_query=true。')
             return raw_json(await restricted_reads.spc('count'))
         scoped = (entity in catalog_reads.SUPPLEMENT or
-                  entity in catalog_reads.IDENTITY_TYPES and concrete_entity is not None)
+                  (entity in catalog_reads.IDENTITY_TYPES or entity in catalog_reads.ES_READ_BASES) and concrete_entity is not None)
         entity = catalog_reads.read_entity(entity, concrete_entity, 'count')
         if entity in query_report.QUERY_TYPES:
             return raw_json(await query_report.count_queries(entity))

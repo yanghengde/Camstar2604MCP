@@ -93,11 +93,14 @@ def test_approved_revise_lifecycle(monkeypatch, tmp_path, entity):
     after_rows = [dict(Name='ItemA', Revision='R2', Description='Rev 2', IsRevOfRcd=False)]
     ror_row = dict(InstanceID=source_id, Name='ItemA', Revision='R1', IsFrozen=False,
                    InstanceLocked=False, IsRevOfRcd=True)
+    body = dict(name='ItemA', revision='R2', description='Rev 2', isRevOfRcd=False)
+    if entity == 'CIOListProcessors':
+        body['listExpression'] = 'Items'
     cfg = dict(
         ticket=f'CHG-{entity}-1', expires=int(time.time()) + 3600,
         base_url='https://camstar.example/Modeling', username='reviewer',
         route=f'PATCH /api/{entity}', name='ItemA', key=None, revision='R2',
-        body=dict(name='ItemA', revision='R2', description='Rev 2', isRevOfRcd=False),
+        body=body,
         contract=stamp, observer=entity, projection=['Description'],
         before=approved.digest(before_rows), after=approved.digest(after_rows),
         evidence='unit-test', nonce='a' * 64,
@@ -252,3 +255,34 @@ def test_es_base_maintenance_preview(monkeypatch, service, child, revisioned):
     assert pkg['concrete_entity'] == child and pkg['allowed_actions'] == [put.ASSIGN, put.REMOVE]
     assert pkg['preflight']['status'] == 'checks_passed'
     send.assert_not_awaited()
+
+
+@pytest.mark.parametrize('base,child', [('ES_NDOses', 'Computers'), ('ES_RDOses', 'FeederPlans')])
+def test_es_read_bases_require_concrete_entity(monkeypatch, base, child):
+    listed = json.loads(asyncio.run(catalog.list_catalog_items(base)))
+    assert listed['complete'] is False and listed['error_code'] == '2424886' and child in listed['concrete_entities']
+    got = json.loads(asyncio.run(catalog.get_catalog_item(base, name='A')))
+    assert got['complete'] is False and got['error_code'] == '2424886' and child in got['concrete_entities']
+    counted = json.loads(asyncio.run(catalog.count_catalog_items(base)))
+    assert counted['complete'] is False and counted['error_code'] == '2424886' and child in counted['concrete_entities']
+
+    row = {'InstanceID': '1' * 16, 'Name': 'A'}
+    if base == 'ES_RDOses':
+        row['Revision'] = '1'
+    fetch = AsyncMock(side_effect=[{'value': [row]}, row])
+    monkeypatch.setattr(catalog.catalog_reads.ReadContext, 'get', fetch)
+    assert json.loads(asyncio.run(catalog.list_catalog_items(base, concrete_entity=child)))['rows'] == [row]
+    assert json.loads(asyncio.run(catalog.get_catalog_item(base, instance_id=row['InstanceID'], concrete_entity=child)))['data'] == row
+    monkeypatch.setattr(catalog.native, 'read_operation_contract', AsyncMock(return_value=({}, {})))
+    monkeypatch.setattr(catalog, 'request', AsyncMock(return_value='3'))
+    assert json.loads(asyncio.run(catalog.count_catalog_items(base, concrete_entity=child))) == 3
+
+
+def test_cio_list_processor_expression_guard():
+    bad = dict(observer='CIOListProcessors', revision='R1', projection=['Description'],
+               body=dict(name='P', revision='R1', description='D', listExpression='secret_token_x'))
+    with pytest.raises(ValueError):
+        approved.validate_extra('CIOListProcessors', 'create', bad)
+    good = dict(observer='CIOListProcessors', revision='R1', projection=['Description'],
+                body=dict(name='P', revision='R1', description='D', listExpression='Items'))
+    approved.validate_extra('CIOListProcessors', 'create', good)
